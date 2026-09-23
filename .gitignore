@@ -441,3 +441,7 @@ FodyWeavers.xsd
 
 # VS Code
 .vscode/
+
+# Astah / archivos de lock
+*.asta.lock
+*.lock
