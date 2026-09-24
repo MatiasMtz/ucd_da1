@@ -378,4 +378,16 @@ public class UsuarioTest
 
         Assert.IsFalse(puedeOperar);
     }
+
+    [TestMethod]
+    public void PuedeOperar_DocenteDesactivado_DevuelveFalse()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.CambiarTipo(TipoUsuario.Docente);
+        usuario.Desactivar();
+
+        var puedeOperar = usuario.PuedeOperar();
+
+        Assert.IsFalse(puedeOperar);
+    }
 }
