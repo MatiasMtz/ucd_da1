@@ -357,4 +357,25 @@ public class UsuarioTest
         Assert.ThrowsExactly<ContraseñaInvalidaExcepcion>(
             () => usuario.CambiarContraseña(ContraseñaValida, "ClaveNueva"));
     }
+
+    [TestMethod]
+    public void CambiarContraseña_UsuarioObligadoACambiarla_YaNoDebeCambiarContraseña()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.ExigirCambioDeContraseña();
+
+        usuario.CambiarContraseña(ContraseñaValida, "NuevaClave99");
+
+        Assert.IsFalse(usuario.DebeCambiarContraseña);
+    }
+
+    [TestMethod]
+    public void PuedeOperar_UsuarioSinPermisos_DevuelveFalse()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        var puedeOperar = usuario.PuedeOperar();
+
+        Assert.IsFalse(puedeOperar);
+    }
 }
