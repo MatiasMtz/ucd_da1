@@ -9,6 +9,7 @@ public class Usuario
     private const int LargoMinimoDni = 7;
     private const int LargoMaximoDni = 8;
     private const int LargoMinimoNombre = 2;
+    private const int LargoMaximoNombre = 50;
 
     public string Dni { get; private set; }
     public string Nombre { get; private set; }
@@ -104,6 +105,11 @@ public class Usuario
         if (Nombre.Length < LargoMinimoNombre)
         {
             throw new NombreInvalidoExcepcion($"El nombre debe tener al menos {LargoMinimoNombre} caracteres");
+        }
+
+        if (Nombre.Length > LargoMaximoNombre)
+        {
+            throw new NombreInvalidoExcepcion($"El nombre no puede tener más de {LargoMaximoNombre} caracteres");
         }
     }
 
