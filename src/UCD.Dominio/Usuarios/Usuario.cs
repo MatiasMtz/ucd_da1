@@ -74,12 +74,17 @@ public class Usuario
 
     private int DigitoVerificadorDelDni()
     {
-        return DigitoEnPosicion(Dni.Length - 1);
+        return DigitoEnPosicion(LargoMaximoDni - 1);
     }
 
     private int DigitoEnPosicion(int posicion)
     {
-        return (int)char.GetNumericValue(Dni[posicion]);
+        return (int)char.GetNumericValue(DniCompletadoConCeros()[posicion]);
+    }
+
+    private string DniCompletadoConCeros()
+    {
+        return Dni.PadLeft(LargoMaximoDni, '0');
     }
 
     private void ValidarContraseña()
