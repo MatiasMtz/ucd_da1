@@ -339,4 +339,22 @@ public class UsuarioTest
 
         Assert.IsTrue(usuario.ContraseñaEsCorrecta(nuevaContraseña));
     }
+
+    [TestMethod]
+    public void CambiarContraseña_ContraseñaActualIncorrecta_LanzaContraseñaIncorrectaExcepcion()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        Assert.ThrowsExactly<ContraseñaIncorrectaExcepcion>(
+            () => usuario.CambiarContraseña("OtraClave99", "NuevaClave99"));
+    }
+
+    [TestMethod]
+    public void CambiarContraseña_NuevaContraseñaSinDigito_LanzaContraseñaInvalidaExcepcion()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        Assert.ThrowsExactly<ContraseñaInvalidaExcepcion>(
+            () => usuario.CambiarContraseña(ContraseñaValida, "ClaveNueva"));
+    }
 }
