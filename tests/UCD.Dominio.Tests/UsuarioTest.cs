@@ -5,23 +5,25 @@ namespace UCD.Dominio.Tests;
 [TestClass]
 public class UsuarioTest
 {
+    private const string DniValido = "12345678";
+    private const string NombreValido = "Juan";
+    private const string ApellidoValido = "Pérez";
+    private const string EmailValido = "juan@ucd.edu.uy";
+    private const string ContraseñaValida = "Clave1234";
+
     [TestMethod]
     public void Constructor_DatosValidos_AsignaDni()
     {
-        var dniEsperado = "12345678";
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
 
-        var usuario = new Usuario(dniEsperado, "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
-
-        Assert.AreEqual(dniEsperado, usuario.Dni);
+        Assert.AreEqual(DniValido, usuario.Dni);
     }
 
     [TestMethod]
     public void Constructor_DatosValidos_AsignaNombre()
     {
-        var nombreEsperado = "Juan";
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
 
-        var usuario = new Usuario("12345678", nombreEsperado, "Pérez", "juan@ucd.edu.uy", "Clave1234");
-
-        Assert.AreEqual(nombreEsperado, usuario.Nombre);
+        Assert.AreEqual(NombreValido, usuario.Nombre);
     }
 }
