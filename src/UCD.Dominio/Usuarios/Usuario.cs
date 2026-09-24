@@ -19,6 +19,7 @@ public class Usuario
     public string Nombre { get; private set; }
     public string Apellido { get; private set; }
     public string Email { get; private set; }
+    public bool Activo { get; private set; }
     private string Contraseña { get; set; }
     private int[] CoeficientesDigitoVerificador => [2, 9, 8, 7, 6, 3, 4];
 
@@ -29,6 +30,7 @@ public class Usuario
         Apellido = apellido;
         Email = email;
         Contraseña = contraseña;
+        Activo = true;
         ValidarDni();
         ValidarNombre();
         ValidarApellido();
@@ -39,6 +41,11 @@ public class Usuario
     public bool ContraseñaEsCorrecta(string contraseña)
     {
         return Contraseña == contraseña;
+    }
+
+    public void Desactivar()
+    {
+        Activo = false;
     }
 
     private void ValidarDni()
