@@ -16,6 +16,11 @@ public class TipoEquipamiento
             {
                 throw new NombreInvalidoExcepcion($"El nombre debe tener al menos {LargoMinimoNombre} caracteres");
             }
+
+            if (value.Length > 80)
+            {
+                throw new NombreInvalidoExcepcion("El nombre no puede tener más de 80 caracteres");
+            }
             nombre = value;
         }
     }
