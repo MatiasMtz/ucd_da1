@@ -390,4 +390,15 @@ public class UsuarioTest
 
         Assert.IsFalse(puedeOperar);
     }
+
+    [TestMethod]
+    public void PuedeOperar_DocenteActivo_DevuelveTrue()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.CambiarTipo(TipoUsuario.Docente);
+
+        var puedeOperar = usuario.PuedeOperar();
+
+        Assert.IsTrue(puedeOperar);
+    }
 }
