@@ -40,7 +40,7 @@ public class Usuario
         ValidarNombre();
         ValidarApellido();
         ValidarEmail();
-        ValidarContraseña();
+        ValidarContraseña(Contraseña);
     }
 
     public bool ContraseñaEsCorrecta(string contraseña)
@@ -70,6 +70,8 @@ public class Usuario
 
     public void CambiarContraseña(string contraseñaActual, string nuevaContraseña)
     {
+        ValidarContraseñaActual(contraseñaActual);
+        ValidarContraseña(nuevaContraseña);
         Contraseña = nuevaContraseña;
     }
 
@@ -254,50 +256,58 @@ public class Usuario
         return Email.Substring(Email.IndexOf(Arroba) + 1);
     }
 
-    private void ValidarContraseña()
+    private void ValidarContraseñaActual(string contraseñaActual)
     {
-        ValidarContraseñaNoNula();
-        ValidarLargoMinimoContraseña();
-        ValidarMayusculaEnContraseña();
-        ValidarMinusculaEnContraseña();
-        ValidarDigitoEnContraseña();
+        if (!ContraseñaEsCorrecta(contraseñaActual))
+        {
+            throw new ContraseñaIncorrectaExcepcion("La contraseña actual no es correcta");
+        }
     }
 
-    private void ValidarContraseñaNoNula()
+    private void ValidarContraseña(string contraseña)
     {
-        if (Contraseña is null)
+        ValidarContraseñaNoNula(contraseña);
+        ValidarLargoMinimoContraseña(contraseña);
+        ValidarMayusculaEnContraseña(contraseña);
+        ValidarMinusculaEnContraseña(contraseña);
+        ValidarDigitoEnContraseña(contraseña);
+    }
+
+    private void ValidarContraseñaNoNula(string contraseña)
+    {
+        if (contraseña is null)
         {
             throw new ContraseñaInvalidaExcepcion("La contraseña es obligatoria");
         }
     }
 
-    private void ValidarLargoMinimoContraseña()
+    private void ValidarLargoMinimoContraseña(string contraseña)
     {
-        if (Contraseña.Length < LargoMinimoContraseña)
+        if (contraseña.Length < LargoMinimoContraseña)
         {
             throw new ContraseñaInvalidaExcepcion($"La contraseña debe tener al menos {LargoMinimoContraseña} caracteres");
         }
     }
 
-    private void ValidarMayusculaEnContraseña()
+    private void ValidarMayusculaEnContraseña(string contraseña)
     {
-        if (!Contraseña.Any(char.IsUpper))
+        if (!contraseña.Any(char.IsUpper))
         {
             throw new ContraseñaInvalidaExcepcion("La contraseña debe tener al menos una mayúscula");
         }
     }
 
-    private void ValidarMinusculaEnContraseña()
+    private void ValidarMinusculaEnContraseña(string contraseña)
     {
-        if (!Contraseña.Any(char.IsLower))
+        if (!contraseña.Any(char.IsLower))
         {
             throw new ContraseñaInvalidaExcepcion("La contraseña debe tener al menos una minúscula");
         }
     }
 
-    private void ValidarDigitoEnContraseña()
+    private void ValidarDigitoEnContraseña(string contraseña)
     {
-        if (!Contraseña.Any(char.IsDigit))
+        if (!contraseña.Any(char.IsDigit))
         {
             throw new ContraseñaInvalidaExcepcion("La contraseña debe tener al menos un dígito");
         }
