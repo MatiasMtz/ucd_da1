@@ -300,4 +300,22 @@ public class UsuarioTest
 
         Assert.AreEqual(TipoUsuario.SinPermisos, usuario.Tipo);
     }
+
+    [TestMethod]
+    public void CambiarTipo_TipoDocente_TipoEsDocente()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        usuario.CambiarTipo(TipoUsuario.Docente);
+
+        Assert.AreEqual(TipoUsuario.Docente, usuario.Tipo);
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_NoDebeCambiarContraseña()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        Assert.IsFalse(usuario.DebeCambiarContraseña);
+    }
 }
