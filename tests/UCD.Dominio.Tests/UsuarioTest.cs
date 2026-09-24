@@ -262,4 +262,22 @@ public class UsuarioTest
         Assert.ThrowsExactly<ContraseñaInvalidaExcepcion>(
             () => new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, contraseñaNula));
     }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_UsuarioQuedaActivo()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        Assert.IsTrue(usuario.Activo);
+    }
+
+    [TestMethod]
+    public void Desactivar_UsuarioActivo_QuedaInactivo()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        usuario.Desactivar();
+
+        Assert.IsFalse(usuario.Activo);
+    }
 }
