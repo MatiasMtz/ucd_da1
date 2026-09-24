@@ -4,15 +4,17 @@ namespace UCD.Dominio.Equipamiento;
 
 public class TipoEquipamiento
 {
+    private const int LargoMinimoNombre = 3;
+    
     private string nombre;
     public string Nombre
     {
         get => nombre;
         set
         {
-            if (value.Length < 3)
+            if (value.Length < LargoMinimoNombre)
             {
-                throw new NombreInvalidoExcepcion("El nombre debe tener al menos 3 caracteres");
+                throw new NombreInvalidoExcepcion($"El nombre debe tener al menos {LargoMinimoNombre} caracteres");
             }
             nombre = value;
         }
