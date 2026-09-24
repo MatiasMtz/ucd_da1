@@ -6,6 +6,7 @@ public class Usuario
 {
     private const int LargoMinimoContraseña = 8;
     private const int ModuloDigitoVerificador = 10;
+    private const int LargoMinimoDni = 7;
     private const int LargoMaximoDni = 8;
 
     public string Dni { get; private set; }
@@ -34,6 +35,7 @@ public class Usuario
     private void ValidarDni()
     {
         ValidarDniSoloDigitos();
+        ValidarLargoMinimoDni();
         ValidarLargoMaximoDni();
         ValidarDigitoVerificadorDni();
     }
@@ -43,6 +45,14 @@ public class Usuario
         if (!Dni.All(char.IsDigit))
         {
             throw new DniInvalidoExcepcion("El DNI solo puede contener dígitos");
+        }
+    }
+
+    private void ValidarLargoMinimoDni()
+    {
+        if (Dni.Length < LargoMinimoDni)
+        {
+            throw new DniInvalidoExcepcion($"El DNI no puede tener menos de {LargoMinimoDni} dígitos");
         }
     }
 
