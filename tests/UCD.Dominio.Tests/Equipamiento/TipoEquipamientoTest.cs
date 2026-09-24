@@ -24,4 +24,17 @@ public class TipoEquipamientoTest
         
         Assert.AreEqual(NombreValido, tipoEquipamiento.Nombre);
     }
+    
+    [TestMethod]
+    public void Constructor_DatosValidos_EquipamientoQuedaActivo()
+    {
+        TipoEquipamiento tipoEquipamiento = new TipoEquipamiento();
+        tipoEquipamiento.Nombre = NombreValido;
+        tipoEquipamiento.Descripcion = DescripcionValida;
+        tipoEquipamiento.DuracionMaximaDias = DuracionMaxValida;
+        tipoEquipamiento.AprobacionPrevia = AprobacionPreviaValida;
+        tipoEquipamiento.Categoria = CategoriaValida;
+        
+        Assert.AreEqual(EstadoTipoEquipamiento.Activo,  tipoEquipamiento.Estado);
+    }
 }
