@@ -181,4 +181,13 @@ public class UsuarioTest
         Assert.ThrowsExactly<ApellidoInvalidoExcepcion>(
             () => new Usuario(DniValido, NombreValido, apellidoDe51Caracteres, EmailValido, ContraseñaValida));
     }
+
+    [TestMethod]
+    public void Constructor_EmailSinArroba_LanzaEmailInvalidoExcepcion()
+    {
+        var emailSinArroba = "juanucd.edu.uy";
+
+        Assert.ThrowsExactly<EmailInvalidoExcepcion>(
+            () => new Usuario(DniValido, NombreValido, ApellidoValido, emailSinArroba, ContraseñaValida));
+    }
 }
