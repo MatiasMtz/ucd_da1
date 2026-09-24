@@ -1,3 +1,4 @@
+using UCD.Dominio.Enumeraciones;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
 
@@ -279,5 +280,24 @@ public class UsuarioTest
         usuario.Desactivar();
 
         Assert.IsFalse(usuario.Activo);
+    }
+
+    [TestMethod]
+    public void Activar_UsuarioInactivo_QuedaActivo()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.Desactivar();
+
+        usuario.Activar();
+
+        Assert.IsTrue(usuario.Activo);
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_TipoEsSinPermisos()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        Assert.AreEqual(TipoUsuario.SinPermisos, usuario.Tipo);
     }
 }
