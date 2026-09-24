@@ -81,4 +81,13 @@ public class UsuarioTest
         Assert.ThrowsExactly<ContraseñaInvalidaExcepcion>(
             () => new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, contraseñaSinMayuscula));
     }
+
+    [TestMethod]
+    public void Constructor_ContraseñaSinMinuscula_LanzaContraseñaInvalidaExcepcion()
+    {
+        var contraseñaSinMinuscula = "CLAVE1234";
+
+        Assert.ThrowsExactly<ContraseñaInvalidaExcepcion>(
+            () => new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, contraseñaSinMinuscula));
+    }
 }
