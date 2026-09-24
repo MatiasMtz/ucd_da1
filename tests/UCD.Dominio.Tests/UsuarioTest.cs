@@ -208,4 +208,22 @@ public class UsuarioTest
         Assert.ThrowsExactly<EmailInvalidoExcepcion>(
             () => new Usuario(DniValido, NombreValido, ApellidoValido, emailSinTextoAntesDelArroba, ContraseñaValida));
     }
+
+    [TestMethod]
+    public void Constructor_EmailSinPuntoDespuesDelArroba_LanzaEmailInvalidoExcepcion()
+    {
+        var emailSinPuntoDespuesDelArroba = "juan@ucd";
+
+        Assert.ThrowsExactly<EmailInvalidoExcepcion>(
+            () => new Usuario(DniValido, NombreValido, ApellidoValido, emailSinPuntoDespuesDelArroba, ContraseñaValida));
+    }
+
+    [TestMethod]
+    public void Constructor_EmailNulo_LanzaEmailInvalidoExcepcion()
+    {
+        string emailNulo = null!;
+
+        Assert.ThrowsExactly<EmailInvalidoExcepcion>(
+            () => new Usuario(DniValido, NombreValido, ApellidoValido, emailNulo, ContraseñaValida));
+    }
 }
