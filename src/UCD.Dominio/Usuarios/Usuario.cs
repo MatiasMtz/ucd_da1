@@ -8,6 +8,7 @@ public class Usuario
     private const int ModuloDigitoVerificador = 10;
     private const int LargoMinimoDni = 7;
     private const int LargoMaximoDni = 8;
+    private const int LargoMinimoNombre = 2;
 
     public string Dni { get; private set; }
     public string Nombre { get; private set; }
@@ -24,6 +25,7 @@ public class Usuario
         Email = email;
         Contraseña = contraseña;
         ValidarDni();
+        ValidarNombre();
         ValidarContraseña();
     }
 
@@ -95,6 +97,14 @@ public class Usuario
     private string DniCompletadoConCeros()
     {
         return Dni.PadLeft(LargoMaximoDni, '0');
+    }
+
+    private void ValidarNombre()
+    {
+        if (Nombre.Length < LargoMinimoNombre)
+        {
+            throw new NombreInvalidoExcepcion($"El nombre debe tener al menos {LargoMinimoNombre} caracteres");
+        }
     }
 
     private void ValidarContraseña()
