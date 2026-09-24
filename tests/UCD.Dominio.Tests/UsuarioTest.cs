@@ -6,7 +6,7 @@ namespace UCD.Dominio.Tests;
 [TestClass]
 public class UsuarioTest
 {
-    private const string DniValido = "12345678";
+    private const string DniValido = "12345672";
     private const string NombreValido = "Juan";
     private const string ApellidoValido = "Pérez";
     private const string EmailValido = "juan@ucd.edu.uy";
