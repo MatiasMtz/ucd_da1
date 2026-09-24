@@ -154,6 +154,11 @@ public class Usuario
         {
             throw new EmailInvalidoExcepcion("El correo debe contener exactamente un @");
         }
+
+        if (Email.StartsWith('@'))
+        {
+            throw new EmailInvalidoExcepcion("El correo debe tener texto antes del @");
+        }
     }
 
     private void ValidarContraseña()
