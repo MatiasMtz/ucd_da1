@@ -172,4 +172,13 @@ public class UsuarioTest
         Assert.ThrowsExactly<ApellidoInvalidoExcepcion>(
             () => new Usuario(DniValido, NombreValido, apellidoDe1Caracter, EmailValido, ContraseñaValida));
     }
+
+    [TestMethod]
+    public void Constructor_ApellidoConMasDe50Caracteres_LanzaApellidoInvalidoExcepcion()
+    {
+        var apellidoDe51Caracteres = new string('a', 51);
+
+        Assert.ThrowsExactly<ApellidoInvalidoExcepcion>(
+            () => new Usuario(DniValido, NombreValido, apellidoDe51Caracteres, EmailValido, ContraseñaValida));
+    }
 }
