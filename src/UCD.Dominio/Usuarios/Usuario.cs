@@ -150,9 +150,9 @@ public class Usuario
 
     private void ValidarEmail()
     {
-        if (!Email.Contains('@'))
+        if (Email.Count(caracter => caracter == '@') != 1)
         {
-            throw new EmailInvalidoExcepcion("El correo debe contener un @");
+            throw new EmailInvalidoExcepcion("El correo debe contener exactamente un @");
         }
     }
 
