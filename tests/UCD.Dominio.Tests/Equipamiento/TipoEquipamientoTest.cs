@@ -56,4 +56,12 @@ public class TipoEquipamientoTest
 
         Assert.ThrowsExactly<NombreInvalidoExcepcion>(() => tipoEquipamiento.Nombre = nombreDe81Caracteres);
     }
+    
+    [TestMethod]
+    public void Nombre_NombreNulo_LanzaNombreInvalidoExcepcion()
+    {
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+
+        Assert.ThrowsExactly<NombreInvalidoExcepcion>(() => tipoEquipamiento.Nombre = null!);
+    }
 }
