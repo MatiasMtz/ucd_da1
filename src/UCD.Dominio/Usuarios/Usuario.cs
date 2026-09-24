@@ -127,11 +127,20 @@ public class Usuario
 
     private void ValidarApellido()
     {
+        ValidarLargoMinimoApellido();
+        ValidarLargoMaximoApellido();
+    }
+
+    private void ValidarLargoMinimoApellido()
+    {
         if (Apellido.Length < LargoMinimoApellido)
         {
             throw new ApellidoInvalidoExcepcion($"El apellido debe tener al menos {LargoMinimoApellido} caracteres");
         }
+    }
 
+    private void ValidarLargoMaximoApellido()
+    {
         if (Apellido.Length > LargoMaximoApellido)
         {
             throw new ApellidoInvalidoExcepcion($"El apellido no puede tener más de {LargoMaximoApellido} caracteres");
