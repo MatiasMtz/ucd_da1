@@ -154,4 +154,13 @@ public class UsuarioTest
         Assert.ThrowsExactly<NombreInvalidoExcepcion>(
             () => new Usuario(DniValido, nombreDe1Caracter, ApellidoValido, EmailValido, ContraseñaValida));
     }
+
+    [TestMethod]
+    public void Constructor_NombreConMasDe50Caracteres_LanzaNombreInvalidoExcepcion()
+    {
+        var nombreDe51Caracteres = new string('a', 51);
+
+        Assert.ThrowsExactly<NombreInvalidoExcepcion>(
+            () => new Usuario(DniValido, nombreDe51Caracteres, ApellidoValido, EmailValido, ContraseñaValida));
+    }
 }
