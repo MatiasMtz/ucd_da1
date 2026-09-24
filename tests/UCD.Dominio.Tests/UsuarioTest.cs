@@ -117,4 +117,13 @@ public class UsuarioTest
         Assert.ThrowsExactly<DniInvalidoExcepcion>(
             () => new Usuario(dniConLetras, NombreValido, ApellidoValido, EmailValido, ContraseñaValida));
     }
+
+    [TestMethod]
+    public void Constructor_DniConMasDe8Digitos_LanzaDniInvalidoExcepcion()
+    {
+        var dniDe9Digitos = "123456722";
+
+        Assert.ThrowsExactly<DniInvalidoExcepcion>(
+            () => new Usuario(dniDe9Digitos, NombreValido, ApellidoValido, EmailValido, ContraseñaValida));
+    }
 }
