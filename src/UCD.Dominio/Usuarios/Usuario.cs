@@ -33,5 +33,10 @@ public class Usuario
         {
             throw new ContraseñaInvalidaExcepcion($"La contraseña debe tener al menos {LargoMinimoContraseña} caracteres");
         }
+
+        if (!Contraseña.Any(char.IsUpper))
+        {
+            throw new ContraseñaInvalidaExcepcion("La contraseña debe tener al menos una mayúscula");
+        }
     }
 }
