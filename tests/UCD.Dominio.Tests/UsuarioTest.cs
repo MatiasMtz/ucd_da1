@@ -52,4 +52,14 @@ public class UsuarioTest
 
         Assert.IsTrue(esCorrecta);
     }
+
+    [TestMethod]
+    public void ContraseñaEsCorrecta_ContraseñaDistinta_DevuelveFalse()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        var esCorrecta = usuario.ContraseñaEsCorrecta("OtraClave99");
+
+        Assert.IsFalse(esCorrecta);
+    }
 }
