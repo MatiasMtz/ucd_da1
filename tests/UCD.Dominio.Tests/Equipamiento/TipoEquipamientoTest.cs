@@ -18,7 +18,7 @@ public class TipoEquipamientoTest
         TipoEquipamiento tipoEquipamiento = new TipoEquipamiento();
         tipoEquipamiento.Nombre = NombreValido;
         tipoEquipamiento.Descripcion = DescripcionValida;
-        tipoEquipamiento.DuracionMax = DuracionMaxValida;
+        tipoEquipamiento.DuracionMaximaDias = DuracionMaxValida;
         tipoEquipamiento.AprobacionPrevia = AprobacionPreviaValida;
         tipoEquipamiento.Categoria = CategoriaValida;
         
