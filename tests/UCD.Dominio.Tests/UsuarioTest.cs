@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
 
 namespace UCD.Dominio.Tests;
@@ -61,5 +62,14 @@ public class UsuarioTest
         var esCorrecta = usuario.ContraseñaEsCorrecta("OtraClave99");
 
         Assert.IsFalse(esCorrecta);
+    }
+
+    [TestMethod]
+    public void Constructor_ContraseñaMenorA8Caracteres_LanzaContraseñaInvalidaExcepcion()
+    {
+        var contraseñaDe7Caracteres = "Clave12";
+
+        Assert.ThrowsExactly<ContraseñaInvalidaExcepcion>(
+            () => new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, contraseñaDe7Caracteres));
     }
 }
