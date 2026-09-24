@@ -78,7 +78,7 @@ public class Usuario
 
     public bool PuedeOperar()
     {
-        return Tipo != TipoUsuario.SinPermisos;
+        return Activo && Tipo != TipoUsuario.SinPermisos;
     }
 
     private void ValidarDni()
