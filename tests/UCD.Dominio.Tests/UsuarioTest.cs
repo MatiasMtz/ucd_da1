@@ -226,4 +226,22 @@ public class UsuarioTest
         Assert.ThrowsExactly<EmailInvalidoExcepcion>(
             () => new Usuario(DniValido, NombreValido, ApellidoValido, emailNulo, ContraseñaValida));
     }
+
+    [TestMethod]
+    public void Constructor_DniNulo_LanzaDniInvalidoExcepcion()
+    {
+        string dniNulo = null!;
+
+        Assert.ThrowsExactly<DniInvalidoExcepcion>(
+            () => new Usuario(dniNulo, NombreValido, ApellidoValido, EmailValido, ContraseñaValida));
+    }
+
+    [TestMethod]
+    public void Constructor_NombreNulo_LanzaNombreInvalidoExcepcion()
+    {
+        string nombreNulo = null!;
+
+        Assert.ThrowsExactly<NombreInvalidoExcepcion>(
+            () => new Usuario(DniValido, nombreNulo, ApellidoValido, EmailValido, ContraseñaValida));
+    }
 }
