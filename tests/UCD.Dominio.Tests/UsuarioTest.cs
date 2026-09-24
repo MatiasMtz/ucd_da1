@@ -42,4 +42,14 @@ public class UsuarioTest
 
         Assert.AreEqual(EmailValido, usuario.Email);
     }
+
+    [TestMethod]
+    public void ContraseñaEsCorrecta_ContraseñaIgual_DevuelveTrue()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        var esCorrecta = usuario.ContraseñaEsCorrecta(ContraseñaValida);
+
+        Assert.IsTrue(esCorrecta);
+    }
 }
