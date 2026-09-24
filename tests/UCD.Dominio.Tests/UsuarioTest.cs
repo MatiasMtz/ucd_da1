@@ -136,4 +136,13 @@ public class UsuarioTest
 
         Assert.AreEqual(dniValidoDe7Digitos, usuario.Dni);
     }
+
+    [TestMethod]
+    public void Constructor_DniConMenosDe7Digitos_LanzaDniInvalidoExcepcion()
+    {
+        var dniDe6Digitos = "234560";
+
+        Assert.ThrowsExactly<DniInvalidoExcepcion>(
+            () => new Usuario(dniDe6Digitos, NombreValido, ApellidoValido, EmailValido, ContraseñaValida));
+    }
 }
