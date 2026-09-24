@@ -99,4 +99,13 @@ public class UsuarioTest
         Assert.ThrowsExactly<ContraseñaInvalidaExcepcion>(
             () => new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, contraseñaSinDigito));
     }
+
+    [TestMethod]
+    public void Constructor_DniConDigitoVerificadorIncorrecto_LanzaDniInvalidoExcepcion()
+    {
+        var dniConDigitoVerificadorIncorrecto = "12345678";
+
+        Assert.ThrowsExactly<DniInvalidoExcepcion>(
+            () => new Usuario(dniConDigitoVerificadorIncorrecto, NombreValido, ApellidoValido, EmailValido, ContraseñaValida));
+    }
 }
