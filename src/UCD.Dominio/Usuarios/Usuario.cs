@@ -73,6 +73,12 @@ public class Usuario
         ValidarContraseñaActual(contraseñaActual);
         ValidarContraseña(nuevaContraseña);
         Contraseña = nuevaContraseña;
+        DebeCambiarContraseña = false;
+    }
+
+    public bool PuedeOperar()
+    {
+        return Tipo != TipoUsuario.SinPermisos;
     }
 
     private void ValidarDni()
