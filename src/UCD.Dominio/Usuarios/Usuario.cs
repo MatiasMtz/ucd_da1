@@ -14,4 +14,9 @@ public class Usuario
         Apellido = apellido;
         Email = email;
     }
+
+    public bool ContraseñaEsCorrecta(string contraseña)
+    {
+        return true;
+    }
 }
