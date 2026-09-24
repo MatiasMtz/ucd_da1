@@ -63,6 +63,16 @@ public class Usuario
         Tipo = tipo;
     }
 
+    public void ExigirCambioDeContraseña()
+    {
+        DebeCambiarContraseña = true;
+    }
+
+    public void CambiarContraseña(string contraseñaActual, string nuevaContraseña)
+    {
+        Contraseña = nuevaContraseña;
+    }
+
     private void ValidarDni()
     {
         ValidarDniNoNulo();
