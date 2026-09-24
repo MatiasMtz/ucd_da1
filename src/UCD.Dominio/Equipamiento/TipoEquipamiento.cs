@@ -7,4 +7,5 @@ public class TipoEquipamiento
     public int DuracionMaximaDias { get; set; }
     public bool AprobacionPrevia { get; set; }
     public Categoria Categoria { get; set; }
+    public EstadoTipoEquipamiento Estado { get; private set; }
 }
