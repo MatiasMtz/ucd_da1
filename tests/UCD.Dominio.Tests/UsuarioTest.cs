@@ -26,4 +26,12 @@ public class UsuarioTest
 
         Assert.AreEqual(NombreValido, usuario.Nombre);
     }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaApellido()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        Assert.AreEqual(ApellidoValido, usuario.Apellido);
+    }
 }
