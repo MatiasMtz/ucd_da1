@@ -44,7 +44,6 @@ public class TipoEquipamientoTest
     {
         var nombreDe2Caracteres = "TT";
         var tipoEquipamiento = CrearTipoEquipamientoValido();
-        tipoEquipamiento.Nombre = nombreDe2Caracteres;
 
         Assert.ThrowsExactly<NombreInvalidoExcepcion>(() => tipoEquipamiento.Nombre = nombreDe2Caracteres);
     }
