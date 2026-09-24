@@ -12,6 +12,7 @@ public class Usuario
     private const int LargoMaximoNombre = 50;
     private const int LargoMinimoApellido = 2;
     private const int LargoMaximoApellido = 50;
+    private const char Arroba = '@';
 
     public string Dni { get; private set; }
     public string Nombre { get; private set; }
@@ -150,12 +151,21 @@ public class Usuario
 
     private void ValidarEmail()
     {
-        if (Email.Count(caracter => caracter == '@') != 1)
+        ValidarUnicoArrobaEnEmail();
+        ValidarTextoAntesDelArrobaEnEmail();
+    }
+
+    private void ValidarUnicoArrobaEnEmail()
+    {
+        if (Email.Count(caracter => caracter == Arroba) != 1)
         {
             throw new EmailInvalidoExcepcion("El correo debe contener exactamente un @");
         }
+    }
 
-        if (Email.StartsWith('@'))
+    private void ValidarTextoAntesDelArrobaEnEmail()
+    {
+        if (Email.StartsWith(Arroba))
         {
             throw new EmailInvalidoExcepcion("El correo debe tener texto antes del @");
         }
