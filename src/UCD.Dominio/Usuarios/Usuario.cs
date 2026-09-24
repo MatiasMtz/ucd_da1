@@ -1,3 +1,4 @@
+using UCD.Dominio.Enumeraciones;
 using UCD.Dominio.Excepciones;
 
 namespace UCD.Dominio.Usuarios;
@@ -20,6 +21,7 @@ public class Usuario
     public string Apellido { get; private set; }
     public string Email { get; private set; }
     public bool Activo { get; private set; }
+    public TipoUsuario Tipo { get; private set; }
     private string Contraseña { get; set; }
     private int[] CoeficientesDigitoVerificador => [2, 9, 8, 7, 6, 3, 4];
 
@@ -31,6 +33,7 @@ public class Usuario
         Email = email;
         Contraseña = contraseña;
         Activo = true;
+        Tipo = TipoUsuario.SinPermisos;
         ValidarDni();
         ValidarNombre();
         ValidarApellido();
@@ -46,6 +49,11 @@ public class Usuario
     public void Desactivar()
     {
         Activo = false;
+    }
+
+    public void Activar()
+    {
+        Activo = true;
     }
 
     private void ValidarDni()
