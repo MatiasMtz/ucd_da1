@@ -30,6 +30,7 @@ public class Usuario
         ValidarDni();
         ValidarNombre();
         ValidarApellido();
+        ValidarEmail();
         ValidarContraseña();
     }
 
@@ -144,6 +145,14 @@ public class Usuario
         if (Apellido.Length > LargoMaximoApellido)
         {
             throw new ApellidoInvalidoExcepcion($"El apellido no puede tener más de {LargoMaximoApellido} caracteres");
+        }
+    }
+
+    private void ValidarEmail()
+    {
+        if (!Email.Contains('@'))
+        {
+            throw new EmailInvalidoExcepcion("El correo debe contener un @");
         }
     }
 
