@@ -22,6 +22,7 @@ public class Usuario
     public string Email { get; private set; }
     public bool Activo { get; private set; }
     public TipoUsuario Tipo { get; private set; }
+    public bool DebeCambiarContraseña { get; private set; }
     private string Contraseña { get; set; }
     private int[] CoeficientesDigitoVerificador => [2, 9, 8, 7, 6, 3, 4];
 
@@ -34,6 +35,7 @@ public class Usuario
         Contraseña = contraseña;
         Activo = true;
         Tipo = TipoUsuario.SinPermisos;
+        DebeCambiarContraseña = false;
         ValidarDni();
         ValidarNombre();
         ValidarApellido();
@@ -54,6 +56,11 @@ public class Usuario
     public void Activar()
     {
         Activo = true;
+    }
+
+    public void CambiarTipo(TipoUsuario tipo)
+    {
+        Tipo = tipo;
     }
 
     private void ValidarDni()
