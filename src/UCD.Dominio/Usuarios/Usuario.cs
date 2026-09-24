@@ -13,6 +13,7 @@ public class Usuario
     private const int LargoMinimoApellido = 2;
     private const int LargoMaximoApellido = 50;
     private const char Arroba = '@';
+    private const char Punto = '.';
 
     public string Dni { get; private set; }
     public string Nombre { get; private set; }
@@ -151,8 +152,18 @@ public class Usuario
 
     private void ValidarEmail()
     {
+        ValidarEmailNoNulo();
         ValidarUnicoArrobaEnEmail();
         ValidarTextoAntesDelArrobaEnEmail();
+        ValidarPuntoDespuesDelArrobaEnEmail();
+    }
+
+    private void ValidarEmailNoNulo()
+    {
+        if (Email is null)
+        {
+            throw new EmailInvalidoExcepcion("El correo es obligatorio");
+        }
     }
 
     private void ValidarUnicoArrobaEnEmail()
@@ -169,6 +180,19 @@ public class Usuario
         {
             throw new EmailInvalidoExcepcion("El correo debe tener texto antes del @");
         }
+    }
+
+    private void ValidarPuntoDespuesDelArrobaEnEmail()
+    {
+        if (!DominioDelEmail().Contains(Punto))
+        {
+            throw new EmailInvalidoExcepcion("El correo debe tener un punto después del @");
+        }
+    }
+
+    private string DominioDelEmail()
+    {
+        return Email.Substring(Email.IndexOf(Arroba) + 1);
     }
 
     private void ValidarContraseña()
