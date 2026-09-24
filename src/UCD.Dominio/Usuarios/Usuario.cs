@@ -32,6 +32,11 @@ public class Usuario
 
     private void ValidarDni()
     {
+        if (!Dni.All(char.IsDigit))
+        {
+            throw new DniInvalidoExcepcion("El DNI solo puede contener dígitos");
+        }
+
         if (CalcularDigitoVerificador() != DigitoVerificadorDelDni())
         {
             throw new DniInvalidoExcepcion("El DNI no es una cédula uruguaya válida");
