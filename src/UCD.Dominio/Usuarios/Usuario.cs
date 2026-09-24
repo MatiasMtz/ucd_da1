@@ -31,6 +31,7 @@ public class Usuario
     {
         ValidarLargoMinimoContraseña();
         ValidarMayusculaEnContraseña();
+        ValidarMinusculaEnContraseña();
     }
 
     private void ValidarLargoMinimoContraseña()
@@ -46,6 +47,14 @@ public class Usuario
         if (!Contraseña.Any(char.IsUpper))
         {
             throw new ContraseñaInvalidaExcepcion("La contraseña debe tener al menos una mayúscula");
+        }
+    }
+
+    private void ValidarMinusculaEnContraseña()
+    {
+        if (!Contraseña.Any(char.IsLower))
+        {
+            throw new ContraseñaInvalidaExcepcion("La contraseña debe tener al menos una minúscula");
         }
     }
 }
