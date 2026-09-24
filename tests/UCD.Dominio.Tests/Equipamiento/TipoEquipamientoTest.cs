@@ -38,6 +38,14 @@ public class TipoEquipamientoTest
 
         Assert.AreEqual(EstadoTipoEquipamiento.Activo,  tipoEquipamiento.Estado);
     }
-
     
+    [TestMethod]
+    public void Nombre_ConMenosDe3Caracteres_LanzaNombreInvalidoExcepcion()
+    {
+        var nombreDe2Caracteres = "TT";
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        tipoEquipamiento.Nombre = nombreDe2Caracteres;
+
+        Assert.ThrowsExactly<NombreInvalidoExcepcion>(() => tipoEquipamiento.Nombre = nombreDe2Caracteres);
+    }
 }
