@@ -10,6 +10,7 @@ public class Usuario
     private const int LargoMaximoDni = 8;
     private const int LargoMinimoNombre = 2;
     private const int LargoMaximoNombre = 50;
+    private const int LargoMinimoApellido = 2;
 
     public string Dni { get; private set; }
     public string Nombre { get; private set; }
@@ -27,6 +28,7 @@ public class Usuario
         Contraseña = contraseña;
         ValidarDni();
         ValidarNombre();
+        ValidarApellido();
         ValidarContraseña();
     }
 
@@ -119,6 +121,14 @@ public class Usuario
         if (Nombre.Length > LargoMaximoNombre)
         {
             throw new NombreInvalidoExcepcion($"El nombre no puede tener más de {LargoMaximoNombre} caracteres");
+        }
+    }
+
+    private void ValidarApellido()
+    {
+        if (Apellido.Length < LargoMinimoApellido)
+        {
+            throw new ApellidoInvalidoExcepcion($"El apellido debe tener al menos {LargoMinimoApellido} caracteres");
         }
     }
 
