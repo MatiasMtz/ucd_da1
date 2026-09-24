@@ -29,11 +29,20 @@ public class Usuario
 
     private void ValidarContraseña()
     {
+        ValidarLargoMinimoContraseña();
+        ValidarMayusculaEnContraseña();
+    }
+
+    private void ValidarLargoMinimoContraseña()
+    {
         if (Contraseña.Length < LargoMinimoContraseña)
         {
             throw new ContraseñaInvalidaExcepcion($"La contraseña debe tener al menos {LargoMinimoContraseña} caracteres");
         }
+    }
 
+    private void ValidarMayusculaEnContraseña()
+    {
         if (!Contraseña.Any(char.IsUpper))
         {
             throw new ContraseñaInvalidaExcepcion("La contraseña debe tener al menos una mayúscula");
