@@ -12,8 +12,7 @@ public class TipoEquipamientoTest
     private const bool AprobacionPreviaValida = false;
     private const Categoria CategoriaValida = Categoria.Computacion;
     
-    [TestMethod]
-    public void Constructor_DatosValidos_AsignaNombre()
+    private static TipoEquipamiento CrearTipoEquipamientoValido()
     {
         TipoEquipamiento tipoEquipamiento = new TipoEquipamiento();
         tipoEquipamiento.Nombre = NombreValido;
@@ -21,20 +20,24 @@ public class TipoEquipamientoTest
         tipoEquipamiento.DuracionMaximaDias = DuracionMaxValida;
         tipoEquipamiento.AprobacionPrevia = AprobacionPreviaValida;
         tipoEquipamiento.Categoria = CategoriaValida;
-        
+        return tipoEquipamiento;
+    }
+    
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaNombre()
+    {
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+
         Assert.AreEqual(NombreValido, tipoEquipamiento.Nombre);
     }
     
     [TestMethod]
     public void Constructor_DatosValidos_EquipamientoQuedaActivo()
     {
-        TipoEquipamiento tipoEquipamiento = new TipoEquipamiento();
-        tipoEquipamiento.Nombre = NombreValido;
-        tipoEquipamiento.Descripcion = DescripcionValida;
-        tipoEquipamiento.DuracionMaximaDias = DuracionMaxValida;
-        tipoEquipamiento.AprobacionPrevia = AprobacionPreviaValida;
-        tipoEquipamiento.Categoria = CategoriaValida;
-        
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+
         Assert.AreEqual(EstadoTipoEquipamiento.Activo,  tipoEquipamiento.Estado);
     }
+
+    
 }
