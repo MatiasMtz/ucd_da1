@@ -1,7 +1,11 @@
+using UCD.Dominio.Excepciones;
+
 namespace UCD.Dominio.Usuarios;
 
 public class Usuario
 {
+    private const int LargoMinimoContraseña = 8;
+
     public string Dni { get; private set; }
     public string Nombre { get; private set; }
     public string Apellido { get; private set; }
@@ -15,10 +19,19 @@ public class Usuario
         Apellido = apellido;
         Email = email;
         Contraseña = contraseña;
+        ValidarContraseña();
     }
 
     public bool ContraseñaEsCorrecta(string contraseña)
     {
         return Contraseña == contraseña;
+    }
+
+    private void ValidarContraseña()
+    {
+        if (Contraseña.Length < LargoMinimoContraseña)
+        {
+            throw new ContraseñaInvalidaExcepcion($"La contraseña debe tener al menos {LargoMinimoContraseña} caracteres");
+        }
     }
 }
