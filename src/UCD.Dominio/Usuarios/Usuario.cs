@@ -148,8 +148,17 @@ public class Usuario
 
     private void ValidarApellido()
     {
+        ValidarApellidoNoNulo();
         ValidarLargoMinimoApellido();
         ValidarLargoMaximoApellido();
+    }
+
+    private void ValidarApellidoNoNulo()
+    {
+        if (Apellido is null)
+        {
+            throw new ApellidoInvalidoExcepcion("El apellido es obligatorio");
+        }
     }
 
     private void ValidarLargoMinimoApellido()
@@ -215,10 +224,19 @@ public class Usuario
 
     private void ValidarContraseña()
     {
+        ValidarContraseñaNoNula();
         ValidarLargoMinimoContraseña();
         ValidarMayusculaEnContraseña();
         ValidarMinusculaEnContraseña();
         ValidarDigitoEnContraseña();
+    }
+
+    private void ValidarContraseñaNoNula()
+    {
+        if (Contraseña is null)
+        {
+            throw new ContraseñaInvalidaExcepcion("La contraseña es obligatoria");
+        }
     }
 
     private void ValidarLargoMinimoContraseña()
