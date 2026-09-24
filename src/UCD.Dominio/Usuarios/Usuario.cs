@@ -5,12 +5,14 @@ namespace UCD.Dominio.Usuarios;
 public class Usuario
 {
     private const int LargoMinimoContraseña = 8;
+    private const int ModuloDigitoVerificador = 10;
 
     public string Dni { get; private set; }
     public string Nombre { get; private set; }
     public string Apellido { get; private set; }
     public string Email { get; private set; }
     private string Contraseña { get; set; }
+    private int[] CoeficientesDigitoVerificador => [2, 9, 8, 7, 6, 3, 4];
 
     public Usuario(string dni, string nombre, string apellido, string email, string contraseña)
     {
@@ -19,12 +21,41 @@ public class Usuario
         Apellido = apellido;
         Email = email;
         Contraseña = contraseña;
+        ValidarDni();
         ValidarContraseña();
     }
 
     public bool ContraseñaEsCorrecta(string contraseña)
     {
         return Contraseña == contraseña;
+    }
+
+    private void ValidarDni()
+    {
+        if (CalcularDigitoVerificador() != DigitoVerificadorDelDni())
+        {
+            throw new DniInvalidoExcepcion("El DNI no es una cédula uruguaya válida");
+        }
+    }
+
+    private int CalcularDigitoVerificador()
+    {
+        var suma = 0;
+        for (var posicion = 0; posicion < CoeficientesDigitoVerificador.Length; posicion++)
+        {
+            suma += DigitoEnPosicion(posicion) * CoeficientesDigitoVerificador[posicion];
+        }
+        return (ModuloDigitoVerificador - suma % ModuloDigitoVerificador) % ModuloDigitoVerificador;
+    }
+
+    private int DigitoVerificadorDelDni()
+    {
+        return DigitoEnPosicion(Dni.Length - 1);
+    }
+
+    private int DigitoEnPosicion(int posicion)
+    {
+        return (int)char.GetNumericValue(Dni[posicion]);
     }
 
     private void ValidarContraseña()
