@@ -43,10 +43,19 @@ public class Usuario
 
     private void ValidarDni()
     {
+        ValidarDniNoNulo();
         ValidarDniSoloDigitos();
         ValidarLargoMinimoDni();
         ValidarLargoMaximoDni();
         ValidarDigitoVerificadorDni();
+    }
+
+    private void ValidarDniNoNulo()
+    {
+        if (Dni is null)
+        {
+            throw new DniInvalidoExcepcion("El DNI es obligatorio");
+        }
     }
 
     private void ValidarDniSoloDigitos()
@@ -108,8 +117,17 @@ public class Usuario
 
     private void ValidarNombre()
     {
+        ValidarNombreNoNulo();
         ValidarLargoMinimoNombre();
         ValidarLargoMaximoNombre();
+    }
+
+    private void ValidarNombreNoNulo()
+    {
+        if (Nombre is null)
+        {
+            throw new NombreInvalidoExcepcion("El nombre es obligatorio");
+        }
     }
 
     private void ValidarLargoMinimoNombre()
