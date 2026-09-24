@@ -102,11 +102,20 @@ public class Usuario
 
     private void ValidarNombre()
     {
+        ValidarLargoMinimoNombre();
+        ValidarLargoMaximoNombre();
+    }
+
+    private void ValidarLargoMinimoNombre()
+    {
         if (Nombre.Length < LargoMinimoNombre)
         {
             throw new NombreInvalidoExcepcion($"El nombre debe tener al menos {LargoMinimoNombre} caracteres");
         }
+    }
 
+    private void ValidarLargoMaximoNombre()
+    {
         if (Nombre.Length > LargoMaximoNombre)
         {
             throw new NombreInvalidoExcepcion($"El nombre no puede tener más de {LargoMaximoNombre} caracteres");
