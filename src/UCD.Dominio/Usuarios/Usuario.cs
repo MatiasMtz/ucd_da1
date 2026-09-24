@@ -6,6 +6,7 @@ public class Usuario
     public string Nombre { get; private set; }
     public string Apellido { get; private set; }
     public string Email { get; private set; }
+    private string Contraseña { get; set; }
 
     public Usuario(string dni, string nombre, string apellido, string email, string contraseña)
     {
@@ -13,10 +14,11 @@ public class Usuario
         Nombre = nombre;
         Apellido = apellido;
         Email = email;
+        Contraseña = contraseña;
     }
 
     public bool ContraseñaEsCorrecta(string contraseña)
     {
-        return true;
+        return Contraseña == contraseña;
     }
 }
