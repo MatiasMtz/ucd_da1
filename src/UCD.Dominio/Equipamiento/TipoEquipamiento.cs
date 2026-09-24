@@ -13,6 +13,11 @@ public class TipoEquipamiento
         get => nombre;
         set
         {
+            if (value is null)
+            {
+                throw new NombreInvalidoExcepcion("El nombre es obligatorio");
+            }
+            
             if (value.Length < LargoMinimoNombre)
             {
                 throw new NombreInvalidoExcepcion($"El nombre debe tener al menos {LargoMinimoNombre} caracteres");
@@ -22,6 +27,7 @@ public class TipoEquipamiento
             {
                 throw new NombreInvalidoExcepcion($"El nombre no puede tener más de {LargoMaximoNombre} caracteres");
             }
+            
             nombre = value;
         }
     }
