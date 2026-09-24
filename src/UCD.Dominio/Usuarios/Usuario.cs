@@ -32,6 +32,7 @@ public class Usuario
         ValidarLargoMinimoContraseña();
         ValidarMayusculaEnContraseña();
         ValidarMinusculaEnContraseña();
+        ValidarDigitoEnContraseña();
     }
 
     private void ValidarLargoMinimoContraseña()
@@ -55,6 +56,14 @@ public class Usuario
         if (!Contraseña.Any(char.IsLower))
         {
             throw new ContraseñaInvalidaExcepcion("La contraseña debe tener al menos una minúscula");
+        }
+    }
+
+    private void ValidarDigitoEnContraseña()
+    {
+        if (!Contraseña.Any(char.IsDigit))
+        {
+            throw new ContraseñaInvalidaExcepcion("La contraseña debe tener al menos un dígito");
         }
     }
 }
