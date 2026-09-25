@@ -170,4 +170,24 @@ public class UnidadFisicaTest
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => unidad.DarDeBaja());
     }
+
+    [TestMethod]
+    public void MarcarDisponible_UnidadEnMantenimiento_EstadoEsDisponible()
+    {
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        unidad.EnviarAMantenimiento();
+
+        unidad.MarcarDisponible();
+
+        Assert.AreEqual(EstadoUnidadFisica.Disponible, unidad.Estado);
+    }
+
+    [TestMethod]
+    public void MarcarDisponible_UnidadDadaDeBaja_LanzaCambioDeEstadoInvalidoExcepcion()
+    {
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        unidad.DarDeBaja();
+
+        Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => unidad.MarcarDisponible());
+    }
 }
