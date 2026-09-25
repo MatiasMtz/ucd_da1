@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using UCD.Dominio.Enumeraciones;
 using UCD.Dominio.Excepciones;
 
 namespace UCD.Dominio.Entidades;
@@ -7,16 +8,19 @@ public class UnidadFisica
 {
     private const string FormatoIdentificacion = "^[A-Z]{3}-[0-9]{4}$";
     private const int LargoMinimoUbicacion = 3;
+    private const int LargoMaximoUbicacion = 80;
 
     public string Identificacion { get; private set; }
     public string Ubicacion { get; private set; }
     public string? NumeroSerie { get; private set; }
+    public EstadoUnidadFisica Estado { get; private set; }
 
     public UnidadFisica(string identificacion, string ubicacion, string? numeroSerie)
     {
         Identificacion = identificacion;
         Ubicacion = ubicacion;
         NumeroSerie = numeroSerie;
+        Estado = EstadoUnidadFisica.Disponible;
         ValidarIdentificacion();
         ValidarUbicacion();
     }
@@ -47,6 +51,7 @@ public class UnidadFisica
     {
         ValidarUbicacionNoNula();
         ValidarLargoMinimoUbicacion();
+        ValidarLargoMaximoUbicacion();
     }
 
     private void ValidarUbicacionNoNula()
@@ -62,6 +67,14 @@ public class UnidadFisica
         if (Ubicacion.Length < LargoMinimoUbicacion)
         {
             throw new UbicacionInvalidaExcepcion($"La ubicación debe tener al menos {LargoMinimoUbicacion} caracteres");
+        }
+    }
+
+    private void ValidarLargoMaximoUbicacion()
+    {
+        if (Ubicacion.Length > LargoMaximoUbicacion)
+        {
+            throw new UbicacionInvalidaExcepcion($"La ubicación no puede tener más de {LargoMaximoUbicacion} caracteres");
         }
     }
 }
