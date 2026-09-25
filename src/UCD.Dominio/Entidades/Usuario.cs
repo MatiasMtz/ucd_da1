@@ -1,7 +1,7 @@
 using UCD.Dominio.Enumeraciones;
 using UCD.Dominio.Excepciones;
 
-namespace UCD.Dominio.Usuarios;
+namespace UCD.Dominio.Entidades;
 
 public class Usuario
 {
