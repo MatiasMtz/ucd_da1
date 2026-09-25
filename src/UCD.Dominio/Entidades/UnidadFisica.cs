@@ -14,6 +14,7 @@ public class UnidadFisica
     public string Ubicacion { get; private set; }
     public string? NumeroSerie { get; private set; }
     public EstadoUnidadFisica Estado { get; private set; }
+    public string? Observaciones { get; private set; }
 
     public UnidadFisica(string identificacion, string ubicacion, string? numeroSerie)
     {
@@ -23,6 +24,11 @@ public class UnidadFisica
         Estado = EstadoUnidadFisica.Disponible;
         ValidarIdentificacion();
         ValidarUbicacion();
+    }
+
+    public void ActualizarObservaciones(string observaciones)
+    {
+        Observaciones = observaciones;
     }
 
     public void Prestar()
