@@ -27,6 +27,7 @@ public class UnidadFisica
 
     public void Prestar()
     {
+        ValidarQueEsteDisponibleParaPrestar();
         Estado = EstadoUnidadFisica.Prestada;
     }
 
@@ -85,6 +86,14 @@ public class UnidadFisica
         if (Ubicacion.Length > LargoMaximoUbicacion)
         {
             throw new UbicacionInvalidaExcepcion($"La ubicación no puede tener más de {LargoMaximoUbicacion} caracteres");
+        }
+    }
+
+    private void ValidarQueEsteDisponibleParaPrestar()
+    {
+        if (Estado != EstadoUnidadFisica.Disponible)
+        {
+            throw new CambioDeEstadoInvalidoExcepcion("Solo se puede prestar una unidad disponible");
         }
     }
 }
