@@ -42,6 +42,12 @@ public class UnidadFisica
         Estado = EstadoUnidadFisica.DadaDeBaja;
     }
 
+    public void MarcarDisponible()
+    {
+        ValidarQueNoEsteDadaDeBajaParaMarcarDisponible();
+        Estado = EstadoUnidadFisica.Disponible;
+    }
+
     private void ValidarIdentificacion()
     {
         ValidarIdentificacionNoNula();
@@ -108,6 +114,14 @@ public class UnidadFisica
         if (Estado == EstadoUnidadFisica.Prestada)
         {
             throw new CambioDeEstadoInvalidoExcepcion("No se puede dar de baja una unidad prestada");
+        }
+    }
+
+    private void ValidarQueNoEsteDadaDeBajaParaMarcarDisponible()
+    {
+        if (Estado == EstadoUnidadFisica.DadaDeBaja)
+        {
+            throw new CambioDeEstadoInvalidoExcepcion("Una unidad dada de baja no puede volver a estar disponible");
         }
     }
 }
