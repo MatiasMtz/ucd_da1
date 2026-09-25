@@ -1,4 +1,5 @@
 using UCD.Dominio.Entidades;
+using UCD.Dominio.Enumeraciones;
 using UCD.Dominio.Excepciones;
 
 namespace UCD.Dominio.Tests;
@@ -94,5 +95,22 @@ public class UnidadFisicaTest
 
         Assert.ThrowsExactly<UbicacionInvalidaExcepcion>(
             () => new UnidadFisica(IdentificacionValida, ubicacionDe2Caracteres, NumeroSerieValido));
+    }
+
+    [TestMethod]
+    public void Constructor_UbicacionConMasDe80Caracteres_LanzaUbicacionInvalidaExcepcion()
+    {
+        var ubicacionDe81Caracteres = new string('a', 81);
+
+        Assert.ThrowsExactly<UbicacionInvalidaExcepcion>(
+            () => new UnidadFisica(IdentificacionValida, ubicacionDe81Caracteres, NumeroSerieValido));
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_EstadoEsDisponible()
+    {
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+
+        Assert.AreEqual(EstadoUnidadFisica.Disponible, unidad.Estado);
     }
 }
