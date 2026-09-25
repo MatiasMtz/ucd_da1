@@ -59,4 +59,22 @@ public class UnidadFisicaTest
         Assert.ThrowsExactly<IdentificacionInvalidaExcepcion>(
             () => new UnidadFisica(identificacionEnMinusculas, UbicacionValida, NumeroSerieValido));
     }
+
+    [TestMethod]
+    public void Constructor_IdentificacionSinGuion_LanzaIdentificacionInvalidaExcepcion()
+    {
+        var identificacionSinGuion = "EQP0042";
+
+        Assert.ThrowsExactly<IdentificacionInvalidaExcepcion>(
+            () => new UnidadFisica(identificacionSinGuion, UbicacionValida, NumeroSerieValido));
+    }
+
+    [TestMethod]
+    public void Constructor_IdentificacionCon3Digitos_LanzaIdentificacionInvalidaExcepcion()
+    {
+        var identificacionCon3Digitos = "EQP-042";
+
+        Assert.ThrowsExactly<IdentificacionInvalidaExcepcion>(
+            () => new UnidadFisica(identificacionCon3Digitos, UbicacionValida, NumeroSerieValido));
+    }
 }
