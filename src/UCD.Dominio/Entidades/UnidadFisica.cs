@@ -25,6 +25,16 @@ public class UnidadFisica
         ValidarUbicacion();
     }
 
+    public void Prestar()
+    {
+        Estado = EstadoUnidadFisica.Prestada;
+    }
+
+    public void EnviarAMantenimiento()
+    {
+        Estado = EstadoUnidadFisica.EnMantenimiento;
+    }
+
     private void ValidarIdentificacion()
     {
         ValidarIdentificacionNoNula();
