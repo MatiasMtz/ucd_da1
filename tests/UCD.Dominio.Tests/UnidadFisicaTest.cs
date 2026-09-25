@@ -199,4 +199,23 @@ public class UnidadFisicaTest
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => unidad.Prestar());
     }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_SinObservaciones()
+    {
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+
+        Assert.IsNull(unidad.Observaciones);
+    }
+
+    [TestMethod]
+    public void ActualizarObservaciones_TextoValido_AsignaObservaciones()
+    {
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var observaciones = "Tiene la tapa rayada";
+
+        unidad.ActualizarObservaciones(observaciones);
+
+        Assert.AreEqual(observaciones, unidad.Observaciones);
+    }
 }
