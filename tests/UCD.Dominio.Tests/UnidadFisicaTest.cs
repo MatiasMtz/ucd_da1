@@ -113,4 +113,24 @@ public class UnidadFisicaTest
 
         Assert.AreEqual(EstadoUnidadFisica.Disponible, unidad.Estado);
     }
+
+    [TestMethod]
+    public void Prestar_UnidadDisponible_EstadoEsPrestada()
+    {
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+
+        unidad.Prestar();
+
+        Assert.AreEqual(EstadoUnidadFisica.Prestada, unidad.Estado);
+    }
+
+    [TestMethod]
+    public void EnviarAMantenimiento_UnidadDisponible_EstadoEsEnMantenimiento()
+    {
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+
+        unidad.EnviarAMantenimiento();
+
+        Assert.AreEqual(EstadoUnidadFisica.EnMantenimiento, unidad.Estado);
+    }
 }
