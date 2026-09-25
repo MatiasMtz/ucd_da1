@@ -77,4 +77,22 @@ public class UnidadFisicaTest
         Assert.ThrowsExactly<IdentificacionInvalidaExcepcion>(
             () => new UnidadFisica(identificacionCon3Digitos, UbicacionValida, NumeroSerieValido));
     }
+
+    [TestMethod]
+    public void Constructor_UbicacionNula_LanzaUbicacionInvalidaExcepcion()
+    {
+        string ubicacionNula = null!;
+
+        Assert.ThrowsExactly<UbicacionInvalidaExcepcion>(
+            () => new UnidadFisica(IdentificacionValida, ubicacionNula, NumeroSerieValido));
+    }
+
+    [TestMethod]
+    public void Constructor_UbicacionConMenosDe3Caracteres_LanzaUbicacionInvalidaExcepcion()
+    {
+        var ubicacionDe2Caracteres = "AB";
+
+        Assert.ThrowsExactly<UbicacionInvalidaExcepcion>(
+            () => new UnidadFisica(IdentificacionValida, ubicacionDe2Caracteres, NumeroSerieValido));
+    }
 }
