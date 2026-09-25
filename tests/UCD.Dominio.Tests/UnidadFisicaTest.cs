@@ -24,4 +24,20 @@ public class UnidadFisicaTest
 
         Assert.AreEqual(UbicacionValida, unidad.Ubicacion);
     }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaNumeroSerie()
+    {
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+
+        Assert.AreEqual(NumeroSerieValido, unidad.NumeroSerie);
+    }
+
+    [TestMethod]
+    public void Constructor_SinNumeroSerie_NumeroSerieEsNulo()
+    {
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, null);
+
+        Assert.IsNull(unidad.NumeroSerie);
+    }
 }
