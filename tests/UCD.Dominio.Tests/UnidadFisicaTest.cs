@@ -190,4 +190,13 @@ public class UnidadFisicaTest
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => unidad.MarcarDisponible());
     }
+
+    [TestMethod]
+    public void Prestar_UnidadDadaDeBaja_LanzaCambioDeEstadoInvalidoExcepcion()
+    {
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        unidad.DarDeBaja();
+
+        Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => unidad.Prestar());
+    }
 }
