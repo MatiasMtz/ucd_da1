@@ -11,10 +11,15 @@ public class UnidadFisicaTest
     private const string UbicacionValida = "Depósito Central";
     private const string NumeroSerieValido = "SN-123456";
 
+    private UnidadFisica CrearUnidadValida()
+    {
+        return new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+    }
+
     [TestMethod]
     public void Constructor_DatosValidos_AsignaIdentificacion()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
 
         Assert.AreEqual(IdentificacionValida, unidad.Identificacion);
     }
@@ -22,7 +27,7 @@ public class UnidadFisicaTest
     [TestMethod]
     public void Constructor_DatosValidos_AsignaUbicacion()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
 
         Assert.AreEqual(UbicacionValida, unidad.Ubicacion);
     }
@@ -30,7 +35,7 @@ public class UnidadFisicaTest
     [TestMethod]
     public void Constructor_DatosValidos_AsignaNumeroSerie()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
 
         Assert.AreEqual(NumeroSerieValido, unidad.NumeroSerie);
     }
@@ -109,7 +114,7 @@ public class UnidadFisicaTest
     [TestMethod]
     public void Constructor_DatosValidos_EstadoEsDisponible()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
 
         Assert.AreEqual(EstadoUnidadFisica.Disponible, unidad.Estado);
     }
@@ -117,7 +122,7 @@ public class UnidadFisicaTest
     [TestMethod]
     public void Prestar_UnidadDisponible_EstadoEsPrestada()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
 
         unidad.Prestar();
 
@@ -127,7 +132,7 @@ public class UnidadFisicaTest
     [TestMethod]
     public void EnviarAMantenimiento_UnidadDisponible_EstadoEsEnMantenimiento()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
 
         unidad.EnviarAMantenimiento();
 
@@ -137,7 +142,7 @@ public class UnidadFisicaTest
     [TestMethod]
     public void Prestar_UnidadEnMantenimiento_LanzaCambioDeEstadoInvalidoExcepcion()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
         unidad.EnviarAMantenimiento();
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => unidad.Prestar());
@@ -146,7 +151,7 @@ public class UnidadFisicaTest
     [TestMethod]
     public void Prestar_UnidadPrestada_LanzaCambioDeEstadoInvalidoExcepcion()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
         unidad.Prestar();
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => unidad.Prestar());
@@ -155,7 +160,7 @@ public class UnidadFisicaTest
     [TestMethod]
     public void DarDeBaja_UnidadDisponible_EstadoEsDadaDeBaja()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
 
         unidad.DarDeBaja();
 
@@ -165,7 +170,7 @@ public class UnidadFisicaTest
     [TestMethod]
     public void DarDeBaja_UnidadPrestada_LanzaCambioDeEstadoInvalidoExcepcion()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
         unidad.Prestar();
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => unidad.DarDeBaja());
@@ -174,7 +179,7 @@ public class UnidadFisicaTest
     [TestMethod]
     public void MarcarDisponible_UnidadEnMantenimiento_EstadoEsDisponible()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
         unidad.EnviarAMantenimiento();
 
         unidad.MarcarDisponible();
@@ -185,7 +190,7 @@ public class UnidadFisicaTest
     [TestMethod]
     public void MarcarDisponible_UnidadDadaDeBaja_LanzaCambioDeEstadoInvalidoExcepcion()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
         unidad.DarDeBaja();
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => unidad.MarcarDisponible());
@@ -194,7 +199,7 @@ public class UnidadFisicaTest
     [TestMethod]
     public void Prestar_UnidadDadaDeBaja_LanzaCambioDeEstadoInvalidoExcepcion()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
         unidad.DarDeBaja();
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => unidad.Prestar());
@@ -203,7 +208,7 @@ public class UnidadFisicaTest
     [TestMethod]
     public void Constructor_DatosValidos_SinObservaciones()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
 
         Assert.IsNull(unidad.Observaciones);
     }
@@ -211,7 +216,7 @@ public class UnidadFisicaTest
     [TestMethod]
     public void ActualizarObservaciones_TextoValido_AsignaObservaciones()
     {
-        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido);
+        var unidad = CrearUnidadValida();
         var observaciones = "Tiene la tapa rayada";
 
         unidad.ActualizarObservaciones(observaciones);
