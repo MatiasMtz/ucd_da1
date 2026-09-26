@@ -75,6 +75,15 @@ public class TipoEquipamientoTest
         
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => tipoEquipamiento.Descripcion = descripcionDe301Caracteres);
     }
+    
+    [TestMethod]
+    public void Descripcion_ValorNulo_AceptaNulo()
+    {
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        tipoEquipamiento.Descripcion = null;
+        
+        Assert.IsNull(tipoEquipamiento.Descripcion);
+    }
 
     [TestMethod]
     public void DuracionMaximaDias_ConValorCero_LanzaDatosInvalidosExcepcion()
