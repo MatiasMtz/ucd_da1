@@ -17,6 +17,12 @@ public class Catalogo
             {
                 throw new DatosInvalidosExcepcion($"El nombre del catálogo tiene que tener al menos {LargoMinimoNombre} caracteres");
             }
+
+            if (value.Length > 80)
+            {
+                throw new DatosInvalidosExcepcion("El nombre del catálogo tiene que tener menos de 80 caracteres"); 
+            }
+
             nombre = value;
         }
     }
