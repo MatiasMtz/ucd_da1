@@ -14,6 +14,11 @@ public class Catalogo
         get => nombre;
         set
         {
+            if (value is null)
+            {
+                throw new DatosInvalidosExcepcion("El nombre es obligatorio");
+            }
+
             if (value.Length < LargoMinimoNombre)
             {
                 throw new DatosInvalidosExcepcion($"El nombre del catálogo tiene que tener al menos {LargoMinimoNombre} caracteres");
