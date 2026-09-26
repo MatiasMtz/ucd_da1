@@ -39,7 +39,7 @@ public class UnidadFisica
 
     public void EnviarAMantenimiento()
     {
-        ValidarQueNoEsteDadaDeBajaParaEnviarAMantenimiento();
+        ValidarQueNoEsteDadaDeBaja();
         Estado = EstadoUnidadFisica.EnMantenimiento;
     }
 
@@ -51,7 +51,7 @@ public class UnidadFisica
 
     public void MarcarDisponible()
     {
-        ValidarQueNoEsteDadaDeBajaParaMarcarDisponible();
+        ValidarQueNoEsteDadaDeBaja();
         Estado = EstadoUnidadFisica.Disponible;
     }
 
@@ -124,19 +124,11 @@ public class UnidadFisica
         }
     }
 
-    private void ValidarQueNoEsteDadaDeBajaParaMarcarDisponible()
+    private void ValidarQueNoEsteDadaDeBaja()
     {
         if (Estado == EstadoUnidadFisica.DadaDeBaja)
         {
-            throw new CambioDeEstadoInvalidoExcepcion("Una unidad dada de baja no puede volver a estar disponible");
-        }
-    }
-
-    private void ValidarQueNoEsteDadaDeBajaParaEnviarAMantenimiento()
-    {
-        if (Estado == EstadoUnidadFisica.DadaDeBaja)
-        {
-            throw new CambioDeEstadoInvalidoExcepcion("Una unidad dada de baja no puede enviarse a mantenimiento");
+            throw new CambioDeEstadoInvalidoExcepcion("Una unidad dada de baja no puede cambiar de estado");
         }
     }
 }
