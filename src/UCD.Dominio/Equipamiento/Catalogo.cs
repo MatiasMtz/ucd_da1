@@ -19,32 +19,32 @@ public class Catalogo
         }
     }
 
-    private static void ValidarNombre(string value)
+    private static void ValidarNombre(string nombre)
     {
-        ValidarNombreNoNulo(value);
-        ValidarLargoMinimoNombre(value);
-        ValidarLargoMaximoNombre(value);
+        ValidarNombreNoNulo(nombre);
+        ValidarLargoMinimoNombre(nombre);
+        ValidarLargoMaximoNombre(nombre);
     }
 
-    private static void ValidarLargoMaximoNombre(string value)
+    private static void ValidarLargoMaximoNombre(string nombre)
     {
-        if (value.Length > LargoMaximoNombre)
+        if (nombre.Length > LargoMaximoNombre)
         {
-            throw new DatosInvalidosExcepcion($"El nombre del catálogo tiene que tener menos de {LargoMaximoNombre} caracteres"); 
+            throw new DatosInvalidosExcepcion($"El nombre del catálogo no puede tener más de {LargoMaximoNombre} caracteres"); 
         }
     }
 
-    private static void ValidarLargoMinimoNombre(string value)
+    private static void ValidarLargoMinimoNombre(string nombre)
     {
-        if (value.Length < LargoMinimoNombre)
+        if (nombre.Length < LargoMinimoNombre)
         {
             throw new DatosInvalidosExcepcion($"El nombre del catálogo tiene que tener al menos {LargoMinimoNombre} caracteres");
         }
     }
 
-    private static void ValidarNombreNoNulo(string value)
+    private static void ValidarNombreNoNulo(string nombre)
     {
-        if (value is null)
+        if (nombre is null)
         {
             throw new DatosInvalidosExcepcion("El nombre es obligatorio");
         }
