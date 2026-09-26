@@ -12,7 +12,7 @@ public class TipoEquipamiento
     private string? descripcion;
     private int duracionMaximaDias;
 
-    public string Nombre
+    public required string Nombre
     {
         get => nombre;
         set
@@ -32,7 +32,7 @@ public class TipoEquipamiento
             descripcion = value;
         }
     }
-    public int DuracionMaximaDias 
+    public required int DuracionMaximaDias 
     { 
         get => duracionMaximaDias;
         set
@@ -42,7 +42,7 @@ public class TipoEquipamiento
         }
     }
     public bool AprobacionPrevia { get; set; }
-    public Categoria Categoria { get; set; }
+    public required Categoria Categoria { get; set; }
     public EstadoTipoEquipamiento Estado { get; private set; } = EstadoTipoEquipamiento.Activo;
     
     private static void ValidarNombre(string value)

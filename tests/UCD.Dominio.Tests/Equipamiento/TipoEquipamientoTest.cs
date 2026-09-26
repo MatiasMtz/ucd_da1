@@ -11,15 +11,17 @@ public class TipoEquipamientoTest
     private const int DuracionMaxValida = 5;
     private const bool AprobacionPreviaValida = false;
     private const Categoria CategoriaValida = Categoria.Computacion;
-    
+
     private static TipoEquipamiento CrearTipoEquipamientoValido()
     {
-        TipoEquipamiento tipoEquipamiento = new TipoEquipamiento();
-        tipoEquipamiento.Nombre = NombreValido;
-        tipoEquipamiento.Descripcion = DescripcionValida;
-        tipoEquipamiento.DuracionMaximaDias = DuracionMaxValida;
-        tipoEquipamiento.AprobacionPrevia = AprobacionPreviaValida;
-        tipoEquipamiento.Categoria = CategoriaValida;
+        TipoEquipamiento tipoEquipamiento = new TipoEquipamiento 
+        {
+            Nombre = NombreValido, 
+            Descripcion = DescripcionValida,
+            DuracionMaximaDias = DuracionMaxValida,
+            AprobacionPrevia = AprobacionPreviaValida, 
+            Categoria = CategoriaValida
+        };
         return tipoEquipamiento;
     }
     
