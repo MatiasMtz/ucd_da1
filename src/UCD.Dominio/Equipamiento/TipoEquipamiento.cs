@@ -100,4 +100,9 @@ public class TipoEquipamiento
             throw new DatosInvalidosExcepcion("La duración debe ser mayor que cero");
         }
     }
+
+    public void Discontinuar()
+    {
+        Estado = EstadoTipoEquipamiento.Discontinuado;
+    }
 }
