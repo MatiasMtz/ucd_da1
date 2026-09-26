@@ -4,7 +4,12 @@ namespace UCD.Persistencia.Equipamiento;
 
 public class RepositorioCatalogoEnMemoria : IRepositorioCatalogo
 {
-    private Catalogo catalogo = null!;
+    private Catalogo catalogo;
+
+    public RepositorioCatalogoEnMemoria(Catalogo catalogoInicial)
+    {
+        catalogo = catalogoInicial;
+    }
 
     public void Guardar(Catalogo catalogo) => this.catalogo = catalogo;
 

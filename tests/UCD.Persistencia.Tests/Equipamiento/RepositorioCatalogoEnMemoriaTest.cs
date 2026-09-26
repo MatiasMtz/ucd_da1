@@ -22,16 +22,20 @@ public class RepositorioCatalogoEnMemoriaTest
     }
 
     [TestMethod]
-    public void Obtener_TeniendoUnCatalogoGuardado_DevuelveElCatalogo()
+    public void Obtener_GuardandoOtroCatalogoDistinto_DevuelveElCatalogo()
     {
-        RepositorioCatalogoEnMemoria repositorio = new RepositorioCatalogoEnMemoria();
-        Catalogo catalogo = new Catalogo
+        Catalogo catalogoInicial = new Catalogo
         {
             Nombre = NombreValido
         };
+        Catalogo catalogoAGuardar = new Catalogo()
+        {
+            Nombre = "NuevoCatalogo"
+        };
+        RepositorioCatalogoEnMemoria repositorio = new RepositorioCatalogoEnMemoria(catalogoInicial);
 
-        repositorio.Guardar(catalogo);
+        repositorio.Guardar(catalogoAGuardar);
 
-        Assert.AreEqual(catalogo, repositorio.Obtener());
+        Assert.AreEqual(catalogoAGuardar, repositorio.Obtener());
     }
 }
