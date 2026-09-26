@@ -8,6 +8,7 @@ public class RepositorioCatalogoEnMemoria : IRepositorioCatalogo
 
     public RepositorioCatalogoEnMemoria(Catalogo catalogoInicial)
     {
+        ArgumentNullException.ThrowIfNull(catalogoInicial);
         catalogo = catalogoInicial;
     }
 
