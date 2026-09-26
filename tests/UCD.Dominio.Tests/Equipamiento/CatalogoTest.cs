@@ -42,4 +42,15 @@ public class CatalogoTest
         
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.Nombre = nombreInvalido);
     }
+    
+    [TestMethod]
+    public void Nombre_Nulo_LanzaDatosInvalidosExcepcion()
+    {
+        Catalogo nuevoCatalogo = new Catalogo
+        {
+            Nombre = NombreValido
+        };
+        
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.Nombre = null!);
+    }
 }
