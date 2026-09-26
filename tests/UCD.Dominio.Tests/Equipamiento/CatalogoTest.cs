@@ -21,6 +21,7 @@ public class CatalogoTest
     public void Constructor_DatosValidos_AsignaNombre()
     {
         var nuevoCatalogo = CrearCatalogoValido();
+        
         Assert.AreEqual(NombreValido, nuevoCatalogo.Nombre);
     }
     
@@ -28,6 +29,7 @@ public class CatalogoTest
     public void Constructor_DatosValidos_NoTieneTiposDeEquipamiento()
     {
         var nuevoCatalogo = CrearCatalogoValido();
+        
         Assert.AreEqual(0, nuevoCatalogo.TiposEquipamiento.Count);
     }
 
@@ -53,6 +55,7 @@ public class CatalogoTest
     public void Nombre_Nulo_LanzaDatosInvalidosExcepcion()
     {
         var nuevoCatalogo = CrearCatalogoValido();
+        
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.Nombre = null!);
     }
 
@@ -100,6 +103,6 @@ public class CatalogoTest
     {
         var nuevoCatalogo = CrearCatalogoValido();
         
-        Assert.ThrowsExactly<ArgumentNullException>(() => nuevoCatalogo.AgregarTipoEquipamiento(null!));    
+        Assert.ThrowsExactly<ArgumentNullException>(() => nuevoCatalogo.AgregarTipoEquipamiento(null!));   
     }
 }

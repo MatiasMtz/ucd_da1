@@ -9,7 +9,6 @@ public class Catalogo
     
     private string nombre = null!;
     private readonly List<TipoEquipamiento> tiposEquipamiento = new();
-    public IReadOnlyList<TipoEquipamiento> TiposEquipamiento => tiposEquipamiento;
 
     public required string Nombre
     {
@@ -19,6 +18,14 @@ public class Catalogo
             ValidarNombre(value);
             nombre = value;
         }
+    }
+    
+    public IReadOnlyList<TipoEquipamiento> TiposEquipamiento => tiposEquipamiento;
+    
+    public void AgregarTipoEquipamiento(TipoEquipamiento tipoEquipamiento)
+    {
+        ArgumentNullException.ThrowIfNull(tipoEquipamiento);
+        tiposEquipamiento.Add(tipoEquipamiento);
     }
 
     private static void ValidarNombre(string nombre)
@@ -40,7 +47,7 @@ public class Catalogo
     {
         if (nombre.Length < LargoMinimoNombre)
         {
-            throw new DatosInvalidosExcepcion($"El nombre del catálogo tiene que tener al menos {LargoMinimoNombre} caracteres");
+            throw new DatosInvalidosExcepcion($"El nombre del catálogo debe tener al menos {LargoMinimoNombre} caracteres");
         }
     }
 
@@ -50,11 +57,5 @@ public class Catalogo
         {
             throw new DatosInvalidosExcepcion("El nombre es obligatorio");
         }
-    }
-
-    public void AgregarTipoEquipamiento(TipoEquipamiento tipoEquipamiento)
-    {
-        ArgumentNullException.ThrowIfNull(tipoEquipamiento);
-        tiposEquipamiento.Add(tipoEquipamiento);
     }
 }
