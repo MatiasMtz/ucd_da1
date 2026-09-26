@@ -38,4 +38,10 @@ public class RepositorioCatalogoEnMemoriaTest
 
         Assert.AreEqual(catalogoAGuardar, repositorio.Obtener());
     }
+
+    [TestMethod]
+    public void Constructor_Nulo_LanzaArgumentNullException()
+    {
+        Assert.ThrowsExactly<ArgumentNullException>(() => new RepositorioCatalogoEnMemoria(null!));
+    }
 }
