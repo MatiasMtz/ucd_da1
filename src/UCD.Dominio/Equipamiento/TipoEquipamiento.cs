@@ -9,6 +9,9 @@ public class TipoEquipamiento
     private const int LargoMaximoDescripcion = 300;
     
     private string nombre;
+    private string? descripcion;
+    private int duracionMaximaDias;
+
     public string Nombre
     {
         get => nombre;
@@ -20,8 +23,6 @@ public class TipoEquipamiento
         }
     }
     
-    private string? descripcion;
-
     public string Descripcion
     {
         get => descripcion;
@@ -31,7 +32,15 @@ public class TipoEquipamiento
             descripcion = value;
         }
     }
-    public int DuracionMaximaDias { get; set; }
+    public int DuracionMaximaDias 
+    { 
+        get => duracionMaximaDias;
+        set
+        {
+            ValidarDuracionMinimaDeDias(value);
+            duracionMaximaDias = value;
+        }
+    }
     public bool AprobacionPrevia { get; set; }
     public Categoria Categoria { get; set; }
     public EstadoTipoEquipamiento Estado { get; private set; } = EstadoTipoEquipamiento.Activo;
@@ -72,6 +81,14 @@ public class TipoEquipamiento
         if (value.Length > LargoMaximoDescripcion)
         {
             throw new DatosInvalidosExcepcion($"La descripción no puede tener más de {LargoMaximoDescripcion} caracteres");
+        }
+    }
+
+    private static void ValidarDuracionMinimaDeDias(int value)
+    {
+        if (value <= 0)
+        {
+            throw new DatosInvalidosExcepcion("La duración máxima no puede ser menor ni igual a 0");
         }
     }
 }
