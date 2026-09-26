@@ -23,12 +23,15 @@ public class TipoEquipamiento
         }
     }
     
-    public string Descripcion
+    public string? Descripcion
     {
         get => descripcion;
         set
         {
-            ValidarLargoMaximoDescripcion(value);
+            if (value is not null)
+            {
+                ValidarLargoMaximoDescripcion(value);
+            }
             descripcion = value;
         }
     }
