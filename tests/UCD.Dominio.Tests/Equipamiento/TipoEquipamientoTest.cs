@@ -62,6 +62,23 @@ public class TipoEquipamientoTest
     }
 
     [TestMethod]
+    public void EstaActivo_EquipamientoRecienCreado_DevuelveTrue()
+    {
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        
+        Assert.IsTrue(tipoEquipamiento.EstaActivo());
+    }
+    
+    [TestMethod]
+    public void EstaActivo_EquipamientoDiscontinuado_DevuelveFalse()
+    {
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        tipoEquipamiento.Discontinuar();
+        
+        Assert.IsFalse(tipoEquipamiento.EstaActivo());
+    }
+
+    [TestMethod]
     public void Nombre_ConMenosDe3Caracteres_LanzaDatosInvalidosExcepcion()
     {
         var nombreDe2Caracteres = "TT";
