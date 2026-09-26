@@ -94,4 +94,12 @@ public class CatalogoTest
         
         Assert.AreEqual(tipoEquipamiento, nuevoCatalogo.TiposEquipamiento[0]);
     }
+
+    [TestMethod]
+    public void AgregarTipoEquipamiento_Nulo_LanzaArgumentNullException()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        
+        Assert.ThrowsExactly<ArgumentNullException>(() => nuevoCatalogo.AgregarTipoEquipamiento(null!));    
+    }
 }
