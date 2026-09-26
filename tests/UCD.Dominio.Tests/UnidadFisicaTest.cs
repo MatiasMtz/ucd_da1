@@ -245,4 +245,23 @@ public class UnidadFisicaTest
             unidad.MarcarDisponible();
         });
     }
+
+    [TestMethod]
+    public void ActualizarUbicacion_UbicacionValida_AsignaUbicacion()
+    {
+        var unidad = CrearUnidadValida();
+        var nuevaUbicacion = "Laboratorio 3";
+
+        unidad.ActualizarUbicacion(nuevaUbicacion);
+
+        Assert.AreEqual(nuevaUbicacion, unidad.Ubicacion);
+    }
+
+    [TestMethod]
+    public void ActualizarUbicacion_UbicacionConMenosDe3Caracteres_LanzaUbicacionInvalidaExcepcion()
+    {
+        var unidad = CrearUnidadValida();
+
+        Assert.ThrowsExactly<UbicacionInvalidaExcepcion>(() => unidad.ActualizarUbicacion("AB"));
+    }
 }
