@@ -64,4 +64,13 @@ public class TipoEquipamientoTest
 
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => tipoEquipamiento.Nombre = null!);
     }
+
+    [TestMethod]
+    public void Descripcion_ConMasDe300Caracteres_LanzaDatosInvalidosExcepcion()
+    {
+        var descripcionDe301Caracteres = new string('T', 301);
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => tipoEquipamiento.Descripcion = descripcionDe301Caracteres);
+    }
 }
