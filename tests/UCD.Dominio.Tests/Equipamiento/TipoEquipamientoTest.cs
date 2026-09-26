@@ -130,4 +130,48 @@ public class TipoEquipamientoTest
         
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => tipoEquipamiento.DuracionMaximaDias = duracionCero);
     }
+
+    [TestMethod]
+    public void Nombre_ConLargoMinimo_SeAsigna()
+    {
+        var nombreDe3Caracteres = "TTT";
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        
+        tipoEquipamiento.Nombre = nombreDe3Caracteres;
+        
+        Assert.AreEqual(nombreDe3Caracteres, tipoEquipamiento.Nombre);
+    }
+    
+    [TestMethod]
+    public void Nombre_ConLargoMaximo_SeAsigna()
+    {
+        var nombreDe80Caracteres = new string('T', 80);
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        
+        tipoEquipamiento.Nombre = nombreDe80Caracteres;
+        
+        Assert.AreEqual(nombreDe80Caracteres, tipoEquipamiento.Nombre);
+    }
+    
+    [TestMethod]
+    public void Descripcion_ConLargoMaximo_SeAsigna()
+    {
+        var descripcionDe300Caracteres = new string('T', 300);
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        
+        tipoEquipamiento.Descripcion = descripcionDe300Caracteres;
+        
+        Assert.AreEqual(descripcionDe300Caracteres, tipoEquipamiento.Descripcion);
+    }
+    
+    [TestMethod]
+    public void DuracionMaximaDias_ConValorMinimo_SeAsigna()
+    {
+        var duracionMinima = 1;
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        
+        tipoEquipamiento.DuracionMaximaDias = duracionMinima;
+        
+        Assert.AreEqual(duracionMinima, tipoEquipamiento.DuracionMaximaDias);
+    }
 }
