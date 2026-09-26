@@ -40,7 +40,7 @@ public class TipoEquipamientoTest
     }
     
     [TestMethod]
-    public void Nombre_ConMenosDe3Caracteres_LanzaNombreInvalidoExcepcion()
+    public void Nombre_ConMenosDe3Caracteres_LanzaDatosInvalidosExcepcion()
     {
         var nombreDe2Caracteres = "TT";
         var tipoEquipamiento = CrearTipoEquipamientoValido();
@@ -49,7 +49,7 @@ public class TipoEquipamientoTest
     }
     
     [TestMethod]
-    public void Nombre_ConMasDe80Caracteres_LanzaNombreInvalidoExcepcion()
+    public void Nombre_ConMasDe80Caracteres_LanzaDatosInvalidosExcepcion()
     {
         var nombreDe81Caracteres = new string('T', 81);
         var tipoEquipamiento = CrearTipoEquipamientoValido();
@@ -58,7 +58,7 @@ public class TipoEquipamientoTest
     }
     
     [TestMethod]
-    public void Nombre_NombreNulo_LanzaNombreInvalidoExcepcion()
+    public void Nombre_NombreNulo_LanzaDatosInvalidosExcepcion()
     {
         var tipoEquipamiento = CrearTipoEquipamientoValido();
 
