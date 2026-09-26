@@ -264,4 +264,25 @@ public class UnidadFisicaTest
 
         Assert.ThrowsExactly<UbicacionInvalidaExcepcion>(() => unidad.ActualizarUbicacion("AB"));
     }
+
+    [TestMethod]
+    public void ActualizarNumeroSerie_NumeroSerieValido_AsignaNumeroSerie()
+    {
+        var unidad = CrearUnidadValida();
+        var nuevoNumeroSerie = "SN-999999";
+
+        unidad.ActualizarNumeroSerie(nuevoNumeroSerie);
+
+        Assert.AreEqual(nuevoNumeroSerie, unidad.NumeroSerie);
+    }
+
+    [TestMethod]
+    public void ActualizarNumeroSerie_Nulo_QuitaNumeroSerie()
+    {
+        var unidad = CrearUnidadValida();
+
+        unidad.ActualizarNumeroSerie(null);
+
+        Assert.IsNull(unidad.NumeroSerie);
+    }
 }
