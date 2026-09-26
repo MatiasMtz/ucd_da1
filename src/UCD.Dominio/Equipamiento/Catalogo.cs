@@ -54,6 +54,7 @@ public class Catalogo
 
     public void AgregarTipoEquipamiento(TipoEquipamiento tipoEquipamiento)
     {
+        ArgumentNullException.ThrowIfNull(tipoEquipamiento);
         tiposEquipamiento.Add(tipoEquipamiento);
     }
 }
