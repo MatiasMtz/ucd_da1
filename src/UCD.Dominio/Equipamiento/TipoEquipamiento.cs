@@ -36,7 +36,7 @@ public class TipoEquipamiento
     {
         if (value.Length > LargoMaximoNombre)
         {
-            throw new NombreInvalidoExcepcion($"El nombre no puede tener más de {LargoMaximoNombre} caracteres");
+            throw new DatosInvalidosExcepcion($"El nombre no puede tener más de {LargoMaximoNombre} caracteres");
         }
     }
 
@@ -44,7 +44,7 @@ public class TipoEquipamiento
     {
         if (value.Length < LargoMinimoNombre)
         {
-            throw new NombreInvalidoExcepcion($"El nombre debe tener al menos {LargoMinimoNombre} caracteres");
+            throw new DatosInvalidosExcepcion($"El nombre debe tener al menos {LargoMinimoNombre} caracteres");
         }
     }
 
@@ -52,7 +52,7 @@ public class TipoEquipamiento
     {
         if (value is null)
         {
-            throw new NombreInvalidoExcepcion("El nombre es obligatorio");
+            throw new DatosInvalidosExcepcion("El nombre es obligatorio");
         }
     }
 }

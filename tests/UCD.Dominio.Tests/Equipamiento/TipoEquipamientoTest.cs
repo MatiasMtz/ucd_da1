@@ -45,7 +45,7 @@ public class TipoEquipamientoTest
         var nombreDe2Caracteres = "TT";
         var tipoEquipamiento = CrearTipoEquipamientoValido();
 
-        Assert.ThrowsExactly<NombreInvalidoExcepcion>(() => tipoEquipamiento.Nombre = nombreDe2Caracteres);
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => tipoEquipamiento.Nombre = nombreDe2Caracteres);
     }
     
     [TestMethod]
@@ -54,7 +54,7 @@ public class TipoEquipamientoTest
         var nombreDe81Caracteres = new string('T', 81);
         var tipoEquipamiento = CrearTipoEquipamientoValido();
 
-        Assert.ThrowsExactly<NombreInvalidoExcepcion>(() => tipoEquipamiento.Nombre = nombreDe81Caracteres);
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => tipoEquipamiento.Nombre = nombreDe81Caracteres);
     }
     
     [TestMethod]
@@ -62,6 +62,6 @@ public class TipoEquipamientoTest
     {
         var tipoEquipamiento = CrearTipoEquipamientoValido();
 
-        Assert.ThrowsExactly<NombreInvalidoExcepcion>(() => tipoEquipamiento.Nombre = null!);
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => tipoEquipamiento.Nombre = null!);
     }
 }
