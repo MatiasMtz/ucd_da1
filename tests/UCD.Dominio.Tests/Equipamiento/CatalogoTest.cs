@@ -48,4 +48,29 @@ public class CatalogoTest
         var nuevoCatalogo = CrearCatalogoValido();
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.Nombre = null!);
     }
+
+    [TestMethod]
+    public void Nombre_ConLargoMinimo_SeAsigna()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        var nombreDe3Caracteres = "TTT";
+        
+        nuevoCatalogo.Nombre = nombreDe3Caracteres;
+        
+        Assert.AreEqual(nombreDe3Caracteres, nuevoCatalogo.Nombre);
+        
+    }
+    
+    [TestMethod]
+    public void Nombre_ConLargoMaximo_SeAsigna()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        var nombreDe80Caracteres = new string('T',80);
+        
+        nuevoCatalogo.Nombre = nombreDe80Caracteres;
+        
+        Assert.AreEqual(nombreDe80Caracteres, nuevoCatalogo.Nombre);
+        
+    }
+    
 }
