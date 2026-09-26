@@ -40,7 +40,16 @@ public class TipoEquipamientoTest
 
         Assert.AreEqual(EstadoTipoEquipamiento.Activo,  tipoEquipamiento.Estado);
     }
-    
+
+    [TestMethod]
+    public void Discontinuar_EquipamientoActivo_EstadoQuedaEnDiscontinuado()
+    {
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        tipoEquipamiento.Discontinuar();
+        
+        Assert.AreEqual(EstadoTipoEquipamiento.Discontinuado, tipoEquipamiento.Estado);
+    }
+
     [TestMethod]
     public void Nombre_ConMenosDe3Caracteres_LanzaDatosInvalidosExcepcion()
     {
