@@ -39,6 +39,7 @@ public class UnidadFisica
 
     public void EnviarAMantenimiento()
     {
+        ValidarQueNoEsteDadaDeBajaParaEnviarAMantenimiento();
         Estado = EstadoUnidadFisica.EnMantenimiento;
     }
 
@@ -128,6 +129,14 @@ public class UnidadFisica
         if (Estado == EstadoUnidadFisica.DadaDeBaja)
         {
             throw new CambioDeEstadoInvalidoExcepcion("Una unidad dada de baja no puede volver a estar disponible");
+        }
+    }
+
+    private void ValidarQueNoEsteDadaDeBajaParaEnviarAMantenimiento()
+    {
+        if (Estado == EstadoUnidadFisica.DadaDeBaja)
+        {
+            throw new CambioDeEstadoInvalidoExcepcion("Una unidad dada de baja no puede enviarse a mantenimiento");
         }
     }
 }
