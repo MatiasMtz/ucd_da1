@@ -32,6 +32,11 @@ public class UnidadFisica
         Ubicacion = ubicacion;
     }
 
+    public void ActualizarNumeroSerie(string? numeroSerie)
+    {
+        NumeroSerie = numeroSerie;
+    }
+
     public void ActualizarObservaciones(string observaciones)
     {
         Observaciones = observaciones;
