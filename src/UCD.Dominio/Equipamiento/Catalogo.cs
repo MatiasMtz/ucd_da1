@@ -5,6 +5,7 @@ namespace UCD.Dominio.Equipamiento;
 public class Catalogo
 {
     private const int LargoMinimoNombre = 3;
+    private const int LargoMaximoNombre = 80;
     
     private string nombre = null!;
 
@@ -18,9 +19,9 @@ public class Catalogo
                 throw new DatosInvalidosExcepcion($"El nombre del catálogo tiene que tener al menos {LargoMinimoNombre} caracteres");
             }
 
-            if (value.Length > 80)
+            if (value.Length > LargoMaximoNombre)
             {
-                throw new DatosInvalidosExcepcion("El nombre del catálogo tiene que tener menos de 80 caracteres"); 
+                throw new DatosInvalidosExcepcion($"El nombre del catálogo tiene que tener menos de {LargoMaximoNombre} caracteres"); 
             }
 
             nombre = value;
