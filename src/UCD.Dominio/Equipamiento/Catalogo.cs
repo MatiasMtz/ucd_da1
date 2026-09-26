@@ -51,4 +51,9 @@ public class Catalogo
             throw new DatosInvalidosExcepcion("El nombre es obligatorio");
         }
     }
+
+    public void AgregarTipoEquipamiento(TipoEquipamiento tipoEquipamiento)
+    {
+        tiposEquipamiento.Add(tipoEquipamiento);
+    }
 }
