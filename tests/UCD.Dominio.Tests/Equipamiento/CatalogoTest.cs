@@ -8,24 +8,26 @@ public class CatalogoTest
 {
     private const string NombreValido = "Equipamiento UCD";
     
-    [TestMethod]
-    public void Constructor_DatosValidos_AsignaNombre()
+    private static Catalogo CrearCatalogoValido()
     {
         Catalogo nuevoCatalogo = new Catalogo
         {
             Nombre = NombreValido
         };
-        
-        Assert.AreEqual(NombreValido, nuevoCatalogo.Nombre);
+        return nuevoCatalogo;
     }
     
     [TestMethod]
+    public void Constructor_DatosValidos_AsignaNombre()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        Assert.AreEqual(NombreValido, nuevoCatalogo.Nombre);
+    }
+
+    [TestMethod]
     public void Nombre_De2Caracteres_LanzaDatosInvalidosExcepcion()
     {
-        Catalogo nuevoCatalogo = new Catalogo
-        {
-            Nombre = NombreValido
-        };
+        var nuevoCatalogo = CrearCatalogoValido();
         var nombreInvalido = "TT";
         
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.Nombre = nombreInvalido);
@@ -34,10 +36,7 @@ public class CatalogoTest
     [TestMethod]
     public void Nombre_De81Caracteres_LanzaDatosInvalidosExcepcion()
     {
-        Catalogo nuevoCatalogo = new Catalogo
-        {
-            Nombre = NombreValido
-        };
+        var nuevoCatalogo = CrearCatalogoValido();
         var nombreInvalido = new string('T', 81);
         
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.Nombre = nombreInvalido);
@@ -46,11 +45,7 @@ public class CatalogoTest
     [TestMethod]
     public void Nombre_Nulo_LanzaDatosInvalidosExcepcion()
     {
-        Catalogo nuevoCatalogo = new Catalogo
-        {
-            Nombre = NombreValido
-        };
-        
+        var nuevoCatalogo = CrearCatalogoValido();
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.Nombre = null!);
     }
 }
