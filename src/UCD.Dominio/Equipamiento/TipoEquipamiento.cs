@@ -8,7 +8,7 @@ public class TipoEquipamiento
     private const int LargoMaximoNombre = 80;
     private const int LargoMaximoDescripcion = 300;
     
-    private string nombre;
+    private string nombre = null!;
     private string? descripcion;
     private int duracionMaximaDias;
 
@@ -38,7 +38,7 @@ public class TipoEquipamiento
         get => duracionMaximaDias;
         set
         {
-            ValidarDuracionMinimaDeDias(value);
+            ValidarDuracionMaximaDias(value);
             duracionMaximaDias = value;
         }
     }
@@ -77,7 +77,7 @@ public class TipoEquipamiento
         }
     }
 
-    private static void ValidarDescripcion(string value)
+    private static void ValidarDescripcion(string? value)
     {
         if (value is not null)
         {
@@ -93,11 +93,11 @@ public class TipoEquipamiento
         }
     }
 
-    private static void ValidarDuracionMinimaDeDias(int value)
+    private static void ValidarDuracionMaximaDias(int value)
     {
         if (value <= 0)
         {
-            throw new DatosInvalidosExcepcion("La duración máxima no puede ser menor ni igual a 0");
+            throw new DatosInvalidosExcepcion("La duración debe ser mayor que cero");
         }
     }
 }
