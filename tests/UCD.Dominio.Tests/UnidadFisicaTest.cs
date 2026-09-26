@@ -223,4 +223,26 @@ public class UnidadFisicaTest
 
         Assert.AreEqual(observaciones, unidad.Observaciones);
     }
+
+    [TestMethod]
+    public void EnviarAMantenimiento_UnidadDadaDeBaja_LanzaCambioDeEstadoInvalidoExcepcion()
+    {
+        var unidad = CrearUnidadValida();
+        unidad.DarDeBaja();
+
+        Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => unidad.EnviarAMantenimiento());
+    }
+
+    [TestMethod]
+    public void MarcarDisponible_UnidadDadaDeBajaPasandoPorMantenimiento_LanzaCambioDeEstadoInvalidoExcepcion()
+    {
+        var unidad = CrearUnidadValida();
+        unidad.DarDeBaja();
+
+        Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() =>
+        {
+            unidad.EnviarAMantenimiento();
+            unidad.MarcarDisponible();
+        });
+    }
 }
