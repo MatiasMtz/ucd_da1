@@ -18,4 +18,16 @@ public class CatalogoTest
         
         Assert.AreEqual(NombreValido, nuevoCatalogo.Nombre);
     }
+    
+    [TestMethod]
+    public void Nombre_De2Caracteres_LanzaDatosInvalidosExcepcion()
+    {
+        Catalogo nuevoCatalogo = new Catalogo
+        {
+            Nombre = NombreValido
+        };
+        var nombreInvalido = "TT";
+        
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.Nombre = nombreInvalido);
+    }
 }
