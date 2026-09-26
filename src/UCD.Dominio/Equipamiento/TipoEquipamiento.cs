@@ -1,0 +1,120 @@
+using UCD.Dominio.Excepciones;
+
+namespace UCD.Dominio.Equipamiento;
+
+public class TipoEquipamiento
+{
+    private const int LargoMinimoNombre = 3;
+    private const int LargoMaximoNombre = 80;
+    private const int LargoMaximoDescripcion = 300;
+    
+    private string nombre = null!;
+    private string? descripcion;
+    private int duracionMaximaDias;
+
+    public required string Nombre
+    {
+        get => nombre;
+        set
+        {
+            ValidarNombre(value);
+            nombre = value;
+        }
+    }
+    
+    public string? Descripcion
+    {
+        get => descripcion;
+        set
+        {
+            ValidarDescripcion(value);
+            descripcion = value;
+        }
+    }
+    
+    public required int DuracionMaximaDias 
+    { 
+        get => duracionMaximaDias;
+        set
+        {
+            ValidarDuracionMaximaDias(value);
+            duracionMaximaDias = value;
+        }
+    }
+    
+    public bool AprobacionPrevia { get; set; }
+    
+    public required Categoria Categoria { get; set; }
+    
+    public EstadoTipoEquipamiento Estado { get; private set; } = EstadoTipoEquipamiento.Activo;
+    
+    public void Discontinuar()
+    {
+        Estado = EstadoTipoEquipamiento.Discontinuado;
+    }
+
+    public void Activar()
+    {
+        Estado = EstadoTipoEquipamiento.Activo;
+    }
+
+    public bool EstaActivo()
+    {
+        return Estado == EstadoTipoEquipamiento.Activo;
+    }
+
+    private static void ValidarNombre(string nombre)
+    {
+        ValidarNombreNoNulo(nombre);
+        ValidarLargoMinimoNombre(nombre);
+        ValidarLargoMaximoNombre(nombre);
+    }
+
+    private static void ValidarLargoMaximoNombre(string nombre)
+    {
+        if (nombre.Length > LargoMaximoNombre)
+        {
+            throw new DatosInvalidosExcepcion($"El nombre no puede tener más de {LargoMaximoNombre} caracteres");
+        }
+    }
+
+    private static void ValidarLargoMinimoNombre(string nombre)
+    {
+        if (nombre.Length < LargoMinimoNombre)
+        {
+            throw new DatosInvalidosExcepcion($"El nombre debe tener al menos {LargoMinimoNombre} caracteres");
+        }
+    }
+
+    private static void ValidarNombreNoNulo(string nombre)
+    {
+        if (nombre is null)
+        {
+            throw new DatosInvalidosExcepcion("El nombre es obligatorio");
+        }
+    }
+
+    private static void ValidarDescripcion(string? descripcion)
+    {
+        if (descripcion is not null)
+        {
+            ValidarLargoMaximoDescripcion(descripcion);
+        }
+    }
+    
+    private static void ValidarLargoMaximoDescripcion(string descripcion)
+    {
+        if (descripcion.Length > LargoMaximoDescripcion)
+        {
+            throw new DatosInvalidosExcepcion($"La descripción no puede tener más de {LargoMaximoDescripcion} caracteres");
+        }
+    }
+
+    private static void ValidarDuracionMaximaDias(int duracionEnDias)
+    {
+        if (duracionEnDias <= 0)
+        {
+            throw new DatosInvalidosExcepcion("La duración debe ser mayor que cero");
+        }
+    }
+}
