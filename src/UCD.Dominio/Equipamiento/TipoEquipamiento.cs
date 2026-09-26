@@ -6,6 +6,7 @@ public class TipoEquipamiento
 {
     private const int LargoMinimoNombre = 3;
     private const int LargoMaximoNombre = 80;
+    private const int LargoMaximoDescripcion = 300;
     
     private string nombre;
     public string Nombre
@@ -68,9 +69,9 @@ public class TipoEquipamiento
     
     private static void ValidarLargoMaximoDescripcion(string value)
     {
-        if (value.Length > 300)
+        if (value.Length > LargoMaximoDescripcion)
         {
-            throw new DatosInvalidosExcepcion($"La descripción no puede tener más de 300 caracteres");
+            throw new DatosInvalidosExcepcion($"La descripción no puede tener más de {LargoMaximoDescripcion} caracteres");
         }
     }
 }
