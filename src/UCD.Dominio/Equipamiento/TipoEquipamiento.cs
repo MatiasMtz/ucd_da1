@@ -28,10 +28,8 @@ public class TipoEquipamiento
         get => descripcion;
         set
         {
-            if (value is not null)
-            {
-                ValidarLargoMaximoDescripcion(value);
-            }
+            ValidarDescripcion(value);
+            
             descripcion = value;
         }
     }
@@ -76,6 +74,14 @@ public class TipoEquipamiento
         if (value is null)
         {
             throw new DatosInvalidosExcepcion("El nombre es obligatorio");
+        }
+    }
+
+    private static void ValidarDescripcion(string value)
+    {
+        if (value is not null)
+        {
+            ValidarLargoMaximoDescripcion(value);
         }
     }
     
