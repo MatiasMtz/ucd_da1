@@ -105,4 +105,9 @@ public class TipoEquipamiento
     {
         Estado = EstadoTipoEquipamiento.Discontinuado;
     }
+
+    public void Activar()
+    {
+        Estado = EstadoTipoEquipamiento.Activo;
+    }
 }
