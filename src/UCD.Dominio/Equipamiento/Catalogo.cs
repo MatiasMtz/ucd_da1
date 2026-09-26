@@ -8,6 +8,8 @@ public class Catalogo
     private const int LargoMaximoNombre = 80;
     
     private string nombre = null!;
+    private readonly List<TipoEquipamiento> tiposEquipamiento = new();
+    public IReadOnlyList<TipoEquipamiento> TiposEquipamiento => tiposEquipamiento;
 
     public required string Nombre
     {
