@@ -23,7 +23,13 @@ public class UnidadFisica
         NumeroSerie = numeroSerie;
         Estado = EstadoUnidadFisica.Disponible;
         ValidarIdentificacion();
-        ValidarUbicacion();
+        ValidarUbicacion(Ubicacion);
+    }
+
+    public void ActualizarUbicacion(string ubicacion)
+    {
+        ValidarUbicacion(ubicacion);
+        Ubicacion = ubicacion;
     }
 
     public void ActualizarObservaciones(string observaciones)
@@ -77,32 +83,32 @@ public class UnidadFisica
         }
     }
 
-    private void ValidarUbicacion()
+    private void ValidarUbicacion(string ubicacion)
     {
-        ValidarUbicacionNoNula();
-        ValidarLargoMinimoUbicacion();
-        ValidarLargoMaximoUbicacion();
+        ValidarUbicacionNoNula(ubicacion);
+        ValidarLargoMinimoUbicacion(ubicacion);
+        ValidarLargoMaximoUbicacion(ubicacion);
     }
 
-    private void ValidarUbicacionNoNula()
+    private void ValidarUbicacionNoNula(string ubicacion)
     {
-        if (Ubicacion is null)
+        if (ubicacion is null)
         {
             throw new UbicacionInvalidaExcepcion("La ubicación es obligatoria");
         }
     }
 
-    private void ValidarLargoMinimoUbicacion()
+    private void ValidarLargoMinimoUbicacion(string ubicacion)
     {
-        if (Ubicacion.Length < LargoMinimoUbicacion)
+        if (ubicacion.Length < LargoMinimoUbicacion)
         {
             throw new UbicacionInvalidaExcepcion($"La ubicación debe tener al menos {LargoMinimoUbicacion} caracteres");
         }
     }
 
-    private void ValidarLargoMaximoUbicacion()
+    private void ValidarLargoMaximoUbicacion(string ubicacion)
     {
-        if (Ubicacion.Length > LargoMaximoUbicacion)
+        if (ubicacion.Length > LargoMaximoUbicacion)
         {
             throw new UbicacionInvalidaExcepcion($"La ubicación no puede tener más de {LargoMaximoUbicacion} caracteres");
         }
