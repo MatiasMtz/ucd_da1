@@ -57,7 +57,12 @@ public class TipoEquipamiento
     {
         Estado = EstadoTipoEquipamiento.Activo;
     }
-    
+
+    public bool EstaActivo()
+    {
+        return Estado == EstadoTipoEquipamiento.Activo;
+    }
+
     private static void ValidarNombre(string nombre)
     {
         ValidarNombreNoNulo(nombre);
