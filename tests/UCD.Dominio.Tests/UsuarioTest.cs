@@ -1,6 +1,6 @@
 using UCD.Dominio.Enumeraciones;
 using UCD.Dominio.Excepciones;
-using UCD.Dominio.Usuarios;
+using UCD.Dominio.Entidades;
 
 namespace UCD.Dominio.Tests;
 
