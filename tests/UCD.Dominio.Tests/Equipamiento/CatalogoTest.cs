@@ -7,7 +7,7 @@ namespace UCD.Dominio.Tests.Equipamiento;
 public class CatalogoTest
 {
     private const string NombreValido = "Equipamiento UCD";
-    
+
     private static Catalogo CrearCatalogoValido()
     {
         Catalogo nuevoCatalogo = new Catalogo
@@ -22,6 +22,13 @@ public class CatalogoTest
     {
         var nuevoCatalogo = CrearCatalogoValido();
         Assert.AreEqual(NombreValido, nuevoCatalogo.Nombre);
+    }
+    
+    [TestMethod]
+    public void Constructor_DatosValidos_NoTieneTiposDeEquipamiento()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        Assert.AreEqual(0, nuevoCatalogo.TiposEquipamiento.Count);
     }
 
     [TestMethod]
@@ -58,7 +65,6 @@ public class CatalogoTest
         nuevoCatalogo.Nombre = nombreDe3Caracteres;
         
         Assert.AreEqual(nombreDe3Caracteres, nuevoCatalogo.Nombre);
-        
     }
     
     [TestMethod]
@@ -70,7 +76,5 @@ public class CatalogoTest
         nuevoCatalogo.Nombre = nombreDe80Caracteres;
         
         Assert.AreEqual(nombreDe80Caracteres, nuevoCatalogo.Nombre);
-        
     }
-    
 }
