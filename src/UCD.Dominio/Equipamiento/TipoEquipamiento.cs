@@ -19,7 +19,17 @@ public class TipoEquipamiento
         }
     }
     
-    public string Descripcion { get; set; }
+    private string? descripcion;
+
+    public string Descripcion
+    {
+        get => descripcion;
+        set
+        {
+            ValidarLargoMaximoDescripcion(value);
+            descripcion = value;
+        }
+    }
     public int DuracionMaximaDias { get; set; }
     public bool AprobacionPrevia { get; set; }
     public Categoria Categoria { get; set; }
@@ -53,6 +63,14 @@ public class TipoEquipamiento
         if (value is null)
         {
             throw new DatosInvalidosExcepcion("El nombre es obligatorio");
+        }
+    }
+    
+    private static void ValidarLargoMaximoDescripcion(string value)
+    {
+        if (value.Length > 300)
+        {
+            throw new DatosInvalidosExcepcion($"La descripción no puede tener más de 300 caracteres");
         }
     }
 }
