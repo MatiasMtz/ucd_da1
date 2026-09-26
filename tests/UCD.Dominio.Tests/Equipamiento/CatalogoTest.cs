@@ -77,4 +77,21 @@ public class CatalogoTest
         
         Assert.AreEqual(nombreDe80Caracteres, nuevoCatalogo.Nombre);
     }
+
+    [TestMethod]
+    public void AgregarTipoEquipamiento_TipoValido_SeGuardaEnElCatalogo()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        var tipoEquipamiento = new TipoEquipamiento
+        {
+            Nombre = "Notebook", 
+            DuracionMaximaDias = 5,
+            AprobacionPrevia = false, 
+            Categoria = Categoria.Computacion
+        };
+
+        nuevoCatalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+        
+        Assert.AreEqual(tipoEquipamiento, nuevoCatalogo.TiposEquipamiento[0]);
+    }
 }
