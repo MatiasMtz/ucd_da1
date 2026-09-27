@@ -25,4 +25,14 @@ public class SinPermisosTest
 
         Assert.AreEqual(0, maxUnidades);
     }
+
+    [TestMethod]
+    public void MaxPrestamosConcurrentes_SinPermisos_Es0()
+    {
+        var sinPermisos = new SinPermisos();
+
+        var maxPrestamos = sinPermisos.MaxPrestamosConcurrentes;
+
+        Assert.AreEqual(0, maxPrestamos);
+    }
 }

@@ -25,4 +25,14 @@ public class AdministradorTest
 
         Assert.AreEqual(0, maxUnidades);
     }
+
+    [TestMethod]
+    public void MaxPrestamosConcurrentes_Administrador_Es0()
+    {
+        var administrador = new Administrador();
+
+        var maxPrestamos = administrador.MaxPrestamosConcurrentes;
+
+        Assert.AreEqual(0, maxPrestamos);
+    }
 }
