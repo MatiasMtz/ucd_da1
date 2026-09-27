@@ -4,6 +4,6 @@ public class Docente : TipoUsuario
 {
     public override bool TienePermiso(Permiso permiso)
     {
-        return true;
+        return permiso == Permiso.SolicitarPrestamo;
     }
 }
