@@ -11,4 +11,6 @@ public class Docente : TipoUsuario
     protected override IReadOnlySet<Permiso> Permisos => PermisosDocente;
 
     public override int MaxUnidadesPorPrestamo => 40;
+
+    public int MaxPrestamosConcurrentes => 3;
 }
