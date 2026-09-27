@@ -15,4 +15,14 @@ public class SinPermisosTest
             Assert.IsFalse(sinPermisos.TienePermiso(permiso));
         }
     }
+
+    [TestMethod]
+    public void MaxUnidadesPorPrestamo_SinPermisos_Es0()
+    {
+        var sinPermisos = new SinPermisos();
+
+        var maxUnidades = sinPermisos.MaxUnidadesPorPrestamo;
+
+        Assert.AreEqual(0, maxUnidades);
+    }
 }

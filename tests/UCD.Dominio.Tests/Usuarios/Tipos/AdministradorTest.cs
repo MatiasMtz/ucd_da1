@@ -15,4 +15,14 @@ public class AdministradorTest
             Assert.IsTrue(administrador.TienePermiso(permiso));
         }
     }
+
+    [TestMethod]
+    public void MaxUnidadesPorPrestamo_Administrador_Es0()
+    {
+        var administrador = new Administrador();
+
+        var maxUnidades = administrador.MaxUnidadesPorPrestamo;
+
+        Assert.AreEqual(0, maxUnidades);
+    }
 }
