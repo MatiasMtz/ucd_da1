@@ -24,4 +24,14 @@ public class EstudianteTest
 
         Assert.AreEqual(2, maxUnidades);
     }
+
+    [TestMethod]
+    public void MaxPrestamosConcurrentes_Estudiante_Es2()
+    {
+        var estudiante = new Estudiante();
+
+        var maxPrestamos = estudiante.MaxPrestamosConcurrentes;
+
+        Assert.AreEqual(2, maxPrestamos);
+    }
 }
