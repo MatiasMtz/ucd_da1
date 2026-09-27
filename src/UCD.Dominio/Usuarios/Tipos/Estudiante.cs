@@ -8,4 +8,6 @@ public class Estudiante : TipoUsuario
     ];
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosEstudiante;
+
+    public int MaxUnidadesPorPrestamo => 2;
 }
