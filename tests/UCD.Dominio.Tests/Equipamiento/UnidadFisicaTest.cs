@@ -1,8 +1,7 @@
-using UCD.Dominio.Entidades;
-using UCD.Dominio.Enumeraciones;
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 
-namespace UCD.Dominio.Tests;
+namespace UCD.Dominio.Tests.Equipamiento;
 
 [TestClass]
 public class UnidadFisicaTest

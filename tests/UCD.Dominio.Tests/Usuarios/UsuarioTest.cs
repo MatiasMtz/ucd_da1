@@ -1,8 +1,7 @@
-using UCD.Dominio.Enumeraciones;
 using UCD.Dominio.Excepciones;
-using UCD.Dominio.Entidades;
+using UCD.Dominio.Usuarios;
 
-namespace UCD.Dominio.Tests;
+namespace UCD.Dominio.Tests.Usuarios;
 
 [TestClass]
 public class UsuarioTest
