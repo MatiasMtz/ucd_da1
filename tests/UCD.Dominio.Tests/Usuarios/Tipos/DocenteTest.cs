@@ -44,4 +44,14 @@ public class DocenteTest
 
         Assert.AreEqual(40, maxUnidades);
     }
+
+    [TestMethod]
+    public void MaxPrestamosConcurrentes_Docente_Es3()
+    {
+        var docente = new Docente();
+
+        var maxPrestamos = docente.MaxPrestamosConcurrentes;
+
+        Assert.AreEqual(3, maxPrestamos);
+    }
 }
