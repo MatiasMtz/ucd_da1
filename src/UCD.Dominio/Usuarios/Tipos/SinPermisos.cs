@@ -5,4 +5,6 @@ public class SinPermisos : TipoUsuario
     private static readonly HashSet<Permiso> NingunPermiso = [];
 
     protected override IReadOnlySet<Permiso> Permisos => NingunPermiso;
+
+    public override int MaxUnidadesPorPrestamo => 0;
 }
