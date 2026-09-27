@@ -9,4 +9,6 @@ public class Docente : TipoUsuario
     ];
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosDocente;
+
+    public int MaxUnidadesPorPrestamo => 40;
 }
