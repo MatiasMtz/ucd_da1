@@ -30,7 +30,7 @@ public class CatalogoTest
     {
         var nuevoCatalogo = CrearCatalogoValido();
         
-        Assert.AreEqual(0, nuevoCatalogo.TiposEquipamiento.Count);
+        Assert.IsEmpty(nuevoCatalogo.TiposEquipamiento);
     }
 
     [TestMethod]
