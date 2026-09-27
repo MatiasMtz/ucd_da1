@@ -14,4 +14,14 @@ public class EstudianteTest
 
         Assert.IsTrue(tienePermiso);
     }
+
+    [TestMethod]
+    public void MaxUnidadesPorPrestamo_Estudiante_Es2()
+    {
+        var estudiante = new Estudiante();
+
+        var maxUnidades = estudiante.MaxUnidadesPorPrestamo;
+
+        Assert.AreEqual(2, maxUnidades);
+    }
 }
