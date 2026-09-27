@@ -1,8 +1,7 @@
 using System.Text.RegularExpressions;
-using UCD.Dominio.Enumeraciones;
 using UCD.Dominio.Excepciones;
 
-namespace UCD.Dominio.Entidades;
+namespace UCD.Dominio.Equipamiento;
 
 public class UnidadFisica
 {

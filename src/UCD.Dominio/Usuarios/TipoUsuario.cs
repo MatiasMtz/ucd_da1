@@ -1,4 +1,4 @@
-namespace UCD.Dominio.Enumeraciones;
+namespace UCD.Dominio.Usuarios;
 
 public enum TipoUsuario
 {

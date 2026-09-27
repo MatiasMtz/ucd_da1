@@ -1,7 +1,7 @@
 using UCD.Persistencia.Equipamiento;
 using UCD.Dominio.Equipamiento;
 
-namespace UCD.Persistencia.Equipamiento.Tests;
+namespace UCD.Persistencia.Tests.Equipamiento;
 
 [TestClass]
 public class RepositorioCatalogoEnMemoriaTest
