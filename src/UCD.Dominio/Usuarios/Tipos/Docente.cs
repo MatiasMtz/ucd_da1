@@ -2,14 +2,11 @@ namespace UCD.Dominio.Usuarios.Tipos;
 
 public class Docente : TipoUsuario
 {
-    private static readonly HashSet<Permiso> Permisos =
+    private static readonly HashSet<Permiso> PermisosDocente =
     [
         Permiso.SolicitarPrestamo,
         Permiso.ConsultarCatalogo
     ];
 
-    public override bool TienePermiso(Permiso permiso)
-    {
-        return Permisos.Contains(permiso);
-    }
+    protected override IReadOnlySet<Permiso> Permisos => PermisosDocente;
 }
