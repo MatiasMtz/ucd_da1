@@ -11,5 +11,5 @@ public class Estudiante : TipoUsuario
 
     public override int MaxUnidadesPorPrestamo => 2;
 
-    public int MaxPrestamosConcurrentes => 2;
+    public override int MaxPrestamosConcurrentes => 2;
 }

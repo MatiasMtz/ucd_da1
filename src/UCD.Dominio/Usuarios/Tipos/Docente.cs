@@ -12,5 +12,5 @@ public class Docente : TipoUsuario
 
     public override int MaxUnidadesPorPrestamo => 40;
 
-    public int MaxPrestamosConcurrentes => 3;
+    public override int MaxPrestamosConcurrentes => 3;
 }

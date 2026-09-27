@@ -6,6 +6,8 @@ public abstract class TipoUsuario
 
     public abstract int MaxUnidadesPorPrestamo { get; }
 
+    public abstract int MaxPrestamosConcurrentes { get; }
+
     public bool TienePermiso(Permiso permiso)
     {
         return Permisos.Contains(permiso);
