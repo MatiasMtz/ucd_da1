@@ -34,4 +34,14 @@ public class DocenteTest
 
         Assert.IsTrue(tienePermiso);
     }
+
+    [TestMethod]
+    public void MaxUnidadesPorPrestamo_Docente_Es40()
+    {
+        var docente = new Docente();
+
+        var maxUnidades = docente.MaxUnidadesPorPrestamo;
+
+        Assert.AreEqual(40, maxUnidades);
+    }
 }
