@@ -1,8 +1,8 @@
 namespace UCD.Dominio.Usuarios.Tipos;
 
-public class Docente
+public class Docente : TipoUsuario
 {
-    public bool TienePermiso(Permiso permiso)
+    public override bool TienePermiso(Permiso permiso)
     {
         return true;
     }
