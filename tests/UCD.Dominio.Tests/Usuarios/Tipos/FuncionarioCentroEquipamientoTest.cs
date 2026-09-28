@@ -74,4 +74,24 @@ public class FuncionarioCentroEquipamientoTest
 
         Assert.IsTrue(tienePermiso);
     }
+
+    [TestMethod]
+    public void TienePermiso_AprobarPrestamo_DevuelveFalse()
+    {
+        var funcionario = new FuncionarioCentroEquipamiento();
+
+        var tienePermiso = funcionario.TienePermiso(Permiso.AprobarPrestamo);
+
+        Assert.IsFalse(tienePermiso);
+    }
+
+    [TestMethod]
+    public void TienePermiso_GestionarTiposEquipamiento_DevuelveFalse()
+    {
+        var funcionario = new FuncionarioCentroEquipamiento();
+
+        var tienePermiso = funcionario.TienePermiso(Permiso.GestionarTiposEquipamiento);
+
+        Assert.IsFalse(tienePermiso);
+    }
 }

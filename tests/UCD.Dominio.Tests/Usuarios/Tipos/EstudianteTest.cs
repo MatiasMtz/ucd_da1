@@ -74,4 +74,24 @@ public class EstudianteTest
 
         Assert.IsTrue(tienePermiso);
     }
+
+    [TestMethod]
+    public void TienePermiso_ConsultarHistorico_DevuelveFalse()
+    {
+        var estudiante = new Estudiante();
+
+        var tienePermiso = estudiante.TienePermiso(Permiso.ConsultarHistorico);
+
+        Assert.IsFalse(tienePermiso);
+    }
+
+    [TestMethod]
+    public void TienePermiso_AprobarPrestamo_DevuelveFalse()
+    {
+        var estudiante = new Estudiante();
+
+        var tienePermiso = estudiante.TienePermiso(Permiso.AprobarPrestamo);
+
+        Assert.IsFalse(tienePermiso);
+    }
 }
