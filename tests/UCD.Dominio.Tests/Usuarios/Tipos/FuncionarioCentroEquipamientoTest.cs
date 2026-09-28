@@ -44,4 +44,14 @@ public class FuncionarioCentroEquipamientoTest
 
         Assert.AreEqual(0, maxPrestamos);
     }
+
+    [TestMethod]
+    public void TienePermiso_ConsultarCatalogo_DevuelveTrue()
+    {
+        var funcionario = new FuncionarioCentroEquipamiento();
+
+        var tienePermiso = funcionario.TienePermiso(Permiso.ConsultarCatalogo);
+
+        Assert.IsTrue(tienePermiso);
+    }
 }
