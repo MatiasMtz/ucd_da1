@@ -84,4 +84,14 @@ public class SupervisorTest
 
         Assert.IsTrue(tienePermiso);
     }
+
+    [TestMethod]
+    public void TienePermiso_ConsultarHistorico_DevuelveTrue()
+    {
+        var supervisor = new Supervisor();
+
+        var tienePermiso = supervisor.TienePermiso(Permiso.ConsultarHistorico);
+
+        Assert.IsTrue(tienePermiso);
+    }
 }
