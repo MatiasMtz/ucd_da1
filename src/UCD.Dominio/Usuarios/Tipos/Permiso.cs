@@ -6,5 +6,6 @@ public enum Permiso
     GestionarUsuarios,
     ConsultarCatalogo,
     AprobarPrestamo,
-    GestionarUnidadesFisicas
+    GestionarUnidadesFisicas,
+    ConsultarEquipamientoDisponible
 }
