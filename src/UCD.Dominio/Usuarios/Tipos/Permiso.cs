@@ -7,5 +7,6 @@ public enum Permiso
     ConsultarCatalogo,
     AprobarPrestamo,
     GestionarUnidadesFisicas,
-    ConsultarEquipamientoDisponible
+    ConsultarEquipamientoDisponible,
+    RealizarDevolucion
 }

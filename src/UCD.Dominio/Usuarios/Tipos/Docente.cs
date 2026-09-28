@@ -6,7 +6,8 @@ public class Docente : TipoUsuario
     [
         Permiso.SolicitarPrestamo,
         Permiso.ConsultarCatalogo,
-        Permiso.ConsultarEquipamientoDisponible
+        Permiso.ConsultarEquipamientoDisponible,
+        Permiso.RealizarDevolucion
     ];
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosDocente;
