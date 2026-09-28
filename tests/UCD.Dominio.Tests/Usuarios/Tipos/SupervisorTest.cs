@@ -14,4 +14,34 @@ public class SupervisorTest
 
         Assert.IsTrue(tienePermiso);
     }
+
+    [TestMethod]
+    public void TienePermiso_SolicitarPrestamo_DevuelveFalse()
+    {
+        var supervisor = new Supervisor();
+
+        var tienePermiso = supervisor.TienePermiso(Permiso.SolicitarPrestamo);
+
+        Assert.IsFalse(tienePermiso);
+    }
+
+    [TestMethod]
+    public void MaxUnidadesPorPrestamo_Supervisor_Es0()
+    {
+        var supervisor = new Supervisor();
+
+        var maxUnidades = supervisor.MaxUnidadesPorPrestamo;
+
+        Assert.AreEqual(0, maxUnidades);
+    }
+
+    [TestMethod]
+    public void MaxPrestamosConcurrentes_Supervisor_Es0()
+    {
+        var supervisor = new Supervisor();
+
+        var maxPrestamos = supervisor.MaxPrestamosConcurrentes;
+
+        Assert.AreEqual(0, maxPrestamos);
+    }
 }
