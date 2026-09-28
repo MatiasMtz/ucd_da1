@@ -74,4 +74,14 @@ public class DocenteTest
 
         Assert.IsTrue(tienePermiso);
     }
+
+    [TestMethod]
+    public void TienePermiso_ConsultarSolicitudesPropias_DevuelveTrue()
+    {
+        var docente = new Docente();
+
+        var tienePermiso = docente.TienePermiso(Permiso.ConsultarSolicitudesPropias);
+
+        Assert.IsTrue(tienePermiso);
+    }
 }
