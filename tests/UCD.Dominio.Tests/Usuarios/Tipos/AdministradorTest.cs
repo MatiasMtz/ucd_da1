@@ -31,10 +31,10 @@ public class AdministradorTest
     }
 
     [TestMethod]
-    public void MaxPrestamosConcurrentes_Administrador_Es0()
+    public void MaxPrestamosConcurrentes_Administrador_Es3()
     {
         var maxPrestamos = administrador.MaxPrestamosConcurrentes;
 
-        Assert.AreEqual(0, maxPrestamos);
+        Assert.AreEqual(3, maxPrestamos);
     }
 }
