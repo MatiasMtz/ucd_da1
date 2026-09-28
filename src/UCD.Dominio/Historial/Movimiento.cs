@@ -6,11 +6,11 @@ namespace UCD.Dominio.Historial;
 
 public class Movimiento
 {
-    public DateTime FechaHora { get; }
-    public TipoMovimiento Tipo { get; }
-    public Usuario Solicitante { get; }
-    public Usuario? Resolutor { get; }
-    public UnidadFisica Unidad { get; }
+    public DateTime FechaHora { get; private set; }
+    public TipoMovimiento Tipo { get; private set; }
+    public Usuario Solicitante { get; private set; }
+    public Usuario? Resolutor { get; private set; }
+    public UnidadFisica Unidad { get; private set; }
 
     public Movimiento(DateTime fechaHora, TipoMovimiento tipo, Usuario solicitante, Usuario? resolutor, UnidadFisica unidad)
     {
