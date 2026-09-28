@@ -1,4 +1,5 @@
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
 
 namespace UCD.Dominio.Historial;
@@ -18,5 +19,23 @@ public class Movimiento
         Solicitante = solicitante;
         Resolutor = resolutor;
         Unidad = unidad;
+        ValidarSolicitante();
+        ValidarUnidad();
+    }
+
+    private void ValidarSolicitante()
+    {
+        if (Solicitante is null)
+        {
+            throw new MovimientoInvalidoExcepcion("El movimiento debe tener un usuario solicitante");
+        }
+    }
+
+    private void ValidarUnidad()
+    {
+        if (Unidad is null)
+        {
+            throw new MovimientoInvalidoExcepcion("El movimiento debe tener una unidad involucrada");
+        }
     }
 }
