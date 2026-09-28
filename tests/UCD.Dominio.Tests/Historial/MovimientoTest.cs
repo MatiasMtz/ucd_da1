@@ -1,4 +1,5 @@
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
 
@@ -73,5 +74,23 @@ public class MovimientoTest
         var movimiento = new Movimiento(fechaHoraValida, TipoValido, solicitante, null, unidad);
 
         Assert.IsNull(movimiento.Resolutor);
+    }
+
+    [TestMethod]
+    public void Constructor_SolicitanteNulo_LanzaMovimientoInvalidoExcepcion()
+    {
+        Usuario solicitanteNulo = null!;
+
+        Assert.ThrowsExactly<MovimientoInvalidoExcepcion>(
+            () => new Movimiento(fechaHoraValida, TipoValido, solicitanteNulo, resolutor, unidad));
+    }
+
+    [TestMethod]
+    public void Constructor_UnidadNula_LanzaMovimientoInvalidoExcepcion()
+    {
+        UnidadFisica unidadNula = null!;
+
+        Assert.ThrowsExactly<MovimientoInvalidoExcepcion>(
+            () => new Movimiento(fechaHoraValida, TipoValido, solicitante, resolutor, unidadNula));
     }
 }
