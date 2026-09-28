@@ -58,4 +58,20 @@ public class MovimientoTest
 
         Assert.AreSame(unidad, movimiento.Unidad);
     }
+
+    [TestMethod]
+    public void Constructor_ConResolutor_AsignaResolutor()
+    {
+        var movimiento = CrearMovimientoValido();
+
+        Assert.AreSame(resolutor, movimiento.Resolutor);
+    }
+
+    [TestMethod]
+    public void Constructor_SinResolutor_ResolutorEsNulo()
+    {
+        var movimiento = new Movimiento(fechaHoraValida, TipoValido, solicitante, null, unidad);
+
+        Assert.IsNull(movimiento.Resolutor);
+    }
 }
