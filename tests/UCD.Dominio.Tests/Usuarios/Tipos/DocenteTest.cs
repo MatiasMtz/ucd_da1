@@ -54,4 +54,14 @@ public class DocenteTest
 
         Assert.AreEqual(3, maxPrestamos);
     }
+
+    [TestMethod]
+    public void TienePermiso_ConsultarEquipamientoDisponible_DevuelveTrue()
+    {
+        var docente = new Docente();
+
+        var tienePermiso = docente.TienePermiso(Permiso.ConsultarEquipamientoDisponible);
+
+        Assert.IsTrue(tienePermiso);
+    }
 }
