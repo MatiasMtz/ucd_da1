@@ -42,4 +42,20 @@ public class MovimientoTest
 
         Assert.AreEqual(TipoValido, movimiento.Tipo);
     }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaSolicitante()
+    {
+        var movimiento = CrearMovimientoValido();
+
+        Assert.AreSame(solicitante, movimiento.Solicitante);
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaUnidad()
+    {
+        var movimiento = CrearMovimientoValido();
+
+        Assert.AreSame(unidad, movimiento.Unidad);
+    }
 }
