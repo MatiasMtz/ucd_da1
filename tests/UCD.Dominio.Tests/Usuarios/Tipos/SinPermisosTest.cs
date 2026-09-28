@@ -5,11 +5,17 @@ namespace UCD.Dominio.Tests.Usuarios.Tipos;
 [TestClass]
 public class SinPermisosTest
 {
+    private SinPermisos sinPermisos = null!;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        sinPermisos = new SinPermisos();
+    }
+
     [TestMethod]
     public void TienePermiso_CualquierPermiso_DevuelveFalse()
     {
-        var sinPermisos = new SinPermisos();
-
         foreach (var permiso in Enum.GetValues<Permiso>())
         {
             Assert.IsFalse(sinPermisos.TienePermiso(permiso));
@@ -19,8 +25,6 @@ public class SinPermisosTest
     [TestMethod]
     public void MaxUnidadesPorPrestamo_SinPermisos_Es0()
     {
-        var sinPermisos = new SinPermisos();
-
         var maxUnidades = sinPermisos.MaxUnidadesPorPrestamo;
 
         Assert.AreEqual(0, maxUnidades);
@@ -29,8 +33,6 @@ public class SinPermisosTest
     [TestMethod]
     public void MaxPrestamosConcurrentes_SinPermisos_Es0()
     {
-        var sinPermisos = new SinPermisos();
-
         var maxPrestamos = sinPermisos.MaxPrestamosConcurrentes;
 
         Assert.AreEqual(0, maxPrestamos);
