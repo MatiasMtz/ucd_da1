@@ -34,4 +34,14 @@ public class EstudianteTest
 
         Assert.AreEqual(2, maxPrestamos);
     }
+
+    [TestMethod]
+    public void TienePermiso_ConsultarCatalogo_DevuelveTrue()
+    {
+        var estudiante = new Estudiante();
+
+        var tienePermiso = estudiante.TienePermiso(Permiso.ConsultarCatalogo);
+
+        Assert.IsTrue(tienePermiso);
+    }
 }
