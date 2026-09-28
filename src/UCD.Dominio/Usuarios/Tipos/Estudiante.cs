@@ -4,7 +4,8 @@ public class Estudiante : TipoUsuario
 {
     private static readonly HashSet<Permiso> PermisosEstudiante =
     [
-        Permiso.SolicitarPrestamo
+        Permiso.SolicitarPrestamo,
+        Permiso.ConsultarCatalogo
     ];
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosEstudiante;
