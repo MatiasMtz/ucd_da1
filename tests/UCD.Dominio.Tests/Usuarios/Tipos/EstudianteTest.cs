@@ -44,4 +44,14 @@ public class EstudianteTest
 
         Assert.IsTrue(tienePermiso);
     }
+
+    [TestMethod]
+    public void TienePermiso_ConsultarEquipamientoDisponible_DevuelveTrue()
+    {
+        var estudiante = new Estudiante();
+
+        var tienePermiso = estudiante.TienePermiso(Permiso.ConsultarEquipamientoDisponible);
+
+        Assert.IsTrue(tienePermiso);
+    }
 }
