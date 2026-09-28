@@ -14,4 +14,34 @@ public class FuncionarioCentroEquipamientoTest
 
         Assert.IsTrue(tienePermiso);
     }
+
+    [TestMethod]
+    public void TienePermiso_SolicitarPrestamo_DevuelveFalse()
+    {
+        var funcionario = new FuncionarioCentroEquipamiento();
+
+        var tienePermiso = funcionario.TienePermiso(Permiso.SolicitarPrestamo);
+
+        Assert.IsFalse(tienePermiso);
+    }
+
+    [TestMethod]
+    public void MaxUnidadesPorPrestamo_FuncionarioCentroEquipamiento_Es0()
+    {
+        var funcionario = new FuncionarioCentroEquipamiento();
+
+        var maxUnidades = funcionario.MaxUnidadesPorPrestamo;
+
+        Assert.AreEqual(0, maxUnidades);
+    }
+
+    [TestMethod]
+    public void MaxPrestamosConcurrentes_FuncionarioCentroEquipamiento_Es0()
+    {
+        var funcionario = new FuncionarioCentroEquipamiento();
+
+        var maxPrestamos = funcionario.MaxPrestamosConcurrentes;
+
+        Assert.AreEqual(0, maxPrestamos);
+    }
 }
