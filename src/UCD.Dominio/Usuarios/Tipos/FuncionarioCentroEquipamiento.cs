@@ -4,7 +4,8 @@ public class FuncionarioCentroEquipamiento : TipoUsuario
 {
     private static readonly HashSet<Permiso> PermisosFuncionario =
     [
-        Permiso.GestionarUnidadesFisicas
+        Permiso.GestionarUnidadesFisicas,
+        Permiso.ConsultarCatalogo
     ];
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosFuncionario;
