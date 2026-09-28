@@ -64,4 +64,14 @@ public class FuncionarioCentroEquipamientoTest
 
         Assert.IsTrue(tienePermiso);
     }
+
+    [TestMethod]
+    public void TienePermiso_RegistrarDevolucion_DevuelveTrue()
+    {
+        var funcionario = new FuncionarioCentroEquipamiento();
+
+        var tienePermiso = funcionario.TienePermiso(Permiso.RegistrarDevolucion);
+
+        Assert.IsTrue(tienePermiso);
+    }
 }
