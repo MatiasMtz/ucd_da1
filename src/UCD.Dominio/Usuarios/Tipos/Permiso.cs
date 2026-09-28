@@ -8,5 +8,6 @@ public enum Permiso
     AprobarPrestamo,
     GestionarUnidadesFisicas,
     ConsultarEquipamientoDisponible,
-    RealizarDevolucion
+    RealizarDevolucion,
+    ConsultarSolicitudesPropias
 }
