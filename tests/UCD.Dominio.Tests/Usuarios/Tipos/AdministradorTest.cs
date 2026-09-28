@@ -23,11 +23,11 @@ public class AdministradorTest
     }
 
     [TestMethod]
-    public void MaxUnidadesPorPrestamo_Administrador_Es0()
+    public void MaxUnidadesPorPrestamo_Administrador_Es40()
     {
         var maxUnidades = administrador.MaxUnidadesPorPrestamo;
 
-        Assert.AreEqual(0, maxUnidades);
+        Assert.AreEqual(40, maxUnidades);
     }
 
     [TestMethod]
