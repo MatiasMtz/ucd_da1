@@ -7,7 +7,8 @@ public class Estudiante : TipoUsuario
         Permiso.SolicitarPrestamo,
         Permiso.ConsultarCatalogo,
         Permiso.ConsultarEquipamientoDisponible,
-        Permiso.RealizarDevolucion
+        Permiso.RealizarDevolucion,
+        Permiso.ConsultarSolicitudesPropias
     ];
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosEstudiante;
