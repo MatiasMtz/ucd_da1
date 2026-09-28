@@ -44,4 +44,14 @@ public class SupervisorTest
 
         Assert.AreEqual(0, maxPrestamos);
     }
+
+    [TestMethod]
+    public void TienePermiso_GestionarTiposEquipamiento_DevuelveTrue()
+    {
+        var supervisor = new Supervisor();
+
+        var tienePermiso = supervisor.TienePermiso(Permiso.GestionarTiposEquipamiento);
+
+        Assert.IsTrue(tienePermiso);
+    }
 }
