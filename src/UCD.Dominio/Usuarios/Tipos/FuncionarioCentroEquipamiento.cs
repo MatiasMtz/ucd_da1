@@ -6,7 +6,8 @@ public class FuncionarioCentroEquipamiento : TipoUsuario
     [
         Permiso.GestionarUnidadesFisicas,
         Permiso.ConsultarCatalogo,
-        Permiso.RealizarPrestamo
+        Permiso.RealizarPrestamo,
+        Permiso.RegistrarDevolucion
     ];
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosFuncionario;
