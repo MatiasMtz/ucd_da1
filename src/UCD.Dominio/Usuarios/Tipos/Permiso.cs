@@ -9,5 +9,6 @@ public enum Permiso
     GestionarUnidadesFisicas,
     ConsultarEquipamientoDisponible,
     RealizarDevolucion,
-    ConsultarSolicitudesPropias
+    ConsultarSolicitudesPropias,
+    ConsultarHistorico
 }
