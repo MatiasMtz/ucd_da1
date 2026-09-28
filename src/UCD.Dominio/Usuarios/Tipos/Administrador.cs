@@ -8,5 +8,5 @@ public class Administrador : TipoUsuario
 
     public override int MaxUnidadesPorPrestamo => 40;
 
-    public override int MaxPrestamosConcurrentes => 0;
+    public override int MaxPrestamosConcurrentes => 3;
 }
