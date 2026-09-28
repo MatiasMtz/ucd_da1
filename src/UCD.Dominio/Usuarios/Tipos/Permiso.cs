@@ -10,5 +10,6 @@ public enum Permiso
     ConsultarEquipamientoDisponible,
     RealizarDevolucion,
     ConsultarSolicitudesPropias,
-    ConsultarHistorico
+    ConsultarHistorico,
+    RealizarPrestamo
 }
