@@ -5,5 +5,6 @@ public enum Permiso
     SolicitarPrestamo,
     GestionarUsuarios,
     ConsultarCatalogo,
-    AprobarPrestamo
+    AprobarPrestamo,
+    GestionarUnidadesFisicas
 }
