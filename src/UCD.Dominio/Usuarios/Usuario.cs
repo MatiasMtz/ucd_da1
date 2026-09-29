@@ -76,6 +76,11 @@ public class Usuario
         DebeCambiarContraseña = false;
     }
 
+    public bool TienePermiso(Permiso permiso)
+    {
+        return Tipo.TienePermiso(permiso);
+    }
+
     public bool PuedeOperar()
     {
         return Activo && Tipo is not SinPermisos;
