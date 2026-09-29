@@ -401,4 +401,15 @@ public class UsuarioTest
 
         Assert.IsTrue(puedeOperar);
     }
+
+    [TestMethod]
+    public void TienePermiso_DocenteActivoConPermiso_DevuelveTrue()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.CambiarTipo(new Docente());
+
+        var tienePermiso = usuario.TienePermiso(Permiso.SolicitarPrestamo);
+
+        Assert.IsTrue(tienePermiso);
+    }
 }
