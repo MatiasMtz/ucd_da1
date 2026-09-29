@@ -412,4 +412,16 @@ public class UsuarioTest
 
         Assert.IsTrue(tienePermiso);
     }
+
+    [TestMethod]
+    public void TienePermiso_DocenteDesactivado_DevuelveFalse()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.CambiarTipo(new Docente());
+        usuario.Desactivar();
+
+        var tienePermiso = usuario.TienePermiso(Permiso.SolicitarPrestamo);
+
+        Assert.IsFalse(tienePermiso);
+    }
 }
