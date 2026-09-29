@@ -1,5 +1,6 @@
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Dominio.Tests.Usuarios;
 
@@ -297,7 +298,7 @@ public class UsuarioTest
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
 
-        Assert.AreEqual(TipoUsuario.SinPermisos, usuario.Tipo);
+        Assert.IsInstanceOfType<SinPermisos>(usuario.Tipo);
     }
 
     [TestMethod]
@@ -305,9 +306,9 @@ public class UsuarioTest
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
 
-        usuario.CambiarTipo(TipoUsuario.Docente);
+        usuario.CambiarTipo(new Docente());
 
-        Assert.AreEqual(TipoUsuario.Docente, usuario.Tipo);
+        Assert.IsInstanceOfType<Docente>(usuario.Tipo);
     }
 
     [TestMethod]
@@ -382,7 +383,7 @@ public class UsuarioTest
     public void PuedeOperar_DocenteDesactivado_DevuelveFalse()
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
-        usuario.CambiarTipo(TipoUsuario.Docente);
+        usuario.CambiarTipo(new Docente());
         usuario.Desactivar();
 
         var puedeOperar = usuario.PuedeOperar();
@@ -394,7 +395,7 @@ public class UsuarioTest
     public void PuedeOperar_DocenteActivo_DevuelveTrue()
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
-        usuario.CambiarTipo(TipoUsuario.Docente);
+        usuario.CambiarTipo(new Docente());
 
         var puedeOperar = usuario.PuedeOperar();
 
