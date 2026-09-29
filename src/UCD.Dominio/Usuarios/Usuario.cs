@@ -1,4 +1,5 @@
 using UCD.Dominio.Excepciones;
+using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Dominio.Usuarios;
 
@@ -33,7 +34,7 @@ public class Usuario
         Email = email;
         Contraseña = contraseña;
         Activo = true;
-        Tipo = TipoUsuario.SinPermisos;
+        Tipo = new SinPermisos();
         DebeCambiarContraseña = false;
         ValidarDni();
         ValidarNombre();
@@ -77,7 +78,7 @@ public class Usuario
 
     public bool PuedeOperar()
     {
-        return Activo && Tipo != TipoUsuario.SinPermisos;
+        return Activo && Tipo is not SinPermisos;
     }
 
     private void ValidarDni()
