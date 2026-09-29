@@ -78,7 +78,7 @@ public class Usuario
 
     public bool TienePermiso(Permiso permiso)
     {
-        return Tipo.TienePermiso(permiso);
+        return Activo && Tipo.TienePermiso(permiso);
     }
 
     public bool PuedeOperar()
