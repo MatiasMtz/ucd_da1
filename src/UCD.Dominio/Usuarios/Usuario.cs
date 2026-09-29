@@ -81,11 +81,6 @@ public class Usuario
         return Activo && Tipo.TienePermiso(permiso);
     }
 
-    public bool PuedeOperar()
-    {
-        return Activo && Tipo is not SinPermisos;
-    }
-
     private void ValidarDni()
     {
         ValidarDniNoNulo();

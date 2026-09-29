@@ -370,39 +370,6 @@ public class UsuarioTest
     }
 
     [TestMethod]
-    public void PuedeOperar_UsuarioSinPermisos_DevuelveFalse()
-    {
-        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
-
-        var puedeOperar = usuario.PuedeOperar();
-
-        Assert.IsFalse(puedeOperar);
-    }
-
-    [TestMethod]
-    public void PuedeOperar_DocenteDesactivado_DevuelveFalse()
-    {
-        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
-        usuario.CambiarTipo(new Docente());
-        usuario.Desactivar();
-
-        var puedeOperar = usuario.PuedeOperar();
-
-        Assert.IsFalse(puedeOperar);
-    }
-
-    [TestMethod]
-    public void PuedeOperar_DocenteActivo_DevuelveTrue()
-    {
-        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
-        usuario.CambiarTipo(new Docente());
-
-        var puedeOperar = usuario.PuedeOperar();
-
-        Assert.IsTrue(puedeOperar);
-    }
-
-    [TestMethod]
     public void TienePermiso_DocenteActivoConPermiso_DevuelveTrue()
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
