@@ -315,4 +315,36 @@ public class UnidadFisicaTest
         Assert.ThrowsExactly<ObservacionesInvalidasExcepcion>(
             () => unidad.ActualizarObservaciones(observacionesDe301Caracteres));
     }
+
+    [TestMethod]
+    public void ActualizarObservaciones_Nulas_QuitaObservaciones()
+    {
+        var unidad = CrearUnidadValida();
+        unidad.ActualizarObservaciones("Tiene la tapa rayada");
+
+        unidad.ActualizarObservaciones(null);
+
+        Assert.IsNull(unidad.Observaciones);
+    }
+
+    [TestMethod]
+    public void Constructor_NumeroSerieDe50Caracteres_AsignaNumeroSerie()
+    {
+        var numeroSerieDe50Caracteres = new string('A', LargoMaximoNumeroSerie);
+
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, numeroSerieDe50Caracteres);
+
+        Assert.AreEqual(numeroSerieDe50Caracteres, unidad.NumeroSerie);
+    }
+
+    [TestMethod]
+    public void ActualizarObservaciones_ObservacionesDe300Caracteres_AsignaObservaciones()
+    {
+        var unidad = CrearUnidadValida();
+        var observacionesDe300Caracteres = new string('A', LargoMaximoObservaciones);
+
+        unidad.ActualizarObservaciones(observacionesDe300Caracteres);
+
+        Assert.AreEqual(observacionesDe300Caracteres, unidad.Observaciones);
+    }
 }
