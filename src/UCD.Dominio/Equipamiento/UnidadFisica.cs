@@ -8,6 +8,7 @@ public class UnidadFisica
     private const string FormatoIdentificacion = "^[A-Z]{3}-[0-9]{4}$";
     private const int LargoMinimoUbicacion = 3;
     private const int LargoMaximoUbicacion = 80;
+    private const int LargoMaximoNumeroSerie = 50;
 
     public string Identificacion { get; private set; }
     public string Ubicacion { get; private set; }
@@ -23,6 +24,7 @@ public class UnidadFisica
         Estado = EstadoUnidadFisica.Disponible;
         ValidarIdentificacion();
         ValidarUbicacion(Ubicacion);
+        ValidarNumeroSerie(NumeroSerie);
     }
 
     public void ActualizarUbicacion(string ubicacion)
@@ -33,6 +35,7 @@ public class UnidadFisica
 
     public void ActualizarNumeroSerie(string? numeroSerie)
     {
+        ValidarNumeroSerie(numeroSerie);
         NumeroSerie = numeroSerie;
     }
 
@@ -139,6 +142,14 @@ public class UnidadFisica
         if (Estado == EstadoUnidadFisica.DadaDeBaja)
         {
             throw new CambioDeEstadoInvalidoExcepcion("Una unidad dada de baja no puede cambiar de estado");
+        }
+    }
+
+    private void ValidarNumeroSerie(string? numeroSerie)
+    {
+        if (numeroSerie is not null && numeroSerie.Length > LargoMaximoNumeroSerie)
+        {
+            throw new NumeroSerieInvalidoExcepcion($"El número de serie no puede tener más de {LargoMaximoNumeroSerie} caracteres");
         }
     }
 }
