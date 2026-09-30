@@ -9,6 +9,7 @@ public class UnidadFisica
     private const int LargoMinimoUbicacion = 3;
     private const int LargoMaximoUbicacion = 80;
     private const int LargoMaximoNumeroSerie = 50;
+    private const int LargoMaximoObservaciones = 300;
 
     public string Identificacion { get; private set; }
     public string Ubicacion { get; private set; }
@@ -39,8 +40,9 @@ public class UnidadFisica
         NumeroSerie = numeroSerie;
     }
 
-    public void ActualizarObservaciones(string observaciones)
+    public void ActualizarObservaciones(string? observaciones)
     {
+        ValidarObservaciones(observaciones);
         Observaciones = observaciones;
     }
 
@@ -150,6 +152,14 @@ public class UnidadFisica
         if (numeroSerie is not null && numeroSerie.Length > LargoMaximoNumeroSerie)
         {
             throw new NumeroSerieInvalidoExcepcion($"El número de serie no puede tener más de {LargoMaximoNumeroSerie} caracteres");
+        }
+    }
+
+    private void ValidarObservaciones(string? observaciones)
+    {
+        if (observaciones is not null && observaciones.Length > LargoMaximoObservaciones)
+        {
+            throw new ObservacionesInvalidasExcepcion($"Las observaciones no pueden tener más de {LargoMaximoObservaciones} caracteres");
         }
     }
 }
