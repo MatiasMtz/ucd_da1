@@ -10,6 +10,7 @@ public class UnidadFisicaTest
     private const string UbicacionValida = "Depósito Central";
     private const string NumeroSerieValido = "SN-123456";
     private const int LargoMaximoNumeroSerie = 50;
+    private const int LargoMaximoObservaciones = 300;
 
     private UnidadFisica CrearUnidadValida()
     {
@@ -303,5 +304,15 @@ public class UnidadFisicaTest
 
         Assert.ThrowsExactly<NumeroSerieInvalidoExcepcion>(
             () => unidad.ActualizarNumeroSerie(numeroSerieDe51Caracteres));
+    }
+
+    [TestMethod]
+    public void ActualizarObservaciones_ObservacionesConMasDe300Caracteres_LanzaObservacionesInvalidasExcepcion()
+    {
+        var unidad = CrearUnidadValida();
+        var observacionesDe301Caracteres = new string('A', LargoMaximoObservaciones + 1);
+
+        Assert.ThrowsExactly<ObservacionesInvalidasExcepcion>(
+            () => unidad.ActualizarObservaciones(observacionesDe301Caracteres));
     }
 }
