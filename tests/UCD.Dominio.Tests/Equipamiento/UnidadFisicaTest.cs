@@ -9,6 +9,7 @@ public class UnidadFisicaTest
     private const string IdentificacionValida = "EQP-0042";
     private const string UbicacionValida = "Depósito Central";
     private const string NumeroSerieValido = "SN-123456";
+    private const int LargoMaximoNumeroSerie = 50;
 
     private UnidadFisica CrearUnidadValida()
     {
@@ -283,5 +284,24 @@ public class UnidadFisicaTest
         unidad.ActualizarNumeroSerie(null);
 
         Assert.IsNull(unidad.NumeroSerie);
+    }
+
+    [TestMethod]
+    public void Constructor_NumeroSerieConMasDe50Caracteres_LanzaNumeroSerieInvalidoExcepcion()
+    {
+        var numeroSerieDe51Caracteres = new string('A', LargoMaximoNumeroSerie + 1);
+
+        Assert.ThrowsExactly<NumeroSerieInvalidoExcepcion>(
+            () => new UnidadFisica(IdentificacionValida, UbicacionValida, numeroSerieDe51Caracteres));
+    }
+
+    [TestMethod]
+    public void ActualizarNumeroSerie_NumeroSerieConMasDe50Caracteres_LanzaNumeroSerieInvalidoExcepcion()
+    {
+        var unidad = CrearUnidadValida();
+        var numeroSerieDe51Caracteres = new string('A', LargoMaximoNumeroSerie + 1);
+
+        Assert.ThrowsExactly<NumeroSerieInvalidoExcepcion>(
+            () => unidad.ActualizarNumeroSerie(numeroSerieDe51Caracteres));
     }
 }
