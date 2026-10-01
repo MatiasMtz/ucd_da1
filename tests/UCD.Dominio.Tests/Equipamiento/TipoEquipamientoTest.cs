@@ -218,4 +218,20 @@ public class TipoEquipamientoTest
 
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoTipoEquipamiento.AgregarUnidadFisica(unidad));
     }
+
+    [TestMethod]
+    public void CantidadUnidadesFisicasDisponibles_ConUnidadesEnDistintosEstados_DevuelveSoloLasDisponibles()
+    {
+        var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
+        var unidad1 = CrearUnidadFisicaValida("EQP-0042");
+        var unidad2 = CrearUnidadFisicaValida("EQP-0043");
+        var unidad3 = CrearUnidadFisicaValida("EQP-0044");
+        unidad2.Prestar();
+        unidad3.EnviarAMantenimiento();
+        nuevoTipoEquipamiento.AgregarUnidadFisica(unidad1);
+        nuevoTipoEquipamiento.AgregarUnidadFisica(unidad2);
+        nuevoTipoEquipamiento.AgregarUnidadFisica(unidad3);
+
+        Assert.AreEqual(1, nuevoTipoEquipamiento.CantidadUnidadesFisicasDisponibles());
+    }
 }
