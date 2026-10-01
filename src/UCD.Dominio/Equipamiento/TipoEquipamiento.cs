@@ -76,6 +76,11 @@ public class TipoEquipamiento
         unidadesFisicas.Add(unidad);
     }
 
+    public int CantidadUnidadesFisicasDisponibles()
+    {
+        return unidadesFisicas.Count(unidad => unidad.Estado == EstadoUnidadFisica.Disponible);
+    }
+
     private static void ValidarNombre(string nombre)
     {
         ValidarNombreNoNulo(nombre);
