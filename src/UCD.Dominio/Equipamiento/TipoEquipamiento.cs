@@ -94,6 +94,11 @@ public class TipoEquipamiento
         return unidadesFisicas.Count(unidad => unidad.Estado == estado);
     }
 
+    public IReadOnlyList<UnidadFisica> UnidadesFisicasEn(EstadoUnidadFisica estado)
+    {
+        return unidadesFisicas.Where(unidad => unidad.Estado == estado).ToList();
+    }
+
     private static void ValidarNombre(string nombre)
     {
         ValidarNombreNoNulo(nombre);
