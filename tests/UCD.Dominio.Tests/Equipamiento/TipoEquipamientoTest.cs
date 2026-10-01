@@ -308,4 +308,23 @@ public class TipoEquipamientoTest
         Assert.HasCount(CantidadUnidadesFisicasDisponibles, unidadesFisicasDisponibles);
         Assert.IsTrue(unidadesFisicasDisponibles.All(unidadFisica => unidadFisica.Estado == estadoBuscado));
     }
+
+    [TestMethod]
+    public void UnidadesFisicasEn_EstadoDisponible_DevuelveLasUnidadesOrdenadasPorIdentificacion()
+    {
+        var estadoBuscado = EstadoUnidadFisica.Disponible;
+        var identificacionesEsperadas = new List<string> { "EQP-0100", "EQP-0200", "EQP-0300" };
+        var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
+        var unidad1 = CrearUnidadFisicaValida("EQP-0300");
+        var unidad2 = CrearUnidadFisicaValida("EQP-0100");
+        var unidad3 = CrearUnidadFisicaValida("EQP-0200");
+        nuevoTipoEquipamiento.AgregarUnidadFisica(unidad1);
+        nuevoTipoEquipamiento.AgregarUnidadFisica(unidad2);
+        nuevoTipoEquipamiento.AgregarUnidadFisica(unidad3);
+
+        var unidadesFisicasDisponibles = nuevoTipoEquipamiento.UnidadesFisicasEn(estadoBuscado);
+
+        var identificacionesObtenidas = unidadesFisicasDisponibles.Select(unidadFisica => unidadFisica.Identificacion).ToList();
+        CollectionAssert.AreEqual(identificacionesEsperadas, identificacionesObtenidas);
+    }
 }
