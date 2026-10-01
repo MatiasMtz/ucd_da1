@@ -77,7 +77,7 @@ public class TipoEquipamiento
     {
         if (!EstaActivo())
         {
-            throw new DatosInvalidosExcepcion("No se pueden agregar unidades a un tipo de equipamiento discontinuado");
+            throw new TipoEquipamientoDiscontinuadoExcepcion("No se pueden agregar unidades a un tipo de equipamiento discontinuado");
         }
     }
 
