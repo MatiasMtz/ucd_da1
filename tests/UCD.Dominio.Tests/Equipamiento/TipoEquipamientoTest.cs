@@ -193,4 +193,13 @@ public class TipoEquipamientoTest
 
         Assert.AreEqual(unidad, nuevoTipoEquipamiento.UnidadesFisicas[0]);
     }
+
+    [TestMethod]
+    public void AgregarUnidadFisica_Nula_LanzaArgumentNullException()
+    {
+        var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => nuevoTipoEquipamiento.AgregarUnidadFisica(null!));
+
+    }
 }
