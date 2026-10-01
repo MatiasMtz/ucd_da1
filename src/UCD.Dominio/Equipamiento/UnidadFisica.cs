@@ -110,7 +110,7 @@ public class UnidadFisica
 
     private void ValidarLargoMinimoUbicacion(string ubicacion)
     {
-        if (ubicacion.Length < LargoMinimoUbicacion)
+        if (ubicacion.Trim().Length < LargoMinimoUbicacion)
         {
             throw new UbicacionInvalidaExcepcion($"La ubicación debe tener al menos {LargoMinimoUbicacion} caracteres");
         }
