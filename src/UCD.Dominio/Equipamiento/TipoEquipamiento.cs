@@ -96,7 +96,10 @@ public class TipoEquipamiento
 
     public IReadOnlyList<UnidadFisica> UnidadesFisicasEn(EstadoUnidadFisica estado)
     {
-        return unidadesFisicas.Where(unidad => unidad.Estado == estado).ToList();
+        return unidadesFisicas
+            .Where(unidad => unidad.Estado == estado)
+            .OrderBy(unidad => unidad.Identificacion)
+            .ToList();
     }
 
     private static void ValidarNombre(string nombre)
