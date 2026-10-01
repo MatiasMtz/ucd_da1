@@ -182,4 +182,15 @@ public class TipoEquipamientoTest
 
         Assert.IsEmpty(nuevoTipoEquipamiento.UnidadesFisicas);
     }
+
+    [TestMethod]
+    public void AgregarUnidadFisica_UnidadValida_SeGuardaEnElTipo()
+    {
+        var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
+        var unidad = new UnidadFisica("EQP-0042", "Depósito Central", "PF3A7X21");
+
+        nuevoTipoEquipamiento.AgregarUnidadFisica(unidad);
+
+        Assert.AreEqual(unidad, nuevoTipoEquipamiento.UnidadesFisicas[0]);
+    }
 }
