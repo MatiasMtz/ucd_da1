@@ -8,6 +8,12 @@ namespace UCD.Servicios.Tests.Equipamiento;
 public class ServicioConsultaCatalogoTest
 {
     [TestMethod]
+    public void Constructor_RepositorioNulo_LanzaArgumentNullException()
+    {
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ServicioConsultaCatalogo(null!));
+    }
+
+    [TestMethod]
     public void ConsultarPorCategoria_CatalogoSinTipos_DevuelveListaVacia()
     {
         var repositorioFake = new RepositorioCatalogoFake();
@@ -18,4 +24,6 @@ public class ServicioConsultaCatalogoTest
 
         Assert.IsEmpty(tiposEncontrados);
     }
+
+
 }
