@@ -9,6 +9,8 @@ public class UnidadFisicaTest
     private const string IdentificacionValida = "EQP-0042";
     private const string UbicacionValida = "Depósito Central";
     private const string NumeroSerieValido = "SN-123456";
+    private const int LargoMaximoNumeroSerie = 50;
+    private const int LargoMaximoObservaciones = 300;
 
     private UnidadFisica CrearUnidadValida()
     {
@@ -283,5 +285,113 @@ public class UnidadFisicaTest
         unidad.ActualizarNumeroSerie(null);
 
         Assert.IsNull(unidad.NumeroSerie);
+    }
+
+    [TestMethod]
+    public void Constructor_NumeroSerieConMasDe50Caracteres_LanzaNumeroSerieInvalidoExcepcion()
+    {
+        var numeroSerieDe51Caracteres = new string('A', LargoMaximoNumeroSerie + 1);
+
+        Assert.ThrowsExactly<NumeroSerieInvalidoExcepcion>(
+            () => new UnidadFisica(IdentificacionValida, UbicacionValida, numeroSerieDe51Caracteres));
+    }
+
+    [TestMethod]
+    public void ActualizarNumeroSerie_NumeroSerieConMasDe50Caracteres_LanzaNumeroSerieInvalidoExcepcion()
+    {
+        var unidad = CrearUnidadValida();
+        var numeroSerieDe51Caracteres = new string('A', LargoMaximoNumeroSerie + 1);
+
+        Assert.ThrowsExactly<NumeroSerieInvalidoExcepcion>(
+            () => unidad.ActualizarNumeroSerie(numeroSerieDe51Caracteres));
+    }
+
+    [TestMethod]
+    public void ActualizarObservaciones_ObservacionesConMasDe300Caracteres_LanzaObservacionesInvalidasExcepcion()
+    {
+        var unidad = CrearUnidadValida();
+        var observacionesDe301Caracteres = new string('A', LargoMaximoObservaciones + 1);
+
+        Assert.ThrowsExactly<ObservacionesInvalidasExcepcion>(
+            () => unidad.ActualizarObservaciones(observacionesDe301Caracteres));
+    }
+
+    [TestMethod]
+    public void ActualizarObservaciones_Nulas_QuitaObservaciones()
+    {
+        var unidad = CrearUnidadValida();
+        unidad.ActualizarObservaciones("Tiene la tapa rayada");
+
+        unidad.ActualizarObservaciones(null);
+
+        Assert.IsNull(unidad.Observaciones);
+    }
+
+    [TestMethod]
+    public void Constructor_NumeroSerieDe50Caracteres_AsignaNumeroSerie()
+    {
+        var numeroSerieDe50Caracteres = new string('A', LargoMaximoNumeroSerie);
+
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, numeroSerieDe50Caracteres);
+
+        Assert.AreEqual(numeroSerieDe50Caracteres, unidad.NumeroSerie);
+    }
+
+    [TestMethod]
+    public void ActualizarObservaciones_ObservacionesDe300Caracteres_AsignaObservaciones()
+    {
+        var unidad = CrearUnidadValida();
+        var observacionesDe300Caracteres = new string('A', LargoMaximoObservaciones);
+
+        unidad.ActualizarObservaciones(observacionesDe300Caracteres);
+
+        Assert.AreEqual(observacionesDe300Caracteres, unidad.Observaciones);
+    }
+
+    [TestMethod]
+    public void Constructor_NumeroSerieVacio_NumeroSerieEsNulo()
+    {
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, "");
+
+        Assert.IsNull(unidad.NumeroSerie);
+    }
+
+    [TestMethod]
+    public void ActualizarNumeroSerie_NumeroSerieSoloEspacios_NumeroSerieEsNulo()
+    {
+        var unidad = CrearUnidadValida();
+
+        unidad.ActualizarNumeroSerie("   ");
+
+        Assert.IsNull(unidad.NumeroSerie);
+    }
+
+    [TestMethod]
+    public void Constructor_UbicacionSoloEspacios_LanzaUbicacionInvalidaExcepcion()
+    {
+        var ubicacionSoloEspacios = "   ";
+
+        Assert.ThrowsExactly<UbicacionInvalidaExcepcion>(
+            () => new UnidadFisica(IdentificacionValida, ubicacionSoloEspacios, NumeroSerieValido));
+    }
+
+    [TestMethod]
+    public void ActualizarUbicacion_UbicacionSoloEspacios_LanzaUbicacionInvalidaExcepcion()
+    {
+        var unidad = CrearUnidadValida();
+        var ubicacionSoloEspacios = "   ";
+
+        Assert.ThrowsExactly<UbicacionInvalidaExcepcion>(() => unidad.ActualizarUbicacion(ubicacionSoloEspacios));
+    }
+
+    [TestMethod]
+    public void ActualizarNumeroSerie_NumeroSerieDe50Caracteres_AsignaNumeroSerie()
+    {
+        var unidad = CrearUnidadValida();
+        var numeroSerieDe50Caracteres = new string('A', LargoMaximoNumeroSerie);
+
+        unidad.ActualizarNumeroSerie(numeroSerieDe50Caracteres);
+
+        Assert.AreEqual(numeroSerieDe50Caracteres, unidad.NumeroSerie);
     }
 }
