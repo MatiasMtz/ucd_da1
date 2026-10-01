@@ -7,7 +7,7 @@ public class TipoEquipamiento
     private const int LargoMinimoNombre = 3;
     private const int LargoMaximoNombre = 80;
     private const int LargoMaximoDescripcion = 300;
-    
+
     private string nombre = null!;
     private string? descripcion;
     private int duracionMaximaDias;
@@ -22,7 +22,7 @@ public class TipoEquipamiento
             nombre = value;
         }
     }
-    
+
     public string? Descripcion
     {
         get => descripcion;
@@ -32,9 +32,9 @@ public class TipoEquipamiento
             descripcion = value;
         }
     }
-    
-    public required int DuracionMaximaDias 
-    { 
+
+    public required int DuracionMaximaDias
+    {
         get => duracionMaximaDias;
         set
         {
@@ -42,11 +42,11 @@ public class TipoEquipamiento
             duracionMaximaDias = value;
         }
     }
-    
+
     public bool AprobacionPrevia { get; set; }
-    
+
     public required Categoria Categoria { get; set; }
-    
+
     public EstadoTipoEquipamiento Estado { get; private set; } = EstadoTipoEquipamiento.Activo;
 
     public IReadOnlyList<UnidadFisica> UnidadesFisicas => unidadesFisicas;
@@ -76,24 +76,29 @@ public class TipoEquipamiento
         unidadesFisicas.Add(unidad);
     }
 
+    private int CantidadEn(EstadoUnidadFisica estado)
+    {
+        return unidadesFisicas.Count(unidad => unidad.Estado == estado);
+    }
+
     public int CantidadUnidadesFisicasDisponibles()
     {
-        return unidadesFisicas.Count(unidad => unidad.Estado == EstadoUnidadFisica.Disponible);
+        return CantidadEn(EstadoUnidadFisica.Disponible);
     }
 
     public int CantidadUnidadesFisicasPrestadas()
     {
-        return unidadesFisicas.Count(unidad => unidad.Estado == EstadoUnidadFisica.Prestada);
+        return CantidadEn(EstadoUnidadFisica.Prestada);
     }
 
     public int CantidadUnidadesFisicasEnMantenimiento()
     {
-        return unidadesFisicas.Count(unidad => unidad.Estado == EstadoUnidadFisica.EnMantenimiento);
+        return CantidadEn(EstadoUnidadFisica.EnMantenimiento);
     }
 
     public int CantidadUnidadesFisicasDadasDeBaja()
     {
-        return unidadesFisicas.Count(unidad => unidad.Estado == EstadoUnidadFisica.DadaDeBaja);
+        return CantidadEn(EstadoUnidadFisica.DadaDeBaja);
     }
 
     private static void ValidarNombre(string nombre)
