@@ -270,7 +270,7 @@ public class TipoEquipamientoTest
     {
         var nuevoTipoEquipamiento = CrearTipoConUnidadesEnDistintosEstados();
 
-        Assert.AreEqual(CantidadUnidadesFisicasDisponibles, nuevoTipoEquipamiento.CantidadUnidadesFisicasDisponibles());
+        Assert.AreEqual(CantidadUnidadesFisicasDisponibles, nuevoTipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.Disponible));
     }
 
     [TestMethod]
@@ -278,7 +278,7 @@ public class TipoEquipamientoTest
     {
         var nuevoTipoEquipamiento = CrearTipoConUnidadesEnDistintosEstados();
 
-        Assert.AreEqual(CantidadUnidadesFisicasPrestadas, nuevoTipoEquipamiento.CantidadUnidadesFisicasPrestadas());
+        Assert.AreEqual(CantidadUnidadesFisicasPrestadas, nuevoTipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.Prestada));
     }
 
     [TestMethod]
@@ -286,7 +286,7 @@ public class TipoEquipamientoTest
     {
         var nuevoTipoEquipamiento = CrearTipoConUnidadesEnDistintosEstados();
 
-        Assert.AreEqual(CantidadUnidadesFisicasEnMantenimiento, nuevoTipoEquipamiento.CantidadUnidadesFisicasEnMantenimiento());
+        Assert.AreEqual(CantidadUnidadesFisicasEnMantenimiento, nuevoTipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.EnMantenimiento));
     }
 
     [TestMethod]
@@ -294,6 +294,6 @@ public class TipoEquipamientoTest
     {
         var nuevoTipoEquipamiento = CrearTipoConUnidadesEnDistintosEstados();
 
-        Assert.AreEqual(CantidadUnidadesFisicasDadasDeBaja, nuevoTipoEquipamiento.CantidadUnidadesFisicasDadasDeBaja());
+        Assert.AreEqual(CantidadUnidadesFisicasDadasDeBaja, nuevoTipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.DadaDeBaja));
     }
 }

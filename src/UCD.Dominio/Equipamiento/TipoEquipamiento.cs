@@ -89,29 +89,9 @@ public class TipoEquipamiento
         }
     }
 
-    private int CantidadEn(EstadoUnidadFisica estado)
+    public int CantidadUnidadesEn(EstadoUnidadFisica estado)
     {
         return unidadesFisicas.Count(unidad => unidad.Estado == estado);
-    }
-
-    public int CantidadUnidadesFisicasDisponibles()
-    {
-        return CantidadEn(EstadoUnidadFisica.Disponible);
-    }
-
-    public int CantidadUnidadesFisicasPrestadas()
-    {
-        return CantidadEn(EstadoUnidadFisica.Prestada);
-    }
-
-    public int CantidadUnidadesFisicasEnMantenimiento()
-    {
-        return CantidadEn(EstadoUnidadFisica.EnMantenimiento);
-    }
-
-    public int CantidadUnidadesFisicasDadasDeBaja()
-    {
-        return CantidadEn(EstadoUnidadFisica.DadaDeBaja);
     }
 
     private static void ValidarNombre(string nombre)
