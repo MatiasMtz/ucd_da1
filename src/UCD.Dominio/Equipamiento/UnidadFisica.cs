@@ -21,7 +21,7 @@ public class UnidadFisica
     {
         Identificacion = identificacion;
         Ubicacion = ubicacion;
-        NumeroSerie = numeroSerie;
+        NumeroSerie = NormalizarNumeroSerie(numeroSerie);
         Estado = EstadoUnidadFisica.Disponible;
         ValidarIdentificacion();
         ValidarUbicacion(Ubicacion);
@@ -36,8 +36,9 @@ public class UnidadFisica
 
     public void ActualizarNumeroSerie(string? numeroSerie)
     {
-        ValidarNumeroSerie(numeroSerie);
-        NumeroSerie = numeroSerie;
+        var numeroSerieNormalizado = NormalizarNumeroSerie(numeroSerie);
+        ValidarNumeroSerie(numeroSerieNormalizado);
+        NumeroSerie = numeroSerieNormalizado;
     }
 
     public void ActualizarObservaciones(string? observaciones)
@@ -145,6 +146,11 @@ public class UnidadFisica
         {
             throw new CambioDeEstadoInvalidoExcepcion("Una unidad dada de baja no puede cambiar de estado");
         }
+    }
+
+    private string? NormalizarNumeroSerie(string? numeroSerie)
+    {
+        return string.IsNullOrWhiteSpace(numeroSerie) ? null : numeroSerie;
     }
 
     private void ValidarNumeroSerie(string? numeroSerie)
