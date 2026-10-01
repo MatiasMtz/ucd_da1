@@ -14,6 +14,9 @@ public class ServicioConsultaCatalogo
 
     public IReadOnlyList<TipoEquipamiento> ConsultarPorCategoria(Categoria categoria)
     {
-        return [];
+        Catalogo catalogo = repositorio.Obtener();
+        return catalogo.TiposEquipamiento
+            .Where(tipoEquipamiento => tipoEquipamiento.Categoria == categoria)
+            .ToList();
     }
 }
