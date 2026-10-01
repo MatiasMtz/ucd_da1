@@ -92,4 +92,12 @@ public class SupervisorTest
 
         Assert.IsFalse(tienePermiso);
     }
+
+    [TestMethod]
+    public void TienePermiso_ConsultarInventario_DevuelveTrue()
+    {
+        var tienePermiso = supervisor.TienePermiso(Permiso.ConsultarInventario);
+
+        Assert.IsTrue(tienePermiso);
+    }
 }
