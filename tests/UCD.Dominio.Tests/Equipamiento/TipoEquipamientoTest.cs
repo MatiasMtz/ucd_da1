@@ -247,11 +247,11 @@ public class TipoEquipamientoTest
     }
 
     [TestMethod]
-    public void AgregarUnidadFisica_Nula_LanzaArgumentNullException()
+    public void AgregarUnidadFisica_Nula_UnidadFisicaNulaExcepcion()
     {
         var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
 
-        Assert.ThrowsExactly<ArgumentNullException>(() => nuevoTipoEquipamiento.AgregarUnidadFisica(null!));
+        Assert.ThrowsExactly<UnidadFisicaNulaExcepcion>(() => nuevoTipoEquipamiento.AgregarUnidadFisica(null!));
 
     }
 
