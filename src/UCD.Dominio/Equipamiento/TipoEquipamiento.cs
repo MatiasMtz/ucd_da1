@@ -91,7 +91,7 @@ public class TipoEquipamiento
 
     public int CantidadUnidadesEn(EstadoUnidadFisica estado)
     {
-        return unidadesFisicas.Count(unidad => unidad.Estado == estado);
+        return UnidadesFisicasEn(estado).Count;
     }
 
     public IReadOnlyList<UnidadFisica> UnidadesFisicasEn(EstadoUnidadFisica estado)
