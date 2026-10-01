@@ -312,6 +312,15 @@ public class UsuarioTest
     }
 
     [TestMethod]
+    public void CambiarTipo_TipoNulo_LanzaTipoUsuarioInvalidoExcepcion()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        TipoUsuario tipoNulo = null!;
+
+        Assert.ThrowsExactly<TipoUsuarioInvalidoExcepcion>(() => usuario.CambiarTipo(tipoNulo));
+    }
+
+    [TestMethod]
     public void Constructor_DatosValidos_NoDebeCambiarContraseña()
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
