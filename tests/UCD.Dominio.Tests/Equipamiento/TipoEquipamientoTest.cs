@@ -24,6 +24,12 @@ public class TipoEquipamientoTest
         };
         return tipoEquipamiento;
     }
+
+    private static UnidadFisica CrearUnidadFisicaValida(string identificacion)
+    {
+        var unidad = new UnidadFisica(identificacion, "Depósito Central", "PF3A7X21");
+        return unidad;
+    }
     
     [TestMethod]
     public void Constructor_DatosValidos_AsignaNombre()
@@ -187,7 +193,7 @@ public class TipoEquipamientoTest
     public void AgregarUnidadFisica_UnidadValida_SeGuardaEnElTipo()
     {
         var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
-        var unidad = new UnidadFisica("EQP-0042", "Depósito Central", "PF3A7X21");
+        var unidad = CrearUnidadFisicaValida("EQP-0042");
 
         nuevoTipoEquipamiento.AgregarUnidadFisica(unidad);
 
@@ -208,7 +214,7 @@ public class TipoEquipamientoTest
     {
         var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
         nuevoTipoEquipamiento.Discontinuar();
-        var unidad = new UnidadFisica("EQP-0042", "Depósito Central", "PF3A7X21");
+        var unidad = CrearUnidadFisicaValida("EQP-0042");
 
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoTipoEquipamiento.AgregarUnidadFisica(unidad));
     }
