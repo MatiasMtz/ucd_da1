@@ -81,11 +81,11 @@ public class TipoEquipamiento
         }
     }
 
-    private void ValidarUnidadNoNula(UnidadFisica unidad)
+    private static void ValidarUnidadNoNula(UnidadFisica unidad)
     {
         if (unidad is null)
         {
-            ArgumentNullException.ThrowIfNull(unidad);
+            throw new UnidadFisicaNulaExcepcion("La unidad física es obligatoria");
         }
     }
 
