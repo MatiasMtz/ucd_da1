@@ -383,4 +383,15 @@ public class UnidadFisicaTest
 
         Assert.ThrowsExactly<UbicacionInvalidaExcepcion>(() => unidad.ActualizarUbicacion(ubicacionSoloEspacios));
     }
+
+    [TestMethod]
+    public void ActualizarNumeroSerie_NumeroSerieDe50Caracteres_AsignaNumeroSerie()
+    {
+        var unidad = CrearUnidadValida();
+        var numeroSerieDe50Caracteres = new string('A', LargoMaximoNumeroSerie);
+
+        unidad.ActualizarNumeroSerie(numeroSerieDe50Caracteres);
+
+        Assert.AreEqual(numeroSerieDe50Caracteres, unidad.NumeroSerie);
+    }
 }
