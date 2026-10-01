@@ -1,4 +1,5 @@
 using UCD.Dominio.Excepciones;
+using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Dominio.Usuarios;
 
@@ -33,7 +34,7 @@ public class Usuario
         Email = email;
         Contraseña = contraseña;
         Activo = true;
-        Tipo = TipoUsuario.SinPermisos;
+        Tipo = new SinPermisos();
         DebeCambiarContraseña = false;
         ValidarDni();
         ValidarNombre();
@@ -59,6 +60,11 @@ public class Usuario
 
     public void CambiarTipo(TipoUsuario tipo)
     {
+        if (tipo is null)
+        {
+            throw new TipoUsuarioInvalidoExcepcion("El tipo de usuario es obligatorio");
+        }
+
         Tipo = tipo;
     }
 
@@ -75,9 +81,9 @@ public class Usuario
         DebeCambiarContraseña = false;
     }
 
-    public bool PuedeOperar()
+    public bool TienePermiso(Permiso permiso)
     {
-        return Activo && Tipo != TipoUsuario.SinPermisos;
+        return Activo && Tipo.TienePermiso(permiso);
     }
 
     private void ValidarDni()

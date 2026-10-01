@@ -1,5 +1,6 @@
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Dominio.Tests.Usuarios;
 
@@ -297,7 +298,7 @@ public class UsuarioTest
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
 
-        Assert.AreEqual(TipoUsuario.SinPermisos, usuario.Tipo);
+        Assert.IsInstanceOfType<SinPermisos>(usuario.Tipo);
     }
 
     [TestMethod]
@@ -305,9 +306,18 @@ public class UsuarioTest
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
 
-        usuario.CambiarTipo(TipoUsuario.Docente);
+        usuario.CambiarTipo(new Docente());
 
-        Assert.AreEqual(TipoUsuario.Docente, usuario.Tipo);
+        Assert.IsInstanceOfType<Docente>(usuario.Tipo);
+    }
+
+    [TestMethod]
+    public void CambiarTipo_TipoNulo_LanzaTipoUsuarioInvalidoExcepcion()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        TipoUsuario tipoNulo = null!;
+
+        Assert.ThrowsExactly<TipoUsuarioInvalidoExcepcion>(() => usuario.CambiarTipo(tipoNulo));
     }
 
     [TestMethod]
@@ -369,35 +379,35 @@ public class UsuarioTest
     }
 
     [TestMethod]
-    public void PuedeOperar_UsuarioSinPermisos_DevuelveFalse()
+    public void TienePermiso_DocenteActivoConPermiso_DevuelveTrue()
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.CambiarTipo(new Docente());
 
-        var puedeOperar = usuario.PuedeOperar();
+        var tienePermiso = usuario.TienePermiso(Permiso.SolicitarPrestamo);
 
-        Assert.IsFalse(puedeOperar);
+        Assert.IsTrue(tienePermiso);
     }
 
     [TestMethod]
-    public void PuedeOperar_DocenteDesactivado_DevuelveFalse()
+    public void TienePermiso_DocenteDesactivado_DevuelveFalse()
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
-        usuario.CambiarTipo(TipoUsuario.Docente);
+        usuario.CambiarTipo(new Docente());
         usuario.Desactivar();
 
-        var puedeOperar = usuario.PuedeOperar();
+        var tienePermiso = usuario.TienePermiso(Permiso.SolicitarPrestamo);
 
-        Assert.IsFalse(puedeOperar);
+        Assert.IsFalse(tienePermiso);
     }
 
     [TestMethod]
-    public void PuedeOperar_DocenteActivo_DevuelveTrue()
+    public void TienePermiso_UsuarioSinPermisos_DevuelveFalse()
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
-        usuario.CambiarTipo(TipoUsuario.Docente);
 
-        var puedeOperar = usuario.PuedeOperar();
+        var tienePermiso = usuario.TienePermiso(Permiso.SolicitarPrestamo);
 
-        Assert.IsTrue(puedeOperar);
+        Assert.IsFalse(tienePermiso);
     }
 }
