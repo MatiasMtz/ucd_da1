@@ -8,6 +8,7 @@ public class ServicioConsultaCatalogo
 
     public ServicioConsultaCatalogo(IRepositorioCatalogo repositorio)
     {
+        ArgumentNullException.ThrowIfNull(repositorio);
         this.repositorio = repositorio;
     }
 
