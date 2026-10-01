@@ -6,7 +6,7 @@ using UCD.Dominio.Usuarios;
 namespace UCD.Dominio.Tests.Historial;
 
 [TestClass]
-public class MovimientoTest
+public class MovimientoDeUnidadTest
 {
     private readonly DateTime fechaHoraValida = new(2026, 10, 1, 10, 30, 0);
     private const TipoMovimiento TipoValido = TipoMovimiento.Prestamo;
@@ -23,9 +23,9 @@ public class MovimientoTest
         unidad = new UnidadFisica("EQP-0042", "Depósito Central", "SN-123456");
     }
 
-    private Movimiento CrearMovimientoValido()
+    private MovimientoDeUnidad CrearMovimientoValido()
     {
-        return new Movimiento(fechaHoraValida, TipoValido, solicitante, resolutor, unidad);
+        return new MovimientoDeUnidad(fechaHoraValida, TipoValido, solicitante, resolutor, unidad);
     }
 
     [TestMethod]
@@ -71,7 +71,7 @@ public class MovimientoTest
     [TestMethod]
     public void Constructor_SinResolutor_ResolutorEsNulo()
     {
-        var movimiento = new Movimiento(fechaHoraValida, TipoValido, solicitante, null, unidad);
+        var movimiento = new MovimientoDeUnidad(fechaHoraValida, TipoValido, solicitante, null, unidad);
 
         Assert.IsNull(movimiento.Resolutor);
     }
@@ -82,7 +82,7 @@ public class MovimientoTest
         Usuario solicitanteNulo = null!;
 
         Assert.ThrowsExactly<MovimientoInvalidoExcepcion>(
-            () => new Movimiento(fechaHoraValida, TipoValido, solicitanteNulo, resolutor, unidad));
+            () => new MovimientoDeUnidad(fechaHoraValida, TipoValido, solicitanteNulo, resolutor, unidad));
     }
 
     [TestMethod]
@@ -91,6 +91,6 @@ public class MovimientoTest
         UnidadFisica unidadNula = null!;
 
         Assert.ThrowsExactly<MovimientoInvalidoExcepcion>(
-            () => new Movimiento(fechaHoraValida, TipoValido, solicitante, resolutor, unidadNula));
+            () => new MovimientoDeUnidad(fechaHoraValida, TipoValido, solicitante, resolutor, unidadNula));
     }
 }
