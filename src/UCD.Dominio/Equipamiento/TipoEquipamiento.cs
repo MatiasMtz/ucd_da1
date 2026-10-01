@@ -91,6 +91,11 @@ public class TipoEquipamiento
         return unidadesFisicas.Count(unidad => unidad.Estado == EstadoUnidadFisica.EnMantenimiento);
     }
 
+    public int CantidadUnidadesFisicasDadasDeBaja()
+    {
+        return unidadesFisicas.Count(unidad => unidad.Estado == EstadoUnidadFisica.DadaDeBaja);
+    }
+
     private static void ValidarNombre(string nombre)
     {
         ValidarNombreNoNulo(nombre);
