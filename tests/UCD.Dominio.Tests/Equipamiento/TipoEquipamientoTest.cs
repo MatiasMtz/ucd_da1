@@ -256,13 +256,13 @@ public class TipoEquipamientoTest
     }
 
     [TestMethod]
-    public void AgregarUnidadFisica_TipoDiscontinuado_LanzaDatosInvalidosExcepcion()
+    public void AgregarUnidadFisica_TipoDiscontinuado_LanzaTipoEquipamientoDiscontinuadoExcepcion()
     {
         var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
         nuevoTipoEquipamiento.Discontinuar();
         var unidad = CrearUnidadFisicaValida("EQP-0042");
 
-        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoTipoEquipamiento.AgregarUnidadFisica(unidad));
+        Assert.ThrowsExactly<TipoEquipamientoDiscontinuadoExcepcion>(() => nuevoTipoEquipamiento.AgregarUnidadFisica(unidad));
     }
 
     [TestMethod]
