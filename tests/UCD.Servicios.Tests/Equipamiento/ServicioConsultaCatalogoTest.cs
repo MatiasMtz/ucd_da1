@@ -11,6 +11,17 @@ public class ServicioConsultaCatalogoTest
     private const int CantidadCategoriaElectronica = 2;
     private const int CantidadCategoriaLaboratorio = 1;
 
+    private static TipoEquipamiento CrearTipoEquipamientoDe(Categoria categoria)
+    {
+        string equipamientoComputacionUcd;
+        return new TipoEquipamiento
+        {
+            Nombre = "Equipamiento UCD",
+            Categoria = categoria,
+            DuracionMaximaDias = 5
+        };
+    }
+
     [TestMethod]
     public void Constructor_RepositorioNulo_LanzaArgumentNullException()
     {
@@ -35,42 +46,12 @@ public class ServicioConsultaCatalogoTest
         var catalogoValido = new Catalogo{Nombre = "Nuevo Catálogo UCD"};
         var repositorioFake = new RepositorioCatalogoFake();
 
-        var tipoEquipamiento1 = new TipoEquipamiento
-        {
-            Nombre = "Equipamiento Computacion UCD 1",
-            Categoria = Categoria.Computacion,
-            DuracionMaximaDias = 5
-        };
-        var tipoEquipamiento2 = new TipoEquipamiento
-        {
-            Nombre = "Equipamiento Computacion UCD 2",
-            Categoria = Categoria.Computacion,
-            DuracionMaximaDias = 5
-        };
-        var tipoEquipamiento3 = new TipoEquipamiento
-        {
-            Nombre = "Equipamiento Computacion UCD 3",
-            Categoria = Categoria.Computacion,
-            DuracionMaximaDias = 5
-        };
-        var tipoEquipamiento4 = new TipoEquipamiento
-        {
-            Nombre = "Equipamiento Electrónica UCD 1",
-            Categoria = Categoria.Electronica,
-            DuracionMaximaDias = 5
-        };
-        var tipoEquipamiento5 = new TipoEquipamiento
-        {
-            Nombre = "Equipamiento Electrónica UCD 2",
-            Categoria = Categoria.Electronica,
-            DuracionMaximaDias = 5
-        };
-        var tipoEquipamiento6 = new TipoEquipamiento
-        {
-            Nombre = "Equipamiento Laboratorio UCD",
-            Categoria = Categoria.Laboratorio,
-            DuracionMaximaDias = 5
-        };
+        var tipoEquipamiento1 = CrearTipoEquipamientoDe(Categoria.Computacion);
+        var tipoEquipamiento2 = CrearTipoEquipamientoDe(Categoria.Computacion);
+        var tipoEquipamiento3 = CrearTipoEquipamientoDe(Categoria.Computacion);
+        var tipoEquipamiento4 = CrearTipoEquipamientoDe(Categoria.Electronica);
+        var tipoEquipamiento5 = CrearTipoEquipamientoDe(Categoria.Electronica);
+        var tipoEquipamiento6 = CrearTipoEquipamientoDe(Categoria.Laboratorio);
         catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento4);
         catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento5);
         catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento1);
