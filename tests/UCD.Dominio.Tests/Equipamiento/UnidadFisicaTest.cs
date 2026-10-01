@@ -347,4 +347,22 @@ public class UnidadFisicaTest
 
         Assert.AreEqual(observacionesDe300Caracteres, unidad.Observaciones);
     }
+
+    [TestMethod]
+    public void Constructor_NumeroSerieVacio_NumeroSerieEsNulo()
+    {
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, "");
+
+        Assert.IsNull(unidad.NumeroSerie);
+    }
+
+    [TestMethod]
+    public void ActualizarNumeroSerie_NumeroSerieSoloEspacios_NumeroSerieEsNulo()
+    {
+        var unidad = CrearUnidadValida();
+
+        unidad.ActualizarNumeroSerie("   ");
+
+        Assert.IsNull(unidad.NumeroSerie);
+    }
 }
