@@ -14,5 +14,6 @@ public enum Permiso
     RealizarPrestamo,
     RegistrarDevolucion,
     GestionarTiposEquipamiento,
-    ConsultarEstadoPrestamos
+    ConsultarEstadoPrestamos,
+    ConsultarInventario
 }
