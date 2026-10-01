@@ -174,4 +174,12 @@ public class TipoEquipamientoTest
         
         Assert.AreEqual(duracionMinima, tipoEquipamiento.DuracionMaximaDias);
     }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_NoTieneUnidadesFisicas()
+    {
+        var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
+
+        Assert.IsEmpty(nuevoTipoEquipamiento.UnidadesFisicas);
+    }
 }
