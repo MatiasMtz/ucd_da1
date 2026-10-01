@@ -60,6 +60,11 @@ public class Usuario
 
     public void CambiarTipo(TipoUsuario tipo)
     {
+        if (tipo is null)
+        {
+            throw new TipoUsuarioInvalidoExcepcion("El tipo de usuario es obligatorio");
+        }
+
         Tipo = tipo;
     }
 
