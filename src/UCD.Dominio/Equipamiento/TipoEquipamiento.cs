@@ -68,6 +68,7 @@ public class TipoEquipamiento
 
     public void AgregarUnidadFisica(UnidadFisica unidad)
     {
+        ArgumentNullException.ThrowIfNull(unidad);
         unidadesFisicas.Add(unidad);
     }
 
