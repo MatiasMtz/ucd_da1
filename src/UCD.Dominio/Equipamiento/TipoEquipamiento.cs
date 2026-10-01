@@ -69,6 +69,10 @@ public class TipoEquipamiento
     public void AgregarUnidadFisica(UnidadFisica unidad)
     {
         ArgumentNullException.ThrowIfNull(unidad);
+        if (!EstaActivo())
+        {
+            throw new DatosInvalidosExcepcion("No se pueden agregar unidades a un tipo de equipamiento discontinuado");
+        }
         unidadesFisicas.Add(unidad);
     }
 
