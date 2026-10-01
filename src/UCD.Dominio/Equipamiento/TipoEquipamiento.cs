@@ -11,6 +11,7 @@ public class TipoEquipamiento
     private string nombre = null!;
     private string? descripcion;
     private int duracionMaximaDias;
+    private readonly List<UnidadFisica> unidadesFisicas = new();
 
     public required string Nombre
     {
@@ -47,7 +48,9 @@ public class TipoEquipamiento
     public required Categoria Categoria { get; set; }
     
     public EstadoTipoEquipamiento Estado { get; private set; } = EstadoTipoEquipamiento.Activo;
-    
+
+    public IReadOnlyList<UnidadFisica> UnidadesFisicas => unidadesFisicas;
+
     public void Discontinuar()
     {
         Estado = EstadoTipoEquipamiento.Discontinuado;
