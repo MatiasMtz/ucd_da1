@@ -202,4 +202,14 @@ public class TipoEquipamientoTest
         Assert.ThrowsExactly<ArgumentNullException>(() => nuevoTipoEquipamiento.AgregarUnidadFisica(null!));
 
     }
+
+    [TestMethod]
+    public void AgregarUnidadFisica_TipoDiscontinuado_LanzaDatosInvalidosExcepcion()
+    {
+        var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
+        nuevoTipoEquipamiento.Discontinuar();
+        var unidad = new UnidadFisica("EQP-0042", "Depósito Central", "PF3A7X21");
+
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoTipoEquipamiento.AgregarUnidadFisica(unidad));
+    }
 }
