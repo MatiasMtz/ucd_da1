@@ -365,4 +365,22 @@ public class UnidadFisicaTest
 
         Assert.IsNull(unidad.NumeroSerie);
     }
+
+    [TestMethod]
+    public void Constructor_UbicacionSoloEspacios_LanzaUbicacionInvalidaExcepcion()
+    {
+        var ubicacionSoloEspacios = "   ";
+
+        Assert.ThrowsExactly<UbicacionInvalidaExcepcion>(
+            () => new UnidadFisica(IdentificacionValida, ubicacionSoloEspacios, NumeroSerieValido));
+    }
+
+    [TestMethod]
+    public void ActualizarUbicacion_UbicacionSoloEspacios_LanzaUbicacionInvalidaExcepcion()
+    {
+        var unidad = CrearUnidadValida();
+        var ubicacionSoloEspacios = "   ";
+
+        Assert.ThrowsExactly<UbicacionInvalidaExcepcion>(() => unidad.ActualizarUbicacion(ubicacionSoloEspacios));
+    }
 }
