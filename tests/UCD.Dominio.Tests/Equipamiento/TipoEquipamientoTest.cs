@@ -296,4 +296,16 @@ public class TipoEquipamientoTest
 
         Assert.AreEqual(CantidadUnidadesFisicasDadasDeBaja, nuevoTipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.DadaDeBaja));
     }
+
+    [TestMethod]
+    public void UnidadesFisicasEn_EstadoDisponible_DevuelveSoloLasDisponibles()
+    {
+        var estadoBuscado = EstadoUnidadFisica.Disponible;
+        var nuevoTipoEquipamiento = CrearTipoConUnidadesEnDistintosEstados();
+
+        var unidadesFisicasDisponibles = nuevoTipoEquipamiento.UnidadesFisicasEn(estadoBuscado);
+
+        Assert.HasCount(CantidadUnidadesFisicasDisponibles, unidadesFisicasDisponibles);
+        Assert.IsTrue(unidadesFisicasDisponibles.All(unidadFisica => unidadFisica.Estado == estadoBuscado));
+    }
 }
