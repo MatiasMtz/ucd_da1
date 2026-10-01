@@ -66,6 +66,11 @@ public class TipoEquipamiento
         return Estado == EstadoTipoEquipamiento.Activo;
     }
 
+    public void AgregarUnidadFisica(UnidadFisica unidad)
+    {
+        unidadesFisicas.Add(unidad);
+    }
+
     private static void ValidarNombre(string nombre)
     {
         ValidarNombreNoNulo(nombre);
