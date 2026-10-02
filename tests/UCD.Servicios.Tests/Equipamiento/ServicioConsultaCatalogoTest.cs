@@ -168,7 +168,7 @@ public class ServicioConsultaCatalogoTest
     }
 
     [TestMethod]
-    public void Consultar_UsuarioSinPermisos_LanzaUsuarioNoAutorizadoExcepcionExcepcion()
+    public void Consultar_UsuarioSinPermisos_LanzaUsuarioNoAutorizadoExcepcion()
     {
         var servicioConsultaCatalogo = CrearServicioCon(new Catalogo{Nombre = NombreCatalogo});
         var usuario = CrearUsuarioSinPermisos();

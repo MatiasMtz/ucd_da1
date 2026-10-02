@@ -43,7 +43,6 @@ public class ServicioConsultaCatalogo
         }
     }
 
-
     private static void ValidarPermiso(Usuario usuario)
     {
         if (!usuario.TienePermiso(Permiso.ConsultarCatalogo))
