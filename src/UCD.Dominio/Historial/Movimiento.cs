@@ -12,11 +12,20 @@ public abstract class Movimiento
 
     protected Movimiento(DateTime fechaHora, TipoMovimiento tipo, Usuario solicitante, Usuario? resolutor)
     {
+        ValidarFechaHora(fechaHora);
         FechaHora = fechaHora;
         Tipo = tipo;
         Solicitante = solicitante;
         Resolutor = resolutor;
         ValidarSolicitante();
+    }
+
+    private void ValidarFechaHora(DateTime fechaHora)
+    {
+        if (fechaHora == default)
+        {
+            throw new FechaMovimientoInvalidaExcepcion("El movimiento debe tener fecha y hora");
+        }
     }
 
     private void ValidarSolicitante()
