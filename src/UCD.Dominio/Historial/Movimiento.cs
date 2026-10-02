@@ -23,7 +23,7 @@ public abstract class Movimiento
     {
         if (Solicitante is null)
         {
-            throw new MovimientoInvalidoExcepcion("El movimiento debe tener un usuario solicitante");
+            throw new SolicitanteNuloExcepcion("El movimiento debe tener un usuario solicitante");
         }
     }
 }
