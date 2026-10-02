@@ -19,4 +19,12 @@ public class ServicioConsultaCatalogo
             .Where(tipoEquipamiento => tipoEquipamiento.Categoria == categoria)
             .ToList();
     }
+
+    public IReadOnlyList<TipoEquipamiento> ConsultarPorEstado(EstadoTipoEquipamiento estado)
+    {
+        Catalogo catalogo = repositorio.Obtener();
+        return catalogo.TiposEquipamiento
+            .Where(tipoEquipamiento => tipoEquipamiento.Estado == estado)
+            .ToList();
+    }
 }
