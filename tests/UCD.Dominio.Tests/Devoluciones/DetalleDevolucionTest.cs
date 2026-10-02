@@ -7,6 +7,8 @@ namespace UCD.Dominio.Tests.Devoluciones;
 [TestClass]
 public class DetalleDevolucionTest
 {
+    private const int LargoMaximoObservaciones = 300;
+
     private UnidadFisica unidad = null!;
     private CondicionDevolucion condicion = null!;
 
@@ -73,5 +75,14 @@ public class DetalleDevolucionTest
         var detalle = new DetalleDevolucion(unidad, condicion, observaciones);
 
         Assert.AreEqual(observaciones, detalle.Observaciones);
+    }
+
+    [TestMethod]
+    public void Constructor_ObservacionesConMasDe300Caracteres_LanzaObservacionesInvalidasExcepcion()
+    {
+        var observacionesDe301Caracteres = new string('A', LargoMaximoObservaciones + 1);
+
+        Assert.ThrowsExactly<ObservacionesInvalidasExcepcion>(
+            () => new DetalleDevolucion(unidad, condicion, observacionesDe301Caracteres));
     }
 }
