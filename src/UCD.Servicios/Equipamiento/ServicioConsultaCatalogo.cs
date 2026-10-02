@@ -11,7 +11,8 @@ public class ServicioConsultaCatalogo
 
     public ServicioConsultaCatalogo(IRepositorioCatalogo repositorio)
     {
-        ArgumentNullException.ThrowIfNull(repositorio);
+        ValidarRepositorioNoNulo(repositorio);
+
         this.repositorio = repositorio;
     }
 
@@ -24,6 +25,14 @@ public class ServicioConsultaCatalogo
         return catalogo.TiposEquipamiento
             .Where(tipoEquipamiento => filtro.Cumple(tipoEquipamiento))
             .ToList();
+    }
+
+    private static void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
+    {
+        if (repositorio is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
+        }
     }
 
     private static void ValidarUsuarioNoNulo(Usuario usuario)
