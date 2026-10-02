@@ -52,10 +52,9 @@ public class ServicioConsultaCatalogoTest
         return catalogoValido;
     }
 
-    private static ServicioConsultaCatalogo CrearServicioConCatalogoCargado()
+    private static ServicioConsultaCatalogo CrearServicioCon(Catalogo catalogo)
     {
         var repositorioFake = new RepositorioCatalogoFake();
-        var catalogo = CrearCatalogoConTiposDeVariasCategorias();
         repositorioFake.Guardar(catalogo);
         var servicioConsultaCatalogo = new ServicioConsultaCatalogo(repositorioFake);
         return servicioConsultaCatalogo;
@@ -82,7 +81,7 @@ public class ServicioConsultaCatalogoTest
     [TestMethod]
     public void ConsultarPorCategoria_CatalogoConVariasCategorias_DevuelveSoloLosDeLaCategoria()
     {
-        var servicioConCatalogoCargado = CrearServicioConCatalogoCargado();
+        var servicioConCatalogoCargado = CrearServicioCon(CrearCatalogoConTiposDeVariasCategorias());
         const Categoria categoriaABuscar = Categoria.Computacion;
 
         var tiposEncontradosConCategoria = servicioConCatalogoCargado.ConsultarPorCategoria(categoriaABuscar);
@@ -94,7 +93,7 @@ public class ServicioConsultaCatalogoTest
     [TestMethod]
     public void ConsultarPorCategoria_CategoriaSinTipos_DevuelveListaVacia()
     {
-        var servicioConCatalogoCargado = CrearServicioConCatalogoCargado();
+        var servicioConCatalogoCargado = CrearServicioCon(CrearCatalogoConTiposDeVariasCategorias());
         const Categoria categoriaABuscar = Categoria.Accesorios;
 
         var tiposEncontradosConCategoria = servicioConCatalogoCargado.ConsultarPorCategoria(categoriaABuscar);
@@ -105,10 +104,7 @@ public class ServicioConsultaCatalogoTest
     [TestMethod]
     public void ConsultarPorEstado_CatalogoConActivosYDiscontinuados_DevuelveSoloLosDelEstadoDiscontinuado()
     {
-        var catalogoConActivosYDiscontinuados = CrearCatalogoConTiposActivosYDiscontinuados();
-        var repositorioFake = new RepositorioCatalogoFake();
-        repositorioFake.Guardar(catalogoConActivosYDiscontinuados);
-        var servicioConsultaCatalogo = new ServicioConsultaCatalogo(repositorioFake);
+        var servicioConsultaCatalogo = CrearServicioCon(CrearCatalogoConTiposActivosYDiscontinuados());
         const EstadoTipoEquipamiento estadoABuscar = EstadoTipoEquipamiento.Discontinuado;
 
         var tiposEquipamientoConMismoEstado = servicioConsultaCatalogo.ConsultarPorEstado(estadoABuscar);
@@ -120,10 +116,7 @@ public class ServicioConsultaCatalogoTest
     [TestMethod]
     public void ConsultarPorEstado_CatalogoConActivosYDiscontinuados_DevuelveSoloLosDelEstadoActivo()
     {
-        var catalogoConActivosYDiscontinuados = CrearCatalogoConTiposActivosYDiscontinuados();
-        var repositorioFake = new RepositorioCatalogoFake();
-        repositorioFake.Guardar(catalogoConActivosYDiscontinuados);
-        var servicioConsultaCatalogo = new ServicioConsultaCatalogo(repositorioFake);
+        var servicioConsultaCatalogo = CrearServicioCon(CrearCatalogoConTiposActivosYDiscontinuados());
         const EstadoTipoEquipamiento estadoABuscar = EstadoTipoEquipamiento.Activo;
 
         var tiposEquipamientoConMismoEstado = servicioConsultaCatalogo.ConsultarPorEstado(estadoABuscar);
