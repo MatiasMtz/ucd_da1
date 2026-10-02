@@ -77,11 +77,11 @@ public class MovimientoDeUnidadTest
     }
 
     [TestMethod]
-    public void Constructor_SolicitanteNulo_LanzaMovimientoInvalidoExcepcion()
+    public void Constructor_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
     {
         Usuario solicitanteNulo = null!;
 
-        Assert.ThrowsExactly<MovimientoInvalidoExcepcion>(
+        Assert.ThrowsExactly<SolicitanteNuloExcepcion>(
             () => new MovimientoDeUnidad(fechaHoraValida, TipoValido, solicitanteNulo, resolutor, unidad));
     }
 
