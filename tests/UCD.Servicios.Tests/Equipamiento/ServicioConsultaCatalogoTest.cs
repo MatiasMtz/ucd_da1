@@ -8,18 +8,38 @@ namespace UCD.Servicios.Tests.Equipamiento;
 public class ServicioConsultaCatalogoTest
 {
     private const int CantidadCategoriaComputacion = 3;
-    private const int CantidadCategoriaElectronica = 2;
-    private const int CantidadCategoriaLaboratorio = 1;
 
     private static TipoEquipamiento CrearTipoEquipamientoDe(Categoria categoria)
     {
-        string equipamientoComputacionUcd;
         return new TipoEquipamiento
         {
             Nombre = "Equipamiento UCD",
             Categoria = categoria,
             DuracionMaximaDias = 5
         };
+    }
+
+    private static Catalogo CrearCatalogoConTiposDeVariasCategorias()
+    {
+        var catalogoValido = new Catalogo{Nombre = "Nuevo Catálogo UCD"};
+
+        catalogoValido.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Electronica));
+        catalogoValido.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Electronica));
+        catalogoValido.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Computacion));
+        catalogoValido.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Computacion));
+        catalogoValido.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Computacion));
+        catalogoValido.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Laboratorio));
+
+        return catalogoValido;
+    }
+
+    private static ServicioConsultaCatalogo CrearServicioConCatalogoCargado()
+    {
+        var repositorioFake = new RepositorioCatalogoFake();
+        var catalogo = CrearCatalogoConTiposDeVariasCategorias();
+        repositorioFake.Guardar(catalogo);
+        var servicioConsultaCatalogo = new ServicioConsultaCatalogo(repositorioFake);
+        return servicioConsultaCatalogo;
     }
 
     [TestMethod]
@@ -43,27 +63,23 @@ public class ServicioConsultaCatalogoTest
     [TestMethod]
     public void ConsultarPorCategoria_CatalogoConVariasCategorias_DevuelveSoloLosDeLaCategoria()
     {
-        var catalogoValido = new Catalogo{Nombre = "Nuevo Catálogo UCD"};
-        var repositorioFake = new RepositorioCatalogoFake();
-
-        var tipoEquipamiento1 = CrearTipoEquipamientoDe(Categoria.Computacion);
-        var tipoEquipamiento2 = CrearTipoEquipamientoDe(Categoria.Computacion);
-        var tipoEquipamiento3 = CrearTipoEquipamientoDe(Categoria.Computacion);
-        var tipoEquipamiento4 = CrearTipoEquipamientoDe(Categoria.Electronica);
-        var tipoEquipamiento5 = CrearTipoEquipamientoDe(Categoria.Electronica);
-        var tipoEquipamiento6 = CrearTipoEquipamientoDe(Categoria.Laboratorio);
-        catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento4);
-        catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento5);
-        catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento1);
-        catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento2);
-        catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento3);
-        catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento6);
-        repositorioFake.Guardar(catalogoValido);
-        var servicioConsultaCatalogo = new ServicioConsultaCatalogo(repositorioFake);
+        var servicioConCatalogoCargado = CrearServicioConCatalogoCargado();
         const Categoria categoriaABuscar = Categoria.Computacion;
-        var tiposEncontradosConCategoria = servicioConsultaCatalogo.ConsultarPorCategoria(categoriaABuscar);
+
+        var tiposEncontradosConCategoria = servicioConCatalogoCargado.ConsultarPorCategoria(categoriaABuscar);
 
         Assert.HasCount(CantidadCategoriaComputacion, tiposEncontradosConCategoria);
         Assert.IsTrue(tiposEncontradosConCategoria.All(tipoEncontrado => tipoEncontrado.Categoria == categoriaABuscar));
+    }
+
+    [TestMethod]
+    public void ConsultarPorCategoria_CategoriaSinTipos_DevuelveListaVacia()
+    {
+        var servicioConCatalogoCargado = CrearServicioConCatalogoCargado();
+        const Categoria categoriaABuscar = Categoria.Accesorios;
+
+        var tiposEncontradosConCategoria = servicioConCatalogoCargado.ConsultarPorCategoria(categoriaABuscar);
+
+        Assert.IsEmpty(tiposEncontradosConCategoria);
     }
 }
