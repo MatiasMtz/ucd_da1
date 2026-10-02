@@ -17,6 +17,7 @@ public class ServicioConsultaCatalogo
 
     public IReadOnlyList<TipoEquipamiento> Consultar(Usuario usuario, FiltroCatalogo filtro)
     {
+        ValidarUsuarioNoNulo(usuario);
         ValidarPermiso(usuario);
 
         Catalogo catalogo = repositorio.Obtener();
@@ -24,6 +25,15 @@ public class ServicioConsultaCatalogo
             .Where(tipoEquipamiento => filtro.Cumple(tipoEquipamiento))
             .ToList();
     }
+
+    private static void ValidarUsuarioNoNulo(Usuario usuario)
+    {
+        if (usuario is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario no puede ser nulo");
+        }
+    }
+
 
     private static void ValidarPermiso(Usuario usuario)
     {
