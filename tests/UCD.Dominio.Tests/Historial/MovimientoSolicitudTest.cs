@@ -45,4 +45,12 @@ public class MovimientoSolicitudTest
 
         Assert.ThrowsExactly<FechaMovimientoInvalidaExcepcion>(() => new MovimientoSolicitud(fechaVacia, solicitante));
     }
+
+    [TestMethod]
+    public void Constructor_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
+    {
+        Usuario solicitanteNulo = null!;
+
+        Assert.ThrowsExactly<SolicitanteNuloExcepcion>(() => new MovimientoSolicitud(fechaHoraValida, solicitanteNulo));
+    }
 }

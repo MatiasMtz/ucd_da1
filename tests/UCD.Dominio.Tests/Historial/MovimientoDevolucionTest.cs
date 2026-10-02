@@ -41,4 +41,12 @@ public class MovimientoDevolucionTest
         Assert.ThrowsExactly<UnidadFisicaNulaExcepcion>(
             () => new MovimientoDevolucion(fechaHoraValida, solicitante, unidadNula));
     }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaUnidad()
+    {
+        var movimiento = CrearMovimientoDevolucionValido();
+
+        Assert.AreSame(unidad, movimiento.Unidad);
+    }
 }

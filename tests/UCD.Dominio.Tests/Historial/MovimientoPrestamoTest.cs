@@ -43,4 +43,53 @@ public class MovimientoPrestamoTest
         Assert.ThrowsExactly<UnidadFisicaNulaExcepcion>(
             () => new MovimientoPrestamo(fechaHoraValida, solicitante, resolutor, unidadNula));
     }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaFechaHora()
+    {
+        var movimiento = CrearMovimientoPrestamoValido();
+
+        Assert.AreEqual(fechaHoraValida, movimiento.FechaHora);
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaSolicitante()
+    {
+        var movimiento = CrearMovimientoPrestamoValido();
+
+        Assert.AreSame(solicitante, movimiento.Solicitante);
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaUnidad()
+    {
+        var movimiento = CrearMovimientoPrestamoValido();
+
+        Assert.AreSame(unidad, movimiento.Unidad);
+    }
+
+    [TestMethod]
+    public void Constructor_ConResolutor_AsignaResolutor()
+    {
+        var movimiento = CrearMovimientoPrestamoValido();
+
+        Assert.AreSame(resolutor, movimiento.Resolutor);
+    }
+
+    [TestMethod]
+    public void Constructor_SinResolutor_ResolutorEsNulo()
+    {
+        var movimiento = new MovimientoPrestamo(fechaHoraValida, solicitante, null, unidad);
+
+        Assert.IsNull(movimiento.Resolutor);
+    }
+
+    [TestMethod]
+    public void Constructor_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
+    {
+        Usuario solicitanteNulo = null!;
+
+        Assert.ThrowsExactly<SolicitanteNuloExcepcion>(
+            () => new MovimientoPrestamo(fechaHoraValida, solicitanteNulo, resolutor, unidad));
+    }
 }

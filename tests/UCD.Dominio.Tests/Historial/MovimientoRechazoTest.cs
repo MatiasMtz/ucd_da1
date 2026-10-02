@@ -40,4 +40,12 @@ public class MovimientoRechazoTest
         Assert.ThrowsExactly<ResolutorNuloExcepcion>(
             () => new MovimientoRechazo(fechaHoraValida, solicitante, resolutorNulo));
     }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaResolutor()
+    {
+        var movimiento = CrearMovimientoRechazoValido();
+
+        Assert.AreSame(resolutor, movimiento.Resolutor);
+    }
 }

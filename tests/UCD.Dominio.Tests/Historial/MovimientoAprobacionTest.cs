@@ -49,4 +49,12 @@ public class MovimientoAprobacionTest
         Assert.ThrowsExactly<FechaMovimientoInvalidaExcepcion>(
             () => new MovimientoAprobacion(fechaVacia, solicitante, resolutor));
     }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaResolutor()
+    {
+        var movimiento = CrearMovimientoAprobacionValido();
+
+        Assert.AreSame(resolutor, movimiento.Resolutor);
+    }
 }

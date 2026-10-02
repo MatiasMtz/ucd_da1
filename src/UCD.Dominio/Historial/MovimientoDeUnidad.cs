@@ -4,22 +4,22 @@ using UCD.Dominio.Usuarios;
 
 namespace UCD.Dominio.Historial;
 
-public class MovimientoDeUnidad : Movimiento
+public abstract class MovimientoDeUnidad : Movimiento
 {
-    public UnidadFisica Unidad { get; private set; }
+    public UnidadFisica Unidad { get; }
 
-    public MovimientoDeUnidad(DateTime fechaHora, TipoMovimiento tipo, Usuario solicitante, Usuario? resolutor, UnidadFisica unidad)
+    protected MovimientoDeUnidad(DateTime fechaHora, TipoMovimiento tipo, Usuario solicitante, Usuario? resolutor, UnidadFisica unidad)
         : base(fechaHora, tipo, solicitante, resolutor)
     {
+        ValidarUnidad(unidad);
         Unidad = unidad;
-        ValidarUnidad();
     }
 
-    private void ValidarUnidad()
+    private void ValidarUnidad(UnidadFisica unidad)
     {
-        if (Unidad is null)
+        if (unidad is null)
         {
-            throw new MovimientoInvalidoExcepcion("El movimiento debe tener una unidad involucrada");
+            throw new UnidadFisicaNulaExcepcion("El movimiento debe tener una unidad involucrada");
         }
     }
 }
