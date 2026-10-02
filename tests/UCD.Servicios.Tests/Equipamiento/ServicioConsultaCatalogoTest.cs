@@ -76,6 +76,14 @@ public class ServicioConsultaCatalogoTest
         return usuario;
     }
 
+    private static Usuario CrearUsuarioConPermisosDesactivado()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.CambiarTipo(new Estudiante());
+        usuario.Desactivar();
+        return usuario;
+    }
+
     private static ServicioConsultaCatalogo CrearServicioCon(Catalogo catalogo)
     {
         var repositorioFake = new RepositorioCatalogoFake();
@@ -168,4 +176,16 @@ public class ServicioConsultaCatalogoTest
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioConsultaCatalogo.Consultar(usuario, filtro));
     }
+
+    [TestMethod]
+    public void Consultar_UsuarioConPermisosDesactivado_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var servicioConsultaCatalogo = CrearServicioCon(new Catalogo{Nombre = NombreCatalogo});
+        var usuario = CrearUsuarioConPermisosDesactivado();
+        var filtro = new FiltroCatalogo();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioConsultaCatalogo.Consultar(usuario, filtro));
+    }
+
+
 }
