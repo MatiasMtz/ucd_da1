@@ -187,5 +187,12 @@ public class ServicioConsultaCatalogoTest
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioConsultaCatalogo.Consultar(usuario, filtro));
     }
 
+    [TestMethod]
+    public void Consultar_UsuarioNulo_LanzaUsuarioNuloExcepcion()
+    {
+        var servicioConsultaCatalogo = CrearServicioCon(new Catalogo{Nombre = NombreCatalogo});
+        var filtro = new FiltroCatalogo();
 
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioConsultaCatalogo.Consultar(null!, filtro));
+    }
 }
