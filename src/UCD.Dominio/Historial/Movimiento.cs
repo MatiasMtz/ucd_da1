@@ -5,19 +5,19 @@ namespace UCD.Dominio.Historial;
 
 public abstract class Movimiento
 {
-    public DateTime FechaHora { get; private set; }
-    public TipoMovimiento Tipo { get; private set; }
-    public Usuario Solicitante { get; private set; }
-    public Usuario? Resolutor { get; private set; }
+    public DateTime FechaHora { get; }
+    public TipoMovimiento Tipo { get; }
+    public Usuario Solicitante { get; }
+    public Usuario? Resolutor { get; }
 
     protected Movimiento(DateTime fechaHora, TipoMovimiento tipo, Usuario solicitante, Usuario? resolutor)
     {
         ValidarFechaHora(fechaHora);
+        ValidarSolicitante(solicitante);
         FechaHora = fechaHora;
         Tipo = tipo;
         Solicitante = solicitante;
         Resolutor = resolutor;
-        ValidarSolicitante();
     }
 
     private void ValidarFechaHora(DateTime fechaHora)
@@ -28,9 +28,9 @@ public abstract class Movimiento
         }
     }
 
-    private void ValidarSolicitante()
+    private void ValidarSolicitante(Usuario solicitante)
     {
-        if (Solicitante is null)
+        if (solicitante is null)
         {
             throw new SolicitanteNuloExcepcion("El movimiento debe tener un usuario solicitante");
         }
