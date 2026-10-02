@@ -34,4 +34,14 @@ public class CondicionDevolucionTest
 
         Assert.AreEqual(EstadoUnidadFisica.EnMantenimiento, unidadPrestada.Estado);
     }
+
+    [TestMethod]
+    public void AplicarA_CondicionDañada_UnidadQuedaEnMantenimiento()
+    {
+        var condicion = new CondicionDañada();
+
+        condicion.AplicarA(unidadPrestada);
+
+        Assert.AreEqual(EstadoUnidadFisica.EnMantenimiento, unidadPrestada.Estado);
+    }
 }
