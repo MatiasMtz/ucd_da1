@@ -54,4 +54,24 @@ public class DetalleDevolucionTest
 
         Assert.ThrowsExactly<CondicionDevolucionNulaExcepcion>(() => new DetalleDevolucion(unidad, condicionNula, null));
     }
+
+    [TestMethod]
+    public void AplicarCondicion_CondicionConFallas_UnidadQuedaEnMantenimiento()
+    {
+        var detalle = new DetalleDevolucion(unidad, new CondicionConFallas(), null);
+
+        detalle.AplicarCondicion();
+
+        Assert.AreEqual(EstadoUnidadFisica.EnMantenimiento, unidad.Estado);
+    }
+
+    [TestMethod]
+    public void Constructor_ConObservaciones_AsignaObservaciones()
+    {
+        var observaciones = "La pantalla tiene una raya";
+
+        var detalle = new DetalleDevolucion(unidad, condicion, observaciones);
+
+        Assert.AreEqual(observaciones, detalle.Observaciones);
+    }
 }
