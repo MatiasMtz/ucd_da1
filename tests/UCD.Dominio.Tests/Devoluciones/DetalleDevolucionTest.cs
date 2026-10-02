@@ -1,5 +1,6 @@
 using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 
 namespace UCD.Dominio.Tests.Devoluciones;
 
@@ -36,5 +37,21 @@ public class DetalleDevolucionTest
         var detalle = CrearDetalleDevolucionValido();
 
         Assert.AreSame(condicion, detalle.Condicion);
+    }
+
+    [TestMethod]
+    public void Constructor_UnidadNula_LanzaUnidadFisicaNulaExcepcion()
+    {
+        UnidadFisica unidadNula = null!;
+
+        Assert.ThrowsExactly<UnidadFisicaNulaExcepcion>(() => new DetalleDevolucion(unidadNula, condicion, null));
+    }
+
+    [TestMethod]
+    public void Constructor_CondicionNula_LanzaCondicionDevolucionNulaExcepcion()
+    {
+        CondicionDevolucion condicionNula = null!;
+
+        Assert.ThrowsExactly<CondicionDevolucionNulaExcepcion>(() => new DetalleDevolucion(unidad, condicionNula, null));
     }
 }
