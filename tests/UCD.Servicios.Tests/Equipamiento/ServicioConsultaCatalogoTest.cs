@@ -1,3 +1,5 @@
+using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Dominio.Equipamiento;
 using UCD.Servicios.Equipamiento;
 using UCD.Servicios.Tests.Fakes;
@@ -10,6 +12,12 @@ public class ServicioConsultaCatalogoTest
     private const int CantidadCategoriaComputacion = 3;
     private const int CantidadTipoEquipamientoActivos = 3;
     private const int CantidadTipoEquipamientoDiscontinuados = 2;
+
+    private const string DniValido = "12345672";
+    private const string NombreValido = "Juan";
+    private const string ApellidoValido = "Pérez";
+    private const string EmailValido = "juan@ucd.edu.uy";
+    private const string ContraseñaValida = "Clave1234";
 
     private static TipoEquipamiento CrearTipoEquipamientoDe(Categoria categoria)
     {
@@ -52,6 +60,13 @@ public class ServicioConsultaCatalogoTest
         return catalogoValido;
     }
 
+    private static Usuario CrearUsuarioConPermisos()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.CambiarTipo(new Estudiante());
+        return usuario;
+    }
+
     private static ServicioConsultaCatalogo CrearServicioCon(Catalogo catalogo)
     {
         var repositorioFake = new RepositorioCatalogoFake();
@@ -72,9 +87,10 @@ public class ServicioConsultaCatalogoTest
         var repositorioFake = new RepositorioCatalogoFake();
         var servicioConsultaCatalogo = new ServicioConsultaCatalogo(repositorioFake);
         const Categoria categoriaCualquiera = Categoria.Computacion;
+        var usuario = CrearUsuarioConPermisos();
         var filtro = new FiltroCatalogo { Categoria = categoriaCualquiera };
 
-        var tiposEncontrados = servicioConsultaCatalogo.Consultar(filtro);
+        var tiposEncontrados = servicioConsultaCatalogo.Consultar(usuario, filtro);
 
         Assert.IsEmpty(tiposEncontrados);
     }
@@ -84,9 +100,10 @@ public class ServicioConsultaCatalogoTest
     {
         var servicioConCatalogoCargado = CrearServicioCon(CrearCatalogoConTiposDeVariasCategorias());
         const Categoria categoriaABuscar = Categoria.Computacion;
+        var usuario = CrearUsuarioConPermisos();
         var filtro = new FiltroCatalogo { Categoria = categoriaABuscar };
 
-        var tiposEncontradosConCategoria = servicioConCatalogoCargado.Consultar(filtro);
+        var tiposEncontradosConCategoria = servicioConCatalogoCargado.Consultar(usuario, filtro);
 
         Assert.HasCount(CantidadCategoriaComputacion, tiposEncontradosConCategoria);
         Assert.IsTrue(tiposEncontradosConCategoria.All(tipoEncontrado => tipoEncontrado.Categoria == categoriaABuscar));
@@ -97,21 +114,23 @@ public class ServicioConsultaCatalogoTest
     {
         var servicioConCatalogoCargado = CrearServicioCon(CrearCatalogoConTiposDeVariasCategorias());
         const Categoria categoriaABuscar = Categoria.Accesorios;
+        var usuario = CrearUsuarioConPermisos();
         var filtro = new FiltroCatalogo { Categoria = categoriaABuscar };
 
-        var tiposEncontradosConCategoria = servicioConCatalogoCargado.Consultar(filtro);
+        var tiposEncontradosConCategoria = servicioConCatalogoCargado.Consultar(usuario, filtro);
 
         Assert.IsEmpty(tiposEncontradosConCategoria);
     }
 
     [TestMethod]
-    public void Consultar_CatalogoConVariasCategorias_DevuelveSoloLosDelEstadoDiscontinuado()
+    public void Consultar_CatalogoConActivosYDiscontinuados_DevuelveSoloLosDelEstadoDiscontinuado()
     {
         var servicioConsultaCatalogo = CrearServicioCon(CrearCatalogoConTiposActivosYDiscontinuados());
         const EstadoTipoEquipamiento estadoABuscar = EstadoTipoEquipamiento.Discontinuado;
+        var usuario = CrearUsuarioConPermisos();
         var filtro = new FiltroCatalogo { Estado = estadoABuscar };
 
-        var tiposEquipamientoConMismoEstado = servicioConsultaCatalogo.Consultar(filtro);
+        var tiposEquipamientoConMismoEstado = servicioConsultaCatalogo.Consultar(usuario, filtro);
 
         Assert.HasCount(CantidadTipoEquipamientoDiscontinuados, tiposEquipamientoConMismoEstado);
         Assert.IsTrue(tiposEquipamientoConMismoEstado.All(tipoEquipamiento => tipoEquipamiento.Estado == estadoABuscar));
@@ -122,9 +141,10 @@ public class ServicioConsultaCatalogoTest
     {
         var servicioConsultaCatalogo = CrearServicioCon(CrearCatalogoConTiposActivosYDiscontinuados());
         const EstadoTipoEquipamiento estadoABuscar = EstadoTipoEquipamiento.Activo;
+        var usuario = CrearUsuarioConPermisos();
         var filtro = new FiltroCatalogo { Estado = estadoABuscar };
 
-        var tiposEquipamientoConMismoEstado = servicioConsultaCatalogo.Consultar(filtro);
+        var tiposEquipamientoConMismoEstado = servicioConsultaCatalogo.Consultar(usuario, filtro);
 
         Assert.HasCount(CantidadTipoEquipamientoActivos, tiposEquipamientoConMismoEstado);
         Assert.IsTrue(tiposEquipamientoConMismoEstado.All(tipoEquipamiento => tipoEquipamiento.Estado == estadoABuscar));

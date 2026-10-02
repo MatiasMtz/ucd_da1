@@ -1,4 +1,5 @@
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Usuarios;
 
 namespace UCD.Servicios.Equipamiento;
 
@@ -12,7 +13,7 @@ public class ServicioConsultaCatalogo
         this.repositorio = repositorio;
     }
 
-    public IReadOnlyList<TipoEquipamiento> Consultar(FiltroCatalogo filtro)
+    public IReadOnlyList<TipoEquipamiento> Consultar(Usuario usuario, FiltroCatalogo filtro)
     {
         Catalogo catalogo = repositorio.Obtener();
         return catalogo.TiposEquipamiento
