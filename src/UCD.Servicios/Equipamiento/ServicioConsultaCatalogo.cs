@@ -39,7 +39,7 @@ public class ServicioConsultaCatalogo
     {
         if (usuario is null)
         {
-            throw new UsuarioNuloExcepcion("El usuario no puede ser nulo");
+            throw new UsuarioNuloExcepcion("El usuario es obligatorio");
         }
     }
 
