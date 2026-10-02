@@ -410,4 +410,109 @@ public class UsuarioTest
 
         Assert.IsFalse(tienePermiso);
     }
+
+    [TestMethod]
+    public void ActualizarNombre_NombreValido_AsignaNombre()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        var nuevoNombre = "Pedro";
+
+        usuario.ActualizarNombre(nuevoNombre);
+
+        Assert.AreEqual(nuevoNombre, usuario.Nombre);
+    }
+
+    [TestMethod]
+    public void ActualizarNombre_NombreDeUnCaracter_LanzaNombreInvalidoExcepcion()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        Assert.ThrowsExactly<NombreInvalidoExcepcion>(() => usuario.ActualizarNombre("P"));
+    }
+
+    [TestMethod]
+    public void ActualizarApellido_ApellidoValido_AsignaApellido()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        var nuevoApellido = "González";
+
+        usuario.ActualizarApellido(nuevoApellido);
+
+        Assert.AreEqual(nuevoApellido, usuario.Apellido);
+    }
+
+    [TestMethod]
+    public void ActualizarApellido_ApellidoDeUnCaracter_LanzaApellidoInvalidoExcepcion()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        Assert.ThrowsExactly<ApellidoInvalidoExcepcion>(() => usuario.ActualizarApellido("G"));
+    }
+
+    [TestMethod]
+    public void ActualizarEmail_EmailValido_AsignaEmail()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        var nuevoEmail = "juan.perez@ucd.edu.uy";
+
+        usuario.ActualizarEmail(nuevoEmail);
+
+        Assert.AreEqual(nuevoEmail, usuario.Email);
+    }
+
+    [TestMethod]
+    public void ActualizarEmail_EmailSinArroba_LanzaEmailInvalidoExcepcion()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        Assert.ThrowsExactly<EmailInvalidoExcepcion>(() => usuario.ActualizarEmail("juanucd.edu.uy"));
+    }
+
+    [TestMethod]
+    public void ActualizarNombre_NombreInvalido_ConservaNombreAnterior()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        try
+        {
+            usuario.ActualizarNombre("P");
+        }
+        catch (NombreInvalidoExcepcion)
+        {
+        }
+
+        Assert.AreEqual(NombreValido, usuario.Nombre);
+    }
+
+    [TestMethod]
+    public void ActualizarApellido_ApellidoInvalido_ConservaApellidoAnterior()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        try
+        {
+            usuario.ActualizarApellido("G");
+        }
+        catch (ApellidoInvalidoExcepcion)
+        {
+        }
+
+        Assert.AreEqual(ApellidoValido, usuario.Apellido);
+    }
+
+    [TestMethod]
+    public void ActualizarEmail_EmailInvalido_ConservaEmailAnterior()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        try
+        {
+            usuario.ActualizarEmail("juanucd.edu.uy");
+        }
+        catch (EmailInvalidoExcepcion)
+        {
+        }
+
+        Assert.AreEqual(EmailValido, usuario.Email);
+    }
 }

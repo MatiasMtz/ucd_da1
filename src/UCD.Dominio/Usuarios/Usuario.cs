@@ -37,9 +37,9 @@ public class Usuario
         Tipo = new SinPermisos();
         DebeCambiarContraseña = false;
         ValidarDni();
-        ValidarNombre();
-        ValidarApellido();
-        ValidarEmail();
+        ValidarNombre(Nombre);
+        ValidarApellido(Apellido);
+        ValidarEmail(Email);
         ValidarContraseña(Contraseña);
     }
 
@@ -66,6 +66,24 @@ public class Usuario
         }
 
         Tipo = tipo;
+    }
+
+    public void ActualizarNombre(string nombre)
+    {
+        ValidarNombre(nombre);
+        Nombre = nombre;
+    }
+
+    public void ActualizarApellido(string apellido)
+    {
+        ValidarApellido(apellido);
+        Apellido = apellido;
+    }
+
+    public void ActualizarEmail(string email)
+    {
+        ValidarEmail(email);
+        Email = email;
     }
 
     public void ExigirCambioDeContraseña()
@@ -160,111 +178,111 @@ public class Usuario
         return Dni.PadLeft(LargoMaximoDni, '0');
     }
 
-    private void ValidarNombre()
+    private void ValidarNombre(string nombre)
     {
-        ValidarNombreNoNulo();
-        ValidarLargoMinimoNombre();
-        ValidarLargoMaximoNombre();
+        ValidarNombreNoNulo(nombre);
+        ValidarLargoMinimoNombre(nombre);
+        ValidarLargoMaximoNombre(nombre);
     }
 
-    private void ValidarNombreNoNulo()
+    private void ValidarNombreNoNulo(string nombre)
     {
-        if (Nombre is null)
+        if (nombre is null)
         {
             throw new NombreInvalidoExcepcion("El nombre es obligatorio");
         }
     }
 
-    private void ValidarLargoMinimoNombre()
+    private void ValidarLargoMinimoNombre(string nombre)
     {
-        if (Nombre.Length < LargoMinimoNombre)
+        if (nombre.Length < LargoMinimoNombre)
         {
             throw new NombreInvalidoExcepcion($"El nombre debe tener al menos {LargoMinimoNombre} caracteres");
         }
     }
 
-    private void ValidarLargoMaximoNombre()
+    private void ValidarLargoMaximoNombre(string nombre)
     {
-        if (Nombre.Length > LargoMaximoNombre)
+        if (nombre.Length > LargoMaximoNombre)
         {
             throw new NombreInvalidoExcepcion($"El nombre no puede tener más de {LargoMaximoNombre} caracteres");
         }
     }
 
-    private void ValidarApellido()
+    private void ValidarApellido(string apellido)
     {
-        ValidarApellidoNoNulo();
-        ValidarLargoMinimoApellido();
-        ValidarLargoMaximoApellido();
+        ValidarApellidoNoNulo(apellido);
+        ValidarLargoMinimoApellido(apellido);
+        ValidarLargoMaximoApellido(apellido);
     }
 
-    private void ValidarApellidoNoNulo()
+    private void ValidarApellidoNoNulo(string apellido)
     {
-        if (Apellido is null)
+        if (apellido is null)
         {
             throw new ApellidoInvalidoExcepcion("El apellido es obligatorio");
         }
     }
 
-    private void ValidarLargoMinimoApellido()
+    private void ValidarLargoMinimoApellido(string apellido)
     {
-        if (Apellido.Length < LargoMinimoApellido)
+        if (apellido.Length < LargoMinimoApellido)
         {
             throw new ApellidoInvalidoExcepcion($"El apellido debe tener al menos {LargoMinimoApellido} caracteres");
         }
     }
 
-    private void ValidarLargoMaximoApellido()
+    private void ValidarLargoMaximoApellido(string apellido)
     {
-        if (Apellido.Length > LargoMaximoApellido)
+        if (apellido.Length > LargoMaximoApellido)
         {
             throw new ApellidoInvalidoExcepcion($"El apellido no puede tener más de {LargoMaximoApellido} caracteres");
         }
     }
 
-    private void ValidarEmail()
+    private void ValidarEmail(string email)
     {
-        ValidarEmailNoNulo();
-        ValidarUnicoArrobaEnEmail();
-        ValidarTextoAntesDelArrobaEnEmail();
-        ValidarPuntoDespuesDelArrobaEnEmail();
+        ValidarEmailNoNulo(email);
+        ValidarUnicoArrobaEnEmail(email);
+        ValidarTextoAntesDelArrobaEnEmail(email);
+        ValidarPuntoDespuesDelArrobaEnEmail(email);
     }
 
-    private void ValidarEmailNoNulo()
+    private void ValidarEmailNoNulo(string email)
     {
-        if (Email is null)
+        if (email is null)
         {
             throw new EmailInvalidoExcepcion("El correo es obligatorio");
         }
     }
 
-    private void ValidarUnicoArrobaEnEmail()
+    private void ValidarUnicoArrobaEnEmail(string email)
     {
-        if (Email.Count(caracter => caracter == Arroba) != 1)
+        if (email.Count(caracter => caracter == Arroba) != 1)
         {
             throw new EmailInvalidoExcepcion("El correo debe contener exactamente un @");
         }
     }
 
-    private void ValidarTextoAntesDelArrobaEnEmail()
+    private void ValidarTextoAntesDelArrobaEnEmail(string email)
     {
-        if (Email.StartsWith(Arroba))
+        if (email.StartsWith(Arroba))
         {
             throw new EmailInvalidoExcepcion("El correo debe tener texto antes del @");
         }
     }
 
-    private void ValidarPuntoDespuesDelArrobaEnEmail()
+    private void ValidarPuntoDespuesDelArrobaEnEmail(string email)
     {
-        if (!DominioDelEmail().Contains(Punto))
+        if (!DominioDelEmail(email).Contains(Punto))
         {
             throw new EmailInvalidoExcepcion("El correo debe tener un punto después del @");
         }
     }
 
-    private string DominioDelEmail()
+    private string DominioDelEmail(string email)
     {
-        return Email.Substring(Email.IndexOf(Arroba) + 1);
+        return email.Substring(email.IndexOf(Arroba) + 1);
     }
 
     private void ValidarContraseñaActual(string contraseñaActual)
