@@ -1,41 +1,38 @@
-using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
 
 namespace UCD.Dominio.Historial;
 
-public class Movimiento
+public abstract class Movimiento
 {
-    public DateTime FechaHora { get; private set; }
-    public TipoMovimiento Tipo { get; private set; }
-    public Usuario Solicitante { get; private set; }
-    public Usuario? Resolutor { get; private set; }
-    public UnidadFisica Unidad { get; private set; }
+    public DateTime FechaHora { get; }
+    public TipoMovimiento Tipo { get; }
+    public Usuario Solicitante { get; }
+    public Usuario? Resolutor { get; }
 
-    public Movimiento(DateTime fechaHora, TipoMovimiento tipo, Usuario solicitante, Usuario? resolutor, UnidadFisica unidad)
+    protected Movimiento(DateTime fechaHora, TipoMovimiento tipo, Usuario solicitante, Usuario? resolutor)
     {
+        ValidarFechaHora(fechaHora);
+        ValidarSolicitante(solicitante);
         FechaHora = fechaHora;
         Tipo = tipo;
         Solicitante = solicitante;
         Resolutor = resolutor;
-        Unidad = unidad;
-        ValidarSolicitante();
-        ValidarUnidad();
     }
 
-    private void ValidarSolicitante()
+    private void ValidarFechaHora(DateTime fechaHora)
     {
-        if (Solicitante is null)
+        if (fechaHora == default)
         {
-            throw new MovimientoInvalidoExcepcion("El movimiento debe tener un usuario solicitante");
+            throw new FechaMovimientoInvalidaExcepcion("El movimiento debe tener fecha y hora");
         }
     }
 
-    private void ValidarUnidad()
+    private void ValidarSolicitante(Usuario solicitante)
     {
-        if (Unidad is null)
+        if (solicitante is null)
         {
-            throw new MovimientoInvalidoExcepcion("El movimiento debe tener una unidad involucrada");
+            throw new SolicitanteNuloExcepcion("El movimiento debe tener un usuario solicitante");
         }
     }
 }

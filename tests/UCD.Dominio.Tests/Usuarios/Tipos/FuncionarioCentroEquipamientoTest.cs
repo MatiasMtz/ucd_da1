@@ -84,4 +84,12 @@ public class FuncionarioCentroEquipamientoTest
 
         Assert.IsFalse(tienePermiso);
     }
+
+    [TestMethod]
+    public void TienePermiso_ConsultarInventario_DevuelveTrue()
+    {
+        var tienePermiso = funcionario.TienePermiso(Permiso.ConsultarInventario);
+
+        Assert.IsTrue(tienePermiso);
+    }
 }

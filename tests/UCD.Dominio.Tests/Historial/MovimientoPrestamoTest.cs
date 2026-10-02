@@ -6,10 +6,9 @@ using UCD.Dominio.Usuarios;
 namespace UCD.Dominio.Tests.Historial;
 
 [TestClass]
-public class MovimientoTest
+public class MovimientoPrestamoTest
 {
     private readonly DateTime fechaHoraValida = new(2026, 10, 1, 10, 30, 0);
-    private const TipoMovimiento TipoValido = TipoMovimiento.Prestamo;
 
     private Usuario solicitante = null!;
     private Usuario resolutor = null!;
@@ -23,31 +22,40 @@ public class MovimientoTest
         unidad = new UnidadFisica("EQP-0042", "Depósito Central", "SN-123456");
     }
 
-    private Movimiento CrearMovimientoValido()
+    private MovimientoPrestamo CrearMovimientoPrestamoValido()
     {
-        return new Movimiento(fechaHoraValida, TipoValido, solicitante, resolutor, unidad);
+        return new MovimientoPrestamo(fechaHoraValida, solicitante, resolutor, unidad);
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_TipoEsPrestamo()
+    {
+        var movimiento = CrearMovimientoPrestamoValido();
+
+        Assert.AreEqual(TipoMovimiento.Prestamo, movimiento.Tipo);
+    }
+
+    [TestMethod]
+    public void Constructor_UnidadNula_LanzaUnidadFisicaNulaExcepcion()
+    {
+        UnidadFisica unidadNula = null!;
+
+        Assert.ThrowsExactly<UnidadFisicaNulaExcepcion>(
+            () => new MovimientoPrestamo(fechaHoraValida, solicitante, resolutor, unidadNula));
     }
 
     [TestMethod]
     public void Constructor_DatosValidos_AsignaFechaHora()
     {
-        var movimiento = CrearMovimientoValido();
+        var movimiento = CrearMovimientoPrestamoValido();
 
         Assert.AreEqual(fechaHoraValida, movimiento.FechaHora);
     }
 
     [TestMethod]
-    public void Constructor_DatosValidos_AsignaTipo()
-    {
-        var movimiento = CrearMovimientoValido();
-
-        Assert.AreEqual(TipoValido, movimiento.Tipo);
-    }
-
-    [TestMethod]
     public void Constructor_DatosValidos_AsignaSolicitante()
     {
-        var movimiento = CrearMovimientoValido();
+        var movimiento = CrearMovimientoPrestamoValido();
 
         Assert.AreSame(solicitante, movimiento.Solicitante);
     }
@@ -55,7 +63,7 @@ public class MovimientoTest
     [TestMethod]
     public void Constructor_DatosValidos_AsignaUnidad()
     {
-        var movimiento = CrearMovimientoValido();
+        var movimiento = CrearMovimientoPrestamoValido();
 
         Assert.AreSame(unidad, movimiento.Unidad);
     }
@@ -63,7 +71,7 @@ public class MovimientoTest
     [TestMethod]
     public void Constructor_ConResolutor_AsignaResolutor()
     {
-        var movimiento = CrearMovimientoValido();
+        var movimiento = CrearMovimientoPrestamoValido();
 
         Assert.AreSame(resolutor, movimiento.Resolutor);
     }
@@ -71,26 +79,17 @@ public class MovimientoTest
     [TestMethod]
     public void Constructor_SinResolutor_ResolutorEsNulo()
     {
-        var movimiento = new Movimiento(fechaHoraValida, TipoValido, solicitante, null, unidad);
+        var movimiento = new MovimientoPrestamo(fechaHoraValida, solicitante, null, unidad);
 
         Assert.IsNull(movimiento.Resolutor);
     }
 
     [TestMethod]
-    public void Constructor_SolicitanteNulo_LanzaMovimientoInvalidoExcepcion()
+    public void Constructor_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
     {
         Usuario solicitanteNulo = null!;
 
-        Assert.ThrowsExactly<MovimientoInvalidoExcepcion>(
-            () => new Movimiento(fechaHoraValida, TipoValido, solicitanteNulo, resolutor, unidad));
-    }
-
-    [TestMethod]
-    public void Constructor_UnidadNula_LanzaMovimientoInvalidoExcepcion()
-    {
-        UnidadFisica unidadNula = null!;
-
-        Assert.ThrowsExactly<MovimientoInvalidoExcepcion>(
-            () => new Movimiento(fechaHoraValida, TipoValido, solicitante, resolutor, unidadNula));
+        Assert.ThrowsExactly<SolicitanteNuloExcepcion>(
+            () => new MovimientoPrestamo(fechaHoraValida, solicitanteNulo, resolutor, unidad));
     }
 }
