@@ -38,7 +38,7 @@ public class Usuario
         DebeCambiarContraseña = false;
         ValidarDni();
         ValidarNombre(Nombre);
-        ValidarApellido();
+        ValidarApellido(Apellido);
         ValidarEmail();
         ValidarContraseña(Contraseña);
     }
@@ -72,6 +72,12 @@ public class Usuario
     {
         ValidarNombre(nombre);
         Nombre = nombre;
+    }
+
+    public void ActualizarApellido(string apellido)
+    {
+        ValidarApellido(apellido);
+        Apellido = apellido;
     }
 
     public void ExigirCambioDeContraseña()
@@ -197,32 +203,32 @@ public class Usuario
         }
     }
 
-    private void ValidarApellido()
+    private void ValidarApellido(string apellido)
     {
-        ValidarApellidoNoNulo();
-        ValidarLargoMinimoApellido();
-        ValidarLargoMaximoApellido();
+        ValidarApellidoNoNulo(apellido);
+        ValidarLargoMinimoApellido(apellido);
+        ValidarLargoMaximoApellido(apellido);
     }
 
-    private void ValidarApellidoNoNulo()
+    private void ValidarApellidoNoNulo(string apellido)
     {
-        if (Apellido is null)
+        if (apellido is null)
         {
             throw new ApellidoInvalidoExcepcion("El apellido es obligatorio");
         }
     }
 
-    private void ValidarLargoMinimoApellido()
+    private void ValidarLargoMinimoApellido(string apellido)
     {
-        if (Apellido.Length < LargoMinimoApellido)
+        if (apellido.Length < LargoMinimoApellido)
         {
             throw new ApellidoInvalidoExcepcion($"El apellido debe tener al menos {LargoMinimoApellido} caracteres");
         }
     }
 
-    private void ValidarLargoMaximoApellido()
+    private void ValidarLargoMaximoApellido(string apellido)
     {
-        if (Apellido.Length > LargoMaximoApellido)
+        if (apellido.Length > LargoMaximoApellido)
         {
             throw new ApellidoInvalidoExcepcion($"El apellido no puede tener más de {LargoMaximoApellido} caracteres");
         }
