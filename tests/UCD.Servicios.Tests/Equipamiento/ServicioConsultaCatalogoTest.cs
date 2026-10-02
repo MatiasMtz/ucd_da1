@@ -93,9 +93,9 @@ public class ServicioConsultaCatalogoTest
     }
 
     [TestMethod]
-    public void Constructor_RepositorioNulo_LanzaArgumentNullException()
+    public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
     {
-        Assert.ThrowsExactly<ArgumentNullException>(() => new ServicioConsultaCatalogo(null!));
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioConsultaCatalogo(null!));
     }
 
     [TestMethod]
