@@ -1,5 +1,7 @@
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Servicios.Equipamiento;
 
@@ -15,6 +17,11 @@ public class ServicioConsultaCatalogo
 
     public IReadOnlyList<TipoEquipamiento> Consultar(Usuario usuario, FiltroCatalogo filtro)
     {
+        if (!usuario.TienePermiso(Permiso.ConsultarCatalogo))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permisos para consultar el catálogo");
+        }
+
         Catalogo catalogo = repositorio.Obtener();
         return catalogo.TiposEquipamiento
             .Where(tipoEquipamiento => filtro.Cumple(tipoEquipamiento))
