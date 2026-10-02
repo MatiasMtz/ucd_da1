@@ -39,7 +39,7 @@ public class Usuario
         ValidarDni();
         ValidarNombre(Nombre);
         ValidarApellido(Apellido);
-        ValidarEmail();
+        ValidarEmail(Email);
         ValidarContraseña(Contraseña);
     }
 
@@ -78,6 +78,12 @@ public class Usuario
     {
         ValidarApellido(apellido);
         Apellido = apellido;
+    }
+
+    public void ActualizarEmail(string email)
+    {
+        ValidarEmail(email);
+        Email = email;
     }
 
     public void ExigirCambioDeContraseña()
@@ -234,49 +240,49 @@ public class Usuario
         }
     }
 
-    private void ValidarEmail()
+    private void ValidarEmail(string email)
     {
-        ValidarEmailNoNulo();
-        ValidarUnicoArrobaEnEmail();
-        ValidarTextoAntesDelArrobaEnEmail();
-        ValidarPuntoDespuesDelArrobaEnEmail();
+        ValidarEmailNoNulo(email);
+        ValidarUnicoArrobaEnEmail(email);
+        ValidarTextoAntesDelArrobaEnEmail(email);
+        ValidarPuntoDespuesDelArrobaEnEmail(email);
     }
 
-    private void ValidarEmailNoNulo()
+    private void ValidarEmailNoNulo(string email)
     {
-        if (Email is null)
+        if (email is null)
         {
             throw new EmailInvalidoExcepcion("El correo es obligatorio");
         }
     }
 
-    private void ValidarUnicoArrobaEnEmail()
+    private void ValidarUnicoArrobaEnEmail(string email)
     {
-        if (Email.Count(caracter => caracter == Arroba) != 1)
+        if (email.Count(caracter => caracter == Arroba) != 1)
         {
             throw new EmailInvalidoExcepcion("El correo debe contener exactamente un @");
         }
     }
 
-    private void ValidarTextoAntesDelArrobaEnEmail()
+    private void ValidarTextoAntesDelArrobaEnEmail(string email)
     {
-        if (Email.StartsWith(Arroba))
+        if (email.StartsWith(Arroba))
         {
             throw new EmailInvalidoExcepcion("El correo debe tener texto antes del @");
         }
     }
 
-    private void ValidarPuntoDespuesDelArrobaEnEmail()
+    private void ValidarPuntoDespuesDelArrobaEnEmail(string email)
     {
-        if (!DominioDelEmail().Contains(Punto))
+        if (!DominioDelEmail(email).Contains(Punto))
         {
             throw new EmailInvalidoExcepcion("El correo debe tener un punto después del @");
         }
     }
 
-    private string DominioDelEmail()
+    private string DominioDelEmail(string email)
     {
-        return Email.Substring(Email.IndexOf(Arroba) + 1);
+        return email.Substring(email.IndexOf(Arroba) + 1);
     }
 
     private void ValidarContraseñaActual(string contraseñaActual)
