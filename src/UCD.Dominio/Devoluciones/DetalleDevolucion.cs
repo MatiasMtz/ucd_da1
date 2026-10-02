@@ -7,6 +7,7 @@ public class DetalleDevolucion
 {
     public UnidadFisica Unidad { get; private set; }
     public CondicionDevolucion Condicion { get; private set; }
+    public string? Observaciones { get; private set; }
 
     public DetalleDevolucion(UnidadFisica unidad, CondicionDevolucion condicion, string? observaciones)
     {
@@ -14,6 +15,12 @@ public class DetalleDevolucion
         ValidarCondicion(condicion);
         Unidad = unidad;
         Condicion = condicion;
+        Observaciones = observaciones;
+    }
+
+    public void AplicarCondicion()
+    {
+        Condicion.AplicarA(Unidad);
     }
 
     private void ValidarUnidad(UnidadFisica unidad)
