@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
 
@@ -35,5 +36,13 @@ public class MovimientoSolicitudTest
         var movimiento = CrearMovimientoSolicitudValido();
 
         Assert.AreSame(solicitante, movimiento.Solicitante);
+    }
+
+    [TestMethod]
+    public void Constructor_FechaVacia_LanzaFechaMovimientoInvalidaExcepcion()
+    {
+        var fechaVacia = default(DateTime);
+
+        Assert.ThrowsExactly<FechaMovimientoInvalidaExcepcion>(() => new MovimientoSolicitud(fechaVacia, solicitante));
     }
 }

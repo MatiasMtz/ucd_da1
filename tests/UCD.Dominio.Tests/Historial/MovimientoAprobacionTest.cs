@@ -40,4 +40,13 @@ public class MovimientoAprobacionTest
         Assert.ThrowsExactly<ResolutorNuloExcepcion>(
             () => new MovimientoAprobacion(fechaHoraValida, solicitante, resolutorNulo));
     }
+
+    [TestMethod]
+    public void Constructor_FechaVacia_LanzaFechaMovimientoInvalidaExcepcion()
+    {
+        var fechaVacia = default(DateTime);
+
+        Assert.ThrowsExactly<FechaMovimientoInvalidaExcepcion>(
+            () => new MovimientoAprobacion(fechaVacia, solicitante, resolutor));
+    }
 }
