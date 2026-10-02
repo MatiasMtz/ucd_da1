@@ -67,59 +67,64 @@ public class ServicioConsultaCatalogoTest
     }
 
     [TestMethod]
-    public void ConsultarPorCategoria_CatalogoSinTipos_DevuelveListaVacia()
+    public void Consultar_CatalogoSinTipos_DevuelveListaVacia()
     {
         var repositorioFake = new RepositorioCatalogoFake();
         var servicioConsultaCatalogo = new ServicioConsultaCatalogo(repositorioFake);
         const Categoria categoriaCualquiera = Categoria.Computacion;
+        var filtro = new FiltroCatalogo { Categoria = categoriaCualquiera };
 
-        var tiposEncontrados = servicioConsultaCatalogo.ConsultarPorCategoria(categoriaCualquiera);
+        var tiposEncontrados = servicioConsultaCatalogo.Consultar(filtro);
 
         Assert.IsEmpty(tiposEncontrados);
     }
 
     [TestMethod]
-    public void ConsultarPorCategoria_CatalogoConVariasCategorias_DevuelveSoloLosDeLaCategoria()
+    public void Consultar_FiltroPorCategoria_DevuelveSoloLosDeLaCategoria()
     {
         var servicioConCatalogoCargado = CrearServicioCon(CrearCatalogoConTiposDeVariasCategorias());
         const Categoria categoriaABuscar = Categoria.Computacion;
+        var filtro = new FiltroCatalogo { Categoria = categoriaABuscar };
 
-        var tiposEncontradosConCategoria = servicioConCatalogoCargado.ConsultarPorCategoria(categoriaABuscar);
+        var tiposEncontradosConCategoria = servicioConCatalogoCargado.Consultar(filtro);
 
         Assert.HasCount(CantidadCategoriaComputacion, tiposEncontradosConCategoria);
         Assert.IsTrue(tiposEncontradosConCategoria.All(tipoEncontrado => tipoEncontrado.Categoria == categoriaABuscar));
     }
 
     [TestMethod]
-    public void ConsultarPorCategoria_CategoriaSinTipos_DevuelveListaVacia()
+    public void Consultar_CategoriaSinTipos_DevuelveListaVacia()
     {
         var servicioConCatalogoCargado = CrearServicioCon(CrearCatalogoConTiposDeVariasCategorias());
         const Categoria categoriaABuscar = Categoria.Accesorios;
+        var filtro = new FiltroCatalogo { Categoria = categoriaABuscar };
 
-        var tiposEncontradosConCategoria = servicioConCatalogoCargado.ConsultarPorCategoria(categoriaABuscar);
+        var tiposEncontradosConCategoria = servicioConCatalogoCargado.Consultar(filtro);
 
         Assert.IsEmpty(tiposEncontradosConCategoria);
     }
 
     [TestMethod]
-    public void ConsultarPorEstado_CatalogoConActivosYDiscontinuados_DevuelveSoloLosDelEstadoDiscontinuado()
+    public void Consultar_CatalogoConVariasCategorias_DevuelveSoloLosDelEstadoDiscontinuado()
     {
         var servicioConsultaCatalogo = CrearServicioCon(CrearCatalogoConTiposActivosYDiscontinuados());
         const EstadoTipoEquipamiento estadoABuscar = EstadoTipoEquipamiento.Discontinuado;
+        var filtro = new FiltroCatalogo { Estado = estadoABuscar };
 
-        var tiposEquipamientoConMismoEstado = servicioConsultaCatalogo.ConsultarPorEstado(estadoABuscar);
+        var tiposEquipamientoConMismoEstado = servicioConsultaCatalogo.Consultar(filtro);
 
         Assert.HasCount(CantidadTipoEquipamientoDiscontinuados, tiposEquipamientoConMismoEstado);
         Assert.IsTrue(tiposEquipamientoConMismoEstado.All(tipoEquipamiento => tipoEquipamiento.Estado == estadoABuscar));
     }
 
     [TestMethod]
-    public void ConsultarPorEstado_CatalogoConActivosYDiscontinuados_DevuelveSoloLosDelEstadoActivo()
+    public void Consultar_CatalogoConActivosYDiscontinuados_DevuelveSoloLosDelEstadoActivo()
     {
         var servicioConsultaCatalogo = CrearServicioCon(CrearCatalogoConTiposActivosYDiscontinuados());
         const EstadoTipoEquipamiento estadoABuscar = EstadoTipoEquipamiento.Activo;
+        var filtro = new FiltroCatalogo { Estado = estadoABuscar };
 
-        var tiposEquipamientoConMismoEstado = servicioConsultaCatalogo.ConsultarPorEstado(estadoABuscar);
+        var tiposEquipamientoConMismoEstado = servicioConsultaCatalogo.Consultar(filtro);
 
         Assert.HasCount(CantidadTipoEquipamientoActivos, tiposEquipamientoConMismoEstado);
         Assert.IsTrue(tiposEquipamientoConMismoEstado.All(tipoEquipamiento => tipoEquipamiento.Estado == estadoABuscar));

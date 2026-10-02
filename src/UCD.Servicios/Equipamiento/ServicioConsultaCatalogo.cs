@@ -12,19 +12,11 @@ public class ServicioConsultaCatalogo
         this.repositorio = repositorio;
     }
 
-    public IReadOnlyList<TipoEquipamiento> ConsultarPorCategoria(Categoria categoria)
+    public IReadOnlyList<TipoEquipamiento> Consultar(FiltroCatalogo filtro)
     {
         Catalogo catalogo = repositorio.Obtener();
         return catalogo.TiposEquipamiento
-            .Where(tipoEquipamiento => tipoEquipamiento.Categoria == categoria)
-            .ToList();
-    }
-
-    public IReadOnlyList<TipoEquipamiento> ConsultarPorEstado(EstadoTipoEquipamiento estado)
-    {
-        Catalogo catalogo = repositorio.Obtener();
-        return catalogo.TiposEquipamiento
-            .Where(tipoEquipamiento => tipoEquipamiento.Estado == estado)
+            .Where(tipoEquipamiento => filtro.Cumple(tipoEquipamiento))
             .ToList();
     }
 }
