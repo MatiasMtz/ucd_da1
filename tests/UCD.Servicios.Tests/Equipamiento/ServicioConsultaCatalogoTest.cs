@@ -9,6 +9,8 @@ namespace UCD.Servicios.Tests.Equipamiento;
 [TestClass]
 public class ServicioConsultaCatalogoTest
 {
+    private const string NombreCatalogo = "Nuevo Catálogo UCD";
+
     private const int CantidadCategoriaComputacion = 3;
     private const int CantidadTipoEquipamientoActivos = 3;
     private const int CantidadTipoEquipamientoDiscontinuados = 2;
@@ -31,7 +33,7 @@ public class ServicioConsultaCatalogoTest
 
     private static Catalogo CrearCatalogoConTiposDeVariasCategorias()
     {
-        var catalogoValido = new Catalogo{Nombre = "Nuevo Catálogo UCD"};
+        var catalogoValido = new Catalogo{Nombre = NombreCatalogo};
 
         catalogoValido.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Electronica));
         catalogoValido.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Electronica));
@@ -45,7 +47,7 @@ public class ServicioConsultaCatalogoTest
 
     private static Catalogo CrearCatalogoConTiposActivosYDiscontinuados()
     {
-        var catalogoValido = new Catalogo{Nombre = "Nuevo Catálogo UCD"};
+        var catalogoValido = new Catalogo{Nombre = NombreCatalogo};
 
         var tipoEquipamiento1 = CrearTipoEquipamientoDe(Categoria.Electronica);
         var tipoEquipamiento2 = CrearTipoEquipamientoDe(Categoria.Computacion);
@@ -64,6 +66,12 @@ public class ServicioConsultaCatalogoTest
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
         usuario.CambiarTipo(new Estudiante());
+        return usuario;
+    }
+
+    private static Usuario CrearUsuarioSinPermisos()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
         return usuario;
     }
 
@@ -148,5 +156,15 @@ public class ServicioConsultaCatalogoTest
 
         Assert.HasCount(CantidadTipoEquipamientoActivos, tiposEquipamientoConMismoEstado);
         Assert.IsTrue(tiposEquipamientoConMismoEstado.All(tipoEquipamiento => tipoEquipamiento.Estado == estadoABuscar));
+    }
+
+    [TestMethod]
+    public void Consultar_UsuarioSinPermisos_LanzaUsuarioNoAutorizadoExcepcionExcepcion()
+    {
+        var servicioConsultaCatalogo = CrearServicioCon(new Catalogo{Nombre = NombreCatalogo});
+        var usuario = CrearUsuarioSinPermisos();
+        var filtro = new FiltroCatalogo();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioConsultaCatalogo.Consultar(usuario, filtro));
     }
 }
