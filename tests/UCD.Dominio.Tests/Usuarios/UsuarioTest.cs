@@ -410,4 +410,23 @@ public class UsuarioTest
 
         Assert.IsFalse(tienePermiso);
     }
+
+    [TestMethod]
+    public void ActualizarNombre_NombreValido_AsignaNombre()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        var nuevoNombre = "Pedro";
+
+        usuario.ActualizarNombre(nuevoNombre);
+
+        Assert.AreEqual(nuevoNombre, usuario.Nombre);
+    }
+
+    [TestMethod]
+    public void ActualizarNombre_NombreDeUnCaracter_LanzaNombreInvalidoExcepcion()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+
+        Assert.ThrowsExactly<NombreInvalidoExcepcion>(() => usuario.ActualizarNombre("P"));
+    }
 }
