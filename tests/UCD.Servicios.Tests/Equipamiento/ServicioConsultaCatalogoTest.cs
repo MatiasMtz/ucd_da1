@@ -8,6 +8,8 @@ namespace UCD.Servicios.Tests.Equipamiento;
 public class ServicioConsultaCatalogoTest
 {
     private const int CantidadCategoriaComputacion = 3;
+    private const int CantidadTipoEquipamientoActivos = 3;
+    private const int CantidadTipoEquipamientoDiscontinuados = 2;
 
     private static TipoEquipamiento CrearTipoEquipamientoDe(Categoria categoria)
     {
@@ -29,6 +31,23 @@ public class ServicioConsultaCatalogoTest
         catalogoValido.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Computacion));
         catalogoValido.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Computacion));
         catalogoValido.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Laboratorio));
+
+        return catalogoValido;
+    }
+
+    private static Catalogo CrearCatalogoConTiposActivosYDiscontinuados()
+    {
+        var catalogoValido = new Catalogo{Nombre = "Nuevo Catálogo UCD"};
+
+        var tipoEquipamiento1 = CrearTipoEquipamientoDe(Categoria.Electronica);
+        var tipoEquipamiento2 = CrearTipoEquipamientoDe(Categoria.Computacion);
+        tipoEquipamiento1.Discontinuar();
+        tipoEquipamiento2.Discontinuar();
+        catalogoValido.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Computacion));
+        catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento1);
+        catalogoValido.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Electronica));
+        catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento2);
+        catalogoValido.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Computacion));
 
         return catalogoValido;
     }
@@ -81,5 +100,35 @@ public class ServicioConsultaCatalogoTest
         var tiposEncontradosConCategoria = servicioConCatalogoCargado.ConsultarPorCategoria(categoriaABuscar);
 
         Assert.IsEmpty(tiposEncontradosConCategoria);
+    }
+
+    [TestMethod]
+    public void ConsultarPorEstado_CatalogoConActivosYDiscontinuados_DevuelveSoloLosDelEstadoDiscontinuado()
+    {
+        var catalogoConActivosYDiscontinuados = CrearCatalogoConTiposActivosYDiscontinuados();
+        var repositorioFake = new RepositorioCatalogoFake();
+        repositorioFake.Guardar(catalogoConActivosYDiscontinuados);
+        var servicioConsultaCatalogo = new ServicioConsultaCatalogo(repositorioFake);
+        const EstadoTipoEquipamiento estadoABuscar = EstadoTipoEquipamiento.Discontinuado;
+
+        var tiposEquipamientoConMismoEstado = servicioConsultaCatalogo.ConsultarPorEstado(estadoABuscar);
+
+        Assert.HasCount(CantidadTipoEquipamientoDiscontinuados, tiposEquipamientoConMismoEstado);
+        Assert.IsTrue(tiposEquipamientoConMismoEstado.All(tipoEquipamiento => tipoEquipamiento.Estado == estadoABuscar));
+    }
+
+    [TestMethod]
+    public void ConsultarPorEstado_CatalogoConActivosYDiscontinuados_DevuelveSoloLosDelEstadoActivo()
+    {
+        var catalogoConActivosYDiscontinuados = CrearCatalogoConTiposActivosYDiscontinuados();
+        var repositorioFake = new RepositorioCatalogoFake();
+        repositorioFake.Guardar(catalogoConActivosYDiscontinuados);
+        var servicioConsultaCatalogo = new ServicioConsultaCatalogo(repositorioFake);
+        const EstadoTipoEquipamiento estadoABuscar = EstadoTipoEquipamiento.Activo;
+
+        var tiposEquipamientoConMismoEstado = servicioConsultaCatalogo.ConsultarPorEstado(estadoABuscar);
+
+        Assert.HasCount(CantidadTipoEquipamientoActivos, tiposEquipamientoConMismoEstado);
+        Assert.IsTrue(tiposEquipamientoConMismoEstado.All(tipoEquipamiento => tipoEquipamiento.Estado == estadoABuscar));
     }
 }
