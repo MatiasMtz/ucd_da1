@@ -37,7 +37,7 @@ public class Usuario
         Tipo = new SinPermisos();
         DebeCambiarContraseña = false;
         ValidarDni();
-        ValidarNombre();
+        ValidarNombre(Nombre);
         ValidarApellido();
         ValidarEmail();
         ValidarContraseña(Contraseña);
@@ -66,6 +66,12 @@ public class Usuario
         }
 
         Tipo = tipo;
+    }
+
+    public void ActualizarNombre(string nombre)
+    {
+        ValidarNombre(nombre);
+        Nombre = nombre;
     }
 
     public void ExigirCambioDeContraseña()
@@ -160,32 +166,32 @@ public class Usuario
         return Dni.PadLeft(LargoMaximoDni, '0');
     }
 
-    private void ValidarNombre()
+    private void ValidarNombre(string nombre)
     {
-        ValidarNombreNoNulo();
-        ValidarLargoMinimoNombre();
-        ValidarLargoMaximoNombre();
+        ValidarNombreNoNulo(nombre);
+        ValidarLargoMinimoNombre(nombre);
+        ValidarLargoMaximoNombre(nombre);
     }
 
-    private void ValidarNombreNoNulo()
+    private void ValidarNombreNoNulo(string nombre)
     {
-        if (Nombre is null)
+        if (nombre is null)
         {
             throw new NombreInvalidoExcepcion("El nombre es obligatorio");
         }
     }
 
-    private void ValidarLargoMinimoNombre()
+    private void ValidarLargoMinimoNombre(string nombre)
     {
-        if (Nombre.Length < LargoMinimoNombre)
+        if (nombre.Length < LargoMinimoNombre)
         {
             throw new NombreInvalidoExcepcion($"El nombre debe tener al menos {LargoMinimoNombre} caracteres");
         }
     }
 
-    private void ValidarLargoMaximoNombre()
+    private void ValidarLargoMaximoNombre(string nombre)
     {
-        if (Nombre.Length > LargoMaximoNombre)
+        if (nombre.Length > LargoMaximoNombre)
         {
             throw new NombreInvalidoExcepcion($"El nombre no puede tener más de {LargoMaximoNombre} caracteres");
         }
