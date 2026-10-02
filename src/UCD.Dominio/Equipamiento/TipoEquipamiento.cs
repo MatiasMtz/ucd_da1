@@ -7,10 +7,11 @@ public class TipoEquipamiento
     private const int LargoMinimoNombre = 3;
     private const int LargoMaximoNombre = 80;
     private const int LargoMaximoDescripcion = 300;
-    
+
     private string nombre = null!;
     private string? descripcion;
     private int duracionMaximaDias;
+    private readonly List<UnidadFisica> unidadesFisicas = new();
 
     public required string Nombre
     {
@@ -21,7 +22,7 @@ public class TipoEquipamiento
             nombre = value;
         }
     }
-    
+
     public string? Descripcion
     {
         get => descripcion;
@@ -31,9 +32,9 @@ public class TipoEquipamiento
             descripcion = value;
         }
     }
-    
-    public required int DuracionMaximaDias 
-    { 
+
+    public required int DuracionMaximaDias
+    {
         get => duracionMaximaDias;
         set
         {
@@ -41,13 +42,15 @@ public class TipoEquipamiento
             duracionMaximaDias = value;
         }
     }
-    
+
     public bool AprobacionPrevia { get; set; }
-    
+
     public required Categoria Categoria { get; set; }
-    
+
     public EstadoTipoEquipamiento Estado { get; private set; } = EstadoTipoEquipamiento.Activo;
-    
+
+    public IReadOnlyList<UnidadFisica> UnidadesFisicas => unidadesFisicas;
+
     public void Discontinuar()
     {
         Estado = EstadoTipoEquipamiento.Discontinuado;
@@ -61,6 +64,42 @@ public class TipoEquipamiento
     public bool EstaActivo()
     {
         return Estado == EstadoTipoEquipamiento.Activo;
+    }
+
+    public void AgregarUnidadFisica(UnidadFisica unidad)
+    {
+        ValidarUnidadNoNula(unidad);
+        ValidarQueEsteActivo();
+        unidadesFisicas.Add(unidad);
+    }
+
+    private void ValidarQueEsteActivo()
+    {
+        if (!EstaActivo())
+        {
+            throw new TipoEquipamientoDiscontinuadoExcepcion("No se pueden agregar unidades a un tipo de equipamiento discontinuado");
+        }
+    }
+
+    private static void ValidarUnidadNoNula(UnidadFisica unidad)
+    {
+        if (unidad is null)
+        {
+            throw new UnidadFisicaNulaExcepcion("La unidad física es obligatoria");
+        }
+    }
+
+    public int CantidadUnidadesEn(EstadoUnidadFisica estado)
+    {
+        return UnidadesFisicasEn(estado).Count;
+    }
+
+    public IReadOnlyList<UnidadFisica> UnidadesFisicasEn(EstadoUnidadFisica estado)
+    {
+        return unidadesFisicas
+            .Where(unidad => unidad.Estado == estado)
+            .OrderBy(unidad => unidad.Identificacion)
+            .ToList();
     }
 
     private static void ValidarNombre(string nombre)
