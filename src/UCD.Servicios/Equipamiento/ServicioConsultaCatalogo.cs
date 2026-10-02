@@ -17,14 +17,19 @@ public class ServicioConsultaCatalogo
 
     public IReadOnlyList<TipoEquipamiento> Consultar(Usuario usuario, FiltroCatalogo filtro)
     {
-        if (!usuario.TienePermiso(Permiso.ConsultarCatalogo))
-        {
-            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permisos para consultar el catálogo");
-        }
+        ValidarPermiso(usuario);
 
         Catalogo catalogo = repositorio.Obtener();
         return catalogo.TiposEquipamiento
             .Where(tipoEquipamiento => filtro.Cumple(tipoEquipamiento))
             .ToList();
+    }
+
+    private static void ValidarPermiso(Usuario usuario)
+    {
+        if (!usuario.TienePermiso(Permiso.ConsultarCatalogo))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permisos para consultar el catálogo");
+        }
     }
 }
