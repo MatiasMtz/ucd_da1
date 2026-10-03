@@ -15,6 +15,8 @@ public class ServicioConsultaCatalogoTest
     private const int CantidadCategoriaComputacion = 3;
     private const int CantidadTipoEquipamientoActivos = 3;
     private const int CantidadTipoEquipamientoDiscontinuados = 2;
+    private const int MinimoBuscadoUnidadesFisicasDisponibles = 3;
+    private const int TiposEquipamientoQueAlcanzanElMinimo = 2;
 
     private const string DniValido = "12345672";
     private const string NombreValido = "Juan";
@@ -90,6 +92,12 @@ public class ServicioConsultaCatalogoTest
         repositorioFake.Guardar(catalogo);
         var servicioConsultaCatalogo = new ServicioConsultaCatalogo(repositorioFake);
         return servicioConsultaCatalogo;
+    }
+
+    private static UnidadFisica CrearUnidadFisicaValida(string identificacion)
+    {
+        var unidad = new UnidadFisica(identificacion, "Depósito Central", "PF3A7X21");
+        return unidad;
     }
 
     [TestMethod]
@@ -194,5 +202,79 @@ public class ServicioConsultaCatalogoTest
         var filtro = new FiltroCatalogo();
 
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioConsultaCatalogo.Consultar(null!, filtro));
+    }
+
+    [TestMethod]
+    public void Consultar_FiltroPorMinimoDisponibles_DevuelveSoloLosQueLoAlcanzan()
+    {
+        var catalogoValido = new Catalogo{Nombre = NombreCatalogo};
+        var tipoEquipamiento1 = CrearTipoEquipamientoDe(Categoria.Electronica);
+        var tipoEquipamiento2 = CrearTipoEquipamientoDe(Categoria.Computacion);
+        var tipoEquipamiento3 = CrearTipoEquipamientoDe(Categoria.Electronica);
+        var tipoEquipamiento4 = CrearTipoEquipamientoDe(Categoria.Computacion);
+
+        var unidadFisica1 = CrearUnidadFisicaValida("EQP-0042");
+        var unidadFisica2 = CrearUnidadFisicaValida("EQP-0043");
+        var unidadFisica3 = CrearUnidadFisicaValida("EQP-0044");
+        var unidadFisica4 = CrearUnidadFisicaValida("EQP-0045");
+        var unidadFisica5 = CrearUnidadFisicaValida("EQP-0046");
+        var unidadFisica6 = CrearUnidadFisicaValida("EQP-0047");
+        var unidadFisica7 = CrearUnidadFisicaValida("EQP-0048");
+        var unidadFisica8 = CrearUnidadFisicaValida("EQP-0049");
+        var unidadFisica9 = CrearUnidadFisicaValida("EQP-0050");
+        var unidadFisica10 = CrearUnidadFisicaValida("EQP-0051");
+        var unidadFisica11 = CrearUnidadFisicaValida("EQP-0052");
+        var unidadFisica12 = CrearUnidadFisicaValida("EQP-0053");
+        var unidadFisica13 = CrearUnidadFisicaValida("EQP-0054");
+        var unidadFisica14 = CrearUnidadFisicaValida("EQP-0055");
+        var unidadFisica15 = CrearUnidadFisicaValida("EQP-0056");
+        var unidadFisica16 = CrearUnidadFisicaValida("EQP-0057");
+        var unidadFisica17 = CrearUnidadFisicaValida("EQP-0058");
+        var unidadFisica18 = CrearUnidadFisicaValida("EQP-0059");
+
+        unidadFisica1.Prestar();
+        unidadFisica2.Prestar();
+        unidadFisica3.Prestar();
+        unidadFisica4.Prestar();
+        unidadFisica13.Prestar();
+        unidadFisica14.Prestar();
+        unidadFisica15.Prestar();
+        unidadFisica16.Prestar();
+
+        tipoEquipamiento1.AgregarUnidadFisica(unidadFisica1);
+        tipoEquipamiento1.AgregarUnidadFisica(unidadFisica2);
+        tipoEquipamiento1.AgregarUnidadFisica(unidadFisica3);
+        tipoEquipamiento1.AgregarUnidadFisica(unidadFisica4);
+        tipoEquipamiento1.AgregarUnidadFisica(unidadFisica5);
+        tipoEquipamiento1.AgregarUnidadFisica(unidadFisica6);
+        tipoEquipamiento1.AgregarUnidadFisica(unidadFisica7);
+        tipoEquipamiento1.AgregarUnidadFisica(unidadFisica8);
+        tipoEquipamiento1.AgregarUnidadFisica(unidadFisica9);
+
+        tipoEquipamiento2.AgregarUnidadFisica(unidadFisica10);
+        tipoEquipamiento2.AgregarUnidadFisica(unidadFisica11);
+        tipoEquipamiento2.AgregarUnidadFisica(unidadFisica12);
+
+        tipoEquipamiento3.AgregarUnidadFisica(unidadFisica13);
+        tipoEquipamiento3.AgregarUnidadFisica(unidadFisica14);
+        tipoEquipamiento3.AgregarUnidadFisica(unidadFisica15);
+        tipoEquipamiento3.AgregarUnidadFisica(unidadFisica16);
+        tipoEquipamiento3.AgregarUnidadFisica(unidadFisica17);
+        tipoEquipamiento3.AgregarUnidadFisica(unidadFisica18);
+
+        catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento3);
+        catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento2);
+        catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento4);
+        catalogoValido.AgregarTipoEquipamiento(tipoEquipamiento1);
+
+        var servicioConsultaCatalogo = CrearServicioCon(catalogoValido);
+        var usuario = CrearUsuarioConPermisos();
+        var filtro = new FiltroCatalogo{ MinimoDisponibles = MinimoBuscadoUnidadesFisicasDisponibles };
+
+        var tiposEquipamientoConMinimoDisponible = servicioConsultaCatalogo.Consultar(usuario, filtro);
+
+        Assert.HasCount(TiposEquipamientoQueAlcanzanElMinimo, tiposEquipamientoConMinimoDisponible);
+        Assert.IsTrue(
+            tiposEquipamientoConMinimoDisponible.All(tipoEquipamiento => tipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.Disponible) >= MinimoBuscadoUnidadesFisicasDisponibles));
     }
 }
