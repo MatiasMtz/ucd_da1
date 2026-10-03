@@ -102,7 +102,7 @@ public class ServicioConsultaCatalogoTest
 
     private static TipoEquipamiento CrearTipoEquipamientoCon(int disponibles, int prestadas)
     {
-        var tipoEquipamiento = CrearTipoEquipamientoDe(Categoria.Audiovisual);
+        var tipoEquipamiento = CrearTipoEquipamientoDe(Categoria.Computacion);
         for (int i = 0; i < disponibles; i++)
         {
             var id = $"DIS-{i:D4}";
@@ -248,5 +248,37 @@ public class ServicioConsultaCatalogoTest
         Assert.HasCount(TiposEquipamientoQueAlcanzanElMinimo, tiposEquipamientoConMinimoDisponible);
         Assert.IsTrue(
             tiposEquipamientoConMinimoDisponible.All(tipoEquipamiento => tipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.Disponible) >= MinimoBuscadoUnidadesFisicasDisponibles));
+    }
+
+    [TestMethod]
+    public void Consultar_ConLosTresFiltros_DevuelveSoloLosQueCumplenTodos()
+    {
+        var catalogoValido = new Catalogo{Nombre = NombreCatalogo};
+        var tipoEquipamientoA = CrearTipoEquipamientoCon(5, 4);
+        var tipoEquipamientoB = CrearTipoEquipamientoCon(5, 0);
+        var tipoEquipamientoC = CrearTipoEquipamientoCon(5, 0);
+        var tipoEquipamientoD = CrearTipoEquipamientoCon(1, 0);
+
+        tipoEquipamientoB.Categoria = Categoria.Audiovisual;
+        tipoEquipamientoC.Discontinuar();
+
+        catalogoValido.AgregarTipoEquipamiento(tipoEquipamientoB);
+        catalogoValido.AgregarTipoEquipamiento(tipoEquipamientoC);
+        catalogoValido.AgregarTipoEquipamiento(tipoEquipamientoD);
+        catalogoValido.AgregarTipoEquipamiento(tipoEquipamientoA);
+
+        var servicioConsultaCatalogo = CrearServicioCon(catalogoValido);
+        var usuario = CrearUsuarioConPermisos();
+        var filtro = new FiltroCatalogo
+        {
+            Categoria = Categoria.Computacion,
+            Estado = EstadoTipoEquipamiento.Activo,
+            MinimoDisponibles = MinimoBuscadoUnidadesFisicasDisponibles
+        };
+
+        var tiposEquipamientoConFiltros = servicioConsultaCatalogo.Consultar(usuario, filtro);
+
+        Assert.HasCount(1, tiposEquipamientoConFiltros);
+        Assert.AreSame(tipoEquipamientoA, tiposEquipamientoConFiltros[0]);
     }
 }
