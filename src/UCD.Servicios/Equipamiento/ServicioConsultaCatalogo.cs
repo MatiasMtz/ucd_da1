@@ -9,6 +9,7 @@ public class ServicioConsultaCatalogo
 {
     private readonly IRepositorioCatalogo repositorio;
 
+
     public ServicioConsultaCatalogo(IRepositorioCatalogo repositorio)
     {
         ValidarRepositorioNoNulo(repositorio);

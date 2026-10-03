@@ -7,9 +7,11 @@ public class FiltroCatalogo
     public Categoria? Categoria { get; set; }
     public EstadoTipoEquipamiento? Estado { get; set; }
 
+    public int? MinimoDisponibles { get; set; }
+
     public bool Cumple(TipoEquipamiento tipoEquipamiento)
     {
-        return CumpleCategoria(tipoEquipamiento) && CumpleEstado(tipoEquipamiento);
+        return CumpleCategoria(tipoEquipamiento) && CumpleEstado(tipoEquipamiento) && CumpleMinimoDisponible(tipoEquipamiento);
     }
 
     private bool CumpleCategoria(TipoEquipamiento tipoEquipamiento)
@@ -20,5 +22,11 @@ public class FiltroCatalogo
     private bool CumpleEstado(TipoEquipamiento tipoEquipamiento)
     {
         return Estado is null || tipoEquipamiento.Estado == Estado;
+    }
+
+    private bool CumpleMinimoDisponible(TipoEquipamiento tipoEquipamiento)
+    {
+        return MinimoDisponibles is null ||
+               tipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.Disponible) >= MinimoDisponibles;
     }
 }
