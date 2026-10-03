@@ -17,6 +17,7 @@ public class ServicioConsultaCatalogoTest
     private const int CantidadTipoEquipamientoDiscontinuados = 2;
     private const int MinimoBuscadoUnidadesFisicasDisponibles = 3;
     private const int TiposEquipamientoQueAlcanzanElMinimo = 2;
+    private const int CantidadTiposEquipamientoEnElCatalogo = 6;
 
     private const string DniValido = "12345672";
     private const string NombreValido = "Juan";
@@ -280,5 +281,18 @@ public class ServicioConsultaCatalogoTest
 
         Assert.HasCount(1, tiposEquipamientoConFiltros);
         Assert.AreSame(tipoEquipamientoA, tiposEquipamientoConFiltros[0]);
+    }
+
+    [TestMethod]
+    public void Consultar_FiltroVacio_DevuelveTodosLosTipos()
+    {
+        var catalogo = CrearCatalogoConTiposDeVariasCategorias();
+        var servicioConsultaCatalogo = CrearServicioCon(catalogo);
+        var usuario = CrearUsuarioConPermisos();
+        var filtro = new FiltroCatalogo();
+
+        var tiposEquipamientoConFiltroVacio = servicioConsultaCatalogo.Consultar(usuario, filtro);
+
+        Assert.HasCount(CantidadTiposEquipamientoEnElCatalogo, tiposEquipamientoConFiltroVacio);
     }
 }
