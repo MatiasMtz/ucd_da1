@@ -182,6 +182,11 @@ public class Prestamo
 
     private void ValidarUnidades(IReadOnlyList<UnidadFisica> unidades)
     {
+        if (unidades is null)
+        {
+            throw new UnidadFisicaNulaExcepcion("Se deben indicar las unidades asignadas");
+        }
+
         if (unidades.Count != Cantidad)
         {
             throw new CantidadInvalidaExcepcion("La cantidad de unidades asignadas debe coincidir con la solicitada");
