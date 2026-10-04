@@ -429,4 +429,13 @@ public class PrestamoTest
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(
             () => prestamo.Rechazar(supervisor, MotivoValido));
     }
+
+    [TestMethod]
+    public void AsignarUnidades_UnidadesNulas_LanzaUnidadFisicaNulaExcepcion()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        List<UnidadFisica> unidadesNulas = null!;
+
+        Assert.ThrowsExactly<UnidadFisicaNulaExcepcion>(() => prestamo.AsignarUnidades(unidadesNulas));
+    }
 }
