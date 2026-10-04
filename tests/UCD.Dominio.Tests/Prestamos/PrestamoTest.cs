@@ -1,4 +1,5 @@
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
@@ -68,5 +69,14 @@ public class PrestamoTest
         var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
 
         Assert.AreEqual(fechaInicio, prestamo.FechaInicio);
+    }
+
+    [TestMethod]
+    public void Constructor_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
+    {
+        Usuario solicitanteNulo = null!;
+
+        Assert.ThrowsExactly<SolicitanteNuloExcepcion>(
+            () => new Prestamo(solicitanteNulo, tipoEquipamiento, CantidadValida, fechaInicio));
     }
 }
