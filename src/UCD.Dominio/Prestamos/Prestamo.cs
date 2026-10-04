@@ -1,4 +1,5 @@
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
 
 namespace UCD.Dominio.Prestamos;
@@ -13,10 +14,19 @@ public class Prestamo
 
     public Prestamo(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio)
     {
+        ValidarSolicitante(solicitante);
         Solicitante = solicitante;
         TipoEquipamiento = tipoEquipamiento;
         Cantidad = cantidad;
         FechaInicio = fechaInicio;
         Estado = EstadoPrestamo.Solicitado;
+    }
+
+    private static void ValidarSolicitante(Usuario solicitante)
+    {
+        if (solicitante is null)
+        {
+            throw new SolicitanteNuloExcepcion("El préstamo debe tener un usuario solicitante");
+        }
     }
 }
