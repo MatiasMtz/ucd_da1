@@ -18,6 +18,7 @@ public class Prestamo
     public DateTime FechaEsperadaDevolucion { get; }
     public EstadoPrestamo Estado { get; private set; }
     public Usuario? Resolutor { get; private set; }
+    public string? MotivoRechazo { get; private set; }
     public IReadOnlyList<UnidadFisica> UnidadesAsignadas => unidadesAsignadas;
 
     public Prestamo(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio)
@@ -50,6 +51,8 @@ public class Prestamo
 
     public void Rechazar(Usuario? resolutor, string motivo)
     {
+        Resolutor = resolutor;
+        MotivoRechazo = motivo;
         Estado = EstadoPrestamo.Rechazado;
     }
 
