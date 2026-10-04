@@ -31,6 +31,11 @@ public class Prestamo
         Estado = EstadoPrestamo.Solicitado;
     }
 
+    public void Aprobar(Usuario resolutor, IReadOnlyList<UnidadFisica> unidades)
+    {
+        Estado = EstadoPrestamo.Aprobado;
+    }
+
     private static void ValidarSolicitante(Usuario solicitante)
     {
         if (solicitante is null)
