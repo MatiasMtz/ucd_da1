@@ -17,7 +17,7 @@ public class ServicioConsultaCatalogoTest
     private const int CantidadTipoEquipamientoDiscontinuados = 2;
     private const int MinimoBuscadoUnidadesFisicasDisponibles = 3;
     private const int TiposEquipamientoQueAlcanzanElMinimo = 2;
-    private const int CantidadTiposEquipamientoEnElCatalogo = 6;
+    private const int CantidadTiposEquipamientoEnElCatalogo = 3;
     private const int CantidadUnidadesFisicasDisponibles = 4;
 
     private const string DniValido = "12345672";
@@ -285,9 +285,9 @@ public class ServicioConsultaCatalogoTest
     }
 
     [TestMethod]
-    public void Consultar_FiltroVacio_DevuelveTodosLosTipos()
+    public void Consultar_FiltroVacio_DevuelveSoloLosActivos()
     {
-        var catalogo = CrearCatalogoConTiposDeVariasCategorias();
+        var catalogo = CrearCatalogoConTiposActivosYDiscontinuados();
         var servicioConsultaCatalogo = CrearServicioCon(catalogo);
         var usuario = CrearUsuarioConPermisos();
         var filtro = new FiltroCatalogo();
