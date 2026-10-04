@@ -138,4 +138,21 @@ public class PrestamoTest
         Assert.ThrowsExactly<CantidadInvalidaExcepcion>(
             () => new Prestamo(solicitante, tipoEquipamiento, 41, fechaInicio));
     }
+
+    [TestMethod]
+    public void Constructor_CantidadIgualAlMaximoDelDocente_AsignaCantidad()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, 40, fechaInicio);
+
+        Assert.AreEqual(40, prestamo.Cantidad);
+    }
+
+    [TestMethod]
+    public void Constructor_CantidadMayorAlMaximoDelEstudiante_LanzaCantidadInvalidaExcepcion()
+    {
+        solicitante.CambiarTipo(new Estudiante());
+
+        Assert.ThrowsExactly<CantidadInvalidaExcepcion>(
+            () => new Prestamo(solicitante, tipoEquipamiento, 3, fechaInicio));
+    }
 }
