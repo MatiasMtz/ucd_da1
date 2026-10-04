@@ -19,7 +19,7 @@ public class Prestamo
         ValidarTipoEquipamiento(tipoEquipamiento);
         ValidarSolicitanteHabilitado(solicitante);
         ValidarTipoEquipamientoActivo(tipoEquipamiento);
-        ValidarCantidad(cantidad);
+        ValidarCantidad(cantidad, solicitante);
         Solicitante = solicitante;
         TipoEquipamiento = tipoEquipamiento;
         Cantidad = cantidad;
@@ -59,11 +59,16 @@ public class Prestamo
         }
     }
 
-    private static void ValidarCantidad(int cantidad)
+    private static void ValidarCantidad(int cantidad, Usuario solicitante)
     {
         if (cantidad < 1)
         {
             throw new CantidadInvalidaExcepcion("La cantidad de unidades solicitadas debe ser al menos 1");
+        }
+
+        if (cantidad > solicitante.Tipo.MaxUnidadesPorPrestamo)
+        {
+            throw new CantidadInvalidaExcepcion($"La cantidad de unidades solicitadas no puede superar {solicitante.Tipo.MaxUnidadesPorPrestamo}");
         }
     }
 }
