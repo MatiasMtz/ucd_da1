@@ -72,6 +72,14 @@ public class PrestamoTest
     }
 
     [TestMethod]
+    public void Constructor_DatosValidos_CalculaFechaEsperadaDevolucionEnDiasHabiles()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+
+        Assert.AreEqual(new DateTime(2026, 10, 12), prestamo.FechaEsperadaDevolucion);
+    }
+
+    [TestMethod]
     public void Constructor_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
     {
         Usuario solicitanteNulo = null!;
