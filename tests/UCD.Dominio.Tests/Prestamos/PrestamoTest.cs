@@ -37,4 +37,36 @@ public class PrestamoTest
 
         Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
     }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaSolicitante()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+
+        Assert.AreSame(solicitante, prestamo.Solicitante);
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaTipoEquipamiento()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+
+        Assert.AreSame(tipoEquipamiento, prestamo.TipoEquipamiento);
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaCantidad()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+
+        Assert.AreEqual(CantidadValida, prestamo.Cantidad);
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaFechaInicio()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+
+        Assert.AreEqual(fechaInicio, prestamo.FechaInicio);
+    }
 }
