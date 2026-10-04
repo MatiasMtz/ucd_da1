@@ -67,12 +67,7 @@ public class Prestamo
     public void AsignarUnidades(IReadOnlyList<UnidadFisica> unidades)
     {
         ValidarQueEsteSolicitado();
-
-        if (TipoEquipamiento.AprobacionPrevia)
-        {
-            throw new CambioDeEstadoInvalidoExcepcion("El tipo de equipamiento requiere aprobación previa");
-        }
-
+        ValidarQueNoRequieraAprobacion();
         ValidarUnidades(unidades);
 
         PrestarUnidades(unidades);
@@ -174,6 +169,14 @@ public class Prestamo
         if (!TipoEquipamiento.AprobacionPrevia)
         {
             throw new CambioDeEstadoInvalidoExcepcion("El tipo de equipamiento no requiere aprobación previa");
+        }
+    }
+
+    private void ValidarQueNoRequieraAprobacion()
+    {
+        if (TipoEquipamiento.AprobacionPrevia)
+        {
+            throw new CambioDeEstadoInvalidoExcepcion("El tipo de equipamiento requiere aprobación previa");
         }
     }
 
