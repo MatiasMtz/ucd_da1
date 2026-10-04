@@ -41,6 +41,7 @@ public class Prestamo
         ValidarQueRequieraAprobacion();
         ValidarResolutor(resolutor);
         ValidarSolicitanteHabilitado(Solicitante);
+        ValidarUnidades(unidades);
 
         Resolutor = resolutor;
         foreach (var unidad in unidades)
@@ -132,6 +133,14 @@ public class Prestamo
         if (!TipoEquipamiento.AprobacionPrevia)
         {
             throw new CambioDeEstadoInvalidoExcepcion("El tipo de equipamiento no requiere aprobación previa");
+        }
+    }
+
+    private void ValidarUnidades(IReadOnlyList<UnidadFisica> unidades)
+    {
+        if (unidades.Count != Cantidad)
+        {
+            throw new CantidadInvalidaExcepcion("La cantidad de unidades asignadas debe coincidir con la solicitada");
         }
     }
 }
