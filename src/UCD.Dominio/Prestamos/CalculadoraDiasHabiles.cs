@@ -11,12 +11,17 @@ public static class CalculadoraDiasHabiles
         {
             fecha = fecha.AddDays(1);
 
-            if (fecha.DayOfWeek != DayOfWeek.Saturday && fecha.DayOfWeek != DayOfWeek.Sunday)
+            if (EsDiaHabil(fecha))
             {
                 diasSumados++;
             }
         }
 
         return fecha;
+    }
+
+    private static bool EsDiaHabil(DateTime fecha)
+    {
+        return fecha.DayOfWeek != DayOfWeek.Saturday && fecha.DayOfWeek != DayOfWeek.Sunday;
     }
 }
