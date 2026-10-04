@@ -55,6 +55,11 @@ public class Prestamo
 
     public void Entregar()
     {
+        if (Estado != EstadoPrestamo.Aprobado)
+        {
+            throw new CambioDeEstadoInvalidoExcepcion("Solo se puede entregar un préstamo aprobado");
+        }
+
         Estado = EstadoPrestamo.Activo;
     }
 
