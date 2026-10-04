@@ -51,6 +51,8 @@ public class Prestamo
 
     public void Rechazar(Usuario? resolutor, string motivo)
     {
+        ValidarMotivoRechazo(motivo);
+
         Resolutor = resolutor;
         MotivoRechazo = motivo;
         Estado = EstadoPrestamo.Rechazado;
@@ -185,5 +187,13 @@ public class Prestamo
         }
 
         unidadesAsignadas.AddRange(unidades);
+    }
+
+    private static void ValidarMotivoRechazo(string motivo)
+    {
+        if (string.IsNullOrWhiteSpace(motivo))
+        {
+            throw new MotivoRechazoInvalidoExcepcion("El motivo de rechazo es obligatorio");
+        }
     }
 }
