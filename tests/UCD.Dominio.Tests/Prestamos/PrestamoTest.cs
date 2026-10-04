@@ -211,4 +211,15 @@ public class PrestamoTest
 
         CollectionAssert.AreEqual(unidades, prestamo.UnidadesAsignadas.ToList());
     }
+
+    [TestMethod]
+    public void Aprobar_PrestamoSolicitado_UnidadesQuedanPrestadas()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+        var unidades = CrearUnidadesDisponibles(CantidadValida);
+
+        prestamo.Aprobar(supervisor, unidades);
+
+        Assert.IsTrue(unidades.All(unidad => unidad.Estado == EstadoUnidadFisica.Prestada));
+    }
 }
