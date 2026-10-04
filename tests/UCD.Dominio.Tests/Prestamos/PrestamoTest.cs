@@ -341,4 +341,14 @@ public class PrestamoTest
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(
             () => prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida)));
     }
+
+    [TestMethod]
+    public void AsignarUnidades_PrestamoYaActivo_LanzaCambioDeEstadoInvalidoExcepcion()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
+
+        Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(
+            () => prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida)));
+    }
 }
