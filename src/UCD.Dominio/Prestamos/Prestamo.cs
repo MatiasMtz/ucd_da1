@@ -38,6 +38,11 @@ public class Prestamo
     public void Aprobar(Usuario resolutor, IReadOnlyList<UnidadFisica> unidades)
     {
         Resolutor = resolutor;
+        foreach (var unidad in unidades)
+        {
+            unidad.Prestar();
+        }
+
         unidadesAsignadas.AddRange(unidades);
         Estado = EstadoPrestamo.Aprobado;
     }
