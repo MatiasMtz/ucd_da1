@@ -53,6 +53,11 @@ public class Prestamo
         Estado = EstadoPrestamo.Aprobado;
     }
 
+    public void Entregar()
+    {
+        Estado = EstadoPrestamo.Activo;
+    }
+
     private static void ValidarSolicitante(Usuario solicitante)
     {
         if (solicitante is null)
