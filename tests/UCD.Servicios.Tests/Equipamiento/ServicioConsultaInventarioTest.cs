@@ -12,10 +12,17 @@ public class ServicioConsultaInventarioTest
 {
     private const int SinUnidades = 0;
     private const int CantidadDisponibles = 4;
+    private const int CantidadPrestadas = 3;
+    private const int CantidadEnMantenimiento = 2;
+    private const int CantidadDadasDeBaja = 1;
     private const int DuracionMaximaValida = 5;
+
     private const string NombreTipoEquipamiento = "Equipamiento UCD";
     private const string UbicacionValida = "Depósito Central";
     private const string PrefijoDisponibles = "DIS";
+    private const string PrefijoPrestadas = "PRE";
+    private const string PrefijoEnMantenimiento = "MAN";
+    private const string PrefijoDadasDeBaja = "BAJ";
 
     private const string DniValido = "12345672";
     private const string NombreValido = "Juan";
@@ -46,6 +53,45 @@ public class ServicioConsultaInventarioTest
             tipoEquipamiento.AgregarUnidadFisica(CrearUnidadFisicaValida($"{PrefijoDisponibles}-{numero:D4}"));
         }
 
+        return tipoEquipamiento;
+    }
+
+    private static void AgregarUnidadesPrestadas(TipoEquipamiento tipoEquipamiento)
+    {
+        for (var numero = 0; numero < CantidadPrestadas; numero++)
+        {
+            var unidad = CrearUnidadFisicaValida($"{PrefijoPrestadas}-{numero:D4}");
+            unidad.Prestar();
+            tipoEquipamiento.AgregarUnidadFisica(unidad);
+        }
+    }
+
+    private static void AgregarUnidadesEnMantenimiento(TipoEquipamiento tipoEquipamiento)
+    {
+        for (var numero = 0; numero < CantidadEnMantenimiento; numero++)
+        {
+            var unidad = CrearUnidadFisicaValida($"{PrefijoEnMantenimiento}-{numero:D4}");
+            unidad.EnviarAMantenimiento();
+            tipoEquipamiento.AgregarUnidadFisica(unidad);
+        }
+    }
+
+    private static void AgregarUnidadesDadasDeBaja(TipoEquipamiento tipoEquipamiento)
+    {
+        for (var numero = 0; numero < CantidadDadasDeBaja; numero++)
+        {
+            var unidad = CrearUnidadFisicaValida($"{PrefijoDadasDeBaja}-{numero:D4}");
+            unidad.DarDeBaja();
+            tipoEquipamiento.AgregarUnidadFisica(unidad);
+        }
+    }
+
+    private static TipoEquipamiento CrearTipoEquipamientoConUnidadesEnLosCuatroEstados()
+    {
+        var tipoEquipamiento = CrearTipoEquipamientoCon(CantidadDisponibles);
+        AgregarUnidadesPrestadas(tipoEquipamiento);
+        AgregarUnidadesEnMantenimiento(tipoEquipamiento);
+        AgregarUnidadesDadasDeBaja(tipoEquipamiento);
         return tipoEquipamiento;
     }
 
@@ -89,5 +135,20 @@ public class ServicioConsultaInventarioTest
         var inventario = servicioConsultaInventario.ConsultarPorTipo(usuario, tipoConDisponibles);
 
         Assert.AreEqual(CantidadDisponibles, inventario.Disponibles);
+    }
+
+    [TestMethod]
+    public void ConsultarPorTipo_TipoConUnidadesEnLosCuatroEstados_DevuelveLaCantidadDeCadaEstado()
+    {
+        var servicioConsultaInventario = CrearServicio();
+        var tipoConLosCuatroEstados = CrearTipoEquipamientoConUnidadesEnLosCuatroEstados();
+        var usuario = CrearUsuarioConPermisoDeInventario();
+
+        var inventario = servicioConsultaInventario.ConsultarPorTipo(usuario, tipoConLosCuatroEstados);
+
+        Assert.AreEqual(CantidadDisponibles, inventario.Disponibles);
+        Assert.AreEqual(CantidadPrestadas, inventario.Prestadas);
+        Assert.AreEqual(CantidadEnMantenimiento, inventario.EnMantenimiento);
+        Assert.AreEqual(CantidadDadasDeBaja, inventario.DadasDeBaja);
     }
 }
