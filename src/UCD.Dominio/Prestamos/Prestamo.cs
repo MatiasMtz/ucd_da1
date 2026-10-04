@@ -1,6 +1,7 @@
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Dominio.Prestamos;
 
@@ -16,6 +17,7 @@ public class Prestamo
     {
         ValidarSolicitante(solicitante);
         ValidarTipoEquipamiento(tipoEquipamiento);
+        ValidarSolicitanteHabilitado(solicitante);
         Solicitante = solicitante;
         TipoEquipamiento = tipoEquipamiento;
         Cantidad = cantidad;
@@ -36,6 +38,14 @@ public class Prestamo
         if (tipoEquipamiento is null)
         {
             throw new TipoEquipamientoNuloExcepcion("El préstamo debe tener un tipo de equipamiento");
+        }
+    }
+
+    private static void ValidarSolicitanteHabilitado(Usuario solicitante)
+    {
+        if (!solicitante.TienePermiso(Permiso.SolicitarPrestamo))
+        {
+            throw new UsuarioNoHabilitadoExcepcion("El usuario no está habilitado para solicitar préstamos");
         }
     }
 }
