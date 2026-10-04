@@ -19,6 +19,12 @@ public class ServicioConsultaInventario
     public InventarioDeEquipamiento ConsultarPorTipo(Usuario usuario, TipoEquipamiento tipoEquipamiento)
     {
         ValidarUsuarioNoNulo(usuario);
+
+        if (tipoEquipamiento is null)
+        {
+            throw new TipoEquipamientoNuloExcepcion("El tipo de equipamiento es obligatorio");
+        }
+
         ValidarPermisoDeInventario(usuario);
 
         return new InventarioDeEquipamiento(tipoEquipamiento);
