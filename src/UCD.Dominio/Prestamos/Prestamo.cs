@@ -53,6 +53,11 @@ public class Prestamo
         Estado = EstadoPrestamo.Aprobado;
     }
 
+    public void AsignarUnidades(IReadOnlyList<UnidadFisica> unidades)
+    {
+        Estado = EstadoPrestamo.Activo;
+    }
+
     public void Entregar()
     {
         if (Estado != EstadoPrestamo.Aprobado)
