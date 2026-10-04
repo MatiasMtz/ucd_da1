@@ -19,6 +19,7 @@ public class Prestamo
         ValidarTipoEquipamiento(tipoEquipamiento);
         ValidarSolicitanteHabilitado(solicitante);
         ValidarTipoEquipamientoActivo(tipoEquipamiento);
+        ValidarCantidad(cantidad);
         Solicitante = solicitante;
         TipoEquipamiento = tipoEquipamiento;
         Cantidad = cantidad;
@@ -55,6 +56,14 @@ public class Prestamo
         if (!tipoEquipamiento.EstaActivo())
         {
             throw new TipoEquipamientoDiscontinuadoExcepcion("No se pueden solicitar préstamos de un tipo de equipamiento discontinuado");
+        }
+    }
+
+    private static void ValidarCantidad(int cantidad)
+    {
+        if (cantidad < 1)
+        {
+            throw new CantidadInvalidaExcepcion("La cantidad de unidades solicitadas debe ser al menos 1");
         }
     }
 }
