@@ -336,4 +336,20 @@ public class ServicioConsultaCatalogoTest
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(
             () => servicioConsultaCatalogo.ConsultarUnidadesDisponibles(null!, tipoEquipamientoConVariosEstados));
     }
+
+    [TestMethod]
+    public void Consultar_UsuarioSinPermisoDeDiscontinuados_DevuelveListaVacia()
+    {
+        var catalogo = new Catalogo{Nombre = NombreCatalogo};
+        var tipoEquipamiento = CrearTipoEquipamientoCon(0,0);
+        tipoEquipamiento.Discontinuar();
+        catalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+        var servicioConsultaCatalogo = CrearServicioCon(catalogo);
+        var usuario = CrearUsuarioConPermisos();
+        var filtro = new FiltroCatalogo{ Estado = EstadoTipoEquipamiento.Discontinuado };
+
+        var tiposEquipamientoDiscontinuados = servicioConsultaCatalogo.Consultar(usuario, filtro);
+
+        Assert.IsEmpty(tiposEquipamientoDiscontinuados);
+    }
 }
