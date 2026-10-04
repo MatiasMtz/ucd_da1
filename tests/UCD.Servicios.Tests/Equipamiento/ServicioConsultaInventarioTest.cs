@@ -15,6 +15,8 @@ public class ServicioConsultaInventarioTest
     private const int CantidadPrestadas = 3;
     private const int CantidadEnMantenimiento = 2;
     private const int CantidadDadasDeBaja = 1;
+    private const int CantidadTiposDeComputacion = 3;
+    private const string NombreCatalogo = "Nuevo Catálogo UCD";
 
     private const int TotalDeUnidades =
         CantidadDisponibles + CantidadPrestadas + CantidadEnMantenimiento + CantidadDadasDeBaja;
@@ -123,6 +125,27 @@ public class ServicioConsultaInventarioTest
     private static ServicioConsultaInventario CrearServicio()
     {
         return new ServicioConsultaInventario(new RepositorioCatalogoFake());
+    }
+
+    private static Catalogo CrearCatalogoConTiposDeVariasCategorias()
+    {
+        var catalogo = new Catalogo { Nombre = NombreCatalogo };
+
+        catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Electronica));
+        catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Computacion));
+        catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Audiovisual));
+        catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Computacion));
+        catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Laboratorio));
+        catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Computacion));
+
+        return catalogo;
+    }
+
+    private static ServicioConsultaInventario CrearServicioCon(Catalogo catalogo)
+    {
+        var repositorioFake = new RepositorioCatalogoFake();
+        repositorioFake.Guardar(catalogo);
+        return new ServicioConsultaInventario(repositorioFake);
     }
 
     [TestMethod]
@@ -248,5 +271,18 @@ public class ServicioConsultaInventarioTest
         var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, categoriaCualquiera);
 
         Assert.IsEmpty(inventarios);
+    }
+
+    [TestMethod]
+    public void ConsultarPorCategoria_CatalogoConVariasCategorias_DevuelveSoloLosDeLaCategoria()
+    {
+        var servicioConsultaInventario = CrearServicioCon(CrearCatalogoConTiposDeVariasCategorias());
+        const Categoria categoriaABuscar = Categoria.Computacion;
+        var usuario = CrearUsuarioConPermisoDeInventario();
+
+        var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, categoriaABuscar);
+
+        Assert.HasCount(CantidadTiposDeComputacion, inventarios);
+        Assert.IsTrue(inventarios.All(inventario => inventario.Categoria == categoriaABuscar));
     }
 }
