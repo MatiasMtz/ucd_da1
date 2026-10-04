@@ -12,6 +12,7 @@ public class PrestamoTest
     private const int CantidadValida = 2;
 
     private Usuario solicitante = null!;
+    private Usuario supervisor = null!;
     private TipoEquipamiento tipoEquipamiento = null!;
     private DateTime fechaInicio;
 
@@ -29,6 +30,22 @@ public class PrestamoTest
         };
 
         fechaInicio = new DateTime(2026, 10, 5, 10, 0, 0);
+
+        supervisor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
+        supervisor.CambiarTipo(new Supervisor());
+    }
+
+    private Prestamo CrearPrestamoConAprobacionPrevia()
+    {
+        tipoEquipamiento.AprobacionPrevia = true;
+        return new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+    }
+
+    private static List<UnidadFisica> CrearUnidadesDisponibles(int cantidad)
+    {
+        return Enumerable.Range(1, cantidad)
+            .Select(numero => new UnidadFisica($"EQP-{numero:D4}", "Depósito central", null))
+            .ToList();
     }
 
     [TestMethod]
@@ -162,5 +179,15 @@ public class PrestamoTest
 
         Assert.ThrowsExactly<CantidadInvalidaExcepcion>(
             () => new Prestamo(solicitante, tipoEquipamiento, 3, fechaInicio));
+    }
+
+    [TestMethod]
+    public void Aprobar_PrestamoSolicitado_EstadoEsAprobado()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+
+        prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida));
+
+        Assert.AreEqual(EstadoPrestamo.Aprobado, prestamo.Estado);
     }
 }
