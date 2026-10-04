@@ -51,6 +51,7 @@ public class Prestamo
 
     public void Rechazar(Usuario? resolutor, string motivo)
     {
+        ValidarQueEsteSolicitado();
         ValidarMotivoRechazo(motivo);
 
         if (resolutor is not null && !resolutor.TienePermiso(Permiso.AprobarPrestamo))
