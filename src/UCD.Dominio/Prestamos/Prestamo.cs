@@ -13,6 +13,7 @@ public class Prestamo
     public TipoEquipamiento TipoEquipamiento { get; }
     public int Cantidad { get; }
     public DateTime FechaInicio { get; }
+    public DateTime FechaEsperadaDevolucion { get; }
     public EstadoPrestamo Estado { get; private set; }
 
     public Prestamo(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio)
@@ -26,6 +27,7 @@ public class Prestamo
         TipoEquipamiento = tipoEquipamiento;
         Cantidad = cantidad;
         FechaInicio = fechaInicio;
+        FechaEsperadaDevolucion = CalculadoraDiasHabiles.SumarDiasHabiles(fechaInicio, tipoEquipamiento.DuracionMaximaDias);
         Estado = EstadoPrestamo.Solicitado;
     }
 
