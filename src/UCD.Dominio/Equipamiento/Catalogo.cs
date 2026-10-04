@@ -36,14 +36,14 @@ public class Catalogo
         }
     }
 
-    private static void ValidarNombre(string nombre)
+    private void ValidarNombre(string nombre)
     {
         ValidarNombreNoNulo(nombre);
         ValidarLargoMinimoNombre(nombre);
         ValidarLargoMaximoNombre(nombre);
     }
 
-    private static void ValidarLargoMaximoNombre(string nombre)
+    private void ValidarLargoMaximoNombre(string nombre)
     {
         if (nombre.Length > LargoMaximoNombre)
         {
@@ -51,7 +51,7 @@ public class Catalogo
         }
     }
 
-    private static void ValidarLargoMinimoNombre(string nombre)
+    private void ValidarLargoMinimoNombre(string nombre)
     {
         if (nombre.Length < LargoMinimoNombre)
         {
@@ -59,7 +59,7 @@ public class Catalogo
         }
     }
 
-    private static void ValidarNombreNoNulo(string nombre)
+    private void ValidarNombreNoNulo(string nombre)
     {
         if (nombre is null)
         {
