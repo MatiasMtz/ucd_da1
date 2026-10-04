@@ -38,6 +38,7 @@ public class Prestamo
     public void Aprobar(Usuario resolutor, IReadOnlyList<UnidadFisica> unidades)
     {
         ValidarResolutor(resolutor);
+        ValidarSolicitanteHabilitado(Solicitante);
 
         Resolutor = resolutor;
         foreach (var unidad in unidades)
