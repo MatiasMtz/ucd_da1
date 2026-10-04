@@ -7,6 +7,8 @@ public class InventarioDeEquipamiento
     public int EnMantenimiento { get; }
     public int DadasDeBaja { get; }
 
+    public int Total => Disponibles + Prestadas + EnMantenimiento + DadasDeBaja;
+
     public InventarioDeEquipamiento(TipoEquipamiento tipoEquipamiento)
     {
         Disponibles = tipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.Disponible);
