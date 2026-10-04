@@ -18,6 +18,7 @@ public class ServicioConsultaCatalogoTest
     private const int MinimoBuscadoUnidadesFisicasDisponibles = 3;
     private const int TiposEquipamientoQueAlcanzanElMinimo = 2;
     private const int CantidadTiposEquipamientoEnElCatalogo = 6;
+    private const int CantidadUnidadesFisicasDisponibles = 4;
 
     private const string DniValido = "12345672";
     private const string NombreValido = "Juan";
@@ -294,5 +295,20 @@ public class ServicioConsultaCatalogoTest
         var tiposEquipamientoConFiltroVacio = servicioConsultaCatalogo.Consultar(usuario, filtro);
 
         Assert.HasCount(CantidadTiposEquipamientoEnElCatalogo, tiposEquipamientoConFiltroVacio);
+    }
+
+    [TestMethod]
+    public void ConsultarUnidadesDisponibles_TipoConUnidadesEnVariosEstados_DevuelveSoloLasDisponibles()
+    {
+        var catalogo = new Catalogo{Nombre = NombreCatalogo};
+        var tipoEquipamientoConVariosEstados = CrearTipoEquipamientoCon(4,5);
+        catalogo.AgregarTipoEquipamiento(tipoEquipamientoConVariosEstados);
+        var servicioConsultaCatalogo = CrearServicioCon(catalogo);
+        var usuario = CrearUsuarioConPermisos();
+
+        var unidadesDisponibles = servicioConsultaCatalogo.ConsultarUnidadesDisponibles(usuario, tipoEquipamientoConVariosEstados);
+
+        Assert.HasCount(CantidadUnidadesFisicasDisponibles, unidadesDisponibles);
+        Assert.IsTrue(unidadesDisponibles.All(unidad => unidad.Estado == EstadoUnidadFisica.Disponible));
     }
 }
