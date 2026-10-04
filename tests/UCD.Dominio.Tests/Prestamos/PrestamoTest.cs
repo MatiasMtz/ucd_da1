@@ -419,4 +419,14 @@ public class PrestamoTest
         Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(
             () => prestamo.Rechazar(solicitante, MotivoValido));
     }
+
+    [TestMethod]
+    public void Rechazar_PrestamoActivo_LanzaCambioDeEstadoInvalidoExcepcion()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
+
+        Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(
+            () => prestamo.Rechazar(supervisor, MotivoValido));
+    }
 }
