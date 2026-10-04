@@ -232,4 +232,13 @@ public class PrestamoTest
         Assert.ThrowsExactly<ResolutorNuloExcepcion>(
             () => prestamo.Aprobar(resolutorNulo, CrearUnidadesDisponibles(CantidadValida)));
     }
+
+    [TestMethod]
+    public void Aprobar_ResolutorSinPermisoDeAprobar_LanzaUsuarioNoHabilitadoExcepcion()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+
+        Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(
+            () => prestamo.Aprobar(solicitante, CrearUnidadesDisponibles(CantidadValida)));
+    }
 }
