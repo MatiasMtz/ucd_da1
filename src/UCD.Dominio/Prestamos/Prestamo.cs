@@ -55,6 +55,14 @@ public class Prestamo
 
     public void AsignarUnidades(IReadOnlyList<UnidadFisica> unidades)
     {
+        ValidarUnidades(unidades);
+
+        foreach (var unidad in unidades)
+        {
+            unidad.Prestar();
+        }
+
+        unidadesAsignadas.AddRange(unidades);
         Estado = EstadoPrestamo.Activo;
     }
 
