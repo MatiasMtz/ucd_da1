@@ -305,6 +305,16 @@ public class ServicioConsultaCatalogoTest
     }
 
     [TestMethod]
+    public void Consultar_FiltroNulo_LanzaFiltroNuloExcepcion()
+    {
+        var catalogo = new Catalogo{Nombre = NombreCatalogo};
+        var servicioConsultaCatalogo = CrearServicioCon(catalogo);
+        var usuario = CrearUsuarioConPermisos();
+
+        Assert.ThrowsExactly<FiltroNuloExcepcion>(() => servicioConsultaCatalogo.Consultar(usuario, null!));
+    }
+
+    [TestMethod]
     public void ConsultarUnidadesDisponibles_TipoConUnidadesEnVariosEstados_DevuelveSoloLasDisponibles()
     {
         var catalogo = new Catalogo{Nombre = NombreCatalogo};
