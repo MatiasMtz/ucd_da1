@@ -30,6 +30,12 @@ public class ServicioConsultaCatalogo
     public IReadOnlyList<UnidadFisica> ConsultarUnidadesDisponibles(Usuario usuario,
         TipoEquipamiento tipoEquipamiento)
     {
+        if (!usuario.TienePermiso(Permiso.ConsultarEquipamientoDisponible))
+        {
+            throw new UsuarioNoAutorizadoExcepcion(
+                "El usuario no tiene permisos para consultar las unidades disponibles");
+        }
+
         return tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible);
     }
 
