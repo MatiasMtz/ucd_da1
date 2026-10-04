@@ -279,4 +279,16 @@ public class PrestamoTest
         Assert.ThrowsExactly<CantidadInvalidaExcepcion>(
             () => prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida - 1)));
     }
+
+    [TestMethod]
+    public void Aprobar_UnaUnidadNoDisponible_NoPrestaNingunaUnidad()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+        var unidades = CrearUnidadesDisponibles(CantidadValida);
+        unidades[1].EnviarAMantenimiento();
+
+        Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(
+            () => prestamo.Aprobar(supervisor, unidades));
+        Assert.AreEqual(EstadoUnidadFisica.Disponible, unidades[0].Estado);
+    }
 }
