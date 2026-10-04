@@ -200,4 +200,15 @@ public class PrestamoTest
 
         Assert.AreSame(supervisor, prestamo.Resolutor);
     }
+
+    [TestMethod]
+    public void Aprobar_PrestamoSolicitado_AsignaUnidades()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+        var unidades = CrearUnidadesDisponibles(CantidadValida);
+
+        prestamo.Aprobar(supervisor, unidades);
+
+        CollectionAssert.AreEqual(unidades, prestamo.UnidadesAsignadas.ToList());
+    }
 }
