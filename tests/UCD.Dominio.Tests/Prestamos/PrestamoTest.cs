@@ -222,4 +222,14 @@ public class PrestamoTest
 
         Assert.IsTrue(unidades.All(unidad => unidad.Estado == EstadoUnidadFisica.Prestada));
     }
+
+    [TestMethod]
+    public void Aprobar_ResolutorNulo_LanzaResolutorNuloExcepcion()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+        Usuario resolutorNulo = null!;
+
+        Assert.ThrowsExactly<ResolutorNuloExcepcion>(
+            () => prestamo.Aprobar(resolutorNulo, CrearUnidadesDisponibles(CantidadValida)));
+    }
 }
