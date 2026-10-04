@@ -33,6 +33,7 @@ public class ServicioConsultaCatalogo
         TipoEquipamiento tipoEquipamiento)
     {
         ValidarUsuarioNoNulo(usuario);
+        ValidarTipoEquipamientoNoNulo(tipoEquipamiento);
         ValidarPermiso(usuario, Permiso.ConsultarEquipamientoDisponible);
 
         return tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible);
@@ -67,6 +68,14 @@ public class ServicioConsultaCatalogo
         if (filtro is null)
         {
             throw new FiltroNuloExcepcion("El filtro es obligatorio");
+        }
+    }
+
+    private void ValidarTipoEquipamientoNoNulo(TipoEquipamiento tipoEquipamiento)
+    {
+        if (tipoEquipamiento is null)
+        {
+            throw new TipoEquipamientoNuloExcepcion("El tipo de equipamiento es obligatorio");
         }
     }
 
