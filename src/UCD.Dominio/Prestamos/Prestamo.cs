@@ -77,9 +77,9 @@ public class Prestamo
 
     private static void ValidarCantidadMaxima(int cantidad, Usuario solicitante)
     {
-        if (cantidad > solicitante.Tipo.MaxUnidadesPorPrestamo)
+        if (!solicitante.PuedeSolicitarUnidades(cantidad))
         {
-            throw new CantidadInvalidaExcepcion($"La cantidad de unidades solicitadas no puede superar {solicitante.Tipo.MaxUnidadesPorPrestamo}");
+            throw new CantidadInvalidaExcepcion("La cantidad de unidades solicitadas supera el máximo permitido para su tipo de usuario");
         }
     }
 }
