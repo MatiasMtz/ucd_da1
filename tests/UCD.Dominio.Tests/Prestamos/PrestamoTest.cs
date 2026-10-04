@@ -10,6 +10,7 @@ namespace UCD.Dominio.Tests.Prestamos;
 public class PrestamoTest
 {
     private const int CantidadValida = 2;
+    private const string MotivoValido = "No hay equipos para esa fecha";
 
     private Usuario solicitante = null!;
     private Usuario supervisor = null!;
@@ -359,5 +360,15 @@ public class PrestamoTest
 
         Assert.ThrowsExactly<CantidadInvalidaExcepcion>(
             () => prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida - 1)));
+    }
+
+    [TestMethod]
+    public void Rechazar_PrestamoSolicitado_EstadoEsRechazado()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+
+        prestamo.Rechazar(supervisor, MotivoValido);
+
+        Assert.AreEqual(EstadoPrestamo.Rechazado, prestamo.Estado);
     }
 }
