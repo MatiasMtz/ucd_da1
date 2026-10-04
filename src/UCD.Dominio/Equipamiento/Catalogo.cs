@@ -24,8 +24,16 @@ public class Catalogo
     
     public void AgregarTipoEquipamiento(TipoEquipamiento tipoEquipamiento)
     {
-        ArgumentNullException.ThrowIfNull(tipoEquipamiento);
+        ValidarTipoEquipamientoNoNulo(tipoEquipamiento);
         tiposEquipamiento.Add(tipoEquipamiento);
+    }
+
+    private void ValidarTipoEquipamientoNoNulo(TipoEquipamiento tipoEquipamiento)
+    {
+        if (tipoEquipamiento is null)
+        {
+            throw new TipoEquipamientoNuloExcepcion("El tipo de equipamiento es obligatorio");
+        }
     }
 
     private static void ValidarNombre(string nombre)
