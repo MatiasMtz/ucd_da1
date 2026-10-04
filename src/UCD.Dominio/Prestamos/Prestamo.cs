@@ -48,6 +48,11 @@ public class Prestamo
         Estado = EstadoPrestamo.Aprobado;
     }
 
+    public void Rechazar(Usuario? resolutor, string motivo)
+    {
+        Estado = EstadoPrestamo.Rechazado;
+    }
+
     public void AsignarUnidades(IReadOnlyList<UnidadFisica> unidades)
     {
         ValidarQueEsteSolicitado();
