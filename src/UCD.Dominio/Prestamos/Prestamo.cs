@@ -54,9 +54,9 @@ public class Prestamo
         ValidarQueEsteSolicitado();
         ValidarMotivoRechazo(motivo);
 
-        if (resolutor is not null && !resolutor.TienePermiso(Permiso.AprobarPrestamo))
+        if (resolutor is not null)
         {
-            throw new UsuarioNoHabilitadoExcepcion("El usuario no está habilitado para rechazar préstamos");
+            ValidarResolutorHabilitado(resolutor);
         }
 
         Resolutor = resolutor;
@@ -150,9 +150,14 @@ public class Prestamo
             throw new ResolutorNuloExcepcion("El préstamo debe tener el usuario que lo aprueba");
         }
 
+        ValidarResolutorHabilitado(resolutor);
+    }
+
+    private static void ValidarResolutorHabilitado(Usuario resolutor)
+    {
         if (!resolutor.TienePermiso(Permiso.AprobarPrestamo))
         {
-            throw new UsuarioNoHabilitadoExcepcion("El usuario no está habilitado para aprobar préstamos");
+            throw new UsuarioNoHabilitadoExcepcion("El usuario no está habilitado para aprobar o rechazar préstamos");
         }
     }
 
