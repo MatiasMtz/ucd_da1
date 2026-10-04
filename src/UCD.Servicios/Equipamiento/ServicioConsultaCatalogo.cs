@@ -24,6 +24,7 @@ public class ServicioConsultaCatalogo
         Catalogo catalogo = repositorio.Obtener();
         return catalogo.TiposEquipamiento
             .Where(tipoEquipamiento => filtro.Cumple(tipoEquipamiento))
+            .Where(tipoEquipamiento => EsVisiblePara(usuario, tipoEquipamiento))
             .ToList();
     }
 
@@ -58,5 +59,10 @@ public class ServicioConsultaCatalogo
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permisos");
         }
+    }
+
+    private bool EsVisiblePara(Usuario usuario, TipoEquipamiento tipoEquipamiento)
+    {
+        return tipoEquipamiento.EstaActivo() || usuario.TienePermiso(Permiso.GestionarTiposEquipamiento);
     }
 }
