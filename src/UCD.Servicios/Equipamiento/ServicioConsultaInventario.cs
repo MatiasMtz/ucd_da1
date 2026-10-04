@@ -1,5 +1,6 @@
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Equipamiento;
@@ -17,6 +18,11 @@ public class ServicioConsultaInventario
 
     public InventarioDeEquipamiento ConsultarPorTipo(Usuario usuario, TipoEquipamiento tipoEquipamiento)
     {
+        if (!usuario.TienePermiso(Permiso.ConsultarInventario))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para consultar el inventario");
+        }
+
         return new InventarioDeEquipamiento(tipoEquipamiento);
     }
 
