@@ -15,6 +15,10 @@ public class ServicioConsultaInventarioTest
     private const int CantidadPrestadas = 3;
     private const int CantidadEnMantenimiento = 2;
     private const int CantidadDadasDeBaja = 1;
+
+    private const int TotalDeUnidades =
+        CantidadDisponibles + CantidadPrestadas + CantidadEnMantenimiento + CantidadDadasDeBaja;
+
     private const int DuracionMaximaValida = 5;
 
     private const string NombreTipoEquipamiento = "Equipamiento UCD";
@@ -150,5 +154,17 @@ public class ServicioConsultaInventarioTest
         Assert.AreEqual(CantidadPrestadas, inventario.Prestadas);
         Assert.AreEqual(CantidadEnMantenimiento, inventario.EnMantenimiento);
         Assert.AreEqual(CantidadDadasDeBaja, inventario.DadasDeBaja);
+    }
+
+    [TestMethod]
+    public void ConsultarPorTipo_TipoConUnidadesEnLosCuatroEstados_DevuelveElTotalDeUnidades()
+    {
+        var servicioConsultaInventario = CrearServicio();
+        var tipoConLosCuatroEstados = CrearTipoEquipamientoConUnidadesEnLosCuatroEstados();
+        var usuario = CrearUsuarioConPermisoDeInventario();
+
+        var inventario = servicioConsultaInventario.ConsultarPorTipo(usuario, tipoConLosCuatroEstados);
+
+        Assert.AreEqual(TotalDeUnidades, inventario.Total);
     }
 }
