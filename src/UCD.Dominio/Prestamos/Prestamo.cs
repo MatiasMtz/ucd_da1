@@ -50,6 +50,11 @@ public class Prestamo
 
     public void AsignarUnidades(IReadOnlyList<UnidadFisica> unidades)
     {
+        if (TipoEquipamiento.AprobacionPrevia)
+        {
+            throw new CambioDeEstadoInvalidoExcepcion("El tipo de equipamiento requiere aprobación previa");
+        }
+
         ValidarUnidades(unidades);
 
         PrestarUnidades(unidades);
