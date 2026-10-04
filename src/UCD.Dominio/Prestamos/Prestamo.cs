@@ -50,6 +50,8 @@ public class Prestamo
 
     public void AsignarUnidades(IReadOnlyList<UnidadFisica> unidades)
     {
+        ValidarQueEsteSolicitado();
+
         if (TipoEquipamiento.AprobacionPrevia)
         {
             throw new CambioDeEstadoInvalidoExcepcion("El tipo de equipamiento requiere aprobación previa");
@@ -142,7 +144,7 @@ public class Prestamo
     {
         if (Estado != EstadoPrestamo.Solicitado)
         {
-            throw new CambioDeEstadoInvalidoExcepcion("Solo se puede aprobar un préstamo solicitado");
+            throw new CambioDeEstadoInvalidoExcepcion("La operación solo es válida para un préstamo solicitado");
         }
     }
 
