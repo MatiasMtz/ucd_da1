@@ -17,7 +17,7 @@ public class ServicioConsultaInventario
 
     public InventarioDeEquipamiento ConsultarPorTipo(Usuario usuario, TipoEquipamiento tipoEquipamiento)
     {
-        return new InventarioDeEquipamiento();
+        return new InventarioDeEquipamiento(tipoEquipamiento);
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
