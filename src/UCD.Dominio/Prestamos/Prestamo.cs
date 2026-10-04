@@ -15,6 +15,7 @@ public class Prestamo
     public Prestamo(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio)
     {
         ValidarSolicitante(solicitante);
+        ValidarTipoEquipamiento(tipoEquipamiento);
         Solicitante = solicitante;
         TipoEquipamiento = tipoEquipamiento;
         Cantidad = cantidad;
@@ -27,6 +28,14 @@ public class Prestamo
         if (solicitante is null)
         {
             throw new SolicitanteNuloExcepcion("El préstamo debe tener un usuario solicitante");
+        }
+    }
+
+    private static void ValidarTipoEquipamiento(TipoEquipamiento tipoEquipamiento)
+    {
+        if (tipoEquipamiento is null)
+        {
+            throw new TipoEquipamientoNuloExcepcion("El préstamo debe tener un tipo de equipamiento");
         }
     }
 }
