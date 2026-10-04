@@ -30,6 +30,11 @@ public class ServicioConsultaCatalogo
     public IReadOnlyList<UnidadFisica> ConsultarUnidadesDisponibles(Usuario usuario,
         TipoEquipamiento tipoEquipamiento)
     {
+        if (usuario is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario es obligatorio");
+        }
+
         if (!usuario.TienePermiso(Permiso.ConsultarEquipamientoDisponible))
         {
             throw new UsuarioNoAutorizadoExcepcion(
