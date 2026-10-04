@@ -53,6 +53,11 @@ public class Prestamo
     {
         ValidarMotivoRechazo(motivo);
 
+        if (resolutor is not null && !resolutor.TienePermiso(Permiso.AprobarPrestamo))
+        {
+            throw new UsuarioNoHabilitadoExcepcion("El usuario no está habilitado para rechazar préstamos");
+        }
+
         Resolutor = resolutor;
         MotivoRechazo = motivo;
         Estado = EstadoPrestamo.Rechazado;
