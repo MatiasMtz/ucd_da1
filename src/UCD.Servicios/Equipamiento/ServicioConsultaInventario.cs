@@ -9,11 +9,16 @@ public class ServicioConsultaInventario
 
     public ServicioConsultaInventario(IRepositorioCatalogo repositorio)
     {
+        ValidarRepositorioNoNulo(repositorio);
+
+        this.repositorio = repositorio;
+    }
+
+    private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
+    {
         if (repositorio is null)
         {
             throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
         }
-
-        this.repositorio = repositorio;
     }
 }
