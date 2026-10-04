@@ -241,4 +241,14 @@ public class PrestamoTest
         Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(
             () => prestamo.Aprobar(solicitante, CrearUnidadesDisponibles(CantidadValida)));
     }
+
+    [TestMethod]
+    public void Aprobar_SolicitanteDesactivadoDespuesDeSolicitar_LanzaUsuarioNoHabilitadoExcepcion()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+        solicitante.Desactivar();
+
+        Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(
+            () => prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida)));
+    }
 }
