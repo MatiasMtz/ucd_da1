@@ -291,4 +291,15 @@ public class PrestamoTest
             () => prestamo.Aprobar(supervisor, unidades));
         Assert.AreEqual(EstadoUnidadFisica.Disponible, unidades[0].Estado);
     }
+
+    [TestMethod]
+    public void Entregar_PrestamoAprobado_EstadoEsActivo()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+        prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida));
+
+        prestamo.Entregar();
+
+        Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
+    }
 }
