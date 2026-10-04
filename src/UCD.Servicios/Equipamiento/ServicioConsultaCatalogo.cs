@@ -19,7 +19,7 @@ public class ServicioConsultaCatalogo
     public IReadOnlyList<TipoEquipamiento> Consultar(Usuario usuario, FiltroCatalogo filtro)
     {
         ValidarUsuarioNoNulo(usuario);
-        ValidarPermiso(usuario);
+        ValidarPermiso(usuario, Permiso.ConsultarCatalogo);
 
         Catalogo catalogo = repositorio.Obtener();
         return catalogo.TiposEquipamiento
@@ -30,16 +30,8 @@ public class ServicioConsultaCatalogo
     public IReadOnlyList<UnidadFisica> ConsultarUnidadesDisponibles(Usuario usuario,
         TipoEquipamiento tipoEquipamiento)
     {
-        if (usuario is null)
-        {
-            throw new UsuarioNuloExcepcion("El usuario es obligatorio");
-        }
-
-        if (!usuario.TienePermiso(Permiso.ConsultarEquipamientoDisponible))
-        {
-            throw new UsuarioNoAutorizadoExcepcion(
-                "El usuario no tiene permisos para consultar las unidades disponibles");
-        }
+        ValidarUsuarioNoNulo(usuario);
+        ValidarPermiso(usuario, Permiso.ConsultarEquipamientoDisponible);
 
         return tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible);
     }
@@ -60,11 +52,11 @@ public class ServicioConsultaCatalogo
         }
     }
 
-    private static void ValidarPermiso(Usuario usuario)
+    private static void ValidarPermiso(Usuario usuario, Permiso permiso)
     {
-        if (!usuario.TienePermiso(Permiso.ConsultarCatalogo))
+        if (!usuario.TienePermiso(permiso))
         {
-            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permisos para consultar el catálogo");
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permisos");
         }
     }
 }
