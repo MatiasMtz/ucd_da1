@@ -311,4 +311,17 @@ public class ServicioConsultaCatalogoTest
         Assert.HasCount(CantidadUnidadesFisicasDisponibles, unidadesDisponibles);
         Assert.IsTrue(unidadesDisponibles.All(unidad => unidad.Estado == EstadoUnidadFisica.Disponible));
     }
+
+    [TestMethod]
+    public void ConsultarUnidadesDisponibles_UsuarioSinPermisos_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var catalogo = new Catalogo{Nombre = NombreCatalogo};
+        var tipoEquipamientoConVariosEstados = CrearTipoEquipamientoCon(0,0);
+        catalogo.AgregarTipoEquipamiento(tipoEquipamientoConVariosEstados);
+        var servicioConsultaCatalogo = CrearServicioCon(catalogo);
+        var usuario = CrearUsuarioSinPermisos();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioConsultaCatalogo.ConsultarUnidadesDisponibles(usuario, tipoEquipamientoConVariosEstados));
+    }
 }
