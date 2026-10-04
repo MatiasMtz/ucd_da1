@@ -19,6 +19,7 @@ public class ServicioConsultaCatalogo
     public IReadOnlyList<TipoEquipamiento> Consultar(Usuario usuario, FiltroCatalogo filtro)
     {
         ValidarUsuarioNoNulo(usuario);
+        ValidarFiltroNoNulo(filtro);
         ValidarPermiso(usuario, Permiso.ConsultarCatalogo);
 
         Catalogo catalogo = repositorio.Obtener();
@@ -58,6 +59,14 @@ public class ServicioConsultaCatalogo
         if (!usuario.TienePermiso(permiso))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permisos");
+        }
+    }
+
+    private void ValidarFiltroNoNulo(FiltroCatalogo filtro)
+    {
+        if (filtro is null)
+        {
+            throw new FiltroNuloExcepcion("El filtro es obligatorio");
         }
     }
 
