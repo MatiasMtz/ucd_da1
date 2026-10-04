@@ -115,4 +115,13 @@ public class PrestamoTest
         Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(
             () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio));
     }
+
+    [TestMethod]
+    public void Constructor_TipoEquipamientoDiscontinuado_LanzaTipoEquipamientoDiscontinuadoExcepcion()
+    {
+        tipoEquipamiento.Discontinuar();
+
+        Assert.ThrowsExactly<TipoEquipamientoDiscontinuadoExcepcion>(
+            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio));
+    }
 }
