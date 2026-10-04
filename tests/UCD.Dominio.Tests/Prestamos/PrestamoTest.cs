@@ -320,4 +320,16 @@ public class PrestamoTest
 
         Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
     }
+
+    [TestMethod]
+    public void AsignarUnidades_TipoSinAprobacionPrevia_AsignaUnidadesPrestadas()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var unidades = CrearUnidadesDisponibles(CantidadValida);
+
+        prestamo.AsignarUnidades(unidades);
+
+        CollectionAssert.AreEqual(unidades, prestamo.UnidadesAsignadas.ToList());
+        Assert.IsTrue(unidades.All(unidad => unidad.Estado == EstadoUnidadFisica.Prestada));
+    }
 }
