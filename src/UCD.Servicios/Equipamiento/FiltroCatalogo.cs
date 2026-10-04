@@ -21,7 +21,7 @@ public class FiltroCatalogo
 
     private bool CumpleEstado(TipoEquipamiento tipoEquipamiento)
     {
-        return Estado is null || tipoEquipamiento.Estado == Estado;
+        return tipoEquipamiento.Estado == (Estado ?? EstadoTipoEquipamiento.Activo);
     }
 
     private bool CumpleMinimoDisponible(TipoEquipamiento tipoEquipamiento)
