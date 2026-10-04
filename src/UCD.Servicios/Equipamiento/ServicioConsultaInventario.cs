@@ -18,14 +18,18 @@ public class ServicioConsultaInventario
 
     public InventarioDeEquipamiento ConsultarPorTipo(Usuario usuario, TipoEquipamiento tipoEquipamiento)
     {
+        ValidarUsuarioNoNulo(usuario);
+        ValidarPermisoDeInventario(usuario);
+
+        return new InventarioDeEquipamiento(tipoEquipamiento);
+    }
+
+    private void ValidarUsuarioNoNulo(Usuario usuario)
+    {
         if (usuario is null)
         {
             throw new UsuarioNuloExcepcion("El usuario es obligatorio");
         }
-
-        ValidarPermisoDeInventario(usuario);
-
-        return new InventarioDeEquipamiento(tipoEquipamiento);
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
