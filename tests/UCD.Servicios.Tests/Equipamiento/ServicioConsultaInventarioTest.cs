@@ -167,4 +167,18 @@ public class ServicioConsultaInventarioTest
 
         Assert.AreEqual(TotalDeUnidades, inventario.Total);
     }
+
+    [TestMethod]
+    public void ConsultarPorTipo_TipoDeLaboratorio_DevuelveElNombreYLaCategoriaDelTipo()
+    {
+        var servicioConsultaInventario = CrearServicio();
+        const Categoria categoriaDelTipo = Categoria.Laboratorio;
+        var tipoEquipamiento = CrearTipoEquipamientoDe(categoriaDelTipo);
+        var usuario = CrearUsuarioConPermisoDeInventario();
+
+        var inventario = servicioConsultaInventario.ConsultarPorTipo(usuario, tipoEquipamiento);
+
+        Assert.AreEqual(NombreTipoEquipamiento, inventario.NombreTipo);
+        Assert.AreEqual(categoriaDelTipo, inventario.Categoria);
+    }
 }
