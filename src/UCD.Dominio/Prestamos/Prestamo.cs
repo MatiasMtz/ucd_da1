@@ -15,6 +15,7 @@ public class Prestamo
     public DateTime FechaInicio { get; }
     public DateTime FechaEsperadaDevolucion { get; }
     public EstadoPrestamo Estado { get; private set; }
+    public Usuario? Resolutor { get; private set; }
 
     public Prestamo(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio)
     {
@@ -33,6 +34,7 @@ public class Prestamo
 
     public void Aprobar(Usuario resolutor, IReadOnlyList<UnidadFisica> unidades)
     {
+        Resolutor = resolutor;
         Estado = EstadoPrestamo.Aprobado;
     }
 
