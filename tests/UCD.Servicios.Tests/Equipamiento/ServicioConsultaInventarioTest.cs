@@ -237,4 +237,16 @@ public class ServicioConsultaInventarioTest
         Assert.ThrowsExactly<TipoEquipamientoNuloExcepcion>(
             () => servicioConsultaInventario.ConsultarPorTipo(usuario, null!));
     }
+
+    [TestMethod]
+    public void ConsultarPorCategoria_CatalogoSinTipos_DevuelveListaVacia()
+    {
+        var servicioConsultaInventario = CrearServicio();
+        const Categoria categoriaCualquiera = Categoria.Computacion;
+        var usuario = CrearUsuarioConPermisoDeInventario();
+
+        var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, categoriaCualquiera);
+
+        Assert.IsEmpty(inventarios);
+    }
 }
