@@ -106,7 +106,7 @@ public class Usuario
 
     public bool PuedeSolicitarUnidades(int cantidad)
     {
-        return true;
+        return cantidad <= Tipo.MaxUnidadesPorPrestamo;
     }
 
     private void ValidarDni()
