@@ -24,4 +24,34 @@ public class CalculadoraDiasHabilesTest
 
         Assert.AreEqual(new DateTime(2026, 10, 12), resultado);
     }
+
+    [TestMethod]
+    public void SumarDiasHabiles_LunesCincoDias_DevuelveLunesSiguiente()
+    {
+        var lunes = new DateTime(2026, 10, 5, 10, 0, 0);
+
+        var resultado = CalculadoraDiasHabiles.SumarDiasHabiles(lunes, 5);
+
+        Assert.AreEqual(new DateTime(2026, 10, 12), resultado);
+    }
+
+    [TestMethod]
+    public void SumarDiasHabiles_SabadoUnDia_DevuelveLunes()
+    {
+        var sabado = new DateTime(2026, 10, 10, 10, 0, 0);
+
+        var resultado = CalculadoraDiasHabiles.SumarDiasHabiles(sabado, 1);
+
+        Assert.AreEqual(new DateTime(2026, 10, 12), resultado);
+    }
+
+    [TestMethod]
+    public void SumarDiasHabiles_DomingoUnDia_DevuelveLunes()
+    {
+        var domingo = new DateTime(2026, 10, 11, 10, 0, 0);
+
+        var resultado = CalculadoraDiasHabiles.SumarDiasHabiles(domingo, 1);
+
+        Assert.AreEqual(new DateTime(2026, 10, 12), resultado);
+    }
 }
