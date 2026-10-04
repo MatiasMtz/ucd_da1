@@ -88,4 +88,13 @@ public class PrestamoTest
         Assert.ThrowsExactly<TipoEquipamientoNuloExcepcion>(
             () => new Prestamo(solicitante, tipoNulo, CantidadValida, fechaInicio));
     }
+
+    [TestMethod]
+    public void Constructor_SolicitanteDesactivado_LanzaUsuarioNoHabilitadoExcepcion()
+    {
+        solicitante.Desactivar();
+
+        Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(
+            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio));
+    }
 }
