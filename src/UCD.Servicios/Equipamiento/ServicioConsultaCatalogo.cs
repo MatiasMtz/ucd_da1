@@ -37,7 +37,7 @@ public class ServicioConsultaCatalogo
         return tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible);
     }
 
-    private static void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
+    private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
     {
         if (repositorio is null)
         {
@@ -45,7 +45,7 @@ public class ServicioConsultaCatalogo
         }
     }
 
-    private static void ValidarUsuarioNoNulo(Usuario usuario)
+    private void ValidarUsuarioNoNulo(Usuario usuario)
     {
         if (usuario is null)
         {
@@ -53,7 +53,7 @@ public class ServicioConsultaCatalogo
         }
     }
 
-    private static void ValidarPermiso(Usuario usuario, Permiso permiso)
+    private void ValidarPermiso(Usuario usuario, Permiso permiso)
     {
         if (!usuario.TienePermiso(permiso))
         {
