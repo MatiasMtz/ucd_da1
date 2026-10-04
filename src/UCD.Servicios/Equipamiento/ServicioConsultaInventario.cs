@@ -18,12 +18,17 @@ public class ServicioConsultaInventario
 
     public InventarioDeEquipamiento ConsultarPorTipo(Usuario usuario, TipoEquipamiento tipoEquipamiento)
     {
+        ValidarPermisoDeInventario(usuario);
+
+        return new InventarioDeEquipamiento(tipoEquipamiento);
+    }
+
+    private void ValidarPermisoDeInventario(Usuario usuario)
+    {
         if (!usuario.TienePermiso(Permiso.ConsultarInventario))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para consultar el inventario");
         }
-
-        return new InventarioDeEquipamiento(tipoEquipamiento);
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
