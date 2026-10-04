@@ -391,4 +391,14 @@ public class PrestamoTest
 
         Assert.AreEqual(MotivoValido, prestamo.MotivoRechazo);
     }
+
+    [TestMethod]
+    public void Rechazar_SinResolutor_ResolutorEsNulo()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+
+        prestamo.Rechazar(null, MotivoValido);
+
+        Assert.IsNull(prestamo.Resolutor);
+    }
 }
