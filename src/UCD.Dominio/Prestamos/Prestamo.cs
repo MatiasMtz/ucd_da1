@@ -109,5 +109,10 @@ public class Prestamo
         {
             throw new ResolutorNuloExcepcion("El préstamo debe tener el usuario que lo aprueba");
         }
+
+        if (!resolutor.TienePermiso(Permiso.AprobarPrestamo))
+        {
+            throw new UsuarioNoHabilitadoExcepcion("El usuario no está habilitado para aprobar préstamos");
+        }
     }
 }
