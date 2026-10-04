@@ -324,4 +324,16 @@ public class ServicioConsultaCatalogoTest
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
             () => servicioConsultaCatalogo.ConsultarUnidadesDisponibles(usuario, tipoEquipamientoConVariosEstados));
     }
+
+    [TestMethod]
+    public void ConsultarUnidadesDisponibles_UsuarioNulo_LanzaUsuarioNuloExcepcion()
+    {
+        var catalogo = new Catalogo{Nombre = NombreCatalogo};
+        var tipoEquipamientoConVariosEstados = CrearTipoEquipamientoCon(0,0);
+        catalogo.AgregarTipoEquipamiento(tipoEquipamientoConVariosEstados);
+        var servicioConsultaCatalogo = CrearServicioCon(catalogo);
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(
+            () => servicioConsultaCatalogo.ConsultarUnidadesDisponibles(null!, tipoEquipamientoConVariosEstados));
+    }
 }
