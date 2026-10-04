@@ -410,4 +410,13 @@ public class PrestamoTest
         Assert.ThrowsExactly<MotivoRechazoInvalidoExcepcion>(
             () => prestamo.Rechazar(supervisor, " "));
     }
+
+    [TestMethod]
+    public void Rechazar_ResolutorSinPermisoDeAprobar_LanzaUsuarioNoHabilitadoExcepcion()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+
+        Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(
+            () => prestamo.Rechazar(solicitante, MotivoValido));
+    }
 }
