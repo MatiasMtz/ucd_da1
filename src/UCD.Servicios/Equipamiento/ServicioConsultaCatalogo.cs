@@ -9,7 +9,6 @@ public class ServicioConsultaCatalogo
 {
     private readonly IRepositorioCatalogo repositorio;
 
-
     public ServicioConsultaCatalogo(IRepositorioCatalogo repositorio)
     {
         ValidarRepositorioNoNulo(repositorio);
@@ -26,6 +25,12 @@ public class ServicioConsultaCatalogo
         return catalogo.TiposEquipamiento
             .Where(tipoEquipamiento => filtro.Cumple(tipoEquipamiento))
             .ToList();
+    }
+
+    public IReadOnlyList<UnidadFisica> ConsultarUnidadesDisponibles(Usuario usuario,
+        TipoEquipamiento tipoEquipamiento)
+    {
+        return tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible);
     }
 
     private static void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
