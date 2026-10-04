@@ -401,4 +401,13 @@ public class PrestamoTest
 
         Assert.IsNull(prestamo.Resolutor);
     }
+
+    [TestMethod]
+    public void Rechazar_MotivoVacio_LanzaMotivoRechazoInvalidoExcepcion()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+
+        Assert.ThrowsExactly<MotivoRechazoInvalidoExcepcion>(
+            () => prestamo.Rechazar(supervisor, " "));
+    }
 }
