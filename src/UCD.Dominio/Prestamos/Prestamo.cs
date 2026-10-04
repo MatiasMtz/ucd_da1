@@ -9,6 +9,8 @@ public class Prestamo
 {
     private const int CantidadMinima = 1;
 
+    private readonly List<UnidadFisica> unidadesAsignadas = new();
+
     public Usuario Solicitante { get; }
     public TipoEquipamiento TipoEquipamiento { get; }
     public int Cantidad { get; }
@@ -16,6 +18,7 @@ public class Prestamo
     public DateTime FechaEsperadaDevolucion { get; }
     public EstadoPrestamo Estado { get; private set; }
     public Usuario? Resolutor { get; private set; }
+    public IReadOnlyList<UnidadFisica> UnidadesAsignadas => unidadesAsignadas;
 
     public Prestamo(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio)
     {
@@ -35,6 +38,7 @@ public class Prestamo
     public void Aprobar(Usuario resolutor, IReadOnlyList<UnidadFisica> unidades)
     {
         Resolutor = resolutor;
+        unidadesAsignadas.AddRange(unidades);
         Estado = EstadoPrestamo.Aprobado;
     }
 
