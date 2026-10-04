@@ -315,6 +315,17 @@ public class ServicioConsultaCatalogoTest
     }
 
     [TestMethod]
+    public void ConsultarUnidadesDisponibles_TipoEquipamientoNulo_LanzaTipoEquipamientoNuloExcepcion()
+    {
+        var catalogo = new Catalogo{Nombre = NombreCatalogo};
+        var servicioConsultaCatalogo = CrearServicioCon(catalogo);
+        var usuario = CrearUsuarioConPermisos();
+
+        Assert.ThrowsExactly<TipoEquipamientoNuloExcepcion>(() =>
+            servicioConsultaCatalogo.ConsultarUnidadesDisponibles(usuario, null!));
+    }
+
+    [TestMethod]
     public void ConsultarUnidadesDisponibles_TipoConUnidadesEnVariosEstados_DevuelveSoloLasDisponibles()
     {
         var catalogo = new Catalogo{Nombre = NombreCatalogo};
