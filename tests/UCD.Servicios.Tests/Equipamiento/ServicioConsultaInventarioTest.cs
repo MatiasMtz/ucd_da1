@@ -106,6 +106,13 @@ public class ServicioConsultaInventarioTest
         return usuario;
     }
 
+    private static Usuario CrearUsuarioSinPermisoDeInventario()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.CambiarTipo(new Estudiante());
+        return usuario;
+    }
+
     private static ServicioConsultaInventario CrearServicio()
     {
         return new ServicioConsultaInventario(new RepositorioCatalogoFake());
@@ -180,5 +187,16 @@ public class ServicioConsultaInventarioTest
 
         Assert.AreEqual(NombreTipoEquipamiento, inventario.NombreTipo);
         Assert.AreEqual(categoriaDelTipo, inventario.Categoria);
+    }
+
+    [TestMethod]
+    public void ConsultarPorTipo_UsuarioSinPermisoDeInventario_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var servicioConsultaInventario = CrearServicio();
+        var tipoEquipamiento = CrearTipoEquipamientoDe(Categoria.Computacion);
+        var usuario = CrearUsuarioSinPermisoDeInventario();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioConsultaInventario.ConsultarPorTipo(usuario, tipoEquipamiento));
     }
 }
