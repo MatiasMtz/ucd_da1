@@ -74,6 +74,13 @@ public class ServicioConsultaCatalogoTest
         return usuario;
     }
 
+    private static Usuario CrearUsuarioAdministrador()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.CambiarTipo(new Administrador());
+        return usuario;
+    }
+
     private static Usuario CrearUsuarioSinPermisos()
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
@@ -171,11 +178,11 @@ public class ServicioConsultaCatalogoTest
     }
 
     [TestMethod]
-    public void Consultar_CatalogoConActivosYDiscontinuados_DevuelveSoloLosDelEstadoDiscontinuado()
+    public void Consultar_AdministradorFiltraPorDiscontinuados_DevuelveLosDiscontinuados()
     {
         var servicioConsultaCatalogo = CrearServicioCon(CrearCatalogoConTiposActivosYDiscontinuados());
         const EstadoTipoEquipamiento estadoABuscar = EstadoTipoEquipamiento.Discontinuado;
-        var usuario = CrearUsuarioConPermisos();
+        var usuario = CrearUsuarioAdministrador();
         var filtro = new FiltroCatalogo { Estado = estadoABuscar };
 
         var tiposEquipamientoConMismoEstado = servicioConsultaCatalogo.Consultar(usuario, filtro);
