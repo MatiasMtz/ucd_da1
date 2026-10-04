@@ -1,4 +1,5 @@
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Usuarios;
 using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Equipamiento;
@@ -12,6 +13,11 @@ public class ServicioConsultaInventario
         ValidarRepositorioNoNulo(repositorio);
 
         this.repositorio = repositorio;
+    }
+
+    public InventarioDeEquipamiento ConsultarPorTipo(Usuario usuario, TipoEquipamiento tipoEquipamiento)
+    {
+        return new InventarioDeEquipamiento();
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
