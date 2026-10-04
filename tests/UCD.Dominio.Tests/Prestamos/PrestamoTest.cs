@@ -124,4 +124,11 @@ public class PrestamoTest
         Assert.ThrowsExactly<TipoEquipamientoDiscontinuadoExcepcion>(
             () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio));
     }
+
+    [TestMethod]
+    public void Constructor_CantidadCero_LanzaCantidadInvalidaExcepcion()
+    {
+        Assert.ThrowsExactly<CantidadInvalidaExcepcion>(
+            () => new Prestamo(solicitante, tipoEquipamiento, 0, fechaInicio));
+    }
 }
