@@ -217,4 +217,14 @@ public class ServicioConsultaInventarioTest
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
             () => servicioConsultaInventario.ConsultarPorTipo(usuario, tipoEquipamiento));
     }
+
+    [TestMethod]
+    public void ConsultarPorTipo_UsuarioNulo_LanzaUsuarioNuloExcepcion()
+    {
+        var servicioConsultaInventario = CrearServicio();
+        var tipoEquipamiento = CrearTipoEquipamientoDe(Categoria.Computacion);
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(
+            () => servicioConsultaInventario.ConsultarPorTipo(null!, tipoEquipamiento));
+    }
 }
