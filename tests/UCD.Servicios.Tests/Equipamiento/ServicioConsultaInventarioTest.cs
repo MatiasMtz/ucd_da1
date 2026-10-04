@@ -45,7 +45,7 @@ public class ServicioConsultaInventarioTest
         return new UnidadFisica(identificacion, UbicacionValida, null);
     }
 
-    private static TipoEquipamiento CrearTipoEquipamientoCon(int unidadesDisponibles)
+    private static TipoEquipamiento CrearTipoEquipamientoConDisponibles(int unidadesDisponibles)
     {
         var tipoEquipamiento = CrearTipoEquipamientoDe(Categoria.Computacion);
         for (var numero = 0; numero < unidadesDisponibles; numero++)
@@ -88,7 +88,7 @@ public class ServicioConsultaInventarioTest
 
     private static TipoEquipamiento CrearTipoEquipamientoConUnidadesEnLosCuatroEstados()
     {
-        var tipoEquipamiento = CrearTipoEquipamientoCon(CantidadDisponibles);
+        var tipoEquipamiento = CrearTipoEquipamientoConDisponibles(CantidadDisponibles);
         AgregarUnidadesPrestadas(tipoEquipamiento);
         AgregarUnidadesEnMantenimiento(tipoEquipamiento);
         AgregarUnidadesDadasDeBaja(tipoEquipamiento);
@@ -129,7 +129,7 @@ public class ServicioConsultaInventarioTest
     public void ConsultarPorTipo_TipoConUnidadesDisponibles_DevuelveLaCantidadDeDisponibles()
     {
         var servicioConsultaInventario = CrearServicio();
-        var tipoConDisponibles = CrearTipoEquipamientoCon(CantidadDisponibles);
+        var tipoConDisponibles = CrearTipoEquipamientoConDisponibles(CantidadDisponibles);
         var usuario = CrearUsuarioConPermisoDeInventario();
 
         var inventario = servicioConsultaInventario.ConsultarPorTipo(usuario, tipoConDisponibles);
