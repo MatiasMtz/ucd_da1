@@ -38,6 +38,7 @@ public class Prestamo
     public void Aprobar(Usuario resolutor, IReadOnlyList<UnidadFisica> unidades)
     {
         ValidarQueEsteSolicitado();
+        ValidarQueRequieraAprobacion();
         ValidarResolutor(resolutor);
         ValidarSolicitanteHabilitado(Solicitante);
 
@@ -123,6 +124,14 @@ public class Prestamo
         if (Estado != EstadoPrestamo.Solicitado)
         {
             throw new CambioDeEstadoInvalidoExcepcion("Solo se puede aprobar un préstamo solicitado");
+        }
+    }
+
+    private void ValidarQueRequieraAprobacion()
+    {
+        if (!TipoEquipamiento.AprobacionPrevia)
+        {
+            throw new CambioDeEstadoInvalidoExcepcion("El tipo de equipamiento no requiere aprobación previa");
         }
     }
 }
