@@ -261,4 +261,13 @@ public class PrestamoTest
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(
             () => prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida)));
     }
+
+    [TestMethod]
+    public void Aprobar_TipoSinAprobacionPrevia_LanzaCambioDeEstadoInvalidoExcepcion()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+
+        Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(
+            () => prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida)));
+    }
 }
