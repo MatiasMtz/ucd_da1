@@ -44,12 +44,7 @@ public class Prestamo
         ValidarUnidades(unidades);
 
         Resolutor = resolutor;
-        foreach (var unidad in unidades)
-        {
-            unidad.Prestar();
-        }
-
-        unidadesAsignadas.AddRange(unidades);
+        PrestarUnidades(unidades);
         Estado = EstadoPrestamo.Aprobado;
     }
 
@@ -57,12 +52,7 @@ public class Prestamo
     {
         ValidarUnidades(unidades);
 
-        foreach (var unidad in unidades)
-        {
-            unidad.Prestar();
-        }
-
-        unidadesAsignadas.AddRange(unidades);
+        PrestarUnidades(unidades);
         Estado = EstadoPrestamo.Activo;
     }
 
@@ -170,5 +160,15 @@ public class Prestamo
         {
             throw new CambioDeEstadoInvalidoExcepcion("Solo se pueden asignar unidades disponibles");
         }
+    }
+
+    private void PrestarUnidades(IReadOnlyList<UnidadFisica> unidades)
+    {
+        foreach (var unidad in unidades)
+        {
+            unidad.Prestar();
+        }
+
+        unidadesAsignadas.AddRange(unidades);
     }
 }
