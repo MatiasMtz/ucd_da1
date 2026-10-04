@@ -37,6 +37,7 @@ public class Prestamo
 
     public void Aprobar(Usuario resolutor, IReadOnlyList<UnidadFisica> unidades)
     {
+        ValidarQueEsteSolicitado();
         ValidarResolutor(resolutor);
         ValidarSolicitanteHabilitado(Solicitante);
 
@@ -114,6 +115,14 @@ public class Prestamo
         if (!resolutor.TienePermiso(Permiso.AprobarPrestamo))
         {
             throw new UsuarioNoHabilitadoExcepcion("El usuario no está habilitado para aprobar préstamos");
+        }
+    }
+
+    private void ValidarQueEsteSolicitado()
+    {
+        if (Estado != EstadoPrestamo.Solicitado)
+        {
+            throw new CambioDeEstadoInvalidoExcepcion("Solo se puede aprobar un préstamo solicitado");
         }
     }
 }
