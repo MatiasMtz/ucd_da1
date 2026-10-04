@@ -190,4 +190,14 @@ public class PrestamoTest
 
         Assert.AreEqual(EstadoPrestamo.Aprobado, prestamo.Estado);
     }
+
+    [TestMethod]
+    public void Aprobar_PrestamoSolicitado_AsignaResolutor()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+
+        prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida));
+
+        Assert.AreSame(supervisor, prestamo.Resolutor);
+    }
 }
