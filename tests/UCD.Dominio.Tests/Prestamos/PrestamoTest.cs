@@ -371,4 +371,24 @@ public class PrestamoTest
 
         Assert.AreEqual(EstadoPrestamo.Rechazado, prestamo.Estado);
     }
+
+    [TestMethod]
+    public void Rechazar_PrestamoSolicitado_AsignaResolutor()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+
+        prestamo.Rechazar(supervisor, MotivoValido);
+
+        Assert.AreSame(supervisor, prestamo.Resolutor);
+    }
+
+    [TestMethod]
+    public void Rechazar_PrestamoSolicitado_AsignaMotivoRechazo()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+
+        prestamo.Rechazar(supervisor, MotivoValido);
+
+        Assert.AreEqual(MotivoValido, prestamo.MotivoRechazo);
+    }
 }
