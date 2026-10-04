@@ -18,17 +18,14 @@ public class ServicioConsultaInventario
 
     public InventarioDeEquipamiento ConsultarPorTipo(Usuario usuario, TipoEquipamiento tipoEquipamiento)
     {
+        if (usuario is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario es obligatorio");
+        }
+
         ValidarPermisoDeInventario(usuario);
 
         return new InventarioDeEquipamiento(tipoEquipamiento);
-    }
-
-    private void ValidarPermisoDeInventario(Usuario usuario)
-    {
-        if (!usuario.TienePermiso(Permiso.ConsultarInventario))
-        {
-            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para consultar el inventario");
-        }
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
@@ -36,6 +33,14 @@ public class ServicioConsultaInventario
         if (repositorio is null)
         {
             throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
+        }
+    }
+
+    private void ValidarPermisoDeInventario(Usuario usuario)
+    {
+        if (!usuario.TienePermiso(Permiso.ConsultarInventario))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para consultar el inventario");
         }
     }
 }
