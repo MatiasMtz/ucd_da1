@@ -25,6 +25,11 @@ public class ServicioConsultaInventario
         return new InventarioDeEquipamiento(tipoEquipamiento);
     }
 
+    public IReadOnlyList<InventarioDeEquipamiento> ConsultarPorCategoria(Usuario usuario, Categoria categoria)
+    {
+        return [];
+    }
+
     private void ValidarTipoEquipamientoNoNulo(TipoEquipamiento tipoEquipamiento)
     {
         if (tipoEquipamiento is null)
