@@ -37,6 +37,8 @@ public class Prestamo
 
     public void Aprobar(Usuario resolutor, IReadOnlyList<UnidadFisica> unidades)
     {
+        ValidarResolutor(resolutor);
+
         Resolutor = resolutor;
         foreach (var unidad in unidades)
         {
@@ -98,6 +100,14 @@ public class Prestamo
         if (!solicitante.PuedeSolicitarUnidades(cantidad))
         {
             throw new CantidadInvalidaExcepcion("La cantidad de unidades solicitadas supera el máximo permitido para su tipo de usuario");
+        }
+    }
+
+    private static void ValidarResolutor(Usuario resolutor)
+    {
+        if (resolutor is null)
+        {
+            throw new ResolutorNuloExcepcion("El préstamo debe tener el usuario que lo aprueba");
         }
     }
 }
