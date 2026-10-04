@@ -1,0 +1,40 @@
+using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Prestamos;
+using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
+
+namespace UCD.Dominio.Tests.Prestamos;
+
+[TestClass]
+public class PrestamoTest
+{
+    private const int CantidadValida = 2;
+
+    private Usuario solicitante = null!;
+    private TipoEquipamiento tipoEquipamiento = null!;
+    private DateTime fechaInicio;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
+        solicitante.CambiarTipo(new Docente());
+
+        tipoEquipamiento = new TipoEquipamiento
+        {
+            Nombre = "Notebook",
+            DuracionMaximaDias = 5,
+            Categoria = Categoria.Computacion
+        };
+
+        fechaInicio = new DateTime(2026, 10, 5, 10, 0, 0);
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_EstadoEsSolicitado()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+
+        Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
+    }
+}
