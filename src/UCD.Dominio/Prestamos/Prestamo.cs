@@ -18,6 +18,7 @@ public class Prestamo
         ValidarSolicitante(solicitante);
         ValidarTipoEquipamiento(tipoEquipamiento);
         ValidarSolicitanteHabilitado(solicitante);
+        ValidarTipoEquipamientoActivo(tipoEquipamiento);
         Solicitante = solicitante;
         TipoEquipamiento = tipoEquipamiento;
         Cantidad = cantidad;
@@ -46,6 +47,14 @@ public class Prestamo
         if (!solicitante.TienePermiso(Permiso.SolicitarPrestamo))
         {
             throw new UsuarioNoHabilitadoExcepcion("El usuario no está habilitado para solicitar préstamos");
+        }
+    }
+
+    private static void ValidarTipoEquipamientoActivo(TipoEquipamiento tipoEquipamiento)
+    {
+        if (!tipoEquipamiento.EstaActivo())
+        {
+            throw new TipoEquipamientoDiscontinuadoExcepcion("No se pueden solicitar préstamos de un tipo de equipamiento discontinuado");
         }
     }
 }
