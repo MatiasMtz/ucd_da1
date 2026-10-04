@@ -7,6 +7,8 @@ namespace UCD.Dominio.Prestamos;
 
 public class Prestamo
 {
+    private const int CantidadMinima = 1;
+
     public Usuario Solicitante { get; }
     public TipoEquipamiento TipoEquipamiento { get; }
     public int Cantidad { get; }
@@ -61,11 +63,20 @@ public class Prestamo
 
     private static void ValidarCantidad(int cantidad, Usuario solicitante)
     {
-        if (cantidad < 1)
-        {
-            throw new CantidadInvalidaExcepcion("La cantidad de unidades solicitadas debe ser al menos 1");
-        }
+        ValidarCantidadMinima(cantidad);
+        ValidarCantidadMaxima(cantidad, solicitante);
+    }
 
+    private static void ValidarCantidadMinima(int cantidad)
+    {
+        if (cantidad < CantidadMinima)
+        {
+            throw new CantidadInvalidaExcepcion($"La cantidad de unidades solicitadas debe ser al menos {CantidadMinima}");
+        }
+    }
+
+    private static void ValidarCantidadMaxima(int cantidad, Usuario solicitante)
+    {
         if (cantidad > solicitante.Tipo.MaxUnidadesPorPrestamo)
         {
             throw new CantidadInvalidaExcepcion($"La cantidad de unidades solicitadas no puede superar {solicitante.Tipo.MaxUnidadesPorPrestamo}");
