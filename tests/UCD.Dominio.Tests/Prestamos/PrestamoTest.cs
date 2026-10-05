@@ -42,11 +42,18 @@ public class PrestamoTest
         return new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
     }
 
-    private static List<UnidadFisica> CrearUnidadesDisponibles(int cantidad)
+    private List<UnidadFisica> CrearUnidadesDisponibles(int cantidad)
     {
-        return Enumerable.Range(1, cantidad)
+        var unidades = Enumerable.Range(1, cantidad)
             .Select(numero => new UnidadFisica($"EQP-{numero:D4}", "Depósito central", null))
             .ToList();
+
+        foreach (var unidad in unidades)
+        {
+            tipoEquipamiento.AgregarUnidadFisica(unidad);
+        }
+
+        return unidades;
     }
 
     [TestMethod]
