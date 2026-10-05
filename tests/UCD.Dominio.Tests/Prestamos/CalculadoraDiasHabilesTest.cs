@@ -62,4 +62,16 @@ public class CalculadoraDiasHabilesTest
 
         Assert.AreEqual(new DateTime(2026, 10, 12), resultado);
     }
+
+    [TestMethod]
+    public void SumarDiasHabiles_DiaSiguienteEsFeriado_SalteaElFeriado()
+    {
+        var navidad = new DateTime(2026, 12, 25);
+        var calculadoraConFeriados = new CalculadoraDiasHabiles([navidad]);
+        var jueves = new DateTime(2026, 12, 24, 10, 0, 0);
+
+        var resultado = calculadoraConFeriados.SumarDiasHabiles(jueves, 1);
+
+        Assert.AreEqual(new DateTime(2026, 12, 28), resultado);
+    }
 }
