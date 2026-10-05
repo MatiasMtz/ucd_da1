@@ -33,7 +33,7 @@ public class Prestamo
         TipoEquipamiento = tipoEquipamiento;
         Cantidad = cantidad;
         FechaInicio = fechaInicio;
-        FechaEsperadaDevolucion = CalculadoraDiasHabiles.SumarDiasHabiles(fechaInicio, tipoEquipamiento.DuracionMaximaDias);
+        FechaEsperadaDevolucion = new CalculadoraDiasHabiles().SumarDiasHabiles(fechaInicio, tipoEquipamiento.DuracionMaximaDias);
         Estado = EstadoPrestamo.Solicitado;
     }
 

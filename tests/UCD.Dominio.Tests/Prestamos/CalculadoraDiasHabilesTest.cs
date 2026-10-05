@@ -5,12 +5,20 @@ namespace UCD.Dominio.Tests.Prestamos;
 [TestClass]
 public class CalculadoraDiasHabilesTest
 {
+    private CalculadoraDiasHabiles calculadora = null!;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        calculadora = new CalculadoraDiasHabiles();
+    }
+
     [TestMethod]
     public void SumarDiasHabiles_LunesUnDia_DevuelveMartes()
     {
         var lunes = new DateTime(2026, 10, 5, 10, 0, 0);
 
-        var resultado = CalculadoraDiasHabiles.SumarDiasHabiles(lunes, 1);
+        var resultado = calculadora.SumarDiasHabiles(lunes, 1);
 
         Assert.AreEqual(new DateTime(2026, 10, 6), resultado);
     }
@@ -20,7 +28,7 @@ public class CalculadoraDiasHabilesTest
     {
         var viernes = new DateTime(2026, 10, 9, 10, 0, 0);
 
-        var resultado = CalculadoraDiasHabiles.SumarDiasHabiles(viernes, 1);
+        var resultado = calculadora.SumarDiasHabiles(viernes, 1);
 
         Assert.AreEqual(new DateTime(2026, 10, 12), resultado);
     }
@@ -30,7 +38,7 @@ public class CalculadoraDiasHabilesTest
     {
         var lunes = new DateTime(2026, 10, 5, 10, 0, 0);
 
-        var resultado = CalculadoraDiasHabiles.SumarDiasHabiles(lunes, 5);
+        var resultado = calculadora.SumarDiasHabiles(lunes, 5);
 
         Assert.AreEqual(new DateTime(2026, 10, 12), resultado);
     }
@@ -40,7 +48,7 @@ public class CalculadoraDiasHabilesTest
     {
         var sabado = new DateTime(2026, 10, 10, 10, 0, 0);
 
-        var resultado = CalculadoraDiasHabiles.SumarDiasHabiles(sabado, 1);
+        var resultado = calculadora.SumarDiasHabiles(sabado, 1);
 
         Assert.AreEqual(new DateTime(2026, 10, 12), resultado);
     }
@@ -50,7 +58,7 @@ public class CalculadoraDiasHabilesTest
     {
         var domingo = new DateTime(2026, 10, 11, 10, 0, 0);
 
-        var resultado = CalculadoraDiasHabiles.SumarDiasHabiles(domingo, 1);
+        var resultado = calculadora.SumarDiasHabiles(domingo, 1);
 
         Assert.AreEqual(new DateTime(2026, 10, 12), resultado);
     }

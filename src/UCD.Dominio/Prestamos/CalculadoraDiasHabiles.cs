@@ -1,8 +1,8 @@
 namespace UCD.Dominio.Prestamos;
 
-public static class CalculadoraDiasHabiles
+public class CalculadoraDiasHabiles
 {
-    public static DateTime SumarDiasHabiles(DateTime fechaInicio, int dias)
+    public DateTime SumarDiasHabiles(DateTime fechaInicio, int dias)
     {
         var fecha = fechaInicio.Date;
         var diasSumados = 0;
@@ -20,7 +20,7 @@ public static class CalculadoraDiasHabiles
         return fecha;
     }
 
-    private static bool EsDiaHabil(DateTime fecha)
+    private bool EsDiaHabil(DateTime fecha)
     {
         return fecha.DayOfWeek != DayOfWeek.Saturday && fecha.DayOfWeek != DayOfWeek.Sunday;
     }
