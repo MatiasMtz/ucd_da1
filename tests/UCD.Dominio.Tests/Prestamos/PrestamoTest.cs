@@ -454,4 +454,14 @@ public class PrestamoTest
         Assert.ThrowsExactly<FechaInicioInvalidaExcepcion>(
             () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaSinValor));
     }
+
+    [TestMethod]
+    public void AsignarUnidades_UnidadDeOtroTipoDeEquipamiento_LanzaUnidadFisicaInvalidaExcepcion()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var unidades = CrearUnidadesDisponibles(CantidadValida - 1);
+        unidades.Add(new UnidadFisica("EQP-0999", "Depósito central", null));
+
+        Assert.ThrowsExactly<UnidadFisicaInvalidaExcepcion>(() => prestamo.AsignarUnidades(unidades));
+    }
 }
