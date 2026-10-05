@@ -1,0 +1,84 @@
+@using UCD.Dominio.Usuarios.Tipos
+@using UCD.Web.Estado
+@inject EstadoSesion Sesion
+@implements IDisposable
+
+<nav class="sidebar">
+    <div class="marca">
+        <div class="marca-logo">U</div>
+        <div>
+            <div class="marca-nombre">UCD</div>
+            <div class="marca-sub">Centro de Equipamiento</div>
+        </div>
+    </div>
+
+    @if (Sesion.HaySesionIniciada)
+    {
+        <div class="nav-titulo">Navegación</div>
+
+        <NavLink class="nav-item" href="" Match="NavLinkMatch.All">
+            <Icono Nombre="inicio" /> Inicio
+        </NavLink>
+
+        @if (Sesion.Puede(Permiso.ConsultarCatalogo))
+        {
+            <NavLink class="nav-item" href="catalogo"><Icono Nombre="catalogo" /> Catálogo</NavLink>
+        }
+        @if (Sesion.Puede(Permiso.ConsultarSolicitudesPropias))
+        {
+            <NavLink class="nav-item" href="mis-solicitudes"><Icono Nombre="solicitudes" /> Mis solicitudes</NavLink>
+        }
+        @if (Sesion.Puede(Permiso.AprobarPrestamo))
+        {
+            <NavLink class="nav-item" href="aprobaciones"><Icono Nombre="aprobar" /> Aprobaciones</NavLink>
+        }
+        @if (Sesion.Puede(Permiso.GestionarTiposEquipamiento))
+        {
+            <NavLink class="nav-item" href="tipos-equipamiento"><Icono Nombre="tipos" /> Tipos de equipo</NavLink>
+        }
+        @if (Sesion.Puede(Permiso.GestionarUnidadesFisicas))
+        {
+            <NavLink class="nav-item" href="unidades"><Icono Nombre="unidades" /> Unidades físicas</NavLink>
+        }
+        @if (Sesion.Puede(Permiso.RegistrarDevolucion))
+        {
+            <NavLink class="nav-item" href="devoluciones"><Icono Nombre="devoluciones" /> Devoluciones</NavLink>
+        }
+        @if (Sesion.Puede(Permiso.ConsultarInventario))
+        {
+            <NavLink class="nav-item" href="inventario"><Icono Nombre="inventario" /> Inventario</NavLink>
+        }
+        @if (Sesion.Puede(Permiso.ConsultarHistorico))
+        {
+            <NavLink class="nav-item" href="historial"><Icono Nombre="historial" /> Historial</NavLink>
+        }
+        @if (Sesion.Puede(Permiso.GestionarUsuarios))
+        {
+            <NavLink class="nav-item" href="usuarios"><Icono Nombre="usuarios" /> Usuarios</NavLink>
+        }
+
+        <div class="nav-pie">
+            <NavLink class="nav-item" href="cambiar-contrasena">
+                <Icono Nombre="clave" /> Cambiar contraseña
+            </NavLink>
+            <a class="nav-item" href="#" @onclick="CerrarSesion" @onclick:preventDefault>
+                <Icono Nombre="salir" /> Cerrar sesión
+            </a>
+
+            <div class="nav-titulo">Cuenta</div>
+            <div class="nav-item">
+                <strong>@Sesion.UsuarioActual!.Nombre @Sesion.UsuarioActual.Apellido</strong>
+            </div>
+        </div>
+    }
+</nav>
+
+@code {
+    protected override void OnInitialized() => Sesion.Cambio += Refrescar;
+
+    public void Dispose() => Sesion.Cambio -= Refrescar;
+
+    private void Refrescar() => InvokeAsync(StateHasChanged);
+
+    private void CerrarSesion() => Sesion.Cerrar();
+}
