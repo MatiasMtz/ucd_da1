@@ -343,4 +343,15 @@ public class TipoEquipamientoTest
 
         Assert.IsTrue(tieneUnidad);
     }
+
+    [TestMethod]
+    public void TieneUnidadFisica_UnidadNoAgregada_DevuelveFalse()
+    {
+        var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
+        var unidad = CrearUnidadFisicaValida("EQP-0042");
+
+        var tieneUnidad = nuevoTipoEquipamiento.TieneUnidadFisica(unidad);
+
+        Assert.IsFalse(tieneUnidad);
+    }
 }
