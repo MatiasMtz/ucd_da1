@@ -28,6 +28,7 @@ public class Prestamo
         ValidarSolicitanteHabilitado(solicitante);
         ValidarTipoEquipamientoActivo(tipoEquipamiento);
         ValidarCantidad(cantidad, solicitante);
+        ValidarFechaInicio(fechaInicio);
         Solicitante = solicitante;
         TipoEquipamiento = tipoEquipamiento;
         Cantidad = cantidad;
@@ -135,6 +136,14 @@ public class Prestamo
         if (!solicitante.PuedeSolicitarUnidades(cantidad))
         {
             throw new CantidadInvalidaExcepcion("La cantidad de unidades solicitadas supera el máximo permitido para su tipo de usuario");
+        }
+    }
+
+    private void ValidarFechaInicio(DateTime fechaInicio)
+    {
+        if (fechaInicio == default)
+        {
+            throw new FechaInicioInvalidaExcepcion("El préstamo debe tener una fecha de inicio");
         }
     }
 
