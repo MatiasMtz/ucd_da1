@@ -147,4 +147,26 @@ public class ServicioUsuariosTest
         Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(
             () => servicioUsuarios.CambiarTipo(administrador, administrador, new Docente()));
     }
+
+    [TestMethod]
+    public void CambiarTipo_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var solicitante = CrearUsuarioValido();
+        solicitante.CambiarTipo(new Estudiante());
+        var otroUsuario = CrearOtroUsuario();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioUsuarios.CambiarTipo(solicitante, otroUsuario, new Docente()));
+    }
+
+    [TestMethod]
+    public void CambiarTipo_AdministradorDesactivado_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var administrador = CrearAdministrador();
+        administrador.Desactivar();
+        var otroUsuario = CrearOtroUsuario();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioUsuarios.CambiarTipo(administrador, otroUsuario, new Docente()));
+    }
 }
