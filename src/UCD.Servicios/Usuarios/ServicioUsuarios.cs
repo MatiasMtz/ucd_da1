@@ -43,8 +43,14 @@ public class ServicioUsuarios : IServicioUsuarios
 
     public void Desactivar(Usuario solicitante, Usuario usuario)
     {
+        ValidarGestionaUsuarios(solicitante);
         ValidarNoEsElMismoUsuario(solicitante, usuario);
         usuario.Desactivar();
+    }
+
+    public void Reactivar(Usuario solicitante, Usuario usuario)
+    {
+        usuario.Activar();
     }
 
     private void ValidarPuedeModificar(Usuario solicitante, Usuario usuario)

@@ -14,4 +14,6 @@ public interface IServicioUsuarios
     void CambiarTipo(Usuario solicitante, Usuario usuario, TipoUsuario tipo);
 
     void Desactivar(Usuario solicitante, Usuario usuario);
+
+    void Reactivar(Usuario solicitante, Usuario usuario);
 }
