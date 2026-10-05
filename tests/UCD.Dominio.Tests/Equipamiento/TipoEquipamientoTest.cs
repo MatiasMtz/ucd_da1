@@ -331,4 +331,16 @@ public class TipoEquipamientoTest
         var identificacionesObtenidas = unidadesFisicasDisponibles.Select(unidadFisica => unidadFisica.Identificacion).ToList();
         CollectionAssert.AreEqual(identificacionesEsperadas, identificacionesObtenidas);
     }
+
+    [TestMethod]
+    public void TieneUnidadFisica_UnidadAgregada_DevuelveTrue()
+    {
+        var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
+        var unidad = CrearUnidadFisicaValida("EQP-0042");
+        nuevoTipoEquipamiento.AgregarUnidadFisica(unidad);
+
+        var tieneUnidad = nuevoTipoEquipamiento.TieneUnidadFisica(unidad);
+
+        Assert.IsTrue(tieneUnidad);
+    }
 }
