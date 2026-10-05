@@ -521,4 +521,13 @@ public class PrestamoTest
 
         Assert.AreEqual(EstadoPrestamo.Devuelto, prestamo.Estado);
     }
+
+    [TestMethod]
+    public void Devolver_PrestamoAprobado_LanzaCambioDeEstadoInvalidoExcepcion()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+        prestamo.Aprobar(supervisor);
+
+        Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => prestamo.Devolver());
+    }
 }
