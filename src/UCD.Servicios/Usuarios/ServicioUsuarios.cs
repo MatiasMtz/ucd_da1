@@ -36,6 +36,7 @@ public class ServicioUsuarios : IServicioUsuarios
 
     public void CambiarTipo(Usuario solicitante, Usuario usuario, TipoUsuario tipo)
     {
+        ValidarGestionaUsuarios(solicitante);
         ValidarNoEsElMismoUsuario(solicitante, usuario);
         usuario.CambiarTipo(tipo);
     }
@@ -53,6 +54,14 @@ public class ServicioUsuarios : IServicioUsuarios
         if (usuario.Email != email && repositorio.ExisteEmail(email))
         {
             throw new EmailDuplicadoExcepcion("El correo ya está registrado por otro usuario");
+        }
+    }
+
+    private void ValidarGestionaUsuarios(Usuario solicitante)
+    {
+        if (!solicitante.TienePermiso(Permiso.GestionarUsuarios))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para gestionar usuarios");
         }
     }
 
