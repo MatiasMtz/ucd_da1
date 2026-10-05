@@ -510,4 +510,15 @@ public class PrestamoTest
 
         Assert.AreEqual(new DateTime(2026, 10, 7), prestamo.FechaEsperadaDevolucion);
     }
+
+    [TestMethod]
+    public void Devolver_PrestamoActivo_EstadoEsDevuelto()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
+        prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
+
+        prestamo.Devolver();
+
+        Assert.AreEqual(EstadoPrestamo.Devuelto, prestamo.Estado);
+    }
 }
