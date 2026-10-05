@@ -34,6 +34,12 @@ public class ServicioUsuarios : IServicioUsuarios
         usuario.ActualizarEmail(email);
     }
 
+    public void CambiarTipo(Usuario solicitante, Usuario usuario, TipoUsuario tipo)
+    {
+        ValidarNoEsElMismoUsuario(solicitante, usuario);
+        usuario.CambiarTipo(tipo);
+    }
+
     private void ValidarPuedeModificar(Usuario solicitante, Usuario usuario)
     {
         if (!EsElMismoUsuario(solicitante, usuario) && !solicitante.TienePermiso(Permiso.GestionarUsuarios))
@@ -47,6 +53,14 @@ public class ServicioUsuarios : IServicioUsuarios
         if (usuario.Email != email && repositorio.ExisteEmail(email))
         {
             throw new EmailDuplicadoExcepcion("El correo ya está registrado por otro usuario");
+        }
+    }
+
+    private void ValidarNoEsElMismoUsuario(Usuario solicitante, Usuario usuario)
+    {
+        if (EsElMismoUsuario(solicitante, usuario))
+        {
+            throw new OperacionNoPermitidaExcepcion("El usuario no puede realizar esta operación sobre sí mismo");
         }
     }
 

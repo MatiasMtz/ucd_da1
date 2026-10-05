@@ -1,4 +1,5 @@
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Servicios.Usuarios;
 
@@ -9,4 +10,6 @@ public interface IServicioUsuarios
     void ActualizarApellido(Usuario solicitante, Usuario usuario, string apellido);
 
     void ActualizarEmail(Usuario solicitante, Usuario usuario, string email);
+
+    void CambiarTipo(Usuario solicitante, Usuario usuario, TipoUsuario tipo);
 }
