@@ -29,6 +29,11 @@ public class ServicioConsultaInventario
     {
         ValidarPermisoDeInventario(usuario);
 
+        return InventariosDe(categoria);
+    }
+
+    private IReadOnlyList<InventarioDeEquipamiento> InventariosDe(Categoria categoria)
+    {
         Catalogo catalogo = repositorio.Obtener();
         return catalogo.TiposEquipamiento
             .Where(tipoEquipamiento => tipoEquipamiento.Categoria == categoria)
