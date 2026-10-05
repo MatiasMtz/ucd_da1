@@ -6,10 +6,6 @@
     <ProjectReference Include="..\UCD.Persistencia\UCD.Persistencia.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Components\Shared\" />
-  </ItemGroup>
-
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
