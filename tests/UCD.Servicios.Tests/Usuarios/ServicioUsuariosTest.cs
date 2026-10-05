@@ -127,4 +127,24 @@ public class ServicioUsuariosTest
 
         Assert.AreEqual(EmailValido, usuario.Email);
     }
+
+    [TestMethod]
+    public void CambiarTipo_AdministradorCambiaElTipoDeOtro_CambiaTipo()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+
+        servicioUsuarios.CambiarTipo(administrador, otroUsuario, new Docente());
+
+        Assert.IsInstanceOfType<Docente>(otroUsuario.Tipo);
+    }
+
+    [TestMethod]
+    public void CambiarTipo_AdministradorCambiaSuPropioTipo_LanzaOperacionNoPermitidaExcepcion()
+    {
+        var administrador = CrearAdministrador();
+
+        Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(
+            () => servicioUsuarios.CambiarTipo(administrador, administrador, new Docente()));
+    }
 }
