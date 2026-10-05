@@ -12,4 +12,6 @@ public interface IServicioUsuarios
     void ActualizarEmail(Usuario solicitante, Usuario usuario, string email);
 
     void CambiarTipo(Usuario solicitante, Usuario usuario, TipoUsuario tipo);
+
+    void Desactivar(Usuario solicitante, Usuario usuario);
 }

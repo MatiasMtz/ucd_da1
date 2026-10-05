@@ -41,6 +41,12 @@ public class ServicioUsuarios : IServicioUsuarios
         usuario.CambiarTipo(tipo);
     }
 
+    public void Desactivar(Usuario solicitante, Usuario usuario)
+    {
+        ValidarNoEsElMismoUsuario(solicitante, usuario);
+        usuario.Desactivar();
+    }
+
     private void ValidarPuedeModificar(Usuario solicitante, Usuario usuario)
     {
         if (!EsElMismoUsuario(solicitante, usuario) && !solicitante.TienePermiso(Permiso.GestionarUsuarios))
