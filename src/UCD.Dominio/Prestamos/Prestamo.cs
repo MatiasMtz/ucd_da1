@@ -11,11 +11,11 @@ public class Prestamo
 
     private readonly List<UnidadFisica> unidadesAsignadas = new();
 
-    public Usuario Solicitante { get; }
-    public TipoEquipamiento TipoEquipamiento { get; }
-    public int Cantidad { get; }
-    public DateTime FechaInicio { get; }
-    public DateTime FechaEsperadaDevolucion { get; }
+    public Usuario Solicitante { get; private set; }
+    public TipoEquipamiento TipoEquipamiento { get; private set; }
+    public int Cantidad { get; private set; }
+    public DateTime FechaInicio { get; private set; }
+    public DateTime FechaEsperadaDevolucion { get; private set; }
     public EstadoPrestamo Estado { get; private set; }
     public Usuario? Resolutor { get; private set; }
     public string? MotivoRechazo { get; private set; }
