@@ -15,6 +15,8 @@ public class ServicioUsuariosTest
     private const string EmailValido = "juan@ucd.edu.uy";
     private const string ContraseñaValida = "Clave1234";
     private const string NombreNuevo = "Martina";
+    private const string ApellidoNuevo = "González";
+    private const string EmailNuevo = "martina@ucd.edu.uy";
     private const string DniOtroUsuario = "45678905";
     private const string EmailOtroUsuario = "ana@ucd.edu.uy";
 
@@ -80,5 +82,25 @@ public class ServicioUsuariosTest
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
             () => servicioUsuarios.ActualizarNombre(solicitante, otroUsuario, NombreNuevo));
+    }
+
+    [TestMethod]
+    public void ActualizarApellido_UsuarioModificaSusPropiosDatos_ActualizaApellido()
+    {
+        var usuario = CrearUsuarioValido();
+
+        servicioUsuarios.ActualizarApellido(usuario, usuario, ApellidoNuevo);
+
+        Assert.AreEqual(ApellidoNuevo, usuario.Apellido);
+    }
+
+    [TestMethod]
+    public void ActualizarEmail_UsuarioModificaSusPropiosDatos_ActualizaEmail()
+    {
+        var usuario = CrearUsuarioValido();
+
+        servicioUsuarios.ActualizarEmail(usuario, usuario, EmailNuevo);
+
+        Assert.AreEqual(EmailNuevo, usuario.Email);
     }
 }
