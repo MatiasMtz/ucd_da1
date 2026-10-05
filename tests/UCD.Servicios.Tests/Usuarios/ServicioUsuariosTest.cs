@@ -212,4 +212,26 @@ public class ServicioUsuariosTest
 
         Assert.IsTrue(otroUsuario.Activo);
     }
+
+    [TestMethod]
+    public void Reactivar_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var solicitante = CrearUsuarioValido();
+        solicitante.CambiarTipo(new Estudiante());
+        var otroUsuario = CrearOtroUsuario();
+        otroUsuario.Desactivar();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioUsuarios.Reactivar(solicitante, otroUsuario));
+    }
+
+    [TestMethod]
+    public void ActualizarNombre_SolicitanteNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario solicitanteNulo = null!;
+        var usuario = CrearUsuarioValido();
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(
+            () => servicioUsuarios.ActualizarNombre(solicitanteNulo, usuario, NombreNuevo));
+    }
 }
