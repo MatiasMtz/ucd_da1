@@ -1,4 +1,5 @@
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Usuarios;
@@ -16,7 +17,21 @@ public class ServicioUsuarios : IServicioUsuarios
 
     public void ActualizarNombre(Usuario solicitante, Usuario usuario, string nombre)
     {
+        ValidarPuedeModificar(solicitante, usuario);
         usuario.ActualizarNombre(nombre);
+    }
+
+    private void ValidarPuedeModificar(Usuario solicitante, Usuario usuario)
+    {
+        if (!EsElMismoUsuario(solicitante, usuario) && !solicitante.TienePermiso(Permiso.GestionarUsuarios))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para modificar a otro usuario");
+        }
+    }
+
+    private bool EsElMismoUsuario(Usuario solicitante, Usuario usuario)
+    {
+        return solicitante.Dni == usuario.Dni;
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioUsuarios repositorio)
