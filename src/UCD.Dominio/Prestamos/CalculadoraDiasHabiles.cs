@@ -35,6 +35,11 @@ public class CalculadoraDiasHabiles
     {
         return fecha.DayOfWeek != DayOfWeek.Saturday
             && fecha.DayOfWeek != DayOfWeek.Sunday
-            && !feriados.Contains(fecha);
+            && !EsFeriado(fecha);
+    }
+
+    private bool EsFeriado(DateTime fecha)
+    {
+        return feriados.Any(feriado => feriado.Month == fecha.Month && feriado.Day == fecha.Day);
     }
 }
