@@ -83,6 +83,11 @@ public class Prestamo
         Estado = EstadoPrestamo.Activo;
     }
 
+    public void Devolver()
+    {
+        Estado = EstadoPrestamo.Devuelto;
+    }
+
     private void ValidarSolicitante(Usuario solicitante)
     {
         if (solicitante is null)
