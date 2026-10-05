@@ -17,6 +17,7 @@ public class ServicioConsultaInventarioTest
     private const int CantidadDadasDeBaja = 1;
     private const int CantidadTiposDeComputacion = 3;
     private const string NombreCatalogo = "Nuevo Catálogo UCD";
+    private const int CantidadTiposDeComputacionActivosYDiscontinuados = 2;
 
     private const int TotalDeUnidades =
         CantidadDisponibles + CantidadPrestadas + CantidadEnMantenimiento + CantidadDadasDeBaja;
@@ -146,6 +147,23 @@ public class ServicioConsultaInventarioTest
         var repositorioFake = new RepositorioCatalogoFake();
         repositorioFake.Guardar(catalogo);
         return new ServicioConsultaInventario(repositorioFake);
+    }
+
+    private static Catalogo CrearCatalogoConTipoActivoYTipoDiscontinuado()
+    {
+        var catalogo = new Catalogo { Nombre = NombreCatalogo };
+
+        var tipoDeOtraCategoriaDiscontinuado = CrearTipoEquipamientoDe(Categoria.Electronica);
+        tipoDeOtraCategoriaDiscontinuado.Discontinuar();
+        catalogo.AgregarTipoEquipamiento(tipoDeOtraCategoriaDiscontinuado);
+
+        catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoDe(Categoria.Computacion));
+
+        var tipoDiscontinuado = CrearTipoEquipamientoDe(Categoria.Computacion);
+        tipoDiscontinuado.Discontinuar();
+        catalogo.AgregarTipoEquipamiento(tipoDiscontinuado);
+
+        return catalogo;
     }
 
     [TestMethod]
@@ -284,5 +302,18 @@ public class ServicioConsultaInventarioTest
 
         Assert.HasCount(CantidadTiposDeComputacion, inventarios);
         Assert.IsTrue(inventarios.All(inventario => inventario.Categoria == categoriaABuscar));
+    }
+
+    [TestMethod]
+    public void ConsultarPorCategoria_CategoriaConTipoDiscontinuado_IncluyeElTipoDiscontinuado()
+    {
+        var servicioConsultaInventario = CrearServicioCon(CrearCatalogoConTipoActivoYTipoDiscontinuado());
+        const Categoria categoriaABuscar = Categoria.Computacion;
+        var usuario = CrearUsuarioConPermisoDeInventario();
+
+        var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, categoriaABuscar);
+
+        Assert.HasCount(CantidadTiposDeComputacionActivosYDiscontinuados, inventarios);
+        Assert.IsTrue(inventarios.Any(inventario => inventario.EstadoTipo == EstadoTipoEquipamiento.Discontinuado));
     }
 }
