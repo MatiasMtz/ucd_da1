@@ -20,12 +20,14 @@ public class ServicioUsuariosTest
     private const string DniOtroUsuario = "45678905";
     private const string EmailOtroUsuario = "ana@ucd.edu.uy";
 
+    private RepositorioUsuariosFake repositorioUsuarios = null!;
     private ServicioUsuarios servicioUsuarios = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
-        servicioUsuarios = new ServicioUsuarios(new RepositorioUsuariosFake());
+        repositorioUsuarios = new RepositorioUsuariosFake();
+        servicioUsuarios = new ServicioUsuarios(repositorioUsuarios);
     }
 
     private Usuario CrearUsuarioValido()
@@ -102,5 +104,27 @@ public class ServicioUsuariosTest
         servicioUsuarios.ActualizarEmail(usuario, usuario, EmailNuevo);
 
         Assert.AreEqual(EmailNuevo, usuario.Email);
+    }
+
+    [TestMethod]
+    public void ActualizarEmail_CorreoDeOtroUsuario_LanzaEmailDuplicadoExcepcion()
+    {
+        var usuario = CrearUsuarioValido();
+        repositorioUsuarios.Agregar(usuario);
+        repositorioUsuarios.Agregar(CrearOtroUsuario());
+
+        Assert.ThrowsExactly<EmailDuplicadoExcepcion>(
+            () => servicioUsuarios.ActualizarEmail(usuario, usuario, EmailOtroUsuario));
+    }
+
+    [TestMethod]
+    public void ActualizarEmail_MismoCorreoQueYaTiene_ConservaEmail()
+    {
+        var usuario = CrearUsuarioValido();
+        repositorioUsuarios.Agregar(usuario);
+
+        servicioUsuarios.ActualizarEmail(usuario, usuario, EmailValido);
+
+        Assert.AreEqual(EmailValido, usuario.Email);
     }
 }
