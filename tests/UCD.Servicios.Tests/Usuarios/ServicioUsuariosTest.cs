@@ -1,4 +1,5 @@
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Tests.Fakes;
 using UCD.Servicios.Usuarios;
@@ -14,6 +15,8 @@ public class ServicioUsuariosTest
     private const string EmailValido = "juan@ucd.edu.uy";
     private const string ContraseñaValida = "Clave1234";
     private const string NombreNuevo = "Martina";
+    private const string DniOtroUsuario = "45678905";
+    private const string EmailOtroUsuario = "ana@ucd.edu.uy";
 
     private ServicioUsuarios servicioUsuarios = null!;
 
@@ -26,6 +29,18 @@ public class ServicioUsuariosTest
     private Usuario CrearUsuarioValido()
     {
         return new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+    }
+
+    private Usuario CrearOtroUsuario()
+    {
+        return new Usuario(DniOtroUsuario, NombreValido, ApellidoValido, EmailOtroUsuario, ContraseñaValida);
+    }
+
+    private Usuario CrearAdministrador()
+    {
+        var administrador = CrearUsuarioValido();
+        administrador.CambiarTipo(new Administrador());
+        return administrador;
     }
 
     [TestMethod]
@@ -44,5 +59,26 @@ public class ServicioUsuariosTest
         servicioUsuarios.ActualizarNombre(usuario, usuario, NombreNuevo);
 
         Assert.AreEqual(NombreNuevo, usuario.Nombre);
+    }
+
+    [TestMethod]
+    public void ActualizarNombre_AdministradorModificaAOtroUsuario_ActualizaNombre()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+
+        servicioUsuarios.ActualizarNombre(administrador, otroUsuario, NombreNuevo);
+
+        Assert.AreEqual(NombreNuevo, otroUsuario.Nombre);
+    }
+
+    [TestMethod]
+    public void ActualizarNombre_UsuarioSinPermisoModificaAOtro_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var solicitante = CrearUsuarioValido();
+        var otroUsuario = CrearOtroUsuario();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioUsuarios.ActualizarNombre(solicitante, otroUsuario, NombreNuevo));
     }
 }
