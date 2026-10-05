@@ -85,6 +85,8 @@ public class Prestamo
 
     public void Devolver()
     {
+        ValidarQueEsteActivo();
+
         Estado = EstadoPrestamo.Devuelto;
     }
 
@@ -189,6 +191,14 @@ public class Prestamo
         if (Estado != EstadoPrestamo.Aprobado)
         {
             throw new CambioDeEstadoInvalidoExcepcion("Solo se puede entregar un préstamo aprobado");
+        }
+    }
+
+    private void ValidarQueEsteActivo()
+    {
+        if (Estado != EstadoPrestamo.Activo)
+        {
+            throw new CambioDeEstadoInvalidoExcepcion("Solo se puede devolver un préstamo activo");
         }
     }
 
