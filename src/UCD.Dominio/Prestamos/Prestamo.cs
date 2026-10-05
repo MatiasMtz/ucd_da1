@@ -191,26 +191,47 @@ public class Prestamo
 
     private void ValidarUnidades(IReadOnlyList<UnidadFisica> unidades)
     {
+        ValidarUnidadesNoNulas(unidades);
+        ValidarCantidadDeUnidades(unidades);
+        ValidarUnidadesDelTipo(unidades);
+        ValidarUnidadesSinRepetir(unidades);
+        ValidarUnidadesDisponibles(unidades);
+    }
+
+    private void ValidarUnidadesNoNulas(IReadOnlyList<UnidadFisica> unidades)
+    {
         if (unidades is null)
         {
             throw new UnidadFisicaNulaExcepcion("Se deben indicar las unidades asignadas");
         }
+    }
 
+    private void ValidarCantidadDeUnidades(IReadOnlyList<UnidadFisica> unidades)
+    {
         if (unidades.Count != Cantidad)
         {
             throw new CantidadInvalidaExcepcion("La cantidad de unidades asignadas debe coincidir con la solicitada");
         }
+    }
 
+    private void ValidarUnidadesDelTipo(IReadOnlyList<UnidadFisica> unidades)
+    {
         if (unidades.Any(unidad => !TipoEquipamiento.TieneUnidadFisica(unidad)))
         {
             throw new UnidadFisicaInvalidaExcepcion("Las unidades asignadas deben ser del tipo de equipamiento solicitado");
         }
+    }
 
+    private void ValidarUnidadesSinRepetir(IReadOnlyList<UnidadFisica> unidades)
+    {
         if (unidades.Distinct().Count() != unidades.Count)
         {
             throw new UnidadFisicaInvalidaExcepcion("No se puede asignar la misma unidad más de una vez");
         }
+    }
 
+    private void ValidarUnidadesDisponibles(IReadOnlyList<UnidadFisica> unidades)
+    {
         if (unidades.Any(unidad => unidad.Estado != EstadoUnidadFisica.Disponible))
         {
             throw new CambioDeEstadoInvalidoExcepcion("Solo se pueden asignar unidades disponibles");
