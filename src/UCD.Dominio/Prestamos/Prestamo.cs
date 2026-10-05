@@ -84,7 +84,7 @@ public class Prestamo
         Estado = EstadoPrestamo.Activo;
     }
 
-    private static void ValidarSolicitante(Usuario solicitante)
+    private void ValidarSolicitante(Usuario solicitante)
     {
         if (solicitante is null)
         {
@@ -92,7 +92,7 @@ public class Prestamo
         }
     }
 
-    private static void ValidarTipoEquipamiento(TipoEquipamiento tipoEquipamiento)
+    private void ValidarTipoEquipamiento(TipoEquipamiento tipoEquipamiento)
     {
         if (tipoEquipamiento is null)
         {
@@ -100,7 +100,7 @@ public class Prestamo
         }
     }
 
-    private static void ValidarSolicitanteHabilitado(Usuario solicitante)
+    private void ValidarSolicitanteHabilitado(Usuario solicitante)
     {
         if (!solicitante.TienePermiso(Permiso.SolicitarPrestamo))
         {
@@ -108,7 +108,7 @@ public class Prestamo
         }
     }
 
-    private static void ValidarTipoEquipamientoActivo(TipoEquipamiento tipoEquipamiento)
+    private void ValidarTipoEquipamientoActivo(TipoEquipamiento tipoEquipamiento)
     {
         if (!tipoEquipamiento.EstaActivo())
         {
@@ -116,13 +116,13 @@ public class Prestamo
         }
     }
 
-    private static void ValidarCantidad(int cantidad, Usuario solicitante)
+    private void ValidarCantidad(int cantidad, Usuario solicitante)
     {
         ValidarCantidadMinima(cantidad);
         ValidarCantidadMaxima(cantidad, solicitante);
     }
 
-    private static void ValidarCantidadMinima(int cantidad)
+    private void ValidarCantidadMinima(int cantidad)
     {
         if (cantidad < CantidadMinima)
         {
@@ -130,7 +130,7 @@ public class Prestamo
         }
     }
 
-    private static void ValidarCantidadMaxima(int cantidad, Usuario solicitante)
+    private void ValidarCantidadMaxima(int cantidad, Usuario solicitante)
     {
         if (!solicitante.PuedeSolicitarUnidades(cantidad))
         {
@@ -138,7 +138,7 @@ public class Prestamo
         }
     }
 
-    private static void ValidarResolutor(Usuario resolutor)
+    private void ValidarResolutor(Usuario resolutor)
     {
         if (resolutor is null)
         {
@@ -148,7 +148,7 @@ public class Prestamo
         ValidarResolutorHabilitado(resolutor);
     }
 
-    private static void ValidarResolutorHabilitado(Usuario resolutor)
+    private void ValidarResolutorHabilitado(Usuario resolutor)
     {
         if (!resolutor.TienePermiso(Permiso.AprobarPrestamo))
         {
@@ -208,7 +208,7 @@ public class Prestamo
         unidadesAsignadas.AddRange(unidades);
     }
 
-    private static void ValidarMotivoRechazo(string motivo)
+    private void ValidarMotivoRechazo(string motivo)
     {
         if (string.IsNullOrWhiteSpace(motivo))
         {
