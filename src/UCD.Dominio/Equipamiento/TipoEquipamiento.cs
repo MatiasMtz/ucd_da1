@@ -89,6 +89,11 @@ public class TipoEquipamiento
         }
     }
 
+    public bool TieneUnidadFisica(UnidadFisica unidad)
+    {
+        return unidadesFisicas.Contains(unidad);
+    }
+
     public int CantidadUnidadesEn(EstadoUnidadFisica estado)
     {
         return UnidadesFisicasEn(estado).Count;

@@ -104,6 +104,11 @@ public class Usuario
         return Activo && Tipo.TienePermiso(permiso);
     }
 
+    public bool PuedeSolicitarUnidades(int cantidad)
+    {
+        return cantidad <= Tipo.MaxUnidadesPorPrestamo;
+    }
+
     private void ValidarDni()
     {
         ValidarDniNoNulo();
