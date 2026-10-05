@@ -50,11 +50,13 @@ public class ServicioUsuarios : IServicioUsuarios
 
     public void Reactivar(Usuario solicitante, Usuario usuario)
     {
+        ValidarGestionaUsuarios(solicitante);
         usuario.Activar();
     }
 
     private void ValidarPuedeModificar(Usuario solicitante, Usuario usuario)
     {
+        ValidarSolicitanteNoNulo(solicitante);
         if (!EsElMismoUsuario(solicitante, usuario) && !solicitante.TienePermiso(Permiso.GestionarUsuarios))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para modificar a otro usuario");
@@ -71,9 +73,18 @@ public class ServicioUsuarios : IServicioUsuarios
 
     private void ValidarGestionaUsuarios(Usuario solicitante)
     {
+        ValidarSolicitanteNoNulo(solicitante);
         if (!solicitante.TienePermiso(Permiso.GestionarUsuarios))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para gestionar usuarios");
+        }
+    }
+
+    private void ValidarSolicitanteNoNulo(Usuario solicitante)
+    {
+        if (solicitante is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario que realiza la operación es obligatorio");
         }
     }
 
