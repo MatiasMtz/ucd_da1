@@ -27,6 +27,7 @@ public class ServicioConsultaInventario
 
     public IReadOnlyList<InventarioDeEquipamiento> ConsultarPorCategoria(Usuario usuario, Categoria categoria)
     {
+        ValidarUsuarioNoNulo(usuario);
         ValidarPermisoDeInventario(usuario);
 
         return InventariosDe(categoria);
