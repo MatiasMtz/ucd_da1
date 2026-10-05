@@ -74,4 +74,16 @@ public class CalculadoraDiasHabilesTest
 
         Assert.AreEqual(new DateTime(2026, 12, 28), resultado);
     }
+
+    [TestMethod]
+    public void SumarDiasHabiles_FeriadoCargadoConOtroAnio_SalteaElFeriado()
+    {
+        var anioNuevo2026 = new DateTime(2026, 1, 1);
+        var calculadoraConFeriados = new CalculadoraDiasHabiles([anioNuevo2026]);
+        var jueves = new DateTime(2026, 12, 31, 10, 0, 0);
+
+        var resultado = calculadoraConFeriados.SumarDiasHabiles(jueves, 1);
+
+        Assert.AreEqual(new DateTime(2027, 1, 4), resultado);
+    }
 }
