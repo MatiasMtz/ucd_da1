@@ -38,16 +38,14 @@ public class Prestamo
         Estado = EstadoPrestamo.Solicitado;
     }
 
-    public void Aprobar(Usuario resolutor, IReadOnlyList<UnidadFisica> unidades)
+    public void Aprobar(Usuario resolutor)
     {
         ValidarQueEsteSolicitado();
         ValidarQueRequieraAprobacion();
         ValidarResolutor(resolutor);
         ValidarSolicitanteHabilitado(Solicitante);
-        ValidarUnidades(unidades);
 
         Resolutor = resolutor;
-        PrestarUnidades(unidades);
         Estado = EstadoPrestamo.Aprobado;
     }
 
@@ -76,13 +74,16 @@ public class Prestamo
         Estado = EstadoPrestamo.Activo;
     }
 
-    public void Entregar()
+    public void Entregar(IReadOnlyList<UnidadFisica> unidades)
     {
         if (Estado != EstadoPrestamo.Aprobado)
         {
             throw new CambioDeEstadoInvalidoExcepcion("Solo se puede entregar un préstamo aprobado");
         }
 
+        ValidarUnidades(unidades);
+
+        PrestarUnidades(unidades);
         Estado = EstadoPrestamo.Activo;
     }
 
