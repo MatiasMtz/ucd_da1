@@ -201,6 +201,11 @@ public class Prestamo
             throw new CantidadInvalidaExcepcion("La cantidad de unidades asignadas debe coincidir con la solicitada");
         }
 
+        if (unidades.Any(unidad => !TipoEquipamiento.TieneUnidadFisica(unidad)))
+        {
+            throw new UnidadFisicaInvalidaExcepcion("Las unidades asignadas deben ser del tipo de equipamiento solicitado");
+        }
+
         if (unidades.Any(unidad => unidad.Estado != EstadoUnidadFisica.Disponible))
         {
             throw new CambioDeEstadoInvalidoExcepcion("Solo se pueden asignar unidades disponibles");
