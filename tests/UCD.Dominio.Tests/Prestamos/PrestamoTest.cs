@@ -476,4 +476,24 @@ public class PrestamoTest
 
         Assert.ThrowsExactly<UnidadFisicaInvalidaExcepcion>(() => prestamo.AsignarUnidades(unidadesRepetidas));
     }
+
+    [TestMethod]
+    public void Constructor_CalculadoraNula_LanzaCalculadoraDiasHabilesNulaExcepcion()
+    {
+        CalculadoraDiasHabiles calculadoraNula = null!;
+
+        Assert.ThrowsExactly<CalculadoraDiasHabilesNulaExcepcion>(
+            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadoraNula));
+    }
+
+    [TestMethod]
+    public void Constructor_FeriadoAlDiaSiguiente_FechaEsperadaSalteaElFeriado()
+    {
+        var calculadoraConFeriados = new CalculadoraDiasHabiles([new DateTime(2026, 10, 6)]);
+        tipoEquipamiento.DuracionMaximaDias = 1;
+
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadoraConFeriados);
+
+        Assert.AreEqual(new DateTime(2026, 10, 7), prestamo.FechaEsperadaDevolucion);
+    }
 }
