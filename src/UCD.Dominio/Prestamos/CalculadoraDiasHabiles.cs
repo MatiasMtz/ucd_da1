@@ -2,6 +2,17 @@ namespace UCD.Dominio.Prestamos;
 
 public class CalculadoraDiasHabiles
 {
+    private readonly List<DateTime> feriados;
+
+    public CalculadoraDiasHabiles() : this([])
+    {
+    }
+
+    public CalculadoraDiasHabiles(IEnumerable<DateTime> feriados)
+    {
+        this.feriados = feriados.Select(feriado => feriado.Date).ToList();
+    }
+
     public DateTime SumarDiasHabiles(DateTime fechaInicio, int dias)
     {
         var fecha = fechaInicio.Date;
@@ -22,6 +33,8 @@ public class CalculadoraDiasHabiles
 
     private bool EsDiaHabil(DateTime fecha)
     {
-        return fecha.DayOfWeek != DayOfWeek.Saturday && fecha.DayOfWeek != DayOfWeek.Sunday;
+        return fecha.DayOfWeek != DayOfWeek.Saturday
+            && fecha.DayOfWeek != DayOfWeek.Sunday
+            && !feriados.Contains(fecha);
     }
 }
