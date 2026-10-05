@@ -29,6 +29,7 @@ public class Prestamo
         ValidarTipoEquipamientoActivo(tipoEquipamiento);
         ValidarCantidad(cantidad, solicitante);
         ValidarFechaInicio(fechaInicio);
+        ValidarCalculadora(calculadora);
         Solicitante = solicitante;
         TipoEquipamiento = tipoEquipamiento;
         Cantidad = cantidad;
@@ -144,6 +145,14 @@ public class Prestamo
         if (fechaInicio == default)
         {
             throw new FechaInicioInvalidaExcepcion("El préstamo debe tener una fecha de inicio");
+        }
+    }
+
+    private void ValidarCalculadora(CalculadoraDiasHabiles calculadora)
+    {
+        if (calculadora is null)
+        {
+            throw new CalculadoraDiasHabilesNulaExcepcion("El préstamo necesita una calculadora de días hábiles");
         }
     }
 
