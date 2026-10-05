@@ -21,6 +21,18 @@ public class ServicioUsuarios : IServicioUsuarios
         usuario.ActualizarNombre(nombre);
     }
 
+    public void ActualizarApellido(Usuario solicitante, Usuario usuario, string apellido)
+    {
+        ValidarPuedeModificar(solicitante, usuario);
+        usuario.ActualizarApellido(apellido);
+    }
+
+    public void ActualizarEmail(Usuario solicitante, Usuario usuario, string email)
+    {
+        ValidarPuedeModificar(solicitante, usuario);
+        usuario.ActualizarEmail(email);
+    }
+
     private void ValidarPuedeModificar(Usuario solicitante, Usuario usuario)
     {
         if (!EsElMismoUsuario(solicitante, usuario) && !solicitante.TienePermiso(Permiso.GestionarUsuarios))
