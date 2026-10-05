@@ -169,4 +169,24 @@ public class ServicioUsuariosTest
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
             () => servicioUsuarios.CambiarTipo(administrador, otroUsuario, new Docente()));
     }
+
+    [TestMethod]
+    public void Desactivar_AdministradorDesactivaAOtro_UsuarioQuedaInactivo()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+
+        servicioUsuarios.Desactivar(administrador, otroUsuario);
+
+        Assert.IsFalse(otroUsuario.Activo);
+    }
+
+    [TestMethod]
+    public void Desactivar_AdministradorSeDesactivaASiMismo_LanzaOperacionNoPermitidaExcepcion()
+    {
+        var administrador = CrearAdministrador();
+
+        Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(
+            () => servicioUsuarios.Desactivar(administrador, administrador));
+    }
 }
