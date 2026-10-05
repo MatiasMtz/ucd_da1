@@ -30,6 +30,7 @@ public class ServicioUsuarios : IServicioUsuarios
     public void ActualizarEmail(Usuario solicitante, Usuario usuario, string email)
     {
         ValidarPuedeModificar(solicitante, usuario);
+        ValidarEmailNoUsadoPorOtro(usuario, email);
         usuario.ActualizarEmail(email);
     }
 
@@ -38,6 +39,14 @@ public class ServicioUsuarios : IServicioUsuarios
         if (!EsElMismoUsuario(solicitante, usuario) && !solicitante.TienePermiso(Permiso.GestionarUsuarios))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para modificar a otro usuario");
+        }
+    }
+
+    private void ValidarEmailNoUsadoPorOtro(Usuario usuario, string email)
+    {
+        if (usuario.Email != email && repositorio.ExisteEmail(email))
+        {
+            throw new EmailDuplicadoExcepcion("El correo ya está registrado por otro usuario");
         }
     }
 
