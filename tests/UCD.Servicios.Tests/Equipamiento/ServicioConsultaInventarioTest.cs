@@ -30,12 +30,15 @@ public class ServicioConsultaInventarioTest
     private const string PrefijoPrestadas = "PRE";
     private const string PrefijoEnMantenimiento = "MAN";
     private const string PrefijoDadasDeBaja = "BAJ";
-
     private const string DniValido = "12345672";
     private const string NombreValido = "Juan";
     private const string ApellidoValido = "Pérez";
     private const string EmailValido = "juan@ucd.edu.uy";
     private const string ContraseñaValida = "Clave1234";
+    private const string NombreCamara = "Cámara digital Canon EOS";
+    private const string NombreKit = "Kit de Arduino para robótica";
+    private const string NombreNotebook = "Notebook Lenovo ThinkPad T14";
+    private const string NombreProyector = "Proyector Epson PowerLite";
 
     private static TipoEquipamiento CrearTipoEquipamientoDe(Categoria categoria)
     {
@@ -162,6 +165,28 @@ public class ServicioConsultaInventarioTest
         var tipoDiscontinuado = CrearTipoEquipamientoDe(Categoria.Computacion);
         tipoDiscontinuado.Discontinuar();
         catalogo.AgregarTipoEquipamiento(tipoDiscontinuado);
+
+        return catalogo;
+    }
+
+    private static TipoEquipamiento CrearTipoEquipamientoLlamado(string nombre)
+    {
+        return new TipoEquipamiento
+        {
+            Nombre = nombre,
+            Categoria = Categoria.Computacion,
+            DuracionMaximaDias = DuracionMaximaValida
+        };
+    }
+
+    private static Catalogo CrearCatalogoConTiposEnDesorden()
+    {
+        var catalogo = new Catalogo { Nombre = NombreCatalogo };
+
+        catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoLlamado(NombreProyector));
+        catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoLlamado(NombreCamara));
+        catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoLlamado(NombreNotebook));
+        catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoLlamado(NombreKit));
 
         return catalogo;
     }
@@ -348,5 +373,26 @@ public class ServicioConsultaInventarioTest
         var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, categoriaSinTipos);
 
         Assert.IsEmpty(inventarios);
+    }
+
+    [TestMethod]
+    public void ConsultarPorCategoria_TiposEnDesorden_DevuelveLosInventariosOrdenadosPorNombre()
+    {
+        var servicioConsultaInventario = CrearServicioCon(CrearCatalogoConTiposEnDesorden());
+        const Categoria categoriaABuscar = Categoria.Computacion;
+        var usuario = CrearUsuarioConPermisoDeInventario();
+        var nombresEnOrdenAlfabetico = new List<string>
+        {
+            NombreCamara,
+            NombreKit,
+            NombreNotebook,
+            NombreProyector
+        };
+
+        var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, categoriaABuscar);
+
+        CollectionAssert.AreEqual(
+            nombresEnOrdenAlfabetico,
+            inventarios.Select(inventario => inventario.NombreTipo).ToList());
     }
 }
