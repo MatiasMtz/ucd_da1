@@ -38,6 +38,7 @@ public class ServicioConsultaInventario
         Catalogo catalogo = repositorio.Obtener();
         return catalogo.TiposEquipamiento
             .Where(tipoEquipamiento => tipoEquipamiento.Categoria == categoria)
+            .OrderBy(tipoEquipamiento => tipoEquipamiento.Nombre)
             .Select(tipoEquipamiento => new InventarioDeEquipamiento(tipoEquipamiento))
             .ToList();
     }
