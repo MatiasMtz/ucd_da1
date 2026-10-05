@@ -316,4 +316,15 @@ public class ServicioConsultaInventarioTest
         Assert.HasCount(CantidadTiposDeComputacionActivosYDiscontinuados, inventarios);
         Assert.IsTrue(inventarios.Any(inventario => inventario.EstadoTipo == EstadoTipoEquipamiento.Discontinuado));
     }
+
+    [TestMethod]
+    public void ConsultarPorCategoria_UsuarioSinPermisoDeInventario_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var servicioConsultaInventario = CrearServicioCon(CrearCatalogoConTiposDeVariasCategorias());
+        const Categoria categoriaABuscar = Categoria.Computacion;
+        var usuario = CrearUsuarioSinPermisoDeInventario();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioConsultaInventario.ConsultarPorCategoria(usuario, categoriaABuscar));
+    }
 }
