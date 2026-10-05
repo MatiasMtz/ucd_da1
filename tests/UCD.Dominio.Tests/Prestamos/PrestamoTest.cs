@@ -464,4 +464,14 @@ public class PrestamoTest
 
         Assert.ThrowsExactly<UnidadFisicaInvalidaExcepcion>(() => prestamo.AsignarUnidades(unidades));
     }
+
+    [TestMethod]
+    public void AsignarUnidades_UnidadRepetida_LanzaUnidadFisicaInvalidaExcepcion()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var unidad = CrearUnidadesDisponibles(1)[0];
+        var unidadesRepetidas = new List<UnidadFisica> { unidad, unidad };
+
+        Assert.ThrowsExactly<UnidadFisicaInvalidaExcepcion>(() => prestamo.AsignarUnidades(unidadesRepetidas));
+    }
 }
