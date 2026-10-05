@@ -10,7 +10,7 @@ public class CalculadoraDiasHabilesTest
     [TestInitialize]
     public void Inicializar()
     {
-        calculadora = new CalculadoraDiasHabiles();
+        calculadora = new CalculadoraDiasHabiles([]);
     }
 
     [TestMethod]

@@ -4,13 +4,9 @@ public class CalculadoraDiasHabiles
 {
     private readonly List<DateTime> feriados;
 
-    public CalculadoraDiasHabiles() : this([])
-    {
-    }
-
     public CalculadoraDiasHabiles(IEnumerable<DateTime> feriados)
     {
-        this.feriados = feriados.Select(feriado => feriado.Date).ToList();
+        this.feriados = feriados.ToList();
     }
 
     public DateTime SumarDiasHabiles(DateTime fechaInicio, int dias)

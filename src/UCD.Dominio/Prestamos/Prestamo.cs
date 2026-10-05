@@ -21,7 +21,7 @@ public class Prestamo
     public string? MotivoRechazo { get; private set; }
     public IReadOnlyList<UnidadFisica> UnidadesAsignadas => unidadesAsignadas;
 
-    public Prestamo(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio)
+    public Prestamo(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio, CalculadoraDiasHabiles calculadora)
     {
         ValidarSolicitante(solicitante);
         ValidarTipoEquipamiento(tipoEquipamiento);
@@ -33,7 +33,7 @@ public class Prestamo
         TipoEquipamiento = tipoEquipamiento;
         Cantidad = cantidad;
         FechaInicio = fechaInicio;
-        FechaEsperadaDevolucion = new CalculadoraDiasHabiles().SumarDiasHabiles(fechaInicio, tipoEquipamiento.DuracionMaximaDias);
+        FechaEsperadaDevolucion = calculadora.SumarDiasHabiles(fechaInicio, tipoEquipamiento.DuracionMaximaDias);
         Estado = EstadoPrestamo.Solicitado;
     }
 

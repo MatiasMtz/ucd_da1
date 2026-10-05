@@ -16,6 +16,7 @@ public class PrestamoTest
     private Usuario supervisor = null!;
     private TipoEquipamiento tipoEquipamiento = null!;
     private DateTime fechaInicio;
+    private CalculadoraDiasHabiles calculadora = null!;
 
     [TestInitialize]
     public void Inicializar()
@@ -31,6 +32,7 @@ public class PrestamoTest
         };
 
         fechaInicio = new DateTime(2026, 10, 5, 10, 0, 0);
+        calculadora = new CalculadoraDiasHabiles([]);
 
         supervisor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
         supervisor.CambiarTipo(new Supervisor());
@@ -39,7 +41,7 @@ public class PrestamoTest
     private Prestamo CrearPrestamoConAprobacionPrevia()
     {
         tipoEquipamiento.AprobacionPrevia = true;
-        return new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        return new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
     }
 
     private List<UnidadFisica> CrearUnidadesDisponibles(int cantidad)
@@ -59,7 +61,7 @@ public class PrestamoTest
     [TestMethod]
     public void Constructor_DatosValidos_EstadoEsSolicitado()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
 
         Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
     }
@@ -67,7 +69,7 @@ public class PrestamoTest
     [TestMethod]
     public void Constructor_DatosValidos_AsignaSolicitante()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
 
         Assert.AreSame(solicitante, prestamo.Solicitante);
     }
@@ -75,7 +77,7 @@ public class PrestamoTest
     [TestMethod]
     public void Constructor_DatosValidos_AsignaTipoEquipamiento()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
 
         Assert.AreSame(tipoEquipamiento, prestamo.TipoEquipamiento);
     }
@@ -83,7 +85,7 @@ public class PrestamoTest
     [TestMethod]
     public void Constructor_DatosValidos_AsignaCantidad()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
 
         Assert.AreEqual(CantidadValida, prestamo.Cantidad);
     }
@@ -91,7 +93,7 @@ public class PrestamoTest
     [TestMethod]
     public void Constructor_DatosValidos_AsignaFechaInicio()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
 
         Assert.AreEqual(fechaInicio, prestamo.FechaInicio);
     }
@@ -99,7 +101,7 @@ public class PrestamoTest
     [TestMethod]
     public void Constructor_DatosValidos_CalculaFechaEsperadaDevolucionEnDiasHabiles()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
 
         Assert.AreEqual(new DateTime(2026, 10, 12), prestamo.FechaEsperadaDevolucion);
     }
@@ -110,7 +112,7 @@ public class PrestamoTest
         Usuario solicitanteNulo = null!;
 
         Assert.ThrowsExactly<SolicitanteNuloExcepcion>(
-            () => new Prestamo(solicitanteNulo, tipoEquipamiento, CantidadValida, fechaInicio));
+            () => new Prestamo(solicitanteNulo, tipoEquipamiento, CantidadValida, fechaInicio, calculadora));
     }
 
     [TestMethod]
@@ -119,7 +121,7 @@ public class PrestamoTest
         TipoEquipamiento tipoNulo = null!;
 
         Assert.ThrowsExactly<TipoEquipamientoNuloExcepcion>(
-            () => new Prestamo(solicitante, tipoNulo, CantidadValida, fechaInicio));
+            () => new Prestamo(solicitante, tipoNulo, CantidadValida, fechaInicio, calculadora));
     }
 
     [TestMethod]
@@ -128,7 +130,7 @@ public class PrestamoTest
         solicitante.Desactivar();
 
         Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(
-            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio));
+            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora));
     }
 
     [TestMethod]
@@ -137,7 +139,7 @@ public class PrestamoTest
         solicitante.CambiarTipo(new SinPermisos());
 
         Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(
-            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio));
+            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora));
     }
 
     [TestMethod]
@@ -146,7 +148,7 @@ public class PrestamoTest
         solicitante.CambiarTipo(new Supervisor());
 
         Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(
-            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio));
+            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora));
     }
 
     [TestMethod]
@@ -155,27 +157,27 @@ public class PrestamoTest
         tipoEquipamiento.Discontinuar();
 
         Assert.ThrowsExactly<TipoEquipamientoDiscontinuadoExcepcion>(
-            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio));
+            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora));
     }
 
     [TestMethod]
     public void Constructor_CantidadCero_LanzaCantidadInvalidaExcepcion()
     {
         Assert.ThrowsExactly<CantidadInvalidaExcepcion>(
-            () => new Prestamo(solicitante, tipoEquipamiento, 0, fechaInicio));
+            () => new Prestamo(solicitante, tipoEquipamiento, 0, fechaInicio, calculadora));
     }
 
     [TestMethod]
     public void Constructor_CantidadMayorAlMaximoDelDocente_LanzaCantidadInvalidaExcepcion()
     {
         Assert.ThrowsExactly<CantidadInvalidaExcepcion>(
-            () => new Prestamo(solicitante, tipoEquipamiento, 41, fechaInicio));
+            () => new Prestamo(solicitante, tipoEquipamiento, 41, fechaInicio, calculadora));
     }
 
     [TestMethod]
     public void Constructor_CantidadIgualAlMaximoDelDocente_AsignaCantidad()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, 40, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, 40, fechaInicio, calculadora);
 
         Assert.AreEqual(40, prestamo.Cantidad);
     }
@@ -186,7 +188,7 @@ public class PrestamoTest
         solicitante.CambiarTipo(new Estudiante());
 
         Assert.ThrowsExactly<CantidadInvalidaExcepcion>(
-            () => new Prestamo(solicitante, tipoEquipamiento, 3, fechaInicio));
+            () => new Prestamo(solicitante, tipoEquipamiento, 3, fechaInicio, calculadora));
     }
 
     [TestMethod]
@@ -273,7 +275,7 @@ public class PrestamoTest
     [TestMethod]
     public void Aprobar_TipoSinAprobacionPrevia_LanzaCambioDeEstadoInvalidoExcepcion()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(
             () => prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida)));
@@ -322,7 +324,7 @@ public class PrestamoTest
     [TestMethod]
     public void AsignarUnidades_TipoSinAprobacionPrevia_EstadoEsActivo()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
 
         prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
 
@@ -332,7 +334,7 @@ public class PrestamoTest
     [TestMethod]
     public void AsignarUnidades_TipoSinAprobacionPrevia_AsignaUnidadesPrestadas()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
         var unidades = CrearUnidadesDisponibles(CantidadValida);
 
         prestamo.AsignarUnidades(unidades);
@@ -353,7 +355,7 @@ public class PrestamoTest
     [TestMethod]
     public void AsignarUnidades_PrestamoYaActivo_LanzaCambioDeEstadoInvalidoExcepcion()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
         prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(
@@ -363,7 +365,7 @@ public class PrestamoTest
     [TestMethod]
     public void AsignarUnidades_CantidadDeUnidadesDistintaALaSolicitada_LanzaCantidadInvalidaExcepcion()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
 
         Assert.ThrowsExactly<CantidadInvalidaExcepcion>(
             () => prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida - 1)));
@@ -402,7 +404,7 @@ public class PrestamoTest
     [TestMethod]
     public void Rechazar_SinResolutor_ResolutorEsNulo()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
 
         prestamo.Rechazar(null, MotivoValido);
 
@@ -430,7 +432,7 @@ public class PrestamoTest
     [TestMethod]
     public void Rechazar_PrestamoActivo_LanzaCambioDeEstadoInvalidoExcepcion()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
         prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(
@@ -440,7 +442,7 @@ public class PrestamoTest
     [TestMethod]
     public void AsignarUnidades_UnidadesNulas_LanzaUnidadFisicaNulaExcepcion()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
         List<UnidadFisica> unidadesNulas = null!;
 
         Assert.ThrowsExactly<UnidadFisicaNulaExcepcion>(() => prestamo.AsignarUnidades(unidadesNulas));
@@ -452,13 +454,13 @@ public class PrestamoTest
         var fechaSinValor = default(DateTime);
 
         Assert.ThrowsExactly<FechaInicioInvalidaExcepcion>(
-            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaSinValor));
+            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaSinValor, calculadora));
     }
 
     [TestMethod]
     public void AsignarUnidades_UnidadDeOtroTipoDeEquipamiento_LanzaUnidadFisicaInvalidaExcepcion()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
         var unidades = CrearUnidadesDisponibles(CantidadValida - 1);
         unidades.Add(new UnidadFisica("EQP-0999", "Depósito central", null));
 
@@ -468,7 +470,7 @@ public class PrestamoTest
     [TestMethod]
     public void AsignarUnidades_UnidadRepetida_LanzaUnidadFisicaInvalidaExcepcion()
     {
-        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
         var unidad = CrearUnidadesDisponibles(1)[0];
         var unidadesRepetidas = new List<UnidadFisica> { unidad, unidad };
 
