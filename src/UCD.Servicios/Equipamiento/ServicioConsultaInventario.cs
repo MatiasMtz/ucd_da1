@@ -5,7 +5,7 @@ using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Equipamiento;
 
-public class ServicioConsultaInventario
+public class ServicioConsultaInventario : IServicioConsultaInventario
 {
     private readonly IRepositorioCatalogo repositorio;
 
