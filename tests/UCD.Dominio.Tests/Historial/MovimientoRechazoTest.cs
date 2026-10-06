@@ -1,4 +1,3 @@
-using UCD.Dominio.Excepciones;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
 
@@ -33,12 +32,11 @@ public class MovimientoRechazoTest
     }
 
     [TestMethod]
-    public void Constructor_ResolutorNulo_LanzaResolutorNuloExcepcion()
+    public void Constructor_RechazoDelSistema_ResolutorEsNulo()
     {
-        Usuario resolutorNulo = null!;
+        var movimiento = new MovimientoRechazo(fechaHoraValida, solicitante, null);
 
-        Assert.ThrowsExactly<ResolutorNuloExcepcion>(
-            () => new MovimientoRechazo(fechaHoraValida, solicitante, resolutorNulo));
+        Assert.IsNull(movimiento.Resolutor);
     }
 
     [TestMethod]

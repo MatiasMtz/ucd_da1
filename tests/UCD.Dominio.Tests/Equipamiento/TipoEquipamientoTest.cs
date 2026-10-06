@@ -9,7 +9,7 @@ public class TipoEquipamientoTest
     private const string NombreValido = "Notebook";
     private const string DescripcionValida = "Descripcion";
     private const int DuracionMaxValida = 5;
-    private const bool AprobacionPreviaValida = false;
+    private const bool AprobacionPreviaValida = true;
     private const Categoria CategoriaValida = Categoria.Computacion;
     private const int CantidadUnidadesFisicasDisponibles = 4;
     private const int CantidadUnidadesFisicasPrestadas = 3;
@@ -40,17 +40,15 @@ public class TipoEquipamientoTest
     {
         var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
 
-        // 4 Unidades disponibles
         var unidad1 = CrearUnidadFisicaValida("EQP-0042");
         var unidad2 = CrearUnidadFisicaValida("EQP-0043");
         var unidad3 = CrearUnidadFisicaValida("EQP-0044");
-        var unidad4 =  CrearUnidadFisicaValida("EQP-0045");
+        var unidad4 = CrearUnidadFisicaValida("EQP-0045");
         nuevoTipoEquipamiento.AgregarUnidadFisica(unidad1);
         nuevoTipoEquipamiento.AgregarUnidadFisica(unidad2);
         nuevoTipoEquipamiento.AgregarUnidadFisica(unidad3);
         nuevoTipoEquipamiento.AgregarUnidadFisica(unidad4);
 
-        // 3 Unidades Prestadas
         var unidad5 = CrearUnidadFisicaValida("EQP-0046");
         var unidad6 = CrearUnidadFisicaValida("EQP-0047");
         var unidad7 = CrearUnidadFisicaValida("EQP-0048");
@@ -61,7 +59,6 @@ public class TipoEquipamientoTest
         nuevoTipoEquipamiento.AgregarUnidadFisica(unidad6);
         nuevoTipoEquipamiento.AgregarUnidadFisica(unidad7);
 
-        // 2 Unidades en Mantenimiento
         var unidad8 = CrearUnidadFisicaValida("EQP-0049");
         var unidad9 = CrearUnidadFisicaValida("EQP-0050");
         unidad8.EnviarAMantenimiento();
@@ -69,7 +66,6 @@ public class TipoEquipamientoTest
         nuevoTipoEquipamiento.AgregarUnidadFisica(unidad8);
         nuevoTipoEquipamiento.AgregarUnidadFisica(unidad9);
 
-        // 1 Unidad Dada de baja
         var unidad10 = CrearUnidadFisicaValida("EQP-0051");
         unidad10.DarDeBaja();
         nuevoTipoEquipamiento.AgregarUnidadFisica(unidad10);
@@ -90,7 +86,15 @@ public class TipoEquipamientoTest
     {
         var tipoEquipamiento = CrearTipoEquipamientoValido();
 
-        Assert.AreEqual(EstadoTipoEquipamiento.Activo,  tipoEquipamiento.Estado);
+        Assert.AreEqual(EstadoTipoEquipamiento.Activo, tipoEquipamiento.Estado);
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaAprobacionPrevia()
+    {
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+
+        Assert.AreEqual(AprobacionPreviaValida, tipoEquipamiento.AprobacionPrevia);
     }
 
     [TestMethod]
@@ -326,5 +330,28 @@ public class TipoEquipamientoTest
 
         var identificacionesObtenidas = unidadesFisicasDisponibles.Select(unidadFisica => unidadFisica.Identificacion).ToList();
         CollectionAssert.AreEqual(identificacionesEsperadas, identificacionesObtenidas);
+    }
+
+    [TestMethod]
+    public void TieneUnidadFisica_UnidadAgregada_DevuelveTrue()
+    {
+        var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
+        var unidad = CrearUnidadFisicaValida("EQP-0042");
+        nuevoTipoEquipamiento.AgregarUnidadFisica(unidad);
+
+        var tieneUnidad = nuevoTipoEquipamiento.TieneUnidadFisica(unidad);
+
+        Assert.IsTrue(tieneUnidad);
+    }
+
+    [TestMethod]
+    public void TieneUnidadFisica_UnidadNoAgregada_DevuelveFalse()
+    {
+        var nuevoTipoEquipamiento = CrearTipoEquipamientoValido();
+        var unidad = CrearUnidadFisicaValida("EQP-0042");
+
+        var tieneUnidad = nuevoTipoEquipamiento.TieneUnidadFisica(unidad);
+
+        Assert.IsFalse(tieneUnidad);
     }
 }
