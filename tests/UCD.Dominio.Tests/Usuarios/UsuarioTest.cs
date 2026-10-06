@@ -412,6 +412,28 @@ public class UsuarioTest
     }
 
     [TestMethod]
+    public void PuedeSolicitarUnidades_DocenteCantidadIgualAlMaximo_DevuelveTrue()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.CambiarTipo(new Docente());
+
+        var puedeSolicitar = usuario.PuedeSolicitarUnidades(40);
+
+        Assert.IsTrue(puedeSolicitar);
+    }
+
+    [TestMethod]
+    public void PuedeSolicitarUnidades_DocenteCantidadMayorAlMaximo_DevuelveFalse()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.CambiarTipo(new Docente());
+
+        var puedeSolicitar = usuario.PuedeSolicitarUnidades(41);
+
+        Assert.IsFalse(puedeSolicitar);
+    }
+
+    [TestMethod]
     public void ActualizarNombre_NombreValido_AsignaNombre()
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
