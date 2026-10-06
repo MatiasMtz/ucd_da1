@@ -6,6 +6,6 @@ public class CondicionConFallas : CondicionDevolucion
 {
     public override void AplicarA(UnidadFisica unidad)
     {
-        unidad.EnviarAMantenimiento();
+        unidad.MarcarDisponible();
     }
 }
