@@ -58,9 +58,9 @@ public class DetalleDevolucionTest
     }
 
     [TestMethod]
-    public void AplicarCondicion_CondicionConFallas_UnidadQuedaEnMantenimiento()
+    public void AplicarCondicion_CondicionDañada_UnidadQuedaEnMantenimiento()
     {
-        var detalle = new DetalleDevolucion(unidad, new CondicionConFallas(), null);
+        var detalle = new DetalleDevolucion(unidad, new CondicionDañada(), null);
 
         detalle.AplicarCondicion();
 
