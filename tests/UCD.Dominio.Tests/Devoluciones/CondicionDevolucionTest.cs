@@ -26,13 +26,13 @@ public class CondicionDevolucionTest
     }
 
     [TestMethod]
-    public void AplicarA_CondicionConFallas_UnidadQuedaDisponible()
+    public void AplicarA_CondicionConFallas_UnidadQuedaEnMantenimiento()
     {
         var condicion = new CondicionConFallas();
 
         condicion.AplicarA(unidadPrestada);
 
-        Assert.AreEqual(EstadoUnidadFisica.Disponible, unidadPrestada.Estado);
+        Assert.AreEqual(EstadoUnidadFisica.EnMantenimiento, unidadPrestada.Estado);
     }
 
     [TestMethod]
