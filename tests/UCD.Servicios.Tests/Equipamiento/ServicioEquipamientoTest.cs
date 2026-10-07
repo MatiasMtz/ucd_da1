@@ -23,6 +23,7 @@ public class ServicioEquipamientoTest
     private const string IdentificacionValida = "NTB-0001";
     private const string OtraIdentificacion = "NTB-0002";
     private const string UbicacionValida = "Depósito Central";
+    private const string OtraUbicacion = "Laboratorio 3";
     private const string NumeroSerieValido = "PF3A7X21";
     private const string TextoBuscado = "lenovo";
 
@@ -317,5 +318,28 @@ public class ServicioEquipamientoTest
             servicioEquipamiento.BuscarTipos(supervisor, null, Categoria.Audiovisual);
 
         Assert.HasCount(1, encontrados);
+    }
+
+    [TestMethod]
+    public void ModificarUnidad_DatosValidos_ActualizaLaUbicacion()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
+
+        servicioEquipamiento.ModificarUnidad(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), unidad,
+            OtraUbicacion, null, null);
+
+        Assert.AreEqual(OtraUbicacion, unidad.Ubicacion);
+    }
+
+    [TestMethod]
+    public void ModificarUnidad_Docente_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
+        var docente = CrearUsuarioDeTipo(new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioEquipamiento.ModificarUnidad(docente, unidad, OtraUbicacion, null, null));
     }
 }
