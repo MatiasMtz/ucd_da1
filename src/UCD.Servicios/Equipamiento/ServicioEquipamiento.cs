@@ -65,6 +65,32 @@ public class ServicioEquipamiento : IServicioEquipamiento
         tipo.Activar();
     }
 
+    public IReadOnlyList<TipoEquipamiento> BuscarTipos(Usuario solicitante, string? texto, Categoria? categoria)
+    {
+        ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
+        return repositorio.Obtener().TiposEquipamiento
+            .Where(tipo => CoincideTexto(tipo, texto) && CoincideCategoria(tipo, categoria))
+            .ToList();
+    }
+
+    public UnidadFisica RegistrarUnidad(Usuario solicitante, TipoEquipamiento tipo, string identificacion,
+        string ubicacion, string? numeroSerie)
+    {
+        var unidad = new UnidadFisica(identificacion, ubicacion, numeroSerie);
+        tipo.AgregarUnidadFisica(unidad);
+        return unidad;
+    }
+
+    private bool CoincideTexto(TipoEquipamiento tipo, string? texto)
+    {
+        return string.IsNullOrWhiteSpace(texto) || tipo.Nombre.Contains(texto, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private bool CoincideCategoria(TipoEquipamiento tipo, Categoria? categoria)
+    {
+        return categoria is null || tipo.Categoria == categoria;
+    }
+
     private void ValidarNombreTipoDisponible(string nombre, TipoEquipamiento? tipoActual)
     {
         if (repositorio.Obtener().TiposEquipamiento.Any(tipo =>

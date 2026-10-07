@@ -16,4 +16,9 @@ public interface IServicioEquipamiento
     void Discontinuar(Usuario solicitante, TipoEquipamiento tipo);
 
     void Reactivar(Usuario solicitante, TipoEquipamiento tipo);
+
+    IReadOnlyList<TipoEquipamiento> BuscarTipos(Usuario solicitante, string? texto, Categoria? categoria);
+
+    UnidadFisica RegistrarUnidad(Usuario solicitante, TipoEquipamiento tipo, string identificacion, string ubicacion,
+        string? numeroSerie);
 }
