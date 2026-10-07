@@ -13,6 +13,7 @@ namespace UCD.Servicios.Tests.Prestamos;
 public class ServicioPrestamosTest
 {
     private const int CantidadValida = 2;
+    private const int MaxPrestamosConcurrentesDocente = 3;
 
     private CalculadoraDiasHabiles calculadora = null!;
     private RepositorioPrestamosFake repositorio = null!;
@@ -105,5 +106,18 @@ public class ServicioPrestamosTest
         var prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
 
         Assert.AreEqual(EstadoPrestamo.Rechazado, prestamo.Estado);
+    }
+
+    [TestMethod]
+    public void Solicitar_UsuarioConMaximoDePrestamosVigentes_LanzaLimitePrestamosAlcanzadoExcepcion()
+    {
+        tipoEquipamiento.AprobacionPrevia = true;
+        for (var i = 0; i < MaxPrestamosConcurrentesDocente; i++)
+        {
+            servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        }
+
+        Assert.ThrowsExactly<LimitePrestamosAlcanzadoExcepcion>(
+            () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio));
     }
 }
