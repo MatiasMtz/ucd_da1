@@ -363,4 +363,23 @@ public class ServicioEquipamientoTest
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.MarcarDisponible(docente, unidad));
     }
+
+    [TestMethod]
+    public void DarDeBaja_Docente_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
+        var docente = CrearUsuarioDeTipo(new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.DarDeBaja(docente, unidad));
+    }
+
+    [TestMethod]
+    public void CambiarNombreCatalogo_SolicitanteNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario solicitanteNulo = null!;
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(
+            () => servicioEquipamiento.CambiarNombreCatalogo(solicitanteNulo, NombreCatalogoNuevo));
+    }
 }
