@@ -37,6 +37,12 @@ public class ServicioPrestamos
 
     public void Aprobar(Prestamo prestamo, Usuario resolutor)
     {
+        if (prestamo.TipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.Disponible) < prestamo.Cantidad)
+        {
+            prestamo.Rechazar(null, MotivoSinUnidadesDisponibles);
+            return;
+        }
+
         prestamo.Aprobar(resolutor);
     }
 
