@@ -1,0 +1,237 @@
+using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Excepciones;
+using UCD.Servicios.Tests.Fakes;
+using UCD.Servicios.Usuarios;
+
+namespace UCD.Servicios.Tests.Usuarios;
+
+[TestClass]
+public class ServicioUsuariosTest
+{
+    private const string DniValido = "12345672";
+    private const string NombreValido = "Juan";
+    private const string ApellidoValido = "Pérez";
+    private const string EmailValido = "juan@ucd.edu.uy";
+    private const string ContraseñaValida = "Clave1234";
+    private const string NombreNuevo = "Martina";
+    private const string ApellidoNuevo = "González";
+    private const string EmailNuevo = "martina@ucd.edu.uy";
+    private const string DniOtroUsuario = "45678905";
+    private const string EmailOtroUsuario = "ana@ucd.edu.uy";
+
+    private RepositorioUsuariosFake repositorioUsuarios = null!;
+    private ServicioUsuarios servicioUsuarios = null!;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        repositorioUsuarios = new RepositorioUsuariosFake();
+        servicioUsuarios = new ServicioUsuarios(repositorioUsuarios);
+    }
+
+    private Usuario CrearUsuarioValido()
+    {
+        return new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+    }
+
+    private Usuario CrearOtroUsuario()
+    {
+        return new Usuario(DniOtroUsuario, NombreValido, ApellidoValido, EmailOtroUsuario, ContraseñaValida);
+    }
+
+    private Usuario CrearAdministrador()
+    {
+        var administrador = CrearUsuarioValido();
+        administrador.CambiarTipo(new Administrador());
+        return administrador;
+    }
+
+    [TestMethod]
+    public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioUsuarios repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioUsuarios(repositorioNulo));
+    }
+
+    [TestMethod]
+    public void ActualizarNombre_UsuarioModificaSusPropiosDatos_ActualizaNombre()
+    {
+        var usuario = CrearUsuarioValido();
+
+        servicioUsuarios.ActualizarNombre(usuario, usuario, NombreNuevo);
+
+        Assert.AreEqual(NombreNuevo, usuario.Nombre);
+    }
+
+    [TestMethod]
+    public void ActualizarNombre_AdministradorModificaAOtroUsuario_ActualizaNombre()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+
+        servicioUsuarios.ActualizarNombre(administrador, otroUsuario, NombreNuevo);
+
+        Assert.AreEqual(NombreNuevo, otroUsuario.Nombre);
+    }
+
+    [TestMethod]
+    public void ActualizarNombre_UsuarioSinPermisoModificaAOtro_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var solicitante = CrearUsuarioValido();
+        var otroUsuario = CrearOtroUsuario();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioUsuarios.ActualizarNombre(solicitante, otroUsuario, NombreNuevo));
+    }
+
+    [TestMethod]
+    public void ActualizarApellido_UsuarioModificaSusPropiosDatos_ActualizaApellido()
+    {
+        var usuario = CrearUsuarioValido();
+
+        servicioUsuarios.ActualizarApellido(usuario, usuario, ApellidoNuevo);
+
+        Assert.AreEqual(ApellidoNuevo, usuario.Apellido);
+    }
+
+    [TestMethod]
+    public void ActualizarEmail_UsuarioModificaSusPropiosDatos_ActualizaEmail()
+    {
+        var usuario = CrearUsuarioValido();
+
+        servicioUsuarios.ActualizarEmail(usuario, usuario, EmailNuevo);
+
+        Assert.AreEqual(EmailNuevo, usuario.Email);
+    }
+
+    [TestMethod]
+    public void ActualizarEmail_CorreoDeOtroUsuario_LanzaEmailDuplicadoExcepcion()
+    {
+        var usuario = CrearUsuarioValido();
+        repositorioUsuarios.Agregar(usuario);
+        repositorioUsuarios.Agregar(CrearOtroUsuario());
+
+        Assert.ThrowsExactly<EmailDuplicadoExcepcion>(
+            () => servicioUsuarios.ActualizarEmail(usuario, usuario, EmailOtroUsuario));
+    }
+
+    [TestMethod]
+    public void ActualizarEmail_MismoCorreoQueYaTiene_ConservaEmail()
+    {
+        var usuario = CrearUsuarioValido();
+        repositorioUsuarios.Agregar(usuario);
+
+        servicioUsuarios.ActualizarEmail(usuario, usuario, EmailValido);
+
+        Assert.AreEqual(EmailValido, usuario.Email);
+    }
+
+    [TestMethod]
+    public void CambiarTipo_AdministradorCambiaElTipoDeOtro_CambiaTipo()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+
+        servicioUsuarios.CambiarTipo(administrador, otroUsuario, new Docente());
+
+        Assert.IsInstanceOfType<Docente>(otroUsuario.Tipo);
+    }
+
+    [TestMethod]
+    public void CambiarTipo_AdministradorCambiaSuPropioTipo_LanzaOperacionNoPermitidaExcepcion()
+    {
+        var administrador = CrearAdministrador();
+
+        Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(
+            () => servicioUsuarios.CambiarTipo(administrador, administrador, new Docente()));
+    }
+
+    [TestMethod]
+    public void CambiarTipo_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var solicitante = CrearUsuarioValido();
+        solicitante.CambiarTipo(new Estudiante());
+        var otroUsuario = CrearOtroUsuario();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioUsuarios.CambiarTipo(solicitante, otroUsuario, new Docente()));
+    }
+
+    [TestMethod]
+    public void CambiarTipo_AdministradorDesactivado_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var administrador = CrearAdministrador();
+        administrador.Desactivar();
+        var otroUsuario = CrearOtroUsuario();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioUsuarios.CambiarTipo(administrador, otroUsuario, new Docente()));
+    }
+
+    [TestMethod]
+    public void Desactivar_AdministradorDesactivaAOtro_UsuarioQuedaInactivo()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+
+        servicioUsuarios.Desactivar(administrador, otroUsuario);
+
+        Assert.IsFalse(otroUsuario.Activo);
+    }
+
+    [TestMethod]
+    public void Desactivar_AdministradorSeDesactivaASiMismo_LanzaOperacionNoPermitidaExcepcion()
+    {
+        var administrador = CrearAdministrador();
+
+        Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(
+            () => servicioUsuarios.Desactivar(administrador, administrador));
+    }
+
+    [TestMethod]
+    public void Desactivar_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var solicitante = CrearUsuarioValido();
+        solicitante.CambiarTipo(new Estudiante());
+        var otroUsuario = CrearOtroUsuario();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioUsuarios.Desactivar(solicitante, otroUsuario));
+    }
+
+    [TestMethod]
+    public void Reactivar_AdministradorReactivaAOtro_UsuarioQuedaActivo()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+        otroUsuario.Desactivar();
+
+        servicioUsuarios.Reactivar(administrador, otroUsuario);
+
+        Assert.IsTrue(otroUsuario.Activo);
+    }
+
+    [TestMethod]
+    public void Reactivar_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var solicitante = CrearUsuarioValido();
+        solicitante.CambiarTipo(new Estudiante());
+        var otroUsuario = CrearOtroUsuario();
+        otroUsuario.Desactivar();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioUsuarios.Reactivar(solicitante, otroUsuario));
+    }
+
+    [TestMethod]
+    public void ActualizarNombre_SolicitanteNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario solicitanteNulo = null!;
+        var usuario = CrearUsuarioValido();
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(
+            () => servicioUsuarios.ActualizarNombre(solicitanteNulo, usuario, NombreNuevo));
+    }
+}

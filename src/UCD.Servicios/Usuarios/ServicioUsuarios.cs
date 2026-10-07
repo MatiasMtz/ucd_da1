@@ -1,0 +1,111 @@
+using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Excepciones;
+
+namespace UCD.Servicios.Usuarios;
+
+public class ServicioUsuarios : IServicioUsuarios
+{
+    private readonly IRepositorioUsuarios repositorio;
+
+    public ServicioUsuarios(IRepositorioUsuarios repositorio)
+    {
+        ValidarRepositorioNoNulo(repositorio);
+
+        this.repositorio = repositorio;
+    }
+
+    public void ActualizarNombre(Usuario solicitante, Usuario usuario, string nombre)
+    {
+        ValidarPuedeModificar(solicitante, usuario);
+        usuario.ActualizarNombre(nombre);
+    }
+
+    public void ActualizarApellido(Usuario solicitante, Usuario usuario, string apellido)
+    {
+        ValidarPuedeModificar(solicitante, usuario);
+        usuario.ActualizarApellido(apellido);
+    }
+
+    public void ActualizarEmail(Usuario solicitante, Usuario usuario, string email)
+    {
+        ValidarPuedeModificar(solicitante, usuario);
+        ValidarEmailNoUsadoPorOtro(usuario, email);
+        usuario.ActualizarEmail(email);
+    }
+
+    public void CambiarTipo(Usuario solicitante, Usuario usuario, TipoUsuario tipo)
+    {
+        ValidarGestionaUsuarios(solicitante);
+        ValidarNoEsElMismoUsuario(solicitante, usuario);
+        usuario.CambiarTipo(tipo);
+    }
+
+    public void Desactivar(Usuario solicitante, Usuario usuario)
+    {
+        ValidarGestionaUsuarios(solicitante);
+        ValidarNoEsElMismoUsuario(solicitante, usuario);
+        usuario.Desactivar();
+    }
+
+    public void Reactivar(Usuario solicitante, Usuario usuario)
+    {
+        ValidarGestionaUsuarios(solicitante);
+        usuario.Activar();
+    }
+
+    private void ValidarPuedeModificar(Usuario solicitante, Usuario usuario)
+    {
+        ValidarSolicitanteNoNulo(solicitante);
+        if (!EsElMismoUsuario(solicitante, usuario) && !solicitante.TienePermiso(Permiso.GestionarUsuarios))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para modificar a otro usuario");
+        }
+    }
+
+    private void ValidarEmailNoUsadoPorOtro(Usuario usuario, string email)
+    {
+        if (usuario.Email != email && repositorio.ExisteEmail(email))
+        {
+            throw new EmailDuplicadoExcepcion("El correo ya está registrado por otro usuario");
+        }
+    }
+
+    private void ValidarGestionaUsuarios(Usuario solicitante)
+    {
+        ValidarSolicitanteNoNulo(solicitante);
+        if (!solicitante.TienePermiso(Permiso.GestionarUsuarios))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para gestionar usuarios");
+        }
+    }
+
+    private void ValidarSolicitanteNoNulo(Usuario solicitante)
+    {
+        if (solicitante is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario que realiza la operación es obligatorio");
+        }
+    }
+
+    private void ValidarNoEsElMismoUsuario(Usuario solicitante, Usuario usuario)
+    {
+        if (EsElMismoUsuario(solicitante, usuario))
+        {
+            throw new OperacionNoPermitidaExcepcion("El usuario no puede realizar esta operación sobre sí mismo");
+        }
+    }
+
+    private bool EsElMismoUsuario(Usuario solicitante, Usuario usuario)
+    {
+        return solicitante.Dni == usuario.Dni;
+    }
+
+    private void ValidarRepositorioNoNulo(IRepositorioUsuarios repositorio)
+    {
+        if (repositorio is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
+        }
+    }
+}
