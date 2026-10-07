@@ -26,7 +26,15 @@ public class ServicioPrestamos
         if (!tipoEquipamiento.AprobacionPrevia)
         {
             var unidades = tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible).Take(cantidad).ToList();
-            prestamo.AsignarUnidades(unidades);
+
+            if (unidades.Count < cantidad)
+            {
+                prestamo.Rechazar(null, "No hay unidades disponibles");
+            }
+            else
+            {
+                prestamo.AsignarUnidades(unidades);
+            }
         }
 
         repositorio.Agregar(prestamo);
