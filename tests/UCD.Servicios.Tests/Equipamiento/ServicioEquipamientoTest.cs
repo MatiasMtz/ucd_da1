@@ -42,6 +42,12 @@ public class ServicioEquipamientoTest
         return usuario;
     }
 
+    private TipoEquipamiento RegistrarTipoComoSupervisor(string nombre)
+    {
+        return servicioEquipamiento.RegistrarTipo(CrearUsuarioDeTipo(new Supervisor()), nombre, DescripcionTipo,
+            DuracionValida, false, Categoria.Computacion);
+    }
+
     [TestMethod]
     public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
     {
@@ -56,5 +62,22 @@ public class ServicioEquipamientoTest
         servicioEquipamiento.CambiarNombreCatalogo(CrearUsuarioDeTipo(new Supervisor()), NombreCatalogoNuevo);
 
         Assert.AreEqual(NombreCatalogoNuevo, repositorioCatalogo.Obtener().Nombre);
+    }
+
+    [TestMethod]
+    public void CambiarNombreCatalogo_Docente_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var docente = CrearUsuarioDeTipo(new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioEquipamiento.CambiarNombreCatalogo(docente, NombreCatalogoNuevo));
+    }
+
+    [TestMethod]
+    public void RegistrarTipo_Supervisor_LoAgregaAlCatalogo()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+
+        Assert.Contains(tipo, repositorioCatalogo.Obtener().TiposEquipamiento);
     }
 }
