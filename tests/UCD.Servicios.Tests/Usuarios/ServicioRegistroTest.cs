@@ -14,6 +14,8 @@ public class ServicioRegistroTest
     private const string ApellidoValido = "Aguilera";
     private const string CorreoValido = "federica@email.com";
     private const string ContraseñaValida = "Password123";
+    private const string OtroDniValido = "45678905";
+    private const string OtroCorreoValido = "ana@email.com";
 
     private ServicioRegistro _servicio = null!;
     private RepositorioUsuariosFake repositorioUsuarios = null!;
@@ -71,5 +73,43 @@ public class ServicioRegistroTest
             ContraseñaValida);
 
         Assert.IsTrue(repositorioUsuarios.ExisteEmail(CorreoValido));
+    }
+    
+    [TestMethod]
+    public void Registrar_DniYaRegistrado_LanzaDniDuplicadoExcepcion()
+    {
+        _servicio.Registrar(
+            DniValido,
+            NombreValido,
+            ApellidoValido,
+            CorreoValido,
+            ContraseñaValida);
+
+        Assert.ThrowsExactly<DniDuplicadoExcepcion>(
+            () => _servicio.Registrar(
+                DniValido,
+                NombreValido,
+                ApellidoValido,
+                OtroCorreoValido,
+                ContraseñaValida));
+    }
+
+    [TestMethod]
+    public void Registrar_CorreoYaRegistrado_LanzaEmailDuplicadoExcepcion()
+    {
+        _servicio.Registrar(
+            DniValido,
+            NombreValido,
+            ApellidoValido,
+            CorreoValido,
+            ContraseñaValida);
+
+        Assert.ThrowsExactly<EmailDuplicadoExcepcion>(
+            () => _servicio.Registrar(
+                OtroDniValido,
+                NombreValido,
+                ApellidoValido,
+                CorreoValido,
+                ContraseñaValida));
     }
 }
