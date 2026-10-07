@@ -80,4 +80,21 @@ public class ServicioEquipamientoTest
 
         Assert.Contains(tipo, repositorioCatalogo.Obtener().TiposEquipamiento);
     }
+
+    [TestMethod]
+    public void RegistrarTipo_Funcionario_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var funcionario = CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.RegistrarTipo(funcionario,
+            NombreTipo, DescripcionTipo, DuracionValida, false, Categoria.Computacion));
+    }
+
+    [TestMethod]
+    public void RegistrarTipo_NombreRepetido_LanzaNombreTipoDuplicadoExcepcion()
+    {
+        RegistrarTipoComoSupervisor(NombreTipo);
+
+        Assert.ThrowsExactly<NombreTipoDuplicadoExcepcion>(() => RegistrarTipoComoSupervisor(NombreTipo));
+    }
 }
