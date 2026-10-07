@@ -35,6 +35,11 @@ public class ServicioPrestamos
         return prestamo;
     }
 
+    public void Aprobar(Prestamo prestamo, Usuario resolutor)
+    {
+        prestamo.Aprobar(resolutor);
+    }
+
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
     {
         List<UnidadFisica> unidades = tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible).Take(cantidad).ToList();
