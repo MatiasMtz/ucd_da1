@@ -37,7 +37,7 @@ public class ServicioPrestamos
 
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
     {
-        var unidades = tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible).Take(cantidad).ToList();
+        List<UnidadFisica> unidades = tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible).Take(cantidad).ToList();
 
         if (unidades.Count < cantidad)
         {
@@ -50,7 +50,7 @@ public class ServicioPrestamos
 
     private void ValidarLimitePrestamos(Usuario solicitante)
     {
-        var prestamosVigentes = repositorio.ObtenerTodos()
+        int prestamosVigentes = repositorio.ObtenerTodos()
             .Count(prestamo => prestamo.Solicitante == solicitante && EstaVigente(prestamo));
 
         if (!solicitante.PuedeTenerOtroPrestamo(prestamosVigentes))

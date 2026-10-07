@@ -73,7 +73,7 @@ public class ServicioPrestamosTest
     {
         tipoEquipamiento.AprobacionPrevia = true;
 
-        var prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
 
         Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
     }
@@ -83,7 +83,7 @@ public class ServicioPrestamosTest
     {
         tipoEquipamiento.AprobacionPrevia = true;
 
-        var prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
 
         CollectionAssert.Contains(repositorio.ObtenerTodos().ToList(), prestamo);
     }
@@ -93,7 +93,7 @@ public class ServicioPrestamosTest
     {
         CrearUnidadesDisponibles(CantidadValida);
 
-        var prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
 
         Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
     }
@@ -103,7 +103,7 @@ public class ServicioPrestamosTest
     {
         CrearUnidadesDisponibles(CantidadValida - 1);
 
-        var prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
 
         Assert.AreEqual(EstadoPrestamo.Rechazado, prestamo.Estado);
     }
@@ -130,7 +130,7 @@ public class ServicioPrestamosTest
         }
         tipoEquipamiento.AprobacionPrevia = true;
 
-        var prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
 
         Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
     }
@@ -141,12 +141,12 @@ public class ServicioPrestamosTest
         CrearUnidadesDisponibles(CantidadValida * MaxPrestamosConcurrentesDocente);
         for (var i = 0; i < MaxPrestamosConcurrentesDocente; i++)
         {
-            var prestamoActivo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+            Prestamo prestamoActivo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
             prestamoActivo.Devolver();
         }
         tipoEquipamiento.AprobacionPrevia = true;
 
-        var prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
 
         Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
     }
