@@ -26,4 +26,8 @@ public interface IServicioEquipamiento
         string? observaciones);
 
     void EnviarAMantenimiento(Usuario solicitante, UnidadFisica unidad);
+
+    void MarcarDisponible(Usuario solicitante, UnidadFisica unidad);
+
+    void DarDeBaja(Usuario solicitante, UnidadFisica unidad);
 }

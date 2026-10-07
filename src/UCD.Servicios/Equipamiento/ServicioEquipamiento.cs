@@ -102,6 +102,18 @@ public class ServicioEquipamiento : IServicioEquipamiento
         unidad.EnviarAMantenimiento();
     }
 
+    public void MarcarDisponible(Usuario solicitante, UnidadFisica unidad)
+    {
+        ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
+        unidad.MarcarDisponible();
+    }
+
+    public void DarDeBaja(Usuario solicitante, UnidadFisica unidad)
+    {
+        ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
+        unidad.DarDeBaja();
+    }
+
     private IEnumerable<UnidadFisica> TodasLasUnidades()
     {
         return repositorio.Obtener().TiposEquipamiento.SelectMany(tipo => tipo.UnidadesFisicas);
