@@ -1,23 +1,23 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@inject EstadoSesion Sesion
+@inject NavigationManager Navegacion
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
-
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
-
-        <article class="content px-4">
+<div class="app">
+    <NavMenu />
+    <main class="contenido">
+        @if (DebeCambiarContrasenaPrimero)
+        {
+            <div class="mensaje-error">Es tu primer ingreso: tenés que cambiar la contraseña antes de continuar.</div>
+            <a class="boton primario" href="cambiar-contrasena">Cambiar contraseña</a>
+        }
+        else
+        {
             @Body
-        </article>
+        }
     </main>
 </div>
 
-<div id="blazor-error-ui">
-    An unhandled error has occurred.
-    <a href="" class="reload">Reload</a>
-    <a class="dismiss">🗙</a>
-</div>
+@code {
+    private bool DebeCambiarContrasenaPrimero =>
+        Sesion.UsuarioActual?.DebeCambiarContraseña == true && !Navegacion.Uri.EndsWith("cambiar-contrasena");
+}

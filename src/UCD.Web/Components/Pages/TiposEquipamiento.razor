@@ -1,0 +1,219 @@
+@page "/tipos-equipamiento"
+@using UCD.Dominio.Excepciones
+@inject EstadoSesion Sesion
+@inject IServicioEquipamiento ServicioEquipamiento
+@inject NavigationManager Navegacion
+
+<PageTitle>Tipos de equipo · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Catálogo</div>
+        <h1>Tipos de equipamiento</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+@if (aviso is not null)
+{
+    <div class="mensaje-ok">@aviso</div>
+}
+
+<div class="card" style="margin-bottom:16px">
+    <label class="campo">
+        <span>Nombre del catálogo</span>
+        <input @bind="nombreCatalogo" />
+    </label>
+    <button class="boton secundario" @onclick="CambiarNombreCatalogo">Guardar nombre</button>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+    <h2>@(tipoEnEdicion is null ? "Registrar tipo" : $"Modificar {tipoEnEdicion.Nombre}")</h2>
+    <label class="campo"><span>Nombre (3 a 80 caracteres)</span><input @bind="nombre" /></label>
+    <label class="campo"><span>Descripción (hasta 300 caracteres)</span><input @bind="descripcion" /></label>
+    <label class="campo"><span>Duración máxima (días hábiles)</span><input type="number" @bind="duracion" /></label>
+    <label class="campo">
+        <span>Categoría</span>
+        <select @bind="categoria">
+            @foreach (var unaCategoria in Enum.GetValues<Categoria>())
+            {
+                <option value="@unaCategoria">@unaCategoria</option>
+            }
+        </select>
+    </label>
+    <label class="campo"><span><input type="checkbox" @bind="aprobacionPrevia" /> Requiere aprobación previa</span></label>
+    <div class="acciones">
+        <button class="boton primario" @onclick="Guardar">@(tipoEnEdicion is null ? "Registrar" : "Guardar cambios")</button>
+        @if (tipoEnEdicion is not null)
+        {
+            <button class="boton secundario" @onclick="LimpiarFormulario">Cancelar</button>
+        }
+    </div>
+</div>
+
+<div class="filtros">
+    <input type="search" placeholder="Buscar por nombre…" @bind="texto" @bind:event="oninput" @bind:after="Buscar" />
+    <label class="campo" style="margin:0">
+        <select @bind="categoriaBuscada" @bind:after="Buscar">
+            <option value="">Todas las categorías</option>
+            @foreach (var unaCategoria in Enum.GetValues<Categoria>())
+            {
+                <option value="@unaCategoria">@unaCategoria</option>
+            }
+        </select>
+    </label>
+</div>
+
+<div class="card">
+    <table class="tabla">
+        <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Duración</th>
+            <th>Aprobación</th>
+            <th>Estado</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var tipo in tipos)
+        {
+            <tr>
+                <td>@tipo.Nombre</td>
+                <td>@tipo.Categoria</td>
+                <td>@tipo.DuracionMaximaDias días</td>
+                <td>@(tipo.AprobacionPrevia ? "Requerida" : "No")</td>
+                <td><span class="pill @(tipo.EstaActivo() ? "verde" : "gris")">@tipo.Estado</span></td>
+                <td>
+                    <div class="acciones">
+                        <button class="boton secundario" @onclick="() => Editar(tipo)">Modificar</button>
+                        @if (tipo.EstaActivo())
+                        {
+                            <button class="boton secundario" @onclick="() => Discontinuar(tipo)">Discontinuar</button>
+                        }
+                        else
+                        {
+                            <button class="boton secundario" @onclick="() => Reactivar(tipo)">Reactivar</button>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private IReadOnlyList<TipoEquipamiento> tipos = [];
+    private TipoEquipamiento? tipoEnEdicion;
+    private string nombreCatalogo = "";
+    private string nombre = "";
+    private string? descripcion;
+    private int duracion = 1;
+    private bool aprobacionPrevia;
+    private Categoria categoria = Categoria.Computacion;
+    private string texto = "";
+    private Categoria? categoriaBuscada;
+    private string? error;
+    private string? aviso;
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        Buscar();
+    }
+
+    private void Buscar()
+    {
+        Ejecutar(() => tipos = ServicioEquipamiento.BuscarTipos(Sesion.UsuarioActual!, texto, categoriaBuscada), null);
+    }
+
+    private void CambiarNombreCatalogo()
+    {
+        Ejecutar(() => ServicioEquipamiento.CambiarNombreCatalogo(Sesion.UsuarioActual!, nombreCatalogo),
+            "Se cambió el nombre del catálogo.");
+    }
+
+    private void Guardar()
+    {
+        if (tipoEnEdicion is null)
+        {
+            Ejecutar(() => ServicioEquipamiento.RegistrarTipo(Sesion.UsuarioActual!, nombre, descripcion, duracion,
+                aprobacionPrevia, categoria), $"Se registró {nombre}.");
+        }
+        else
+        {
+            Ejecutar(() => ServicioEquipamiento.ModificarTipo(Sesion.UsuarioActual!, tipoEnEdicion, nombre, descripcion,
+                duracion, aprobacionPrevia, categoria), $"Se modificó {nombre}.");
+        }
+
+        if (error is null)
+        {
+            LimpiarFormulario();
+            Buscar();
+        }
+    }
+
+    private void Editar(TipoEquipamiento tipo)
+    {
+        tipoEnEdicion = tipo;
+        nombre = tipo.Nombre;
+        descripcion = tipo.Descripcion;
+        duracion = tipo.DuracionMaximaDias;
+        aprobacionPrevia = tipo.AprobacionPrevia;
+        categoria = tipo.Categoria;
+    }
+
+    private void LimpiarFormulario()
+    {
+        tipoEnEdicion = null;
+        nombre = "";
+        descripcion = null;
+        duracion = 1;
+        aprobacionPrevia = false;
+        categoria = Categoria.Computacion;
+    }
+
+    private void Discontinuar(TipoEquipamiento tipo)
+    {
+        Ejecutar(() => ServicioEquipamiento.Discontinuar(Sesion.UsuarioActual!, tipo), $"{tipo.Nombre} quedó discontinuado.");
+    }
+
+    private void Reactivar(TipoEquipamiento tipo)
+    {
+        Ejecutar(() => ServicioEquipamiento.Reactivar(Sesion.UsuarioActual!, tipo), $"{tipo.Nombre} quedó activo.");
+    }
+
+    private void Ejecutar(Action operacion, string? mensajeExito)
+    {
+        try
+        {
+            operacion();
+            error = null;
+            aviso = mensajeExito;
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+    }
+
+    private void MostrarError(string mensaje)
+    {
+        error = mensaje;
+        aviso = null;
+    }
+}

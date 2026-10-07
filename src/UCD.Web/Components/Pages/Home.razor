@@ -1,7 +1,82 @@
-﻿@page "/"
+@page "/"
+@using UCD.Dominio.Excepciones
+@using UCD.Servicios.Usuarios
+@inject EstadoSesion Sesion
+@inject IServicioAutenticacion ServicioAutenticacion
+@inject NavigationManager Navegacion
 
-<PageTitle>Home</PageTitle>
+<PageTitle>UCD</PageTitle>
 
-<h1>Hello, world!</h1>
+@if (!Sesion.HaySesionIniciada)
+{
+    <div class="encabezado">
+        <div>
+            <div class="migaja">Centro de Equipamiento</div>
+            <h1>Ingresar</h1>
+        </div>
+    </div>
 
-Welcome to your new app.
+    <div class="card formulario-ingreso">
+        @if (error is not null)
+        {
+            <div class="mensaje-error">@error</div>
+        }
+
+        <label class="campo">
+            <span>Correo electrónico</span>
+            <input type="email" @bind="email" />
+        </label>
+        <label class="campo">
+            <span>Contraseña</span>
+            <input type="password" @bind="contrasena" />
+        </label>
+
+        <div class="acciones">
+            <button class="boton primario" @onclick="Ingresar">Ingresar</button>
+            <a href="registro">Crear una cuenta</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="encabezado">
+        <div>
+            <div class="migaja">Inicio</div>
+            <h1>Hola, @Sesion.UsuarioActual!.Nombre</h1>
+        </div>
+    </div>
+
+    @if (!Sesion.Puede(Permiso.ConsultarCatalogo) && !Sesion.Puede(Permiso.GestionarUsuarios))
+    {
+        <div class="vacio">Tu cuenta todavía no tiene permisos. Un administrador tiene que asignarte un tipo de usuario.</div>
+    }
+}
+
+@code {
+    private string email = "";
+    private string contrasena = "";
+    private string? error;
+
+    private void Ingresar()
+    {
+        try
+        {
+            var usuario = ServicioAutenticacion.IniciarSesion(email, contrasena);
+            Sesion.Iniciar(usuario);
+            error = null;
+            RedirigirSiDebeCambiarContrasena(usuario);
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+    }
+
+    private void RedirigirSiDebeCambiarContrasena(Usuario usuario)
+    {
+        if (usuario.DebeCambiarContraseña)
+        {
+            Navegacion.NavigateTo("cambiar-contrasena");
+        }
+    }
+}

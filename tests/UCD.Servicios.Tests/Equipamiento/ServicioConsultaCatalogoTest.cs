@@ -1,6 +1,7 @@
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 using UCD.Servicios.Equipamiento;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Tests.Fakes;

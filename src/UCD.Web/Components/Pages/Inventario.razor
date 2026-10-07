@@ -1,0 +1,160 @@
+@page "/inventario"
+@inject IServicioConsultaInventario ServicioInventario
+@inject EstadoSesion Sesion
+@inject NavigationManager Navegacion
+
+<PageTitle>Inventario · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Según el estado de cada unidad física</div>
+        <h1>Inventario</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="vacio">@error</div>
+}
+else
+{
+    <div class="filtros">
+        <label class="campo" style="margin:0">
+            <span>Categoría</span>
+            <select @bind="categoria" @bind:after="Buscar">
+                <option value="">Todas</option>
+                @foreach (var unaCategoria in Enum.GetValues<Categoria>())
+                {
+                    <option value="@unaCategoria">@unaCategoria</option>
+                }
+            </select>
+        </label>
+
+        <label class="campo" style="margin:0">
+            <span>Tipo</span>
+            <select @bind="nombreTipo">
+                <option value="">Todos</option>
+                @foreach (string nombre in inventarios.Select(inventario => inventario.NombreTipo).Order())
+                {
+                    <option value="@nombre">@nombre</option>
+                }
+            </select>
+        </label>
+    </div>
+
+    <div class="cards" style="margin-bottom:16px">
+        <div class="card oscura">
+            <div class="etiqueta">
+                <span class="punto" style="background:var(--estado-disponible)"></span> Disponibles
+            </div>
+            <div class="metrica">@InventariosMostrados.Sum(inventario => inventario.Disponibles)</div>
+        </div>
+        <div class="card">
+            <div class="etiqueta">
+                <span class="punto" style="background:var(--estado-prestada)"></span> Prestadas
+            </div>
+            <div class="metrica">@InventariosMostrados.Sum(inventario => inventario.Prestadas)</div>
+        </div>
+        <div class="card">
+            <div class="etiqueta">
+                <span class="punto" style="background:var(--estado-mantenimiento)"></span> En mantenimiento
+            </div>
+            <div class="metrica">@InventariosMostrados.Sum(inventario => inventario.EnMantenimiento)</div>
+        </div>
+        <div class="card">
+            <div class="etiqueta">
+                <span class="punto" style="background:var(--estado-baja)"></span> Dadas de baja
+            </div>
+            <div class="metrica">@InventariosMostrados.Sum(inventario => inventario.DadasDeBaja)</div>
+        </div>
+    </div>
+
+    <div class="card">
+        @if (InventariosMostrados.Count == 0)
+        {
+            <div class="vacio">No hay tipos de equipamiento para esos filtros.</div>
+        }
+        else
+        {
+            <table class="tabla">
+                <thead>
+                <tr>
+                    <th>Tipo de equipamiento</th>
+                    <th>Categoría</th>
+                    <th>Disp.</th>
+                    <th>Prest.</th>
+                    <th>Mant.</th>
+                    <th>Baja</th>
+                    <th>Distribución</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var inventario in InventariosMostrados)
+                {
+                    <tr>
+                        <td>
+                            @inventario.NombreTipo
+                            @if (inventario.EstadoTipo == EstadoTipoEquipamiento.Discontinuado)
+                            {
+                                <span class="pill gris">Discontinuado</span>
+                            }
+                        </td>
+                        <td>@inventario.Categoria</td>
+                        <td class="num"><strong>@inventario.Disponibles</strong></td>
+                        <td class="num">@inventario.Prestadas</td>
+                        <td class="num">@inventario.EnMantenimiento</td>
+                        <td class="num">@inventario.DadasDeBaja</td>
+                        <td style="min-width:160px"><BarraDeDistribucion Inventario="inventario" /></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<InventarioDeEquipamiento> inventarios = [];
+    private Categoria? categoria;
+    private string nombreTipo = "";
+    private string? error;
+
+    private IReadOnlyList<InventarioDeEquipamiento> InventariosMostrados =>
+        string.IsNullOrEmpty(nombreTipo)
+            ? inventarios
+            : inventarios.Where(inventario => inventario.NombreTipo == nombreTipo).ToList();
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        Buscar();
+    }
+
+    private void Buscar()
+    {
+        try
+        {
+            inventarios = categoria is null
+                ? TodasLasCategorias()
+                : ServicioInventario.ConsultarPorCategoria(Sesion.UsuarioActual!, categoria.Value);
+            error = null;
+        }
+        catch (UsuarioNoAutorizadoExcepcion)
+        {
+            inventarios = [];
+            error = "No tenés permiso para consultar el inventario.";
+        }
+    }
+
+    private IReadOnlyList<InventarioDeEquipamiento> TodasLasCategorias()
+    {
+        return Enum.GetValues<Categoria>()
+            .SelectMany(unaCategoria => ServicioInventario.ConsultarPorCategoria(Sesion.UsuarioActual!, unaCategoria))
+            .ToList();
+    }
+}

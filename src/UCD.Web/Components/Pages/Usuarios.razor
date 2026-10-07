@@ -1,0 +1,148 @@
+@page "/usuarios"
+@using UCD.Dominio.Excepciones
+@using UCD.Servicios.Usuarios
+@inject EstadoSesion Sesion
+@inject IServicioUsuarios ServicioUsuarios
+@inject NavigationManager Navegacion
+
+<PageTitle>Usuarios · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Administración</div>
+        <h1>Usuarios</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+@if (aviso is not null)
+{
+    <div class="mensaje-ok">@aviso</div>
+}
+
+<div class="card">
+    <table class="tabla">
+        <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Tipo</th>
+            <th>Estado</th>
+            <th>Cambiar tipo</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var usuario in usuarios)
+        {
+            <tr>
+                <td>@usuario.Nombre @usuario.Apellido</td>
+                <td>@usuario.Email</td>
+                <td>@NombreDelTipo(usuario)</td>
+                <td>
+                    <span class="pill @(usuario.Activo ? "verde" : "gris")">@(usuario.Activo ? "Activo" : "Desactivado")</span>
+                </td>
+                <td>
+                    <select @onchange="evento => CambiarTipo(usuario, evento.Value?.ToString())">
+                        <option value="">Elegir…</option>
+                        @foreach (var tipo in tipos.Keys)
+                        {
+                            <option value="@tipo">@tipo</option>
+                        }
+                    </select>
+                </td>
+                <td>
+                    @if (usuario.Activo)
+                    {
+                        <button class="boton secundario" @onclick="() => Desactivar(usuario)">Desactivar</button>
+                    }
+                    else
+                    {
+                        <button class="boton secundario" @onclick="() => Reactivar(usuario)">Reactivar</button>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private readonly Dictionary<string, Func<TipoUsuario>> tipos = new()
+    {
+        ["Administrador"] = () => new Administrador(),
+        ["Supervisor"] = () => new Supervisor(),
+        ["Funcionario"] = () => new FuncionarioCentroEquipamiento(),
+        ["Docente"] = () => new Docente(),
+        ["Estudiante"] = () => new Estudiante(),
+        ["Sin permisos"] = () => new SinPermisos()
+    };
+
+    private IReadOnlyList<Usuario> usuarios = [];
+    private string? error;
+    private string? aviso;
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        Ejecutar(() => usuarios = ServicioUsuarios.ListarUsuarios(Sesion.UsuarioActual!), null);
+    }
+
+    private void CambiarTipo(Usuario usuario, string? nombreTipo)
+    {
+        if (string.IsNullOrEmpty(nombreTipo))
+        {
+            return;
+        }
+
+        Ejecutar(() => ServicioUsuarios.CambiarTipo(Sesion.UsuarioActual!, usuario, tipos[nombreTipo]()),
+            $"{usuario.Nombre} ahora es {nombreTipo}.");
+    }
+
+    private void Desactivar(Usuario usuario)
+    {
+        Ejecutar(() => ServicioUsuarios.Desactivar(Sesion.UsuarioActual!, usuario), $"{usuario.Nombre} fue desactivado.");
+    }
+
+    private void Reactivar(Usuario usuario)
+    {
+        Ejecutar(() => ServicioUsuarios.Reactivar(Sesion.UsuarioActual!, usuario), $"{usuario.Nombre} fue reactivado.");
+    }
+
+    private void Ejecutar(Action operacion, string? mensajeExito)
+    {
+        try
+        {
+            operacion();
+            error = null;
+            aviso = mensajeExito;
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+    }
+
+    private void MostrarError(string mensaje)
+    {
+        error = mensaje;
+        aviso = null;
+    }
+
+    private string NombreDelTipo(Usuario usuario)
+    {
+        return tipos.FirstOrDefault(tipo => tipo.Value().GetType() == usuario.Tipo.GetType()).Key ?? "";
+    }
+}
