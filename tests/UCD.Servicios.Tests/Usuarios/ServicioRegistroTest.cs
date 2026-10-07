@@ -162,4 +162,23 @@ public class ServicioRegistroTest
 
         Assert.IsFalse(repositorioUsuarios.ExisteEmail(CorreoValido));
     }
+
+    [TestMethod]
+    public void Registrar_DniInvalidoYCorreoRepetido_LanzaDniInvalidoExcepcion()
+    {
+        servicioRegistro.Registrar(
+            DniValido,
+            NombreValido,
+            ApellidoValido,
+            CorreoValido,
+            ContraseñaValida);
+
+        Assert.ThrowsExactly<DniInvalidoExcepcion>(
+            () => servicioRegistro.Registrar(
+                DniInvalido,
+                NombreValido,
+                ApellidoValido,
+                CorreoValido,
+                ContraseñaValida));
+    }
 }
