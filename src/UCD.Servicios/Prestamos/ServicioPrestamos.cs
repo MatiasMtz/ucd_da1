@@ -38,6 +38,7 @@ public class ServicioPrestamos
 
     public void Aprobar(Prestamo prestamo, Usuario resolutor)
     {
+        ValidarResolutorNoNulo(resolutor);
         ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
 
         if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
@@ -100,7 +101,7 @@ public class ServicioPrestamos
     {
         if (resolutor is null)
         {
-            throw new ResolutorNuloExcepcion("El préstamo debe tener el usuario que lo rechaza");
+            throw new ResolutorNuloExcepcion("El préstamo debe tener el usuario que lo aprueba o rechaza");
         }
     }
 
