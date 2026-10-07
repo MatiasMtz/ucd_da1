@@ -62,7 +62,27 @@ else if (tipo is not null)
 
                     @if (inventario is not null)
                     {
-                        ... (el bloque de la barra y las referencias queda igual) ...
+                        <div style="margin-top:14px">
+                            <BarraDeDistribucion Inventario="inventario" />
+                        </div>
+                        <div class="referencias">
+                            <div>
+                                <span class="punto" style="background:var(--estado-disponible)"></span>
+                                Disponibles <span class="valor">@inventario.Disponibles</span>
+                            </div>
+                            <div>
+                                <span class="punto" style="background:var(--estado-prestada)"></span>
+                                Prestadas <span class="valor">@inventario.Prestadas</span>
+                            </div>
+                            <div>
+                                <span class="punto" style="background:var(--estado-mantenimiento)"></span>
+                                En mantenimiento <span class="valor">@inventario.EnMantenimiento</span>
+                            </div>
+                            <div>
+                                <span class="punto" style="background:var(--estado-baja)"></span>
+                                Dadas de baja <span class="valor">@inventario.DadasDeBaja</span>
+                            </div>
+                        </div>
                     }
                 </div>
             }
