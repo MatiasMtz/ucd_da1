@@ -30,7 +30,17 @@ else
             </select>
         </label>
 
-        <span class="nota">Mostrando tipos activos</span>
+        @if (PuedeFiltrarPorEstado)
+        {
+            <label class="campo" style="margin:0">
+                <select @bind="estado" @bind:after="Buscar">
+                    <option value="@EstadoTipoEquipamiento.Activo">Estado: activos</option>
+                    <option value="@EstadoTipoEquipamiento.Discontinuado">Estado: discontinuados</option>
+                </select>
+            </label>
+        }
+
+        <span class="nota">Mostrando tipos @(estado == EstadoTipoEquipamiento.Discontinuado ? "discontinuados" : "activos")</span>
     </div>
 
     <div class="chips" style="margin-bottom:16px">
@@ -99,6 +109,9 @@ else
     private string texto = "";
     private string? error;
     private bool PuedeSolicitar => Sesion.Puede(Permiso.SolicitarPrestamo);
+    private EstadoTipoEquipamiento estado = EstadoTipoEquipamiento.Activo;
+
+    private bool PuedeFiltrarPorEstado => Sesion.Puede(Permiso.GestionarTiposEquipamiento);
 
     private IReadOnlyList<TipoEquipamiento> TiposMostrados =>
         tipos.Where(tipo => tipo.Nombre.Contains(texto, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -125,6 +138,7 @@ else
         var filtro = new FiltroCatalogo
         {
             Categoria = categoria,
+            Estado = estado,
             MinimoDisponibles = string.IsNullOrEmpty(minimoDisponibles) ? null : int.Parse(minimoDisponibles)
         };
 
