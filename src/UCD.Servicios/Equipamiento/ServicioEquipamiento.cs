@@ -16,6 +16,12 @@ public class ServicioEquipamiento : IServicioEquipamiento
         this.repositorio = repositorio;
     }
 
+    public Catalogo ObtenerCatalogo(Usuario solicitante)
+    {
+        ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
+        return repositorio.Obtener();
+    }
+
     public void CambiarNombreCatalogo(Usuario solicitante, string nombre)
     {
         ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
