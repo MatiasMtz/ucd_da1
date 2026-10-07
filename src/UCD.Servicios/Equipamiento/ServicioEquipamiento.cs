@@ -85,6 +85,23 @@ public class ServicioEquipamiento : IServicioEquipamiento
         return unidad;
     }
 
+    public void ModificarUnidad(Usuario solicitante, UnidadFisica unidad, string ubicacion, string? numeroSerie,
+        string? observaciones)
+    {
+        ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
+        ValidarNumeroSerieDisponible(numeroSerie, unidad);
+
+        unidad.ActualizarUbicacion(ubicacion);
+        unidad.ActualizarNumeroSerie(numeroSerie);
+        unidad.ActualizarObservaciones(observaciones);
+    }
+
+    public void EnviarAMantenimiento(Usuario solicitante, UnidadFisica unidad)
+    {
+        ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
+        unidad.EnviarAMantenimiento();
+    }
+
     private IEnumerable<UnidadFisica> TodasLasUnidades()
     {
         return repositorio.Obtener().TiposEquipamiento.SelectMany(tipo => tipo.UnidadesFisicas);
