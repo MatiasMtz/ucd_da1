@@ -21,6 +21,9 @@ public class ServicioRegistro : IServicioRegistro
         string email,
         string contraseña)
     {
+        ValidarDniNoRegistrado(dni);
+        ValidarEmailNoRegistrado(email);
+
         var usuario = new Usuario(dni, nombre, apellido, email, contraseña);
 
         repositorio.Agregar(usuario);
@@ -33,6 +36,22 @@ public class ServicioRegistro : IServicioRegistro
         if (repositorio is null)
         {
             throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
+        }
+    }
+
+    private void ValidarDniNoRegistrado(string dni)
+    {
+        if (repositorio.ExisteDni(dni))
+        {
+            throw new DniDuplicadoExcepcion("Ya existe un usuario con ese DNI");
+        }
+    }
+
+    private void ValidarEmailNoRegistrado(string email)
+    {
+        if (repositorio.ExisteEmail(email))
+        {
+            throw new EmailDuplicadoExcepcion("Ya existe un usuario con ese correo");
         }
     }
 }

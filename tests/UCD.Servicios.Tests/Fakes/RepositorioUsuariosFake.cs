@@ -15,4 +15,8 @@ internal class RepositorioUsuariosFake : IRepositorioUsuarios
     {
         return usuarios.Any(usuario => usuario.Email == email);
     }
+    public bool ExisteDni(string dni)
+    {
+        return usuarios.Any(usuario => usuario.Dni == dni);
+    }
 }
