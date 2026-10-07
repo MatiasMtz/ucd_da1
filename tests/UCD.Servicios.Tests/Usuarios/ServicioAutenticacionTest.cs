@@ -14,6 +14,7 @@ public class ServicioAutenticacionTest
     private const string EmailValido = "juan@ucd.edu.uy";
     private const string ContraseñaValida = "Clave1234";
     private const string ContraseñaIncorrecta = "Otra1234";
+    private const string EmailInexistente = "nadie@ucd.edu.uy";
 
     private RepositorioUsuariosFake repositorioUsuarios = null!;
     private ServicioAutenticacion servicioAutenticacion = null!;
@@ -41,5 +42,21 @@ public class ServicioAutenticacionTest
     {
         Assert.ThrowsExactly<CredencialesInvalidasExcepcion>(
             () => servicioAutenticacion.IniciarSesion(EmailValido, ContraseñaIncorrecta));
+    }
+
+    [TestMethod]
+    public void IniciarSesion_CorreoInexistente_LanzaCredencialesInvalidasExcepcion()
+    {
+        Assert.ThrowsExactly<CredencialesInvalidasExcepcion>(
+            () => servicioAutenticacion.IniciarSesion(EmailInexistente, ContraseñaValida));
+    }
+
+    [TestMethod]
+    public void IniciarSesion_UsuarioDesactivado_LanzaCredencialesInvalidasExcepcion()
+    {
+        usuario.Desactivar();
+
+        Assert.ThrowsExactly<CredencialesInvalidasExcepcion>(
+            () => servicioAutenticacion.IniciarSesion(EmailValido, ContraseñaValida));
     }
 }
