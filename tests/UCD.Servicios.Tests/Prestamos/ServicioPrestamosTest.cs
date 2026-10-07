@@ -201,4 +201,12 @@ public class ServicioPrestamosTest
         Assert.AreEqual(EstadoPrestamo.Rechazado, prestamo.Estado);
         Assert.AreEqual(MotivoRechazo, prestamo.MotivoRechazo);
     }
+
+    [TestMethod]
+    public void Rechazar_ResolutorNulo_LanzaResolutorNuloExcepcion()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        Assert.ThrowsExactly<ResolutorNuloExcepcion>(() => servicio.Rechazar(prestamo, null!, MotivoRechazo));
+    }
 }
