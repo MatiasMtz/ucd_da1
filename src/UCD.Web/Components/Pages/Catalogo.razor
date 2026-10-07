@@ -1,0 +1,172 @@
+@page "/catalogo"
+@inject IServicioConsultaCatalogo ServicioCatalogo
+@inject EstadoSesion Sesion
+@inject NavigationManager Navegacion
+
+<PageTitle>Catálogo · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Catálogo Institucional de Equipamiento</div>
+        <h1>Catálogo</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="vacio">@error</div>
+}
+else
+{
+    <div class="filtros">
+        <input type="search" placeholder="Buscar por nombre…" @bind="texto" @bind:event="oninput" />
+
+        <label class="campo" style="margin:0">
+            <select @bind="minimoDisponibles" @bind:after="Buscar">
+                <option value="">Disponibilidad: todas</option>
+                <option value="1">Con al menos 1 disponible</option>
+                <option value="3">Con al menos 3 disponibles</option>
+                <option value="5">Con al menos 5 disponibles</option>
+            </select>
+        </label>
+
+        @if (PuedeFiltrarPorEstado)
+        {
+            <label class="campo" style="margin:0">
+                <select @bind="estado" @bind:after="Buscar">
+                    <option value="@EstadoTipoEquipamiento.Activo">Estado: activos</option>
+                    <option value="@EstadoTipoEquipamiento.Discontinuado">Estado: discontinuados</option>
+                </select>
+            </label>
+        }
+
+        <span class="nota">Mostrando tipos @(estado == EstadoTipoEquipamiento.Discontinuado ? "discontinuados" : "activos")</span>
+    </div>
+
+    <div class="chips" style="margin-bottom:16px">
+        <button class="chip @(categoria is null ? "activo" : "")" @onclick="() => FiltrarPor(null)">
+            Todas · @tipos.Count
+        </button>
+        @foreach (var unaCategoria in Enum.GetValues<Categoria>())
+        {
+            <button class="chip @(categoria == unaCategoria ? "activo" : "")"
+                    @onclick="() => FiltrarPor(unaCategoria)">
+                @unaCategoria
+            </button>
+        }
+    </div>
+
+    @if (TiposMostrados.Count == 0)
+    {
+        <div class="vacio">No hay tipos de equipamiento que cumplan con los filtros.</div>
+    }
+    else
+    {
+        <div class="grilla-tipos">
+            @foreach (var tipo in TiposMostrados)
+            {
+                <article class="tarjeta-tipo">
+                    <div class="cabecera">
+                        <span class="categoria">@tipo.Categoria</span>
+                        <span class="badge @(tipo.AprobacionPrevia ? "aprobacion" : "inmediato")">
+                            @(tipo.AprobacionPrevia ? "Requiere aprobación" : "Retiro inmediato")
+                        </span>
+                    </div>
+
+                    <div class="nombre">@tipo.Nombre</div>
+
+                    <div class="disponibilidad">
+                        <span><strong>@Disponibles(tipo)</strong> disponibles</span>
+                        <span class="total">de @tipo.UnidadesFisicas.Count</span>
+                    </div>
+                    <div class="barra"><span style="width: @PorcentajeDisponible(tipo)"></span></div>
+
+                    <div class="pie">
+                        <span class="duracion">Hasta @tipo.DuracionMaximaDias días</span>
+                        @if (!PuedeSolicitar)
+                        {
+                            <button class="boton secundario" @onclick="() => VerDetalle(tipo)">Ver detalle →</button>
+                        }
+                        else if (Disponibles(tipo) == 0)
+                        {
+                            <button class="boton secundario" disabled>Sin unidades disponibles</button>
+                        }
+                        else
+                        {
+                            <button class="boton primario" @onclick="() => VerDetalle(tipo)">Solicitar →</button>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+}
+
+@code {
+    private IReadOnlyList<TipoEquipamiento> tipos = [];
+    private Categoria? categoria;
+    private string? minimoDisponibles;
+    private string texto = "";
+    private string? error;
+    private bool PuedeSolicitar => Sesion.Puede(Permiso.SolicitarPrestamo);
+    private EstadoTipoEquipamiento estado = EstadoTipoEquipamiento.Activo;
+
+    private bool PuedeFiltrarPorEstado => Sesion.Puede(Permiso.GestionarTiposEquipamiento);
+
+    private IReadOnlyList<TipoEquipamiento> TiposMostrados =>
+        tipos.Where(tipo => tipo.Nombre.Contains(texto, StringComparison.OrdinalIgnoreCase)).ToList();
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        Buscar();
+    }
+
+    private void FiltrarPor(Categoria? categoriaElegida)
+    {
+        categoria = categoriaElegida;
+        Buscar();
+    }
+
+    private void Buscar()
+    {
+        var filtro = new FiltroCatalogo
+        {
+            Categoria = categoria,
+            Estado = estado,
+            MinimoDisponibles = string.IsNullOrEmpty(minimoDisponibles) ? null : int.Parse(minimoDisponibles)
+        };
+
+        try
+        {
+            tipos = ServicioCatalogo.Consultar(Sesion.UsuarioActual!, filtro);
+            error = null;
+        }
+        catch (UsuarioNoAutorizadoExcepcion)
+        {
+            tipos = [];
+            error = "No tenés permiso para consultar el catálogo.";
+        }
+    }
+
+    private int Disponibles(TipoEquipamiento tipo) =>
+        tipo.CantidadUnidadesEn(EstadoUnidadFisica.Disponible);
+
+    private string PorcentajeDisponible(TipoEquipamiento tipo)
+    {
+        if (tipo.UnidadesFisicas.Count == 0)
+        {
+            return "0%";
+        }
+
+        return $"{Disponibles(tipo) * 100.0 / tipo.UnidadesFisicas.Count:0.##}%".Replace(',', '.');
+    }
+
+    private void VerDetalle(TipoEquipamiento tipo) =>
+        Navegacion.NavigateTo($"catalogo/{Uri.EscapeDataString(tipo.Nombre)}");
+}
