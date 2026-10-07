@@ -234,4 +234,28 @@ public class ServicioEquipamientoTest
 
         Assert.AreEqual(EstadoUnidadFisica.EnMantenimiento, unidad.Estado);
     }
+
+    [TestMethod]
+    public void DarDeBaja_Supervisor_LaUnidadQuedaDadaDeBaja()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
+
+        servicioEquipamiento.DarDeBaja(CrearUsuarioDeTipo(new Supervisor()), unidad);
+
+        Assert.AreEqual(EstadoUnidadFisica.DadaDeBaja, unidad.Estado);
+    }
+
+    [TestMethod]
+    public void MarcarDisponible_UnidadEnMantenimiento_QuedaDisponible()
+    {
+        var funcionario = CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento());
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
+        servicioEquipamiento.EnviarAMantenimiento(funcionario, unidad);
+
+        servicioEquipamiento.MarcarDisponible(funcionario, unidad);
+
+        Assert.AreEqual(EstadoUnidadFisica.Disponible, unidad.Estado);
+    }
 }
