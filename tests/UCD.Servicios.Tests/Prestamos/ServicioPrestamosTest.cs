@@ -19,6 +19,7 @@ public class ServicioPrestamosTest
     private RepositorioPrestamosFake repositorio = null!;
     private ServicioPrestamos servicio = null!;
     private Usuario solicitante = null!;
+    private Usuario supervisor = null!;
     private TipoEquipamiento tipoEquipamiento = null!;
     private DateTime fechaInicio;
 
@@ -40,6 +41,15 @@ public class ServicioPrestamosTest
         };
 
         fechaInicio = new DateTime(2026, 10, 5, 10, 0, 0);
+
+        supervisor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
+        supervisor.CambiarTipo(new Supervisor());
+    }
+
+    private Prestamo SolicitarConAprobacionPrevia()
+    {
+        tipoEquipamiento.AprobacionPrevia = true;
+        return servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
     }
 
     private List<UnidadFisica> CrearUnidadesDisponibles(int cantidad)
@@ -156,5 +166,16 @@ public class ServicioPrestamosTest
     {
         Assert.ThrowsExactly<SolicitanteNuloExcepcion>(
             () => servicio.Solicitar(null!, tipoEquipamiento, CantidadValida, fechaInicio));
+    }
+
+    [TestMethod]
+    public void Aprobar_ConUnidadesDisponibles_QuedaAprobado()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        Assert.AreEqual(EstadoPrestamo.Aprobado, prestamo.Estado);
     }
 }
