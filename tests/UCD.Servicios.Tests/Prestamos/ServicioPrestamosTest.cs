@@ -192,6 +192,14 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Aprobar_SinUnidadesYResolutorSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.Aprobar(prestamo, solicitante));
+    }
+
+    [TestMethod]
     public void Rechazar_DatosValidos_QuedaRechazadoConElMotivo()
     {
         Prestamo prestamo = SolicitarConAprobacionPrevia();
