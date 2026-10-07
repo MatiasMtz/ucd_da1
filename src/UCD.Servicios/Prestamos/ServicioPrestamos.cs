@@ -46,6 +46,11 @@ public class ServicioPrestamos
         prestamo.Aprobar(resolutor);
     }
 
+    public void Rechazar(Prestamo prestamo, Usuario resolutor, string motivo)
+    {
+        prestamo.Rechazar(resolutor, motivo);
+    }
+
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
     {
         if (!HayUnidadesSuficientes(tipoEquipamiento, cantidad))
