@@ -2,6 +2,7 @@ using UCD.Dominio.Usuarios;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Tests.Fakes;
 using UCD.Servicios.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Servicios.Tests.Usuarios;
 
@@ -15,13 +16,14 @@ public class ServicioRegistroTest
     private const string ContraseñaValida = "Password123";
 
     private ServicioRegistro _servicio = null!;
-
+    private RepositorioUsuariosFake repositorioUsuarios = null!;
+    
     [TestInitialize]
     public void Inicializar()
     {
-        var repositorio = new RepositorioUsuariosFake();
+        repositorioUsuarios = new RepositorioUsuariosFake();
 
-        _servicio = new ServicioRegistro(repositorio);
+        _servicio = new ServicioRegistro(repositorioUsuarios);
     }
 
     [TestMethod]
@@ -44,5 +46,30 @@ public class ServicioRegistroTest
             ContraseñaValida);
 
         Assert.IsTrue(usuario.Activo);
+    }
+    [TestMethod]
+    public void Registrar_DatosValidos_UsuarioQuedaSinPermisos()
+    {
+        var usuario = _servicio.Registrar(
+            DniValido,
+            NombreValido,
+            ApellidoValido,
+            CorreoValido,
+            ContraseñaValida);
+
+        Assert.IsInstanceOfType<SinPermisos>(usuario.Tipo);
+    }
+
+    [TestMethod]
+    public void Registrar_DatosValidos_UsuarioSeGuardaEnElRepositorio()
+    {
+        _servicio.Registrar(
+            DniValido,
+            NombreValido,
+            ApellidoValido,
+            CorreoValido,
+            ContraseñaValida);
+
+        Assert.IsTrue(repositorioUsuarios.ExisteEmail(CorreoValido));
     }
 }
