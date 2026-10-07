@@ -21,10 +21,10 @@ public class ServicioRegistro : IServicioRegistro
         string email,
         string contraseña)
     {
+        var usuario = new Usuario(dni, nombre, apellido, email, contraseña);
+
         ValidarDniNoRegistrado(dni);
         ValidarEmailNoRegistrado(email);
-
-        var usuario = new Usuario(dni, nombre, apellido, email, contraseña);
 
         repositorio.Agregar(usuario);
 
