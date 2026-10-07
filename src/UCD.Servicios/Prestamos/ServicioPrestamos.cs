@@ -21,7 +21,9 @@ public class ServicioPrestamos
 
     public Prestamo Solicitar(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio)
     {
-        return new Prestamo(solicitante, tipoEquipamiento, cantidad, fechaInicio, calculadora);
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, cantidad, fechaInicio, calculadora);
+        repositorio.Agregar(prestamo);
+        return prestamo;
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioPrestamos repositorio)
