@@ -23,9 +23,8 @@ public class ServicioPrestamos
 
     public Prestamo Solicitar(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio)
     {
-        ValidarLimitePrestamos(solicitante);
-
         var prestamo = new Prestamo(solicitante, tipoEquipamiento, cantidad, fechaInicio, calculadora);
+        ValidarLimitePrestamos(solicitante);
 
         if (!tipoEquipamiento.AprobacionPrevia)
         {
