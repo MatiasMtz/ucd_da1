@@ -10,6 +10,7 @@ public class RepositorioUsuariosEnMemoriaTest
     private const string NombreValido = "Federica";
     private const string ApellidoValido = "Aguilera";
     private const string CorreoValido = "federica@email.com";
+    private const string CorreoValidoEnMayusculas = "FEDERICA@email.com";
     private const string ContraseñaValida = "Password123";
 
     private RepositorioUsuariosEnMemoria repositorio = null!;
@@ -34,6 +35,14 @@ public class RepositorioUsuariosEnMemoriaTest
         repositorio.Agregar(usuario);
 
         Assert.IsTrue(repositorio.ExisteEmail(CorreoValido));
+    }
+
+    [TestMethod]
+    public void ExisteEmail_MismoCorreoConOtrasMayusculas_DevuelveTrue()
+    {
+        repositorio.Agregar(CrearUsuarioValido());
+
+        Assert.IsTrue(repositorio.ExisteEmail(CorreoValidoEnMayusculas));
     }
 
     [TestMethod]
