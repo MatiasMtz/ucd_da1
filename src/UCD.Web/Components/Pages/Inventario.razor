@@ -34,7 +34,7 @@ else
             <span>Tipo</span>
             <select @bind="nombreTipo">
                 <option value="">Todos</option>
-                @foreach (var nombre in inventarios.Select(unInventario => unInventario.NombreTipo).Order())
+                @foreach (string nombre in inventarios.Select(inventario => inventario.NombreTipo).Order())
                 {
                     <option value="@nombre">@nombre</option>
                 }
@@ -47,25 +47,25 @@ else
             <div class="etiqueta">
                 <span class="punto" style="background:var(--estado-disponible)"></span> Disponibles
             </div>
-            <div class="metrica">@InventariosMostrados.Sum(unInventario => unInventario.Disponibles)</div>
+            <div class="metrica">@InventariosMostrados.Sum(inventario => inventario.Disponibles)</div>
         </div>
         <div class="card">
             <div class="etiqueta">
                 <span class="punto" style="background:var(--estado-prestada)"></span> Prestadas
             </div>
-            <div class="metrica">@InventariosMostrados.Sum(unInventario => unInventario.Prestadas)</div>
+            <div class="metrica">@InventariosMostrados.Sum(inventario => inventario.Prestadas)</div>
         </div>
         <div class="card">
             <div class="etiqueta">
                 <span class="punto" style="background:var(--estado-mantenimiento)"></span> En mantenimiento
             </div>
-            <div class="metrica">@InventariosMostrados.Sum(unInventario => unInventario.EnMantenimiento)</div>
+            <div class="metrica">@InventariosMostrados.Sum(inventario => inventario.EnMantenimiento)</div>
         </div>
         <div class="card">
             <div class="etiqueta">
                 <span class="punto" style="background:var(--estado-baja)"></span> Dadas de baja
             </div>
-            <div class="metrica">@InventariosMostrados.Sum(unInventario => unInventario.DadasDeBaja)</div>
+            <div class="metrica">@InventariosMostrados.Sum(inventario => inventario.DadasDeBaja)</div>
         </div>
     </div>
 
@@ -89,22 +89,22 @@ else
                 </tr>
                 </thead>
                 <tbody>
-                @foreach (var unInventario in InventariosMostrados)
+                @foreach (var inventario in InventariosMostrados)
                 {
                     <tr>
                         <td>
-                            @unInventario.NombreTipo
-                            @if (unInventario.EstadoTipo == EstadoTipoEquipamiento.Discontinuado)
+                            @inventario.NombreTipo
+                            @if (inventario.EstadoTipo == EstadoTipoEquipamiento.Discontinuado)
                             {
                                 <span class="pill gris">Discontinuado</span>
                             }
                         </td>
-                        <td>@unInventario.Categoria</td>
-                        <td class="num"><strong>@unInventario.Disponibles</strong></td>
-                        <td class="num">@unInventario.Prestadas</td>
-                        <td class="num">@unInventario.EnMantenimiento</td>
-                        <td class="num">@unInventario.DadasDeBaja</td>
-                        <td style="min-width:160px"><BarraDeDistribucion Inventario="unInventario" /></td>
+                        <td>@inventario.Categoria</td>
+                        <td class="num"><strong>@inventario.Disponibles</strong></td>
+                        <td class="num">@inventario.Prestadas</td>
+                        <td class="num">@inventario.EnMantenimiento</td>
+                        <td class="num">@inventario.DadasDeBaja</td>
+                        <td style="min-width:160px"><BarraDeDistribucion Inventario="inventario" /></td>
                     </tr>
                 }
                 </tbody>
@@ -122,7 +122,7 @@ else
     private IReadOnlyList<InventarioDeEquipamiento> InventariosMostrados =>
         string.IsNullOrEmpty(nombreTipo)
             ? inventarios
-            : inventarios.Where(unInventario => unInventario.NombreTipo == nombreTipo).ToList();
+            : inventarios.Where(inventario => inventario.NombreTipo == nombreTipo).ToList();
 
     protected override void OnInitialized()
     {
