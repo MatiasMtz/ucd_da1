@@ -20,4 +20,9 @@ public class RepositorioUsuariosEnMemoria : IRepositorioUsuarios
     {
         return usuarios.Any(usuario => usuario.Dni == dni);
     }
+
+    public Usuario? ObtenerPorEmail(string email)
+    {
+        return usuarios.FirstOrDefault(usuario => string.Equals(usuario.Email, email, StringComparison.OrdinalIgnoreCase));
+    }
 }

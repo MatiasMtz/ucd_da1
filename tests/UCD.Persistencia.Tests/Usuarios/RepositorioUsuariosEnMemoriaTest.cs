@@ -61,6 +61,25 @@ public class RepositorioUsuariosEnMemoriaTest
         Assert.IsTrue(repositorio.ExisteDni(DniValido));
     }
 
+    [TestMethod]
+    public void ObtenerPorEmail_UsuarioAgregado_DevuelveElUsuario()
+    {
+        var usuario = CrearUsuarioValido();
+        repositorio.Agregar(usuario);
+
+        var usuarioObtenido = repositorio.ObtenerPorEmail(CorreoValido);
+
+        Assert.AreSame(usuario, usuarioObtenido);
+    }
+
+    [TestMethod]
+    public void ObtenerPorEmail_CorreoInexistente_DevuelveNulo()
+    {
+        var usuarioObtenido = repositorio.ObtenerPorEmail(CorreoValido);
+
+        Assert.IsNull(usuarioObtenido);
+    }
+
     private Usuario CrearUsuarioValido()
     {
         return new Usuario(

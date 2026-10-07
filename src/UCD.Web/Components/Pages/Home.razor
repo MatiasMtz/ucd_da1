@@ -1,22 +1,41 @@
-﻿@page "/"
-@using UCD.Dominio.Usuarios
-@using UCD.Dominio.Usuarios.Tipos
+@page "/"
+@using UCD.Dominio.Excepciones
+@using UCD.Servicios.Usuarios
 @inject EstadoSesion Sesion
+@inject IServicioAutenticacion ServicioAutenticacion
+@inject NavigationManager Navegacion
 
 <PageTitle>UCD</PageTitle>
 
 @if (!Sesion.HaySesionIniciada)
 {
-    <div class="encabezado"><h1>Entrar como…</h1></div>
-    <div class="cards">
-        @foreach (var tipo in Tipos)
-        {
-            <button class="card boton secundario" @onclick="() => Entrar(tipo.Key, tipo.Value)">
-                @tipo.Key
-            </button>
-        }
+    <div class="encabezado">
+        <div>
+            <div class="migaja">Centro de Equipamiento</div>
+            <h1>Ingresar</h1>
+        </div>
     </div>
-    <p class="vacio">Pantalla temporal: se reemplaza por el ingreso real cuando exista el servicio de usuarios.</p>
+
+    <div class="card formulario-ingreso">
+        @if (error is not null)
+        {
+            <div class="mensaje-error">@error</div>
+        }
+
+        <label class="campo">
+            <span>Correo electrónico</span>
+            <input type="email" @bind="email" />
+        </label>
+        <label class="campo">
+            <span>Contraseña</span>
+            <input type="password" @bind="contraseña" />
+        </label>
+
+        <div class="acciones">
+            <button class="boton primario" @onclick="Ingresar">Ingresar</button>
+            <a href="registro">Crear una cuenta</a>
+        </div>
+    </div>
 }
 else
 {
@@ -26,22 +45,38 @@ else
             <h1>Hola, @Sesion.UsuarioActual!.Nombre</h1>
         </div>
     </div>
+
+    @if (!Sesion.Puede(Permiso.ConsultarCatalogo) && !Sesion.Puede(Permiso.GestionarUsuarios))
+    {
+        <div class="vacio">Tu cuenta todavía no tiene permisos. Un administrador tiene que asignarte un tipo de usuario.</div>
+    }
 }
 
 @code {
-    private static readonly Dictionary<string, Func<TipoUsuario>> Tipos = new()
-    {
-        ["Estudiante"] = () => new Estudiante(),
-        ["Docente"] = () => new Docente(),
-        ["Funcionario"] = () => new FuncionarioCentroEquipamiento(),
-        ["Supervisor"] = () => new Supervisor(),
-        ["Administrador"] = () => new Administrador()
-    };
+    private string email = "";
+    private string contraseña = "";
+    private string? error;
 
-    private void Entrar(string nombre, Func<TipoUsuario> tipo)
+    private void Ingresar()
     {
-        var usuario = new Usuario("12345672", nombre, "Demo", "demo@ucd.edu.uy", "Clave1234");
-        usuario.CambiarTipo(tipo());
-        Sesion.Iniciar(usuario);
+        try
+        {
+            var usuario = ServicioAutenticacion.IniciarSesion(email, contraseña);
+            Sesion.Iniciar(usuario);
+            error = null;
+            RedirigirSiDebeCambiarContraseña(usuario);
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+    }
+
+    private void RedirigirSiDebeCambiarContraseña(Usuario usuario)
+    {
+        if (usuario.DebeCambiarContraseña)
+        {
+            Navegacion.NavigateTo("cambiar-contrasena");
+        }
     }
 }
