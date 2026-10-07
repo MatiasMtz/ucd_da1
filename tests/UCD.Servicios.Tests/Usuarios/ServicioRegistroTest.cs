@@ -1,8 +1,9 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Tests.Fakes;
 using UCD.Servicios.Usuarios;
-using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Servicios.Tests.Usuarios;
 
@@ -16,10 +17,11 @@ public class ServicioRegistroTest
     private const string ContraseñaValida = "Password123";
     private const string OtroDniValido = "45678905";
     private const string OtroCorreoValido = "ana@email.com";
+    private const string DniInvalido = "12345678";
 
     private ServicioRegistro _servicio = null!;
     private RepositorioUsuariosFake repositorioUsuarios = null!;
-    
+
     [TestInitialize]
     public void Inicializar()
     {
@@ -49,6 +51,7 @@ public class ServicioRegistroTest
 
         Assert.IsTrue(usuario.Activo);
     }
+
     [TestMethod]
     public void Registrar_DatosValidos_UsuarioQuedaSinPermisos()
     {
@@ -74,7 +77,7 @@ public class ServicioRegistroTest
 
         Assert.IsTrue(repositorioUsuarios.ExisteEmail(CorreoValido));
     }
-    
+
     [TestMethod]
     public void Registrar_DniYaRegistrado_LanzaDniDuplicadoExcepcion()
     {
@@ -111,5 +114,45 @@ public class ServicioRegistroTest
                 ApellidoValido,
                 CorreoValido,
                 ContraseñaValida));
+    }
+
+    [TestMethod]
+    public void Registrar_DniDeUsuarioDesactivado_LanzaDniDuplicadoExcepcion()
+    {
+        var usuario = _servicio.Registrar(
+            DniValido,
+            NombreValido,
+            ApellidoValido,
+            CorreoValido,
+            ContraseñaValida);
+
+        usuario.Desactivar();
+
+        Assert.ThrowsExactly<DniDuplicadoExcepcion>(
+            () => _servicio.Registrar(
+                DniValido,
+                NombreValido,
+                ApellidoValido,
+                OtroCorreoValido,
+                ContraseñaValida));
+    }
+
+    [TestMethod]
+    public void Registrar_DniInvalido_NoGuardaElUsuario()
+    {
+        try
+        {
+            _servicio.Registrar(
+                DniInvalido,
+                NombreValido,
+                ApellidoValido,
+                CorreoValido,
+                ContraseñaValida);
+        }
+        catch (DniInvalidoExcepcion)
+        {
+        }
+
+        Assert.IsFalse(repositorioUsuarios.ExisteEmail(CorreoValido));
     }
 }
