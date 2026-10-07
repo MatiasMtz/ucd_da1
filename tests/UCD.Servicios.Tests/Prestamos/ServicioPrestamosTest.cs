@@ -41,6 +41,20 @@ public class ServicioPrestamosTest
         fechaInicio = new DateTime(2026, 10, 5, 10, 0, 0);
     }
 
+    private List<UnidadFisica> CrearUnidadesDisponibles(int cantidad)
+    {
+        var unidades = Enumerable.Range(1, cantidad)
+            .Select(numero => new UnidadFisica($"EQP-{numero:D4}", "Depósito central", null))
+            .ToList();
+
+        foreach (var unidad in unidades)
+        {
+            tipoEquipamiento.AgregarUnidadFisica(unidad);
+        }
+
+        return unidades;
+    }
+
     [TestMethod]
     public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
     {
@@ -71,5 +85,15 @@ public class ServicioPrestamosTest
         var prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
 
         CollectionAssert.Contains(repositorio.ObtenerTodos().ToList(), prestamo);
+    }
+
+    [TestMethod]
+    public void Solicitar_TipoSinAprobacionConUnidadesDisponibles_QuedaActivo()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+
+        var prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+
+        Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
     }
 }
