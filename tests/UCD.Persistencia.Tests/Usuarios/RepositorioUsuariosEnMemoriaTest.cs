@@ -12,53 +12,53 @@ public class RepositorioUsuariosEnMemoriaTest
     private const string CorreoValido = "federica@email.com";
     private const string ContraseñaValida = "Password123";
 
-    private RepositorioUsuariosEnMemoria _repositorio = null!;
+    private RepositorioUsuariosEnMemoria repositorio = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
-        _repositorio = new RepositorioUsuariosEnMemoria();
+        repositorio = new RepositorioUsuariosEnMemoria();
     }
 
     [TestMethod]
     public void ExisteEmail_RepositorioVacio_DevuelveFalse()
     {
-        Assert.IsFalse(_repositorio.ExisteEmail(CorreoValido));
+        Assert.IsFalse(repositorio.ExisteEmail(CorreoValido));
     }
 
     [TestMethod]
     public void ExisteEmail_UsuarioAgregado_DevuelveTrue()
     {
-        var usuario = new Usuario(
-            DniValido,
-            NombreValido,
-            ApellidoValido,
-            CorreoValido,
-            ContraseñaValida);
+        var usuario = CrearUsuarioValido();
 
-        _repositorio.Agregar(usuario);
+        repositorio.Agregar(usuario);
 
-        Assert.IsTrue(_repositorio.ExisteEmail(CorreoValido));
+        Assert.IsTrue(repositorio.ExisteEmail(CorreoValido));
     }
 
     [TestMethod]
     public void ExisteDni_RepositorioVacio_DevuelveFalse()
     {
-        Assert.IsFalse(_repositorio.ExisteDni(DniValido));
+        Assert.IsFalse(repositorio.ExisteDni(DniValido));
     }
 
     [TestMethod]
     public void ExisteDni_UsuarioAgregado_DevuelveTrue()
     {
-        var usuario = new Usuario(
+        var usuario = CrearUsuarioValido();
+
+        repositorio.Agregar(usuario);
+
+        Assert.IsTrue(repositorio.ExisteDni(DniValido));
+    }
+
+    private Usuario CrearUsuarioValido()
+    {
+        return new Usuario(
             DniValido,
             NombreValido,
             ApellidoValido,
             CorreoValido,
             ContraseñaValida);
-
-        _repositorio.Agregar(usuario);
-
-        Assert.IsTrue(_repositorio.ExisteDni(DniValido));
     }
 }

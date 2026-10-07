@@ -4,7 +4,7 @@ namespace UCD.Persistencia.Usuarios;
 
 public class RepositorioUsuariosEnMemoria : IRepositorioUsuarios
 {
-    private readonly List<Usuario> usuarios = new();
+    private readonly List<Usuario> usuarios = [];
 
     public void Agregar(Usuario usuario)
     {
