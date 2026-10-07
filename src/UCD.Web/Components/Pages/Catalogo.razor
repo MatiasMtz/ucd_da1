@@ -73,7 +73,11 @@ else
 
                     <div class="pie">
                         <span class="duracion">Hasta @tipo.DuracionMaximaDias días</span>
-                        @if (Disponibles(tipo) == 0)
+                        @if (!PuedeSolicitar)
+                        {
+                            <button class="boton secundario" @onclick="() => VerDetalle(tipo)">Ver detalle →</button>
+                        }
+                        else if (Disponibles(tipo) == 0)
                         {
                             <button class="boton secundario" disabled>Sin unidades disponibles</button>
                         }
@@ -94,6 +98,7 @@ else
     private string? minimoDisponibles;
     private string texto = "";
     private string? error;
+    private bool PuedeSolicitar => Sesion.Puede(Permiso.SolicitarPrestamo);
 
     private IReadOnlyList<TipoEquipamiento> TiposMostrados =>
         tipos.Where(tipo => tipo.Nombre.Contains(texto, StringComparison.OrdinalIgnoreCase)).ToList();
