@@ -48,6 +48,13 @@ public class ServicioEquipamientoTest
             DuracionValida, false, Categoria.Computacion);
     }
 
+    private UnidadFisica RegistrarUnidadComoFuncionario(TipoEquipamiento tipo, string identificacion,
+        string? numeroSerie)
+    {
+        return servicioEquipamiento.RegistrarUnidad(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), tipo,
+            identificacion, UbicacionValida, numeroSerie);
+    }
+
     [TestMethod]
     public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
     {
@@ -140,5 +147,26 @@ public class ServicioEquipamientoTest
         servicioEquipamiento.Reactivar(supervisor, tipo);
 
         Assert.IsTrue(tipo.EstaActivo());
+    }
+
+    [TestMethod]
+    public void BuscarTipos_PorParteDelNombre_DevuelveLosQueCoinciden()
+    {
+        RegistrarTipoComoSupervisor(NombreTipo);
+        RegistrarTipoComoSupervisor(OtroNombreTipo);
+
+        var encontrados = servicioEquipamiento.BuscarTipos(CrearUsuarioDeTipo(new Supervisor()), "lenovo", null);
+
+        Assert.HasCount(1, encontrados);
+    }
+
+    [TestMethod]
+    public void RegistrarUnidad_Funcionario_LaAgregaAlTipo()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+
+        var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, NumeroSerieValido);
+
+        Assert.Contains(unidad, tipo.UnidadesFisicas);
     }
 }
