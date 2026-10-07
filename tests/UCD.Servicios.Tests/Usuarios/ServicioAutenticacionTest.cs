@@ -15,6 +15,7 @@ public class ServicioAutenticacionTest
     private const string ContraseñaValida = "Clave1234";
     private const string ContraseñaIncorrecta = "Otra1234";
     private const string EmailInexistente = "nadie@ucd.edu.uy";
+    private const string ContraseñaNueva = "Nueva1234";
 
     private RepositorioUsuariosFake repositorioUsuarios = null!;
     private ServicioAutenticacion servicioAutenticacion = null!;
@@ -58,5 +59,21 @@ public class ServicioAutenticacionTest
 
         Assert.ThrowsExactly<CredencialesInvalidasExcepcion>(
             () => servicioAutenticacion.IniciarSesion(EmailValido, ContraseñaValida));
+    }
+
+    [TestMethod]
+    public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioUsuarios repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioAutenticacion(repositorioNulo));
+    }
+
+    [TestMethod]
+    public void CambiarContraseña_ContraseñaActualCorrecta_PermiteIngresarConLaNueva()
+    {
+        servicioAutenticacion.CambiarContraseña(usuario, ContraseñaValida, ContraseñaNueva);
+
+        Assert.AreSame(usuario, servicioAutenticacion.IniciarSesion(EmailValido, ContraseñaNueva));
     }
 }
