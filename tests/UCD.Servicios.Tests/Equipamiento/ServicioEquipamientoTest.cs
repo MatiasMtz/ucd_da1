@@ -211,4 +211,27 @@ public class ServicioEquipamientoTest
 
         Assert.HasCount(2, tipo.UnidadesFisicas);
     }
+
+    [TestMethod]
+    public void ModificarUnidad_NumeroSerieDeOtraUnidad_LanzaNumeroSerieDuplicadoExcepcion()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, NumeroSerieValido);
+        var unidad = RegistrarUnidadComoFuncionario(tipo, OtraIdentificacion, null);
+
+        Assert.ThrowsExactly<NumeroSerieDuplicadoExcepcion>(() => servicioEquipamiento.ModificarUnidad(
+            CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), unidad, UbicacionValida, NumeroSerieValido,
+            null));
+    }
+
+    [TestMethod]
+    public void EnviarAMantenimiento_Funcionario_LaUnidadQuedaEnMantenimiento()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
+
+        servicioEquipamiento.EnviarAMantenimiento(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), unidad);
+
+        Assert.AreEqual(EstadoUnidadFisica.EnMantenimiento, unidad.Estado);
+    }
 }
