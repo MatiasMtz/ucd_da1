@@ -40,4 +40,25 @@ public class RepositorioUsuariosEnMemoriaTest
 
         Assert.IsTrue(_repositorio.ExisteEmail(CorreoValido));
     }
+
+    [TestMethod]
+    public void ExisteDni_RepositorioVacio_DevuelveFalse()
+    {
+        Assert.IsFalse(_repositorio.ExisteDni(DniValido));
+    }
+
+    [TestMethod]
+    public void ExisteDni_UsuarioAgregado_DevuelveTrue()
+    {
+        var usuario = new Usuario(
+            DniValido,
+            NombreValido,
+            ApellidoValido,
+            CorreoValido,
+            ContraseñaValida);
+
+        _repositorio.Agregar(usuario);
+
+        Assert.IsTrue(_repositorio.ExisteDni(DniValido));
+    }
 }
