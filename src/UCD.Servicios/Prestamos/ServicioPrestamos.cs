@@ -23,6 +23,8 @@ public class ServicioPrestamos
 
     public Prestamo Solicitar(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio)
     {
+        ValidarLimitePrestamos(solicitante);
+
         var prestamo = new Prestamo(solicitante, tipoEquipamiento, cantidad, fechaInicio, calculadora);
 
         if (!tipoEquipamiento.AprobacionPrevia)
@@ -45,6 +47,16 @@ public class ServicioPrestamos
         }
 
         prestamo.AsignarUnidades(unidades);
+    }
+
+    private void ValidarLimitePrestamos(Usuario solicitante)
+    {
+        var prestamosVigentes = repositorio.ObtenerTodos().Count(prestamo => prestamo.Solicitante == solicitante);
+
+        if (!solicitante.PuedeTenerOtroPrestamo(prestamosVigentes))
+        {
+            throw new LimitePrestamosAlcanzadoExcepcion("El usuario alcanzó el máximo de préstamos concurrentes");
+        }
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioPrestamos repositorio)
