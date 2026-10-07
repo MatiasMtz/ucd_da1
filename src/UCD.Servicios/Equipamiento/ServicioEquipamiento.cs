@@ -76,9 +76,17 @@ public class ServicioEquipamiento : IServicioEquipamiento
     public UnidadFisica RegistrarUnidad(Usuario solicitante, TipoEquipamiento tipo, string identificacion,
         string ubicacion, string? numeroSerie)
     {
+        ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
+        ValidarIdentificacionDisponible(identificacion);
+
         var unidad = new UnidadFisica(identificacion, ubicacion, numeroSerie);
         tipo.AgregarUnidadFisica(unidad);
         return unidad;
+    }
+
+    private IEnumerable<UnidadFisica> TodasLasUnidades()
+    {
+        return repositorio.Obtener().TiposEquipamiento.SelectMany(tipo => tipo.UnidadesFisicas);
     }
 
     private bool CoincideTexto(TipoEquipamiento tipo, string? texto)
@@ -97,6 +105,14 @@ public class ServicioEquipamiento : IServicioEquipamiento
                 tipo != tipoActual && string.Equals(tipo.Nombre, nombre, StringComparison.OrdinalIgnoreCase)))
         {
             throw new NombreTipoDuplicadoExcepcion("Ya existe un tipo de equipamiento con ese nombre");
+        }
+    }
+
+    private void ValidarIdentificacionDisponible(string identificacion)
+    {
+        if (TodasLasUnidades().Any(unidad => unidad.Identificacion == identificacion))
+        {
+            throw new IdentificacionDuplicadaExcepcion("Ya existe una unidad con esa identificación institucional");
         }
     }
 
