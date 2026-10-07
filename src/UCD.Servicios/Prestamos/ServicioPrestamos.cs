@@ -22,6 +22,13 @@ public class ServicioPrestamos
     public Prestamo Solicitar(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio)
     {
         var prestamo = new Prestamo(solicitante, tipoEquipamiento, cantidad, fechaInicio, calculadora);
+
+        if (!tipoEquipamiento.AprobacionPrevia)
+        {
+            var unidades = tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible).Take(cantidad).ToList();
+            prestamo.AsignarUnidades(unidades);
+        }
+
         repositorio.Agregar(prestamo);
         return prestamo;
     }
