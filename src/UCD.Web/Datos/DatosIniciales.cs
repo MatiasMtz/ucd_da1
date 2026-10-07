@@ -33,6 +33,17 @@ public class DatosIniciales
         {
             Nombre = "Calculadora Casio fx-991", Categoria = Categoria.Accesorios,
             DuracionMaximaDias = 15, Prefijo = "CAL", Disponibles = 20, DadasDeBaja = 1
+        },
+        new SemillaDeTipo
+        {
+            Nombre = "Kit de sensores", Categoria = Categoria.Electronica,
+            DuracionMaximaDias = 5, Prefijo = "SNS", Disponibles = 2, DadasDeBaja = 2,
+        },
+        new SemillaDeTipo
+        {
+            Nombre = "Router Cisco Linksys E1200", Categoria = Categoria.Electronica,
+            DuracionMaximaDias = 7, Prefijo = "RTR", Disponibles = 2, DadasDeBaja = 2,
+            Discontinuado = true
         }
     ];
 
@@ -58,6 +69,11 @@ public class DatosIniciales
         };
 
         AgregarUnidades(tipoEquipamiento, semilla);
+
+        if (semilla.Discontinuado)
+        {
+            tipoEquipamiento.Discontinuar();
+        }
 
         return tipoEquipamiento;
     }
@@ -100,5 +116,6 @@ public class DatosIniciales
         public required int Disponibles { get; init; }
         public int EnMantenimiento { get; init; }
         public int DadasDeBaja { get; init; }
+        public bool Discontinuado { get; init; }
     }
 }

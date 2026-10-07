@@ -13,6 +13,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddSingleton<IRepositorioCatalogo>(
     new RepositorioCatalogoEnMemoria(new DatosIniciales().CrearCatalogo()));
 builder.Services.AddScoped<IServicioConsultaCatalogo, ServicioConsultaCatalogo>();
+builder.Services.AddScoped<IServicioConsultaInventario, ServicioConsultaInventario>();
 builder.Services.AddScoped<EstadoSesion>();
 
 var app = builder.Build();

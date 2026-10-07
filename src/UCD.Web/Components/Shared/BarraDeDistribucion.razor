@@ -1,0 +1,20 @@
+<div class="barra-distribucion">
+    <span class="disponible" style="width: @Porcentaje(Inventario.Disponibles)"></span>
+    <span class="prestada" style="width: @Porcentaje(Inventario.Prestadas)"></span>
+    <span class="mantenimiento" style="width: @Porcentaje(Inventario.EnMantenimiento)"></span>
+    <span class="baja" style="width: @Porcentaje(Inventario.DadasDeBaja)"></span>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public InventarioDeEquipamiento Inventario { get; set; } = null!;
+
+    private string Porcentaje(int cantidad)
+    {
+        if (Inventario.Total == 0)
+        {
+            return "0%";
+        }
+
+        return $"{cantidad * 100.0 / Inventario.Total:0.##}%".Replace(',', '.');
+    }
+}
