@@ -295,4 +295,27 @@ public class ServicioEquipamientoTest
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.Discontinuar(funcionario, tipo));
     }
+
+    [TestMethod]
+    public void Reactivar_Docente_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        var docente = CrearUsuarioDeTipo(new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.Reactivar(docente, tipo));
+    }
+
+    [TestMethod]
+    public void BuscarTipos_PorCategoria_DevuelveSoloLosDeEsaCategoria()
+    {
+        var supervisor = CrearUsuarioDeTipo(new Supervisor());
+        RegistrarTipoComoSupervisor(NombreTipo);
+        servicioEquipamiento.RegistrarTipo(supervisor, OtroNombreTipo, DescripcionTipo, DuracionValida, false,
+            Categoria.Audiovisual);
+
+        IReadOnlyList<TipoEquipamiento> encontrados =
+            servicioEquipamiento.BuscarTipos(supervisor, null, Categoria.Audiovisual);
+
+        Assert.HasCount(1, encontrados);
+    }
 }
