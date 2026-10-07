@@ -56,6 +56,13 @@ public class ServicioPrestamos
         prestamo.Rechazar(resolutor, motivo);
     }
 
+    public void Entregar(Prestamo prestamo, Usuario funcionario)
+    {
+        List<UnidadFisica> unidades = prestamo.TipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible)
+            .Take(prestamo.Cantidad).ToList();
+        prestamo.Entregar(unidades);
+    }
+
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
     {
         if (!HayUnidadesSuficientes(tipoEquipamiento, cantidad))
