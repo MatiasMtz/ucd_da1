@@ -58,6 +58,7 @@ public class ServicioPrestamos
 
     public void Entregar(Prestamo prestamo, Usuario funcionario)
     {
+        ValidarUsuarioNoNulo(funcionario);
         ValidarPermiso(funcionario, Permiso.RealizarPrestamo);
 
         List<UnidadFisica> unidades = prestamo.TipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible)
@@ -96,6 +97,14 @@ public class ServicioPrestamos
     private bool EstaVigente(Prestamo prestamo)
     {
         return prestamo.Estado != EstadoPrestamo.Rechazado && prestamo.Estado != EstadoPrestamo.Devuelto;
+    }
+
+    private void ValidarUsuarioNoNulo(Usuario usuario)
+    {
+        if (usuario is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario no puede ser nulo");
+        }
     }
 
     private void ValidarPermiso(Usuario usuario, Permiso permiso)
