@@ -1,0 +1,141 @@
+@page "/catalogo/{Nombre}"
+@inject IServicioConsultaCatalogo ServicioCatalogo
+@inject IServicioConsultaInventario ServicioInventario
+@inject EstadoSesion Sesion
+@inject NavigationManager Navegacion
+
+<PageTitle>@Nombre · UCD</PageTitle>
+
+@if (error is not null)
+{
+    <div class="vacio">@error</div>
+}
+else if (tipo is not null)
+{
+    <div class="encabezado">
+        <div>
+            <div class="migaja"><a href="catalogo">Catálogo</a> › @tipo.Categoria</div>
+            <h1>@tipo.Nombre</h1>
+        </div>
+        <button class="boton primario" disabled title="Disponible cuando esté la pantalla de préstamos">
+            Solicitar préstamo →
+        </button>
+    </div>
+
+    <div class="detalle">
+        <div class="card">
+            <h2>Descripción</h2>
+            <p>@(string.IsNullOrWhiteSpace(tipo.Descripcion) ? "Sin descripción." : tipo.Descripcion)</p>
+
+            <div class="ficha">
+                <div class="dato"><span>Categoría</span><strong>@tipo.Categoria</strong></div>
+                <div class="dato"><span>Duración máxima</span><strong>@tipo.DuracionMaximaDias días</strong></div>
+                <div class="dato">
+                    <span>Aprobación previa</span>
+                    <strong>@(tipo.AprobacionPrevia ? "Requerida" : "No requerida")</strong>
+                </div>
+                <div class="dato">
+                    <span>Estado</span>
+                    <strong>@tipo.Estado</strong>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="card oscura">
+                <div class="etiqueta">Disponibilidad hoy</div>
+                <div class="metrica">
+                    @disponibles.Count
+                    <span style="font-size:.95rem; font-weight:400">
+                        unidades disponibles de @tipo.UnidadesFisicas.Count
+                    </span>
+                </div>
+
+                @if (inventario is not null)
+                {
+                    <div style="margin-top:14px">
+                        <BarraDeDistribucion Inventario="inventario" />
+                    </div>
+                    <div class="referencias">
+                        <div>
+                            <span class="punto" style="background:var(--estado-disponible)"></span>
+                            Disponibles <span class="valor">@inventario.Disponibles</span>
+                        </div>
+                        <div>
+                            <span class="punto" style="background:var(--estado-prestada)"></span>
+                            Prestadas <span class="valor">@inventario.Prestadas</span>
+                        </div>
+                        <div>
+                            <span class="punto" style="background:var(--estado-mantenimiento)"></span>
+                            En mantenimiento <span class="valor">@inventario.EnMantenimiento</span>
+                        </div>
+                        <div>
+                            <span class="punto" style="background:var(--estado-baja)"></span>
+                            Dadas de baja <span class="valor">@inventario.DadasDeBaja</span>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="pasos" style="margin-top:16px">
+                <strong>Cómo funciona</strong>
+                <ol>
+                    <li>Enviás la solicitud con la cantidad y la fecha de retiro.</li>
+                    <li>
+                        @(tipo.AprobacionPrevia
+                            ? "Un supervisor la aprueba y el sistema asigna las unidades."
+                            : "El sistema asigna las unidades disponibles automáticamente.")
+                    </li>
+                    <li>Retirás en el Centro de Equipamiento.</li>
+                    <li>Devolvés antes de la fecha esperada.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string Nombre { get; set; } = "";
+
+    private TipoEquipamiento? tipo;
+    private IReadOnlyList<UnidadFisica> disponibles = [];
+    private InventarioDeEquipamiento? inventario;
+    private string? error;
+
+    protected override void OnParametersSet()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        Cargar();
+    }
+
+    private void Cargar()
+    {
+        try
+        {
+            tipo = ServicioCatalogo
+                .Consultar(Sesion.UsuarioActual!, new FiltroCatalogo())
+                .FirstOrDefault(unTipo => unTipo.Nombre == Nombre);
+
+            if (tipo is null)
+            {
+                error = "No encontramos ese tipo de equipamiento en el catálogo.";
+                return;
+            }
+
+            disponibles = ServicioCatalogo.ConsultarUnidadesDisponibles(Sesion.UsuarioActual!, tipo);
+            inventario = Sesion.Puede(Permiso.ConsultarInventario)
+                ? ServicioInventario.ConsultarPorTipo(Sesion.UsuarioActual!, tipo)
+                : null;
+            error = null;
+        }
+        catch (UsuarioNoAutorizadoExcepcion)
+        {
+            error = "No tenés permiso para ver este equipamiento.";
+        }
+    }
+}
