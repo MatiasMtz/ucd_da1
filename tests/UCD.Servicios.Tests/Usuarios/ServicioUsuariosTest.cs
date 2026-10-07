@@ -234,4 +234,25 @@ public class ServicioUsuariosTest
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(
             () => servicioUsuarios.ActualizarNombre(solicitanteNulo, usuario, NombreNuevo));
     }
+
+    [TestMethod]
+    public void ListarUsuarios_Administrador_DevuelveTodosLosUsuarios()
+    {
+        var administrador = CrearAdministrador();
+        repositorioUsuarios.Agregar(administrador);
+        repositorioUsuarios.Agregar(CrearOtroUsuario());
+
+        var usuarios = servicioUsuarios.ListarUsuarios(administrador);
+
+        Assert.HasCount(2, usuarios);
+    }
+
+    [TestMethod]
+    public void ListarUsuarios_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var solicitante = CrearUsuarioValido();
+        solicitante.CambiarTipo(new Estudiante());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioUsuarios.ListarUsuarios(solicitante));
+    }
 }

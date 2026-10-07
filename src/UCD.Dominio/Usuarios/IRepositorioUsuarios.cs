@@ -6,4 +6,5 @@ public interface IRepositorioUsuarios
     bool ExisteEmail(string email);
     bool ExisteDni(string dni);
     Usuario? ObtenerPorEmail(string email);
+    IReadOnlyList<Usuario> ObtenerTodos();
 }

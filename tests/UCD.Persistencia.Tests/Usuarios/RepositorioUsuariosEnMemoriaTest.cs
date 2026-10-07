@@ -80,6 +80,17 @@ public class RepositorioUsuariosEnMemoriaTest
         Assert.IsNull(usuarioObtenido);
     }
 
+    [TestMethod]
+    public void ObtenerTodos_UsuarioAgregado_LoIncluye()
+    {
+        var usuario = CrearUsuarioValido();
+        repositorio.Agregar(usuario);
+
+        var usuarios = repositorio.ObtenerTodos();
+
+        Assert.Contains(usuario, usuarios);
+    }
+
     private Usuario CrearUsuarioValido()
     {
         return new Usuario(
