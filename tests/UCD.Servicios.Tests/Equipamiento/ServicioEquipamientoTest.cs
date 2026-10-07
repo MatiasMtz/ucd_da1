@@ -97,4 +97,26 @@ public class ServicioEquipamientoTest
 
         Assert.ThrowsExactly<NombreTipoDuplicadoExcepcion>(() => RegistrarTipoComoSupervisor(NombreTipo));
     }
+
+    [TestMethod]
+    public void ModificarTipo_Supervisor_ActualizaLaCategoria()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+
+        servicioEquipamiento.ModificarTipo(CrearUsuarioDeTipo(new Supervisor()), tipo, NombreTipo, DescripcionTipo,
+            DuracionValida, true, Categoria.Audiovisual);
+
+        Assert.AreEqual(Categoria.Audiovisual, tipo.Categoria);
+    }
+
+    [TestMethod]
+    public void ModificarTipo_NombreDeOtroTipo_LanzaNombreTipoDuplicadoExcepcion()
+    {
+        RegistrarTipoComoSupervisor(OtroNombreTipo);
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+
+        Assert.ThrowsExactly<NombreTipoDuplicadoExcepcion>(() => servicioEquipamiento.ModificarTipo(
+            CrearUsuarioDeTipo(new Supervisor()), tipo, OtroNombreTipo, DescripcionTipo, DuracionValida, false,
+            Categoria.Computacion));
+    }
 }
