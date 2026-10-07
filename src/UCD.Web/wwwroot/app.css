@@ -139,7 +139,10 @@ a { color: var(--verde-oscuro); }
     color: var(--texto-sobre-oscuro);
 }
 
-.card .etiqueta { color: var(--texto-tenue); font-size: .82rem; margin-bottom: 10px; }
+.card .etiqueta {
+    display: flex; align-items: center; gap: 7px;
+    color: var(--texto-tenue); font-size: .82rem; margin-bottom: 10px;
+}
 .card.oscura .etiqueta { color: #9FAFA3; }
 .card .metrica { font-size: 2rem; font-weight: 600; letter-spacing: -.02em; }
 
