@@ -51,12 +51,18 @@ public class ServicioPrestamos
 
     private void ValidarLimitePrestamos(Usuario solicitante)
     {
-        var prestamosVigentes = repositorio.ObtenerTodos().Count(prestamo => prestamo.Solicitante == solicitante && prestamo.Estado != EstadoPrestamo.Rechazado && prestamo.Estado != EstadoPrestamo.Devuelto);
+        var prestamosVigentes = repositorio.ObtenerTodos()
+            .Count(prestamo => prestamo.Solicitante == solicitante && EstaVigente(prestamo));
 
         if (!solicitante.PuedeTenerOtroPrestamo(prestamosVigentes))
         {
             throw new LimitePrestamosAlcanzadoExcepcion("El usuario alcanzó el máximo de préstamos concurrentes");
         }
+    }
+
+    private bool EstaVigente(Prestamo prestamo)
+    {
+        return prestamo.Estado != EstadoPrestamo.Rechazado && prestamo.Estado != EstadoPrestamo.Devuelto;
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioPrestamos repositorio)
