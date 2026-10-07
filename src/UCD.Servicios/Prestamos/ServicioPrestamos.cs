@@ -2,6 +2,7 @@ using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Prestamos;
@@ -37,6 +38,8 @@ public class ServicioPrestamos
 
     public void Aprobar(Prestamo prestamo, Usuario resolutor)
     {
+        ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
+
         if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
         {
             prestamo.Rechazar(null, MotivoSinUnidadesDisponibles);
@@ -83,6 +86,14 @@ public class ServicioPrestamos
     private bool EstaVigente(Prestamo prestamo)
     {
         return prestamo.Estado != EstadoPrestamo.Rechazado && prestamo.Estado != EstadoPrestamo.Devuelto;
+    }
+
+    private void ValidarPermiso(Usuario usuario, Permiso permiso)
+    {
+        if (!usuario.TienePermiso(permiso))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permisos para esta operación");
+        }
     }
 
     private void ValidarResolutorNoNulo(Usuario resolutor)
