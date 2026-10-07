@@ -41,6 +41,12 @@ public class ServicioUsuarios : IServicioUsuarios
         usuario.CambiarTipo(tipo);
     }
 
+    public IReadOnlyList<Usuario> ListarUsuarios(Usuario solicitante)
+    {
+        ValidarGestionaUsuarios(solicitante);
+        return repositorio.ObtenerTodos();
+    }
+
     public void Desactivar(Usuario solicitante, Usuario usuario)
     {
         ValidarGestionaUsuarios(solicitante);

@@ -13,6 +13,8 @@ public interface IServicioUsuarios
 
     void CambiarTipo(Usuario solicitante, Usuario usuario, TipoUsuario tipo);
 
+    IReadOnlyList<Usuario> ListarUsuarios(Usuario solicitante);
+
     void Desactivar(Usuario solicitante, Usuario usuario);
 
     void Reactivar(Usuario solicitante, Usuario usuario);
