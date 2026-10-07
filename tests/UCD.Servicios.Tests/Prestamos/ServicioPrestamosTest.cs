@@ -134,4 +134,20 @@ public class ServicioPrestamosTest
 
         Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
     }
+
+    [TestMethod]
+    public void Solicitar_UsuarioConMaximoDePrestamosDevueltos_QuedaSolicitado()
+    {
+        CrearUnidadesDisponibles(CantidadValida * MaxPrestamosConcurrentesDocente);
+        for (var i = 0; i < MaxPrestamosConcurrentesDocente; i++)
+        {
+            var prestamoActivo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+            prestamoActivo.Devolver();
+        }
+        tipoEquipamiento.AprobacionPrevia = true;
+
+        var prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+
+        Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
+    }
 }
