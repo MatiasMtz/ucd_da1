@@ -14,14 +14,14 @@ public class ServicioAutenticacion : IServicioAutenticacion
 
     public Usuario IniciarSesion(string email, string contraseña)
     {
-        var usuario = repositorio.ObtenerPorEmail(email)!;
-        ValidarContraseña(usuario, contraseña);
-        return usuario;
+        var usuario = repositorio.ObtenerPorEmail(email);
+        ValidarCredenciales(usuario, contraseña);
+        return usuario!;
     }
 
-    private void ValidarContraseña(Usuario usuario, string contraseña)
+    private void ValidarCredenciales(Usuario? usuario, string contraseña)
     {
-        if (!usuario.ContraseñaEsCorrecta(contraseña))
+        if (usuario is null || !usuario.Activo || !usuario.ContraseñaEsCorrecta(contraseña))
         {
             throw new CredencialesInvalidasExcepcion("El correo o la contraseña no son correctos");
         }
