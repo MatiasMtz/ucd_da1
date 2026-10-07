@@ -25,6 +25,9 @@ public class ServicioEquipamiento : IServicioEquipamiento
     public TipoEquipamiento RegistrarTipo(Usuario solicitante, string nombre, string? descripcion,
         int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria)
     {
+        ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
+        ValidarNombreTipoDisponible(nombre, null);
+
         var tipo = new TipoEquipamiento
         {
             Nombre = nombre,
@@ -35,6 +38,15 @@ public class ServicioEquipamiento : IServicioEquipamiento
         };
         repositorio.Obtener().AgregarTipoEquipamiento(tipo);
         return tipo;
+    }
+
+    private void ValidarNombreTipoDisponible(string nombre, TipoEquipamiento? tipoActual)
+    {
+        if (repositorio.Obtener().TiposEquipamiento.Any(tipo =>
+                tipo != tipoActual && string.Equals(tipo.Nombre, nombre, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new NombreTipoDuplicadoExcepcion("Ya existe un tipo de equipamiento con ese nombre");
+        }
     }
 
     private void ValidarPermiso(Usuario solicitante, Permiso permiso)
