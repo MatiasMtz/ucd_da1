@@ -1,4 +1,5 @@
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
