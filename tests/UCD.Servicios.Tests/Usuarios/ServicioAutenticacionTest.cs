@@ -1,0 +1,45 @@
+using UCD.Dominio.Usuarios;
+using UCD.Servicios.Excepciones;
+using UCD.Servicios.Tests.Fakes;
+using UCD.Servicios.Usuarios;
+
+namespace UCD.Servicios.Tests.Usuarios;
+
+[TestClass]
+public class ServicioAutenticacionTest
+{
+    private const string DniValido = "12345672";
+    private const string NombreValido = "Juan";
+    private const string ApellidoValido = "Pérez";
+    private const string EmailValido = "juan@ucd.edu.uy";
+    private const string ContraseñaValida = "Clave1234";
+    private const string ContraseñaIncorrecta = "Otra1234";
+
+    private RepositorioUsuariosFake repositorioUsuarios = null!;
+    private ServicioAutenticacion servicioAutenticacion = null!;
+    private Usuario usuario = null!;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        repositorioUsuarios = new RepositorioUsuariosFake();
+        servicioAutenticacion = new ServicioAutenticacion(repositorioUsuarios);
+        usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        repositorioUsuarios.Agregar(usuario);
+    }
+
+    [TestMethod]
+    public void IniciarSesion_CredencialesCorrectas_DevuelveElUsuario()
+    {
+        var usuarioIngresado = servicioAutenticacion.IniciarSesion(EmailValido, ContraseñaValida);
+
+        Assert.AreSame(usuario, usuarioIngresado);
+    }
+
+    [TestMethod]
+    public void IniciarSesion_ContraseñaIncorrecta_LanzaCredencialesInvalidasExcepcion()
+    {
+        Assert.ThrowsExactly<CredencialesInvalidasExcepcion>(
+            () => servicioAutenticacion.IniciarSesion(EmailValido, ContraseñaIncorrecta));
+    }
+}
