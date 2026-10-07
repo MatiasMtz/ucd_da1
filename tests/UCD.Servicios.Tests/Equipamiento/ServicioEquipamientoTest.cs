@@ -14,7 +14,7 @@ public class ServicioEquipamientoTest
     private const string NombreValido = "Juan";
     private const string ApellidoValido = "Pérez";
     private const string EmailValido = "juan@ucd.edu.uy";
-    private const string ContraseñaValida = "Clave1234";
+    private const string ContrasenaValida = "Clave1234";
     private const string NombreCatalogoNuevo = "Catálogo Campus Pocitos";
     private const string NombreTipo = "Notebook Lenovo ThinkPad T14";
     private const string OtroNombreTipo = "Proyector Epson PowerLite";
@@ -24,6 +24,7 @@ public class ServicioEquipamientoTest
     private const string OtraIdentificacion = "NTB-0002";
     private const string UbicacionValida = "Depósito Central";
     private const string NumeroSerieValido = "PF3A7X21";
+    private const string TextoBuscado = "lenovo";
 
     private RepositorioCatalogoFake repositorioCatalogo = null!;
     private ServicioEquipamiento servicioEquipamiento = null!;
@@ -37,7 +38,7 @@ public class ServicioEquipamientoTest
 
     private Usuario CrearUsuarioDeTipo(TipoUsuario tipo)
     {
-        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContrasenaValida);
         usuario.CambiarTipo(tipo);
         return usuario;
     }
@@ -155,7 +156,8 @@ public class ServicioEquipamientoTest
         RegistrarTipoComoSupervisor(NombreTipo);
         RegistrarTipoComoSupervisor(OtroNombreTipo);
 
-        var encontrados = servicioEquipamiento.BuscarTipos(CrearUsuarioDeTipo(new Supervisor()), "lenovo", null);
+        IReadOnlyList<TipoEquipamiento> encontrados =
+            servicioEquipamiento.BuscarTipos(CrearUsuarioDeTipo(new Supervisor()), TextoBuscado, null);
 
         Assert.HasCount(1, encontrados);
     }
@@ -262,7 +264,7 @@ public class ServicioEquipamientoTest
     [TestMethod]
     public void ObtenerCatalogo_Funcionario_DevuelveElCatalogo()
     {
-        var catalogo = servicioEquipamiento.ObtenerCatalogo(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()));
+        Catalogo catalogo = servicioEquipamiento.ObtenerCatalogo(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()));
 
         Assert.AreSame(repositorioCatalogo.Obtener(), catalogo);
     }

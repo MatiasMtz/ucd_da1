@@ -67,7 +67,7 @@ public class RepositorioUsuariosEnMemoriaTest
         var usuario = CrearUsuarioValido();
         repositorio.Agregar(usuario);
 
-        var usuarioObtenido = repositorio.ObtenerPorEmail(CorreoValido);
+        Usuario? usuarioObtenido = repositorio.ObtenerPorEmail(CorreoValido);
 
         Assert.AreSame(usuario, usuarioObtenido);
     }
@@ -75,7 +75,7 @@ public class RepositorioUsuariosEnMemoriaTest
     [TestMethod]
     public void ObtenerPorEmail_CorreoInexistente_DevuelveNulo()
     {
-        var usuarioObtenido = repositorio.ObtenerPorEmail(CorreoValido);
+        Usuario? usuarioObtenido = repositorio.ObtenerPorEmail(CorreoValido);
 
         Assert.IsNull(usuarioObtenido);
     }
@@ -86,7 +86,7 @@ public class RepositorioUsuariosEnMemoriaTest
         var usuario = CrearUsuarioValido();
         repositorio.Agregar(usuario);
 
-        var usuarios = repositorio.ObtenerTodos();
+        IReadOnlyList<Usuario> usuarios = repositorio.ObtenerTodos();
 
         Assert.Contains(usuario, usuarios);
     }

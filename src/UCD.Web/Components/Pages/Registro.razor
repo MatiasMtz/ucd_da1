@@ -26,7 +26,7 @@
     <label class="campo"><span>Nombre</span><input @bind="nombre" /></label>
     <label class="campo"><span>Apellido</span><input @bind="apellido" /></label>
     <label class="campo"><span>Correo electrónico</span><input type="email" @bind="email" /></label>
-    <label class="campo"><span>Contraseña (mínimo 8, con mayúscula, minúscula y número)</span><input type="password" @bind="contraseña" /></label>
+    <label class="campo"><span>Contraseña (mínimo 8, con mayúscula, minúscula y número)</span><input type="password" @bind="contrasena" /></label>
 
     <div class="acciones">
         <button class="boton primario" @onclick="Registrar">Crear cuenta</button>
@@ -39,7 +39,7 @@
     private string nombre = "";
     private string apellido = "";
     private string email = "";
-    private string contraseña = "";
+    private string contrasena = "";
     private string? error;
     private bool registrado;
 
@@ -47,7 +47,7 @@
     {
         try
         {
-            ServicioRegistro.Registrar(dni, nombre, apellido, email, contraseña);
+            ServicioRegistro.Registrar(dni, nombre, apellido, email, contrasena);
             registrado = true;
             error = null;
         }

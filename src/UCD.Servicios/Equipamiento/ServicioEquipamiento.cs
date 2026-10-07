@@ -120,9 +120,34 @@ public class ServicioEquipamiento : IServicioEquipamiento
         unidad.DarDeBaja();
     }
 
-    private IEnumerable<UnidadFisica> TodasLasUnidades()
+    private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
     {
-        return repositorio.Obtener().TiposEquipamiento.SelectMany(tipo => tipo.UnidadesFisicas);
+        if (repositorio is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
+        }
+    }
+
+    private void ValidarPermiso(Usuario solicitante, Permiso permiso)
+    {
+        if (solicitante is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario que realiza la operación es obligatorio");
+        }
+
+        if (!solicitante.TienePermiso(permiso))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para esta operación");
+        }
+    }
+
+    private void ValidarNombreTipoDisponible(string nombre, TipoEquipamiento? tipoActual)
+    {
+        if (repositorio.Obtener().TiposEquipamiento.Any(tipo =>
+                tipo != tipoActual && string.Equals(tipo.Nombre, nombre, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new NombreTipoDuplicadoExcepcion("Ya existe un tipo de equipamiento con ese nombre");
+        }
     }
 
     private bool CoincideTexto(TipoEquipamiento tipo, string? texto)
@@ -133,15 +158,6 @@ public class ServicioEquipamiento : IServicioEquipamiento
     private bool CoincideCategoria(TipoEquipamiento tipo, Categoria? categoria)
     {
         return categoria is null || tipo.Categoria == categoria;
-    }
-
-    private void ValidarNombreTipoDisponible(string nombre, TipoEquipamiento? tipoActual)
-    {
-        if (repositorio.Obtener().TiposEquipamiento.Any(tipo =>
-                tipo != tipoActual && string.Equals(tipo.Nombre, nombre, StringComparison.OrdinalIgnoreCase)))
-        {
-            throw new NombreTipoDuplicadoExcepcion("Ya existe un tipo de equipamiento con ese nombre");
-        }
     }
 
     private void ValidarIdentificacionDisponible(string identificacion)
@@ -161,24 +177,8 @@ public class ServicioEquipamiento : IServicioEquipamiento
         }
     }
 
-    private void ValidarPermiso(Usuario solicitante, Permiso permiso)
+    private IEnumerable<UnidadFisica> TodasLasUnidades()
     {
-        if (solicitante is null)
-        {
-            throw new UsuarioNuloExcepcion("El usuario que realiza la operación es obligatorio");
-        }
-
-        if (!solicitante.TienePermiso(permiso))
-        {
-            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para esta operación");
-        }
-    }
-
-    private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
-    {
-        if (repositorio is null)
-        {
-            throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
-        }
+        return repositorio.Obtener().TiposEquipamiento.SelectMany(tipo => tipo.UnidadesFisicas);
     }
 }

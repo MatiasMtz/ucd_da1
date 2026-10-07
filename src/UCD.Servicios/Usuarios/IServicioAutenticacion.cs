@@ -4,7 +4,7 @@ namespace UCD.Servicios.Usuarios;
 
 public interface IServicioAutenticacion
 {
-    Usuario IniciarSesion(string email, string contraseña);
+    Usuario IniciarSesion(string email, string contrasena);
 
-    void CambiarContraseña(Usuario usuario, string contraseñaActual, string nuevaContraseña);
+    void CambiarContrasena(Usuario usuario, string contrasenaActual, string nuevaContrasena);
 }

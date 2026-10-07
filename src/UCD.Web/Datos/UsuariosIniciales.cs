@@ -7,7 +7,7 @@ namespace UCD.Web.Datos;
 public class UsuariosIniciales
 {
     private const string ApellidoDemo = "Demo";
-    private const string ContraseñaInicial = "Inicial1234";
+    private const string ContrasenaInicial = "Inicial1234";
 
     public IRepositorioUsuarios CrearRepositorio()
     {
@@ -29,7 +29,7 @@ public class UsuariosIniciales
 
     private Usuario CrearDemo(string dni, string nombre, string email, TipoUsuario tipo)
     {
-        var usuario = new Usuario(dni, nombre, ApellidoDemo, email, ContraseñaInicial);
+        var usuario = new Usuario(dni, nombre, ApellidoDemo, email, ContrasenaInicial);
         usuario.CambiarTipo(tipo);
         usuario.ExigirCambioDeContraseña();
         return usuario;

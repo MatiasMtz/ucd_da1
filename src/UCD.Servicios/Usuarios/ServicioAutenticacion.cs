@@ -14,16 +14,16 @@ public class ServicioAutenticacion : IServicioAutenticacion
         this.repositorio = repositorio;
     }
 
-    public Usuario IniciarSesion(string email, string contraseña)
+    public Usuario IniciarSesion(string email, string contrasena)
     {
-        var usuario = repositorio.ObtenerPorEmail(email);
-        ValidarCredenciales(usuario, contraseña);
+        Usuario? usuario = repositorio.ObtenerPorEmail(email);
+        ValidarCredenciales(usuario, contrasena);
         return usuario!;
     }
 
-    public void CambiarContraseña(Usuario usuario, string contraseñaActual, string nuevaContraseña)
+    public void CambiarContrasena(Usuario usuario, string contrasenaActual, string nuevaContrasena)
     {
-        usuario.CambiarContraseña(contraseñaActual, nuevaContraseña);
+        usuario.CambiarContraseña(contrasenaActual, nuevaContrasena);
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioUsuarios repositorio)
@@ -34,9 +34,9 @@ public class ServicioAutenticacion : IServicioAutenticacion
         }
     }
 
-    private void ValidarCredenciales(Usuario? usuario, string contraseña)
+    private void ValidarCredenciales(Usuario? usuario, string contrasena)
     {
-        if (usuario is null || !usuario.Activo || !usuario.ContraseñaEsCorrecta(contraseña))
+        if (usuario is null || !usuario.Activo || !usuario.ContraseñaEsCorrecta(contrasena))
         {
             throw new CredencialesInvalidasExcepcion("El correo o la contraseña no son correctos");
         }

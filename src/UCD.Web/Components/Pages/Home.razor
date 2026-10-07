@@ -28,7 +28,7 @@
         </label>
         <label class="campo">
             <span>Contraseña</span>
-            <input type="password" @bind="contraseña" />
+            <input type="password" @bind="contrasena" />
         </label>
 
         <div class="acciones">
@@ -54,17 +54,17 @@ else
 
 @code {
     private string email = "";
-    private string contraseña = "";
+    private string contrasena = "";
     private string? error;
 
     private void Ingresar()
     {
         try
         {
-            var usuario = ServicioAutenticacion.IniciarSesion(email, contraseña);
+            var usuario = ServicioAutenticacion.IniciarSesion(email, contrasena);
             Sesion.Iniciar(usuario);
             error = null;
-            RedirigirSiDebeCambiarContraseña(usuario);
+            RedirigirSiDebeCambiarContrasena(usuario);
         }
         catch (ServicioExcepcion excepcion)
         {
@@ -72,7 +72,7 @@ else
         }
     }
 
-    private void RedirigirSiDebeCambiarContraseña(Usuario usuario)
+    private void RedirigirSiDebeCambiarContrasena(Usuario usuario)
     {
         if (usuario.DebeCambiarContraseña)
         {
