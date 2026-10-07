@@ -120,4 +120,18 @@ public class ServicioPrestamosTest
         Assert.ThrowsExactly<LimitePrestamosAlcanzadoExcepcion>(
             () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio));
     }
+
+    [TestMethod]
+    public void Solicitar_UsuarioConMaximoDePrestamosRechazados_QuedaSolicitado()
+    {
+        for (var i = 0; i < MaxPrestamosConcurrentesDocente; i++)
+        {
+            servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        }
+        tipoEquipamiento.AprobacionPrevia = true;
+
+        var prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+
+        Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
+    }
 }
