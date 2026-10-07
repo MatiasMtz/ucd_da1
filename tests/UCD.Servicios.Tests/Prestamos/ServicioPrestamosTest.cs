@@ -62,4 +62,14 @@ public class ServicioPrestamosTest
 
         Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
     }
+
+    [TestMethod]
+    public void Solicitar_DatosValidos_GuardaElPrestamoEnElRepositorio()
+    {
+        tipoEquipamiento.AprobacionPrevia = true;
+
+        var prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+
+        CollectionAssert.Contains(repositorio.ObtenerTodos().ToList(), prestamo);
+    }
 }
