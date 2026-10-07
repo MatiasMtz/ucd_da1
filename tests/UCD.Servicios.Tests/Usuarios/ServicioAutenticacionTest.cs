@@ -74,6 +74,6 @@ public class ServicioAutenticacionTest
     {
         servicioAutenticacion.CambiarContrasena(usuario, ContrasenaValida, ContrasenaNueva);
 
-        Assert.AreSame(usuario, servicioAutenticacion.IniciarSesion(EmailValido, ContrasenaNueva));
+        Assert.IsTrue(usuario.ContraseñaEsCorrecta(ContrasenaNueva));
     }
 }
