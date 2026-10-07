@@ -1,0 +1,209 @@
+@page "/unidades"
+@using UCD.Dominio.Excepciones
+@inject EstadoSesion Sesion
+@inject IServicioEquipamiento ServicioEquipamiento
+@inject NavigationManager Navegacion
+
+<PageTitle>Unidades físicas · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Catálogo</div>
+        <h1>Unidades físicas</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+@if (aviso is not null)
+{
+    <div class="mensaje-ok">@aviso</div>
+}
+
+<div class="filtros">
+    <label class="campo" style="margin:0">
+        <span>Tipo de equipamiento</span>
+        <select @bind="nombreTipo">
+            <option value="">Elegir…</option>
+            @foreach (var tipo in tipos)
+            {
+                <option value="@tipo.Nombre">@tipo.Nombre</option>
+            }
+        </select>
+    </label>
+</div>
+
+@if (TipoElegido is not null)
+{
+    <div class="card" style="margin-bottom:16px">
+        <h2>@(unidadEnEdicion is null ? "Registrar unidad" : $"Modificar {unidadEnEdicion.Identificacion}")</h2>
+        @if (unidadEnEdicion is null)
+        {
+            <label class="campo"><span>Identificación institucional (ej. EQP-0042)</span><input @bind="identificacion" /></label>
+        }
+        <label class="campo"><span>Ubicación (3 a 80 caracteres)</span><input @bind="ubicacion" /></label>
+        <label class="campo"><span>Número de serie (opcional)</span><input @bind="numeroSerie" /></label>
+        @if (unidadEnEdicion is not null)
+        {
+            <label class="campo"><span>Observaciones (opcional)</span><input @bind="observaciones" /></label>
+        }
+        <div class="acciones">
+            <button class="boton primario" @onclick="Guardar">@(unidadEnEdicion is null ? "Registrar" : "Guardar cambios")</button>
+            @if (unidadEnEdicion is not null)
+            {
+                <button class="boton secundario" @onclick="LimpiarFormulario">Cancelar</button>
+            }
+        </div>
+    </div>
+
+    <div class="card">
+        <table class="tabla">
+            <thead>
+            <tr>
+                <th>Identificación</th>
+                <th>Número de serie</th>
+                <th>Ubicación</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var unidad in TipoElegido.UnidadesFisicas)
+            {
+                <tr>
+                    <td>@unidad.Identificacion</td>
+                    <td>@(unidad.NumeroSerie ?? "—")</td>
+                    <td>@unidad.Ubicacion</td>
+                    <td><span class="pill @ColorDelEstado(unidad.Estado)">@unidad.Estado</span></td>
+                    <td>
+                        <div class="acciones">
+                            <button class="boton secundario" @onclick="() => Editar(unidad)">Modificar</button>
+                            <button class="boton secundario" @onclick="() => EnviarAMantenimiento(unidad)">Mantenimiento</button>
+                            <button class="boton secundario" @onclick="() => MarcarDisponible(unidad)">Disponible</button>
+                            <button class="boton secundario" @onclick="() => DarDeBaja(unidad)">Dar de baja</button>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<TipoEquipamiento> tipos = [];
+    private string nombreTipo = "";
+    private UnidadFisica? unidadEnEdicion;
+    private string identificacion = "";
+    private string ubicacion = "";
+    private string? numeroSerie;
+    private string? observaciones;
+    private string? error;
+    private string? aviso;
+
+    private TipoEquipamiento? TipoElegido => tipos.FirstOrDefault(tipo => tipo.Nombre == nombreTipo);
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        Ejecutar(() => tipos = ServicioEquipamiento.ObtenerCatalogo(Sesion.UsuarioActual!).TiposEquipamiento, null);
+    }
+
+    private void Guardar()
+    {
+        if (unidadEnEdicion is null)
+        {
+            Ejecutar(() => ServicioEquipamiento.RegistrarUnidad(Sesion.UsuarioActual!, TipoElegido!, identificacion,
+                ubicacion, numeroSerie), $"Se registró {identificacion}.");
+        }
+        else
+        {
+            Ejecutar(() => ServicioEquipamiento.ModificarUnidad(Sesion.UsuarioActual!, unidadEnEdicion, ubicacion,
+                numeroSerie, observaciones), $"Se modificó {unidadEnEdicion.Identificacion}.");
+        }
+
+        if (error is null)
+        {
+            LimpiarFormulario();
+        }
+    }
+
+    private void Editar(UnidadFisica unidad)
+    {
+        unidadEnEdicion = unidad;
+        ubicacion = unidad.Ubicacion;
+        numeroSerie = unidad.NumeroSerie;
+        observaciones = unidad.Observaciones;
+    }
+
+    private void LimpiarFormulario()
+    {
+        unidadEnEdicion = null;
+        identificacion = "";
+        ubicacion = "";
+        numeroSerie = null;
+        observaciones = null;
+    }
+
+    private void EnviarAMantenimiento(UnidadFisica unidad)
+    {
+        Ejecutar(() => ServicioEquipamiento.EnviarAMantenimiento(Sesion.UsuarioActual!, unidad),
+            $"{unidad.Identificacion} pasó a mantenimiento.");
+    }
+
+    private void MarcarDisponible(UnidadFisica unidad)
+    {
+        Ejecutar(() => ServicioEquipamiento.MarcarDisponible(Sesion.UsuarioActual!, unidad),
+            $"{unidad.Identificacion} quedó disponible.");
+    }
+
+    private void DarDeBaja(UnidadFisica unidad)
+    {
+        Ejecutar(() => ServicioEquipamiento.DarDeBaja(Sesion.UsuarioActual!, unidad),
+            $"{unidad.Identificacion} fue dada de baja.");
+    }
+
+    private readonly Dictionary<EstadoUnidadFisica, string> coloresPorEstado = new()
+    {
+        [EstadoUnidadFisica.Disponible] = "verde",
+        [EstadoUnidadFisica.Prestada] = "ambar",
+        [EstadoUnidadFisica.EnMantenimiento] = "ambar",
+        [EstadoUnidadFisica.DadaDeBaja] = "gris"
+    };
+
+    private string ColorDelEstado(EstadoUnidadFisica estado)
+    {
+        return coloresPorEstado[estado];
+    }
+
+    private void Ejecutar(Action operacion, string? mensajeExito)
+    {
+        try
+        {
+            operacion();
+            error = null;
+            aviso = mensajeExito;
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+    }
+
+    private void MostrarError(string mensaje)
+    {
+        error = mensaje;
+        aviso = null;
+    }
+}

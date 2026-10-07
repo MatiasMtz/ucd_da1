@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Tests.Fakes;
@@ -12,10 +13,10 @@ public class ServicioAutenticacionTest
     private const string NombreValido = "Juan";
     private const string ApellidoValido = "Pérez";
     private const string EmailValido = "juan@ucd.edu.uy";
-    private const string ContraseñaValida = "Clave1234";
-    private const string ContraseñaIncorrecta = "Otra1234";
+    private const string ContrasenaValida = "Clave1234";
+    private const string ContrasenaIncorrecta = "Otra1234";
     private const string EmailInexistente = "nadie@ucd.edu.uy";
-    private const string ContraseñaNueva = "Nueva1234";
+    private const string ContrasenaNueva = "Nueva1234";
 
     private RepositorioUsuariosFake repositorioUsuarios = null!;
     private ServicioAutenticacion servicioAutenticacion = null!;
@@ -26,30 +27,30 @@ public class ServicioAutenticacionTest
     {
         repositorioUsuarios = new RepositorioUsuariosFake();
         servicioAutenticacion = new ServicioAutenticacion(repositorioUsuarios);
-        usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContrasenaValida);
         repositorioUsuarios.Agregar(usuario);
     }
 
     [TestMethod]
     public void IniciarSesion_CredencialesCorrectas_DevuelveElUsuario()
     {
-        var usuarioIngresado = servicioAutenticacion.IniciarSesion(EmailValido, ContraseñaValida);
+        Usuario usuarioIngresado = servicioAutenticacion.IniciarSesion(EmailValido, ContrasenaValida);
 
         Assert.AreSame(usuario, usuarioIngresado);
     }
 
     [TestMethod]
-    public void IniciarSesion_ContraseñaIncorrecta_LanzaCredencialesInvalidasExcepcion()
+    public void IniciarSesion_ContrasenaIncorrecta_LanzaCredencialesInvalidasExcepcion()
     {
         Assert.ThrowsExactly<CredencialesInvalidasExcepcion>(
-            () => servicioAutenticacion.IniciarSesion(EmailValido, ContraseñaIncorrecta));
+            () => servicioAutenticacion.IniciarSesion(EmailValido, ContrasenaIncorrecta));
     }
 
     [TestMethod]
     public void IniciarSesion_CorreoInexistente_LanzaCredencialesInvalidasExcepcion()
     {
         Assert.ThrowsExactly<CredencialesInvalidasExcepcion>(
-            () => servicioAutenticacion.IniciarSesion(EmailInexistente, ContraseñaValida));
+            () => servicioAutenticacion.IniciarSesion(EmailInexistente, ContrasenaValida));
     }
 
     [TestMethod]
@@ -58,7 +59,7 @@ public class ServicioAutenticacionTest
         usuario.Desactivar();
 
         Assert.ThrowsExactly<CredencialesInvalidasExcepcion>(
-            () => servicioAutenticacion.IniciarSesion(EmailValido, ContraseñaValida));
+            () => servicioAutenticacion.IniciarSesion(EmailValido, ContrasenaValida));
     }
 
     [TestMethod]
@@ -70,10 +71,17 @@ public class ServicioAutenticacionTest
     }
 
     [TestMethod]
-    public void CambiarContraseña_ContraseñaActualCorrecta_PermiteIngresarConLaNueva()
+    public void CambiarContrasena_ContrasenaActualCorrecta_PermiteIngresarConLaNueva()
     {
-        servicioAutenticacion.CambiarContraseña(usuario, ContraseñaValida, ContraseñaNueva);
+        servicioAutenticacion.CambiarContrasena(usuario, ContrasenaValida, ContrasenaNueva);
 
-        Assert.AreSame(usuario, servicioAutenticacion.IniciarSesion(EmailValido, ContraseñaNueva));
+        Assert.IsTrue(usuario.ContraseñaEsCorrecta(ContrasenaNueva));
+    }
+
+    [TestMethod]
+    public void CambiarContrasena_ContrasenaActualIncorrecta_LanzaContraseñaIncorrectaExcepcion()
+    {
+        Assert.ThrowsExactly<ContraseñaIncorrectaExcepcion>(
+            () => servicioAutenticacion.CambiarContrasena(usuario, ContrasenaIncorrecta, ContrasenaNueva));
     }
 }

@@ -4,7 +4,7 @@ namespace UCD.Servicios.Tests.Fakes;
 
 internal class RepositorioUsuariosFake : IRepositorioUsuarios
 {
-    private readonly List<Usuario> usuarios = new();
+    private readonly List<Usuario> usuarios = [];
 
     public void Agregar(Usuario usuario)
     {
@@ -15,6 +15,7 @@ internal class RepositorioUsuariosFake : IRepositorioUsuarios
     {
         return usuarios.Any(usuario => string.Equals(usuario.Email, email, StringComparison.OrdinalIgnoreCase));
     }
+
     public bool ExisteDni(string dni)
     {
         return usuarios.Any(usuario => usuario.Dni == dni);

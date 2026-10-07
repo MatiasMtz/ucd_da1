@@ -242,7 +242,7 @@ public class ServicioUsuariosTest
         repositorioUsuarios.Agregar(administrador);
         repositorioUsuarios.Agregar(CrearOtroUsuario());
 
-        var usuarios = servicioUsuarios.ListarUsuarios(administrador);
+        IReadOnlyList<Usuario> usuarios = servicioUsuarios.ListarUsuarios(administrador);
 
         Assert.HasCount(2, usuarios);
     }
