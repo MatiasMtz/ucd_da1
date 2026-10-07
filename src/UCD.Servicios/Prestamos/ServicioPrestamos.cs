@@ -58,6 +58,8 @@ public class ServicioPrestamos
 
     public void Entregar(Prestamo prestamo, Usuario funcionario)
     {
+        ValidarPermiso(funcionario, Permiso.RealizarPrestamo);
+
         List<UnidadFisica> unidades = prestamo.TipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible)
             .Take(prestamo.Cantidad).ToList();
         prestamo.Entregar(unidades);
