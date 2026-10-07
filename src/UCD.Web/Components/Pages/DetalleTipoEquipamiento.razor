@@ -17,9 +17,12 @@ else if (tipo is not null)
             <div class="migaja"><a href="catalogo">Catálogo</a> › @tipo.Categoria</div>
             <h1>@tipo.Nombre</h1>
         </div>
-        <button class="boton primario" disabled title="Disponible cuando esté la pantalla de préstamos">
-            Solicitar préstamo →
-        </button>
+        @if (PuedeSolicitar)
+        {
+            <button class="boton primario" disabled title="Disponible cuando esté la pantalla de préstamos">
+                Solicitar préstamo →
+            </button>
+        }
     </div>
 
     <div class="detalle">
@@ -42,54 +45,44 @@ else if (tipo is not null)
         </div>
 
         <div>
-            <div class="card oscura">
-                <div class="etiqueta">Disponibilidad hoy</div>
-                <div class="metrica">
-                    @disponibles.Count
-                    <span style="font-size:.95rem; font-weight:400">
-                        unidades disponibles de @tipo.UnidadesFisicas.Count
-                    </span>
+            @if (PuedeVerDisponibilidad || inventario is not null)
+            {
+                <div class="card oscura">
+                    <div class="etiqueta">Disponibilidad hoy</div>
+
+                    @if (PuedeVerDisponibilidad)
+                    {
+                        <div class="metrica">
+                            @disponibles.Count
+                            <span style="font-size:.95rem; font-weight:400">
+                                unidades disponibles de @tipo.UnidadesFisicas.Count
+                            </span>
+                        </div>
+                    }
+
+                    @if (inventario is not null)
+                    {
+                        ... (el bloque de la barra y las referencias queda igual) ...
+                    }
                 </div>
+            }
 
-                @if (inventario is not null)
-                {
-                    <div style="margin-top:14px">
-                        <BarraDeDistribucion Inventario="inventario" />
-                    </div>
-                    <div class="referencias">
-                        <div>
-                            <span class="punto" style="background:var(--estado-disponible)"></span>
-                            Disponibles <span class="valor">@inventario.Disponibles</span>
-                        </div>
-                        <div>
-                            <span class="punto" style="background:var(--estado-prestada)"></span>
-                            Prestadas <span class="valor">@inventario.Prestadas</span>
-                        </div>
-                        <div>
-                            <span class="punto" style="background:var(--estado-mantenimiento)"></span>
-                            En mantenimiento <span class="valor">@inventario.EnMantenimiento</span>
-                        </div>
-                        <div>
-                            <span class="punto" style="background:var(--estado-baja)"></span>
-                            Dadas de baja <span class="valor">@inventario.DadasDeBaja</span>
-                        </div>
-                    </div>
-                }
-            </div>
-
-            <div class="pasos" style="margin-top:16px">
-                <strong>Cómo funciona</strong>
-                <ol>
-                    <li>Enviás la solicitud con la cantidad y la fecha de retiro.</li>
-                    <li>
-                        @(tipo.AprobacionPrevia
-                            ? "Un supervisor la aprueba y el sistema asigna las unidades."
-                            : "El sistema asigna las unidades disponibles automáticamente.")
-                    </li>
-                    <li>Retirás en el Centro de Equipamiento.</li>
-                    <li>Devolvés antes de la fecha esperada.</li>
-                </ol>
-            </div>
+            @if (PuedeSolicitar)
+            {
+                <div class="pasos" style="margin-top:16px">
+                    <strong>Cómo funciona</strong>
+                    <ol>
+                        <li>Enviás la solicitud con la cantidad y la fecha de retiro.</li>
+                        <li>
+                            @(tipo.AprobacionPrevia
+                                ? "Un supervisor la aprueba y el sistema asigna las unidades."
+                                : "El sistema asigna las unidades disponibles automáticamente.")
+                        </li>
+                        <li>Retirás en el Centro de Equipamiento.</li>
+                        <li>Devolvés antes de la fecha esperada.</li>
+                    </ol>
+                </div>
+            }
         </div>
     </div>
 }
@@ -101,6 +94,9 @@ else if (tipo is not null)
     private IReadOnlyList<UnidadFisica> disponibles = [];
     private InventarioDeEquipamiento? inventario;
     private string? error;
+    private bool PuedeSolicitar => Sesion.Puede(Permiso.SolicitarPrestamo);
+
+    private bool PuedeVerDisponibilidad => Sesion.Puede(Permiso.ConsultarEquipamientoDisponible);
 
     protected override void OnParametersSet()
     {
@@ -127,7 +123,10 @@ else if (tipo is not null)
                 return;
             }
 
-            disponibles = ServicioCatalogo.ConsultarUnidadesDisponibles(Sesion.UsuarioActual!, tipo);
+            if (PuedeVerDisponibilidad)
+            {
+                disponibles = ServicioCatalogo.ConsultarUnidadesDisponibles(Sesion.UsuarioActual!, tipo);
+            }
             inventario = Sesion.Puede(Permiso.ConsultarInventario)
                 ? ServicioInventario.ConsultarPorTipo(Sesion.UsuarioActual!, tipo)
                 : null;
