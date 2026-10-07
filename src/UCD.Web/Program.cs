@@ -11,7 +11,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddSingleton<IRepositorioCatalogo>(
-    new RepositorioCatalogoEnMemoria(DatosIniciales.CrearCatalogo()));
+    new RepositorioCatalogoEnMemoria(new DatosIniciales().CrearCatalogo()));
 builder.Services.AddScoped<IServicioConsultaCatalogo, ServicioConsultaCatalogo>();
 builder.Services.AddScoped<EstadoSesion>();
 
