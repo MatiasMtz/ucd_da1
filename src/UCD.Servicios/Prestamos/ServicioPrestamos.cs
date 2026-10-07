@@ -1,5 +1,7 @@
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Prestamos;
+using UCD.Dominio.Usuarios;
 using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Prestamos;
@@ -15,6 +17,11 @@ public class ServicioPrestamos
         ValidarCalculadoraNoNula(calculadora);
         this.repositorio = repositorio;
         this.calculadora = calculadora;
+    }
+
+    public Prestamo Solicitar(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio)
+    {
+        return new Prestamo(solicitante, tipoEquipamiento, cantidad, fechaInicio, calculadora);
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioPrestamos repositorio)
