@@ -13,7 +13,7 @@ public class RepositorioUsuariosEnMemoria : IRepositorioUsuarios
 
     public bool ExisteEmail(string email)
     {
-        return usuarios.Any(usuario => usuario.Email == email);
+        return usuarios.Any(usuario => string.Equals(usuario.Email, email, StringComparison.OrdinalIgnoreCase));
     }
 
     public bool ExisteDni(string dni)
