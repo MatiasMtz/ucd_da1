@@ -109,6 +109,11 @@ public class Usuario
         return cantidad <= Tipo.MaxUnidadesPorPrestamo;
     }
 
+    public bool PuedeTenerOtroPrestamo(int prestamosVigentes)
+    {
+        return prestamosVigentes < Tipo.MaxPrestamosConcurrentes;
+    }
+
     private void ValidarDni()
     {
         ValidarDniNoNulo();
