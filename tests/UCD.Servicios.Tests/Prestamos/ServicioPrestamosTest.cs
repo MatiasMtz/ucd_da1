@@ -200,6 +200,14 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Aprobar_ResolutorNulo_LanzaResolutorNuloExcepcion()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        Assert.ThrowsExactly<ResolutorNuloExcepcion>(() => servicio.Aprobar(prestamo, null!));
+    }
+
+    [TestMethod]
     public void Rechazar_DatosValidos_QuedaRechazadoConElMotivo()
     {
         Prestamo prestamo = SolicitarConAprobacionPrevia();
