@@ -8,6 +8,8 @@ namespace UCD.Servicios.Prestamos;
 
 public class ServicioPrestamos
 {
+    private const string MotivoSinUnidadesDisponibles = "No hay unidades disponibles";
+
     private readonly IRepositorioPrestamos repositorio;
     private readonly CalculadoraDiasHabiles calculadora;
 
@@ -25,20 +27,24 @@ public class ServicioPrestamos
 
         if (!tipoEquipamiento.AprobacionPrevia)
         {
-            var unidades = tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible).Take(cantidad).ToList();
-
-            if (unidades.Count < cantidad)
-            {
-                prestamo.Rechazar(null, "No hay unidades disponibles");
-            }
-            else
-            {
-                prestamo.AsignarUnidades(unidades);
-            }
+            AsignarUnidadesORechazar(prestamo, tipoEquipamiento, cantidad);
         }
 
         repositorio.Agregar(prestamo);
         return prestamo;
+    }
+
+    private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
+    {
+        var unidades = tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible).Take(cantidad).ToList();
+
+        if (unidades.Count < cantidad)
+        {
+            prestamo.Rechazar(null, MotivoSinUnidadesDisponibles);
+            return;
+        }
+
+        prestamo.AsignarUnidades(unidades);
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioPrestamos repositorio)
