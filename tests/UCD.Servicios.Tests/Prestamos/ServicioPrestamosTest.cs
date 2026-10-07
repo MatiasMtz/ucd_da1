@@ -178,4 +178,15 @@ public class ServicioPrestamosTest
 
         Assert.AreEqual(EstadoPrestamo.Aprobado, prestamo.Estado);
     }
+
+    [TestMethod]
+    public void Aprobar_SinUnidadesSuficientes_QuedaRechazado()
+    {
+        CrearUnidadesDisponibles(CantidadValida - 1);
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        Assert.AreEqual(EstadoPrestamo.Rechazado, prestamo.Estado);
+    }
 }
