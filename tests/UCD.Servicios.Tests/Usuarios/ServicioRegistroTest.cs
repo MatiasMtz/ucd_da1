@@ -19,7 +19,7 @@ public class ServicioRegistroTest
     private const string OtroCorreoValido = "ana@email.com";
     private const string DniInvalido = "12345678";
 
-    private ServicioRegistro _servicio = null!;
+    private ServicioRegistro servicioRegistro = null!;
     private RepositorioUsuariosFake repositorioUsuarios = null!;
 
     [TestInitialize]
@@ -27,7 +27,7 @@ public class ServicioRegistroTest
     {
         repositorioUsuarios = new RepositorioUsuariosFake();
 
-        _servicio = new ServicioRegistro(repositorioUsuarios);
+        servicioRegistro = new ServicioRegistro(repositorioUsuarios);
     }
 
     [TestMethod]
@@ -42,7 +42,7 @@ public class ServicioRegistroTest
     [TestMethod]
     public void Registrar_DatosValidos_UsuarioQuedaActivo()
     {
-        var usuario = _servicio.Registrar(
+        var usuario = servicioRegistro.Registrar(
             DniValido,
             NombreValido,
             ApellidoValido,
@@ -55,7 +55,7 @@ public class ServicioRegistroTest
     [TestMethod]
     public void Registrar_DatosValidos_UsuarioQuedaSinPermisos()
     {
-        var usuario = _servicio.Registrar(
+        var usuario = servicioRegistro.Registrar(
             DniValido,
             NombreValido,
             ApellidoValido,
@@ -68,7 +68,7 @@ public class ServicioRegistroTest
     [TestMethod]
     public void Registrar_DatosValidos_UsuarioSeGuardaEnElRepositorio()
     {
-        _servicio.Registrar(
+        servicioRegistro.Registrar(
             DniValido,
             NombreValido,
             ApellidoValido,
@@ -81,7 +81,7 @@ public class ServicioRegistroTest
     [TestMethod]
     public void Registrar_DniYaRegistrado_LanzaDniDuplicadoExcepcion()
     {
-        _servicio.Registrar(
+        servicioRegistro.Registrar(
             DniValido,
             NombreValido,
             ApellidoValido,
@@ -89,7 +89,7 @@ public class ServicioRegistroTest
             ContraseñaValida);
 
         Assert.ThrowsExactly<DniDuplicadoExcepcion>(
-            () => _servicio.Registrar(
+            () => servicioRegistro.Registrar(
                 DniValido,
                 NombreValido,
                 ApellidoValido,
@@ -100,7 +100,7 @@ public class ServicioRegistroTest
     [TestMethod]
     public void Registrar_CorreoYaRegistrado_LanzaEmailDuplicadoExcepcion()
     {
-        _servicio.Registrar(
+        servicioRegistro.Registrar(
             DniValido,
             NombreValido,
             ApellidoValido,
@@ -108,7 +108,7 @@ public class ServicioRegistroTest
             ContraseñaValida);
 
         Assert.ThrowsExactly<EmailDuplicadoExcepcion>(
-            () => _servicio.Registrar(
+            () => servicioRegistro.Registrar(
                 OtroDniValido,
                 NombreValido,
                 ApellidoValido,
@@ -119,7 +119,7 @@ public class ServicioRegistroTest
     [TestMethod]
     public void Registrar_DniDeUsuarioDesactivado_LanzaDniDuplicadoExcepcion()
     {
-        var usuario = _servicio.Registrar(
+        var usuario = servicioRegistro.Registrar(
             DniValido,
             NombreValido,
             ApellidoValido,
@@ -129,7 +129,7 @@ public class ServicioRegistroTest
         usuario.Desactivar();
 
         Assert.ThrowsExactly<DniDuplicadoExcepcion>(
-            () => _servicio.Registrar(
+            () => servicioRegistro.Registrar(
                 DniValido,
                 NombreValido,
                 ApellidoValido,
@@ -138,20 +138,27 @@ public class ServicioRegistroTest
     }
 
     [TestMethod]
-    public void Registrar_DniInvalido_NoGuardaElUsuario()
+    public void Registrar_DniInvalido_LanzaDniInvalidoExcepcion()
     {
-        try
-        {
-            _servicio.Registrar(
+        Assert.ThrowsExactly<DniInvalidoExcepcion>(
+            () => servicioRegistro.Registrar(
                 DniInvalido,
                 NombreValido,
                 ApellidoValido,
                 CorreoValido,
-                ContraseñaValida);
-        }
-        catch (DniInvalidoExcepcion)
-        {
-        }
+                ContraseñaValida));
+    }
+
+    [TestMethod]
+    public void Registrar_DniInvalido_NoGuardaElUsuario()
+    {
+        Assert.ThrowsExactly<DniInvalidoExcepcion>(
+            () => servicioRegistro.Registrar(
+                DniInvalido,
+                NombreValido,
+                ApellidoValido,
+                CorreoValido,
+                ContraseñaValida));
 
         Assert.IsFalse(repositorioUsuarios.ExisteEmail(CorreoValido));
     }
