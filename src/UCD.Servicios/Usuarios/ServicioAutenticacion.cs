@@ -9,6 +9,8 @@ public class ServicioAutenticacion : IServicioAutenticacion
 
     public ServicioAutenticacion(IRepositorioUsuarios repositorio)
     {
+        ValidarRepositorioNoNulo(repositorio);
+
         this.repositorio = repositorio;
     }
 
@@ -17,6 +19,19 @@ public class ServicioAutenticacion : IServicioAutenticacion
         var usuario = repositorio.ObtenerPorEmail(email);
         ValidarCredenciales(usuario, contraseña);
         return usuario!;
+    }
+
+    public void CambiarContraseña(Usuario usuario, string contraseñaActual, string nuevaContraseña)
+    {
+        usuario.CambiarContraseña(contraseñaActual, nuevaContraseña);
+    }
+
+    private void ValidarRepositorioNoNulo(IRepositorioUsuarios repositorio)
+    {
+        if (repositorio is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
+        }
     }
 
     private void ValidarCredenciales(Usuario? usuario, string contraseña)
