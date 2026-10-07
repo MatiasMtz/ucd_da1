@@ -434,6 +434,28 @@ public class UsuarioTest
     }
 
     [TestMethod]
+    public void PuedeTenerOtroPrestamo_DocenteConMenosPrestamosQueElMaximo_DevuelveTrue()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.CambiarTipo(new Docente());
+
+        var puedeTenerOtro = usuario.PuedeTenerOtroPrestamo(2);
+
+        Assert.IsTrue(puedeTenerOtro);
+    }
+
+    [TestMethod]
+    public void PuedeTenerOtroPrestamo_DocenteConPrestamosIgualAlMaximo_DevuelveFalse()
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.CambiarTipo(new Docente());
+
+        var puedeTenerOtro = usuario.PuedeTenerOtroPrestamo(3);
+
+        Assert.IsFalse(puedeTenerOtro);
+    }
+
+    [TestMethod]
     public void ActualizarNombre_NombreValido_AsignaNombre()
     {
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
