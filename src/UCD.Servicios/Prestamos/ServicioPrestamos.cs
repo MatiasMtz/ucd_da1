@@ -37,7 +37,7 @@ public class ServicioPrestamos
 
     public void Aprobar(Prestamo prestamo, Usuario resolutor)
     {
-        if (prestamo.TipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.Disponible) < prestamo.Cantidad)
+        if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
         {
             prestamo.Rechazar(null, MotivoSinUnidadesDisponibles);
             return;
@@ -48,15 +48,19 @@ public class ServicioPrestamos
 
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
     {
-        List<UnidadFisica> unidades = tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible).Take(cantidad).ToList();
-
-        if (unidades.Count < cantidad)
+        if (!HayUnidadesSuficientes(tipoEquipamiento, cantidad))
         {
             prestamo.Rechazar(null, MotivoSinUnidadesDisponibles);
             return;
         }
 
+        List<UnidadFisica> unidades = tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible).Take(cantidad).ToList();
         prestamo.AsignarUnidades(unidades);
+    }
+
+    private bool HayUnidadesSuficientes(TipoEquipamiento tipoEquipamiento, int cantidad)
+    {
+        return tipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.Disponible) >= cantidad;
     }
 
     private void ValidarLimitePrestamos(Usuario solicitante)
