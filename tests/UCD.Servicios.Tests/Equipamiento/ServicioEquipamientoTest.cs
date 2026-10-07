@@ -190,4 +190,25 @@ public class ServicioEquipamientoTest
         Assert.ThrowsExactly<IdentificacionDuplicadaExcepcion>(
             () => RegistrarUnidadComoFuncionario(otroTipo, IdentificacionValida, null));
     }
+
+    [TestMethod]
+    public void RegistrarUnidad_NumeroSerieRepetido_LanzaNumeroSerieDuplicadoExcepcion()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, NumeroSerieValido);
+
+        Assert.ThrowsExactly<NumeroSerieDuplicadoExcepcion>(
+            () => RegistrarUnidadComoFuncionario(tipo, OtraIdentificacion, NumeroSerieValido));
+    }
+
+    [TestMethod]
+    public void RegistrarUnidad_DosUnidadesSinNumeroSerie_RegistraAmbas()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
+
+        RegistrarUnidadComoFuncionario(tipo, OtraIdentificacion, null);
+
+        Assert.HasCount(2, tipo.UnidadesFisicas);
+    }
 }
