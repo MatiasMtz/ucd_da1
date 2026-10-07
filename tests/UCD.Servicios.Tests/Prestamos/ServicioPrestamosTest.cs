@@ -21,6 +21,7 @@ public class ServicioPrestamosTest
     private ServicioPrestamos servicio = null!;
     private Usuario solicitante = null!;
     private Usuario supervisor = null!;
+    private Usuario funcionario = null!;
     private TipoEquipamiento tipoEquipamiento = null!;
     private DateTime fechaInicio;
 
@@ -45,12 +46,22 @@ public class ServicioPrestamosTest
 
         supervisor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
         supervisor.CambiarTipo(new Supervisor());
+
+        funcionario = new Usuario("34567894", "Luis", "Martínez", "luis@ucd.edu.uy", "Clave1234");
+        funcionario.CambiarTipo(new FuncionarioCentroEquipamiento());
     }
 
     private Prestamo SolicitarConAprobacionPrevia()
     {
         tipoEquipamiento.AprobacionPrevia = true;
         return servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+    }
+
+    private Prestamo SolicitarYAprobar()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+        servicio.Aprobar(prestamo, supervisor);
+        return prestamo;
     }
 
     private List<UnidadFisica> CrearUnidadesDisponibles(int cantidad)
@@ -224,5 +235,17 @@ public class ServicioPrestamosTest
         Prestamo prestamo = SolicitarConAprobacionPrevia();
 
         Assert.ThrowsExactly<ResolutorNuloExcepcion>(() => servicio.Rechazar(prestamo, null!, MotivoRechazo));
+    }
+
+    [TestMethod]
+    public void Entregar_PrestamoAprobado_QuedaActivoConLasUnidadesDisponibles()
+    {
+        List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
+        Prestamo prestamo = SolicitarYAprobar();
+
+        servicio.Entregar(prestamo, funcionario);
+
+        Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
+        CollectionAssert.AreEquivalent(unidades, prestamo.UnidadesAsignadas.ToList());
     }
 }
