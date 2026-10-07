@@ -258,4 +258,20 @@ public class ServicioEquipamientoTest
 
         Assert.AreEqual(EstadoUnidadFisica.Disponible, unidad.Estado);
     }
+
+    [TestMethod]
+    public void ObtenerCatalogo_Funcionario_DevuelveElCatalogo()
+    {
+        var catalogo = servicioEquipamiento.ObtenerCatalogo(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()));
+
+        Assert.AreSame(repositorioCatalogo.Obtener(), catalogo);
+    }
+
+    [TestMethod]
+    public void ObtenerCatalogo_Docente_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var docente = CrearUsuarioDeTipo(new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.ObtenerCatalogo(docente));
+    }
 }
