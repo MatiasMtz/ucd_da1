@@ -2,49 +2,103 @@ using UCD.Dominio.Equipamiento;
 
 namespace UCD.Web.Datos;
 
-public static class DatosIniciales
+public class DatosIniciales
 {
-    public static Catalogo CrearCatalogo()
-    {
-        var catalogo = new Catalogo { Nombre = "Centro de Equipamiento · Campus Centro" };
+    private const string NombreCatalogo = "Centro de Equipamiento · Campus Centro";
+    private const string UbicacionInicial = "Depósito Central";
 
-        catalogo.AgregarTipoEquipamiento(
-            Crear("Notebook Lenovo ThinkPad T14", Categoria.Computacion, 7, "NTB", 8, 3, 1, 0));
-        catalogo.AgregarTipoEquipamiento(
-            Crear("Proyector Epson PowerLite", Categoria.Audiovisual, 3, "PRY", 3, 2, 1, 0));
-        catalogo.AgregarTipoEquipamiento(
-            Crear("Cámara digital Canon EOS", Categoria.Audiovisual, 5, "CAM", 0, 3, 1, 0));
-        catalogo.AgregarTipoEquipamiento(
-            Crear("Kit de Arduino para robótica", Categoria.Laboratorio, 10, "ARD", 11, 4, 0, 0));
-        catalogo.AgregarTipoEquipamiento(
-            Crear("Calculadora Casio fx-991", Categoria.Accesorios, 15, "CAL", 17, 3, 0, 0));
+    private readonly IReadOnlyList<SemillaDeTipo> semillas =
+    [
+        new SemillaDeTipo
+        {
+            Nombre = "Notebook Lenovo ThinkPad T14", Categoria = Categoria.Computacion,
+            DuracionMaximaDias = 7, Prefijo = "NTB", Disponibles = 11, EnMantenimiento = 1
+        },
+        new SemillaDeTipo
+        {
+            Nombre = "Proyector Epson PowerLite", Categoria = Categoria.Audiovisual,
+            DuracionMaximaDias = 3, Prefijo = "PRY", Disponibles = 5, EnMantenimiento = 1
+        },
+        new SemillaDeTipo
+        {
+            Nombre = "Cámara digital Canon EOS", Categoria = Categoria.Audiovisual,
+            DuracionMaximaDias = 5, Prefijo = "CAM", Disponibles = 3, EnMantenimiento = 1
+        },
+        new SemillaDeTipo
+        {
+            Nombre = "Kit de Arduino para robótica", Categoria = Categoria.Laboratorio,
+            DuracionMaximaDias = 10, Prefijo = "ARD", Disponibles = 15
+        },
+        new SemillaDeTipo
+        {
+            Nombre = "Calculadora Casio fx-991", Categoria = Categoria.Accesorios,
+            DuracionMaximaDias = 15, Prefijo = "CAL", Disponibles = 20, DadasDeBaja = 1
+        }
+    ];
+
+    public Catalogo CrearCatalogo()
+    {
+        var catalogo = new Catalogo { Nombre = NombreCatalogo };
+
+        foreach (var semilla in semillas)
+        {
+            catalogo.AgregarTipoEquipamiento(CrearTipoEquipamiento(semilla));
+        }
 
         return catalogo;
     }
 
-    private static TipoEquipamiento Crear(string nombre, Categoria categoria, int duracionDias,
-        string prefijo, int disponibles, int prestadas, int mantenimiento, int baja)
+    private TipoEquipamiento CrearTipoEquipamiento(SemillaDeTipo semilla)
     {
-        var tipo = new TipoEquipamiento
+        var tipoEquipamiento = new TipoEquipamiento
         {
-            Nombre = nombre,
-            Categoria = categoria,
-            DuracionMaximaDias = duracionDias
+            Nombre = semilla.Nombre,
+            Categoria = semilla.Categoria,
+            DuracionMaximaDias = semilla.DuracionMaximaDias
         };
 
-        var numero = 0;
-        for (var i = 0; i < disponibles; i++) Agregar(tipo, prefijo, numero++, u => { });
-        for (var i = 0; i < prestadas; i++) Agregar(tipo, prefijo, numero++, u => u.Prestar());
-        for (var i = 0; i < mantenimiento; i++) Agregar(tipo, prefijo, numero++, u => u.EnviarAMantenimiento());
-        for (var i = 0; i < baja; i++) Agregar(tipo, prefijo, numero++, u => u.DarDeBaja());
+        AgregarUnidades(tipoEquipamiento, semilla);
 
-        return tipo;
+        return tipoEquipamiento;
     }
 
-    private static void Agregar(TipoEquipamiento tipo, string prefijo, int numero, Action<UnidadFisica> estado)
+    private void AgregarUnidades(TipoEquipamiento tipoEquipamiento, SemillaDeTipo semilla)
     {
-        var unidad = new UnidadFisica($"{prefijo}-{numero:D4}", "Depósito Central", null);
-        estado(unidad);
-        tipo.AgregarUnidadFisica(unidad);
+        var numero = 0;
+
+        for (var creadas = 0; creadas < semilla.Disponibles; creadas++)
+        {
+            tipoEquipamiento.AgregarUnidadFisica(CrearUnidad(semilla.Prefijo, numero++));
+        }
+
+        for (var creadas = 0; creadas < semilla.EnMantenimiento; creadas++)
+        {
+            var unidad = CrearUnidad(semilla.Prefijo, numero++);
+            unidad.EnviarAMantenimiento();
+            tipoEquipamiento.AgregarUnidadFisica(unidad);
+        }
+
+        for (var creadas = 0; creadas < semilla.DadasDeBaja; creadas++)
+        {
+            var unidad = CrearUnidad(semilla.Prefijo, numero++);
+            unidad.DarDeBaja();
+            tipoEquipamiento.AgregarUnidadFisica(unidad);
+        }
+    }
+
+    private UnidadFisica CrearUnidad(string prefijo, int numero)
+    {
+        return new UnidadFisica($"{prefijo}-{numero:D4}", UbicacionInicial, null);
+    }
+
+    private sealed class SemillaDeTipo
+    {
+        public required string Nombre { get; init; }
+        public required Categoria Categoria { get; init; }
+        public required int DuracionMaximaDias { get; init; }
+        public required string Prefijo { get; init; }
+        public required int Disponibles { get; init; }
+        public int EnMantenimiento { get; init; }
+        public int DadasDeBaja { get; init; }
     }
 }
