@@ -23,18 +23,18 @@ public class AdministradorTest
     }
 
     [TestMethod]
-    public void MaxUnidadesPorPrestamo_Administrador_Es40()
+    public void MaxUnidadesPorPrestamo_Administrador_NoTieneLimite()
     {
         var maxUnidades = administrador.MaxUnidadesPorPrestamo;
 
-        Assert.AreEqual(40, maxUnidades);
+        Assert.AreEqual(int.MaxValue, maxUnidades);
     }
 
     [TestMethod]
-    public void MaxPrestamosConcurrentes_Administrador_Es3()
+    public void MaxPrestamosConcurrentes_Administrador_NoTieneLimite()
     {
         var maxPrestamos = administrador.MaxPrestamosConcurrentes;
 
-        Assert.AreEqual(3, maxPrestamos);
+        Assert.AreEqual(int.MaxValue, maxPrestamos);
     }
 }
