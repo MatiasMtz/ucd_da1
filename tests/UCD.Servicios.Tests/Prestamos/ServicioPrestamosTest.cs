@@ -257,4 +257,13 @@ public class ServicioPrestamosTest
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.Entregar(prestamo, solicitante));
     }
+
+    [TestMethod]
+    public void Entregar_FuncionarioNulo_LanzaUsuarioNuloExcepcion()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        Prestamo prestamo = SolicitarYAprobar();
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicio.Entregar(prestamo, null!));
+    }
 }
