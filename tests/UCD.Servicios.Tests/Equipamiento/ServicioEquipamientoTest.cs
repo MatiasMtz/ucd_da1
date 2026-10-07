@@ -119,4 +119,26 @@ public class ServicioEquipamientoTest
             CrearUsuarioDeTipo(new Supervisor()), tipo, OtroNombreTipo, DescripcionTipo, DuracionValida, false,
             Categoria.Computacion));
     }
+
+    [TestMethod]
+    public void Discontinuar_Supervisor_ElTipoQuedaDiscontinuado()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+
+        servicioEquipamiento.Discontinuar(CrearUsuarioDeTipo(new Supervisor()), tipo);
+
+        Assert.IsFalse(tipo.EstaActivo());
+    }
+
+    [TestMethod]
+    public void Reactivar_TipoDiscontinuado_QuedaActivo()
+    {
+        var supervisor = CrearUsuarioDeTipo(new Supervisor());
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        servicioEquipamiento.Discontinuar(supervisor, tipo);
+
+        servicioEquipamiento.Reactivar(supervisor, tipo);
+
+        Assert.IsTrue(tipo.EstaActivo());
+    }
 }
