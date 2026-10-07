@@ -48,6 +48,7 @@ public class ServicioPrestamos
 
     public void Rechazar(Prestamo prestamo, Usuario resolutor, string motivo)
     {
+        ValidarResolutorNoNulo(resolutor);
         prestamo.Rechazar(resolutor, motivo);
     }
 
@@ -82,6 +83,14 @@ public class ServicioPrestamos
     private bool EstaVigente(Prestamo prestamo)
     {
         return prestamo.Estado != EstadoPrestamo.Rechazado && prestamo.Estado != EstadoPrestamo.Devuelto;
+    }
+
+    private void ValidarResolutorNoNulo(Usuario resolutor)
+    {
+        if (resolutor is null)
+        {
+            throw new ResolutorNuloExcepcion("El préstamo debe tener el usuario que lo rechaza");
+        }
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioPrestamos repositorio)
