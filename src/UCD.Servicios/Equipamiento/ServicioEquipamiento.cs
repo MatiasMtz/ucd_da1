@@ -78,6 +78,7 @@ public class ServicioEquipamiento : IServicioEquipamiento
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
         ValidarIdentificacionDisponible(identificacion);
+        ValidarNumeroSerieDisponible(numeroSerie, null);
 
         var unidad = new UnidadFisica(identificacion, ubicacion, numeroSerie);
         tipo.AgregarUnidadFisica(unidad);
@@ -113,6 +114,15 @@ public class ServicioEquipamiento : IServicioEquipamiento
         if (TodasLasUnidades().Any(unidad => unidad.Identificacion == identificacion))
         {
             throw new IdentificacionDuplicadaExcepcion("Ya existe una unidad con esa identificación institucional");
+        }
+    }
+
+    private void ValidarNumeroSerieDisponible(string? numeroSerie, UnidadFisica? unidadActual)
+    {
+        if (!string.IsNullOrWhiteSpace(numeroSerie) &&
+            TodasLasUnidades().Any(unidad => unidad != unidadActual && unidad.NumeroSerie == numeroSerie))
+        {
+            throw new NumeroSerieDuplicadoExcepcion("Ya existe una unidad con ese número de serie");
         }
     }
 
