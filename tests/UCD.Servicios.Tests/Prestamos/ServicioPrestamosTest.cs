@@ -150,4 +150,11 @@ public class ServicioPrestamosTest
 
         Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
     }
+
+    [TestMethod]
+    public void Solicitar_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
+    {
+        Assert.ThrowsExactly<SolicitanteNuloExcepcion>(
+            () => servicio.Solicitar(null!, tipoEquipamiento, CantidadValida, fechaInicio));
+    }
 }
