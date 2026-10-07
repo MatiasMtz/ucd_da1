@@ -1,0 +1,60 @@
+using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Equipamiento;
+using UCD.Servicios.Excepciones;
+using UCD.Servicios.Tests.Fakes;
+
+namespace UCD.Servicios.Tests.Equipamiento;
+
+[TestClass]
+public class ServicioEquipamientoTest
+{
+    private const string DniValido = "12345672";
+    private const string NombreValido = "Juan";
+    private const string ApellidoValido = "Pérez";
+    private const string EmailValido = "juan@ucd.edu.uy";
+    private const string ContraseñaValida = "Clave1234";
+    private const string NombreCatalogoNuevo = "Catálogo Campus Pocitos";
+    private const string NombreTipo = "Notebook Lenovo ThinkPad T14";
+    private const string OtroNombreTipo = "Proyector Epson PowerLite";
+    private const string DescripcionTipo = "Notebook para uso académico";
+    private const int DuracionValida = 5;
+    private const string IdentificacionValida = "NTB-0001";
+    private const string OtraIdentificacion = "NTB-0002";
+    private const string UbicacionValida = "Depósito Central";
+    private const string NumeroSerieValido = "PF3A7X21";
+
+    private RepositorioCatalogoFake repositorioCatalogo = null!;
+    private ServicioEquipamiento servicioEquipamiento = null!;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        repositorioCatalogo = new RepositorioCatalogoFake();
+        servicioEquipamiento = new ServicioEquipamiento(repositorioCatalogo);
+    }
+
+    private Usuario CrearUsuarioDeTipo(TipoUsuario tipo)
+    {
+        var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContraseñaValida);
+        usuario.CambiarTipo(tipo);
+        return usuario;
+    }
+
+    [TestMethod]
+    public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioCatalogo repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioEquipamiento(repositorioNulo));
+    }
+
+    [TestMethod]
+    public void CambiarNombreCatalogo_Supervisor_CambiaElNombre()
+    {
+        servicioEquipamiento.CambiarNombreCatalogo(CrearUsuarioDeTipo(new Supervisor()), NombreCatalogoNuevo);
+
+        Assert.AreEqual(NombreCatalogoNuevo, repositorioCatalogo.Obtener().Nombre);
+    }
+}
