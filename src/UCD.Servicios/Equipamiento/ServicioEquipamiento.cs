@@ -53,6 +53,18 @@ public class ServicioEquipamiento : IServicioEquipamiento
         tipo.Categoria = categoria;
     }
 
+    public void Discontinuar(Usuario solicitante, TipoEquipamiento tipo)
+    {
+        ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
+        tipo.Discontinuar();
+    }
+
+    public void Reactivar(Usuario solicitante, TipoEquipamiento tipo)
+    {
+        ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
+        tipo.Activar();
+    }
+
     private void ValidarNombreTipoDisponible(string nombre, TipoEquipamiento? tipoActual)
     {
         if (repositorio.Obtener().TiposEquipamiento.Any(tipo =>

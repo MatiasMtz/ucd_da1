@@ -12,4 +12,8 @@ public interface IServicioEquipamiento
 
     void ModificarTipo(Usuario solicitante, TipoEquipamiento tipo, string nombre, string? descripcion,
         int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria);
+
+    void Discontinuar(Usuario solicitante, TipoEquipamiento tipo);
+
+    void Reactivar(Usuario solicitante, TipoEquipamiento tipo);
 }
