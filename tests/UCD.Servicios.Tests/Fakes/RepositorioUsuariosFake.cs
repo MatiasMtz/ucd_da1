@@ -24,4 +24,9 @@ internal class RepositorioUsuariosFake : IRepositorioUsuarios
     {
         return usuarios.FirstOrDefault(usuario => string.Equals(usuario.Email, email, StringComparison.OrdinalIgnoreCase));
     }
+
+    public IReadOnlyList<Usuario> ObtenerTodos()
+    {
+        return usuarios;
+    }
 }
