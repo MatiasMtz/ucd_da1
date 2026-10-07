@@ -61,9 +61,7 @@ public class ServicioPrestamos
         ValidarUsuarioNoNulo(funcionario);
         ValidarPermiso(funcionario, Permiso.RealizarPrestamo);
 
-        List<UnidadFisica> unidades = prestamo.TipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible)
-            .Take(prestamo.Cantidad).ToList();
-        prestamo.Entregar(unidades);
+        prestamo.Entregar(SeleccionarUnidadesDisponibles(prestamo.TipoEquipamiento, prestamo.Cantidad));
     }
 
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
@@ -74,8 +72,12 @@ public class ServicioPrestamos
             return;
         }
 
-        List<UnidadFisica> unidades = tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible).Take(cantidad).ToList();
-        prestamo.AsignarUnidades(unidades);
+        prestamo.AsignarUnidades(SeleccionarUnidadesDisponibles(tipoEquipamiento, cantidad));
+    }
+
+    private List<UnidadFisica> SeleccionarUnidadesDisponibles(TipoEquipamiento tipoEquipamiento, int cantidad)
+    {
+        return tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible).Take(cantidad).ToList();
     }
 
     private bool HayUnidadesSuficientes(TipoEquipamiento tipoEquipamiento, int cantidad)
