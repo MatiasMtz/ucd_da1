@@ -6,7 +6,7 @@ public class Administrador : TipoUsuario
 
     protected override IReadOnlySet<Permiso> Permisos => TodosLosPermisos;
 
-    public override int MaxUnidadesPorPrestamo => 40;
+    public override int MaxUnidadesPorPrestamo => int.MaxValue;
 
-    public override int MaxPrestamosConcurrentes => 3;
+    public override int MaxPrestamosConcurrentes => int.MaxValue;
 }
