@@ -40,6 +40,19 @@ public class ServicioEquipamiento : IServicioEquipamiento
         return tipo;
     }
 
+    public void ModificarTipo(Usuario solicitante, TipoEquipamiento tipo, string nombre, string? descripcion,
+        int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria)
+    {
+        ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
+        ValidarNombreTipoDisponible(nombre, tipo);
+
+        tipo.Nombre = nombre;
+        tipo.Descripcion = descripcion;
+        tipo.DuracionMaximaDias = duracionMaximaDias;
+        tipo.AprobacionPrevia = aprobacionPrevia;
+        tipo.Categoria = categoria;
+    }
+
     private void ValidarNombreTipoDisponible(string nombre, TipoEquipamiento? tipoActual)
     {
         if (repositorio.Obtener().TiposEquipamiento.Any(tipo =>
