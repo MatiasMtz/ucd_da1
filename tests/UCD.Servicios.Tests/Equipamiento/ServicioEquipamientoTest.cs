@@ -169,4 +169,25 @@ public class ServicioEquipamientoTest
 
         Assert.Contains(unidad, tipo.UnidadesFisicas);
     }
+
+    [TestMethod]
+    public void RegistrarUnidad_Docente_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        var docente = CrearUsuarioDeTipo(new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.RegistrarUnidad(docente, tipo,
+            IdentificacionValida, UbicacionValida, null));
+    }
+
+    [TestMethod]
+    public void RegistrarUnidad_IdentificacionRepetidaEnOtroTipo_LanzaIdentificacionDuplicadaExcepcion()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        var otroTipo = RegistrarTipoComoSupervisor(OtroNombreTipo);
+        RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
+
+        Assert.ThrowsExactly<IdentificacionDuplicadaExcepcion>(
+            () => RegistrarUnidadComoFuncionario(otroTipo, IdentificacionValida, null));
+    }
 }
