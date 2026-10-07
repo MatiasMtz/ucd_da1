@@ -248,4 +248,13 @@ public class ServicioPrestamosTest
         Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
         CollectionAssert.AreEquivalent(unidades, prestamo.UnidadesAsignadas.ToList());
     }
+
+    [TestMethod]
+    public void Entregar_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        Prestamo prestamo = SolicitarYAprobar();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.Entregar(prestamo, solicitante));
+    }
 }
