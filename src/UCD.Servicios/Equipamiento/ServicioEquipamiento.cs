@@ -1,5 +1,6 @@
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Equipamiento;
@@ -17,7 +18,36 @@ public class ServicioEquipamiento : IServicioEquipamiento
 
     public void CambiarNombreCatalogo(Usuario solicitante, string nombre)
     {
+        ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
         repositorio.Obtener().Nombre = nombre;
+    }
+
+    public TipoEquipamiento RegistrarTipo(Usuario solicitante, string nombre, string? descripcion,
+        int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria)
+    {
+        var tipo = new TipoEquipamiento
+        {
+            Nombre = nombre,
+            Descripcion = descripcion,
+            DuracionMaximaDias = duracionMaximaDias,
+            AprobacionPrevia = aprobacionPrevia,
+            Categoria = categoria
+        };
+        repositorio.Obtener().AgregarTipoEquipamiento(tipo);
+        return tipo;
+    }
+
+    private void ValidarPermiso(Usuario solicitante, Permiso permiso)
+    {
+        if (solicitante is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario que realiza la operación es obligatorio");
+        }
+
+        if (!solicitante.TienePermiso(permiso))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para esta operación");
+        }
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)

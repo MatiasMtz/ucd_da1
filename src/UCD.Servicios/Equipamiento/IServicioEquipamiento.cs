@@ -6,4 +6,7 @@ namespace UCD.Servicios.Equipamiento;
 public interface IServicioEquipamiento
 {
     void CambiarNombreCatalogo(Usuario solicitante, string nombre);
+
+    TipoEquipamiento RegistrarTipo(Usuario solicitante, string nombre, string? descripcion, int duracionMaximaDias,
+        bool aprobacionPrevia, Categoria categoria);
 }
