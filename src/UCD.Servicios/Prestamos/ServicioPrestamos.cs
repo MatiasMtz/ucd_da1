@@ -51,7 +51,7 @@ public class ServicioPrestamos
 
     private void ValidarLimitePrestamos(Usuario solicitante)
     {
-        var prestamosVigentes = repositorio.ObtenerTodos().Count(prestamo => prestamo.Solicitante == solicitante && prestamo.Estado != EstadoPrestamo.Rechazado);
+        var prestamosVigentes = repositorio.ObtenerTodos().Count(prestamo => prestamo.Solicitante == solicitante && prestamo.Estado != EstadoPrestamo.Rechazado && prestamo.Estado != EstadoPrestamo.Devuelto);
 
         if (!solicitante.PuedeTenerOtroPrestamo(prestamosVigentes))
         {
