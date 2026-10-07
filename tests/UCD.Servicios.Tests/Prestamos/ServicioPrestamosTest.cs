@@ -14,6 +14,7 @@ public class ServicioPrestamosTest
 {
     private const int CantidadValida = 2;
     private const int MaxPrestamosConcurrentesDocente = 3;
+    private const string MotivoRechazo = "El equipamiento está reservado para un evento";
 
     private CalculadoraDiasHabiles calculadora = null!;
     private RepositorioPrestamosFake repositorio = null!;
@@ -188,5 +189,16 @@ public class ServicioPrestamosTest
         servicio.Aprobar(prestamo, supervisor);
 
         Assert.AreEqual(EstadoPrestamo.Rechazado, prestamo.Estado);
+    }
+
+    [TestMethod]
+    public void Rechazar_DatosValidos_QuedaRechazadoConElMotivo()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Rechazar(prestamo, supervisor, MotivoRechazo);
+
+        Assert.AreEqual(EstadoPrestamo.Rechazado, prestamo.Estado);
+        Assert.AreEqual(MotivoRechazo, prestamo.MotivoRechazo);
     }
 }
