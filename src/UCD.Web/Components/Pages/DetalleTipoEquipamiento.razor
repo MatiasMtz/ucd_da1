@@ -133,9 +133,7 @@ else if (tipo is not null)
     {
         try
         {
-            tipo = ServicioCatalogo
-                .Consultar(Sesion.UsuarioActual!, new FiltroCatalogo())
-                .FirstOrDefault(unTipo => unTipo.Nombre == Nombre);
+            tipo = BuscarEnElCatalogo();
 
             if (tipo is null)
             {
@@ -156,5 +154,24 @@ else if (tipo is not null)
         {
             error = "No tenés permiso para ver este equipamiento.";
         }
+    }
+
+    private TipoEquipamiento? BuscarEnElCatalogo()
+    {
+        foreach (EstadoTipoEquipamiento unEstado in Enum.GetValues<EstadoTipoEquipamiento>())
+        {
+            var filtro = new FiltroCatalogo { Estado = unEstado };
+
+            TipoEquipamiento? encontrado = ServicioCatalogo
+                .Consultar(Sesion.UsuarioActual!, filtro)
+                .FirstOrDefault(unTipo => unTipo.Nombre == Nombre);
+
+            if (encontrado is not null)
+            {
+                return encontrado;
+            }
+        }
+
+        return null;
     }
 }
