@@ -99,10 +99,10 @@ public class CatalogoTest
     }
 
     [TestMethod]
-    public void AgregarTipoEquipamiento_Nulo_LanzaArgumentNullException()
+    public void AgregarTipoEquipamiento_Nulo_LanzaTipoEquipamientoNuloExcepcion()
     {
         var nuevoCatalogo = CrearCatalogoValido();
-        
-        Assert.ThrowsExactly<ArgumentNullException>(() => nuevoCatalogo.AgregarTipoEquipamiento(null!));   
+
+        Assert.ThrowsExactly<TipoEquipamientoNuloExcepcion>(() => nuevoCatalogo.AgregarTipoEquipamiento(null!));
     }
 }
