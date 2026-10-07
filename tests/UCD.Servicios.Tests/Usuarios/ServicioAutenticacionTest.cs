@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Tests.Fakes;
@@ -75,5 +76,12 @@ public class ServicioAutenticacionTest
         servicioAutenticacion.CambiarContrasena(usuario, ContrasenaValida, ContrasenaNueva);
 
         Assert.IsTrue(usuario.ContraseñaEsCorrecta(ContrasenaNueva));
+    }
+
+    [TestMethod]
+    public void CambiarContrasena_ContrasenaActualIncorrecta_LanzaContraseñaIncorrectaExcepcion()
+    {
+        Assert.ThrowsExactly<ContraseñaIncorrectaExcepcion>(
+            () => servicioAutenticacion.CambiarContrasena(usuario, ContrasenaIncorrecta, ContrasenaNueva));
     }
 }
