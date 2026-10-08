@@ -1,0 +1,108 @@
+using UCD.Dominio.Excepciones;
+using UCD.Dominio.Equipamiento;
+
+namespace UCD.Dominio.Tests.Equipamiento;
+
+[TestClass]
+public class CatalogoTest
+{
+    private const string NombreValido = "Equipamiento UCD";
+
+    private static Catalogo CrearCatalogoValido()
+    {
+        Catalogo nuevoCatalogo = new Catalogo
+        {
+            Nombre = NombreValido
+        };
+        return nuevoCatalogo;
+    }
+    
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaNombre()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        
+        Assert.AreEqual(NombreValido, nuevoCatalogo.Nombre);
+    }
+    
+    [TestMethod]
+    public void Constructor_DatosValidos_NoTieneTiposDeEquipamiento()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        
+        Assert.IsEmpty(nuevoCatalogo.TiposEquipamiento);
+    }
+
+    [TestMethod]
+    public void Nombre_De2Caracteres_LanzaDatosInvalidosExcepcion()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        var nombreInvalido = "TT";
+        
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.Nombre = nombreInvalido);
+    }
+    
+    [TestMethod]
+    public void Nombre_De81Caracteres_LanzaDatosInvalidosExcepcion()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        var nombreInvalido = new string('T', 81);
+        
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.Nombre = nombreInvalido);
+    }
+    
+    [TestMethod]
+    public void Nombre_Nulo_LanzaDatosInvalidosExcepcion()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.Nombre = null!);
+    }
+
+    [TestMethod]
+    public void Nombre_ConLargoMinimo_SeAsigna()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        var nombreDe3Caracteres = "TTT";
+        
+        nuevoCatalogo.Nombre = nombreDe3Caracteres;
+        
+        Assert.AreEqual(nombreDe3Caracteres, nuevoCatalogo.Nombre);
+    }
+    
+    [TestMethod]
+    public void Nombre_ConLargoMaximo_SeAsigna()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        var nombreDe80Caracteres = new string('T',80);
+        
+        nuevoCatalogo.Nombre = nombreDe80Caracteres;
+        
+        Assert.AreEqual(nombreDe80Caracteres, nuevoCatalogo.Nombre);
+    }
+
+    [TestMethod]
+    public void AgregarTipoEquipamiento_TipoValido_SeGuardaEnElCatalogo()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        var tipoEquipamiento = new TipoEquipamiento
+        {
+            Nombre = "Notebook", 
+            DuracionMaximaDias = 5,
+            AprobacionPrevia = false, 
+            Categoria = Categoria.Computacion
+        };
+
+        nuevoCatalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+        
+        Assert.AreEqual(tipoEquipamiento, nuevoCatalogo.TiposEquipamiento[0]);
+    }
+
+    [TestMethod]
+    public void AgregarTipoEquipamiento_Nulo_LanzaTipoEquipamientoNuloExcepcion()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+
+        Assert.ThrowsExactly<TipoEquipamientoNuloExcepcion>(() => nuevoCatalogo.AgregarTipoEquipamiento(null!));
+    }
+}

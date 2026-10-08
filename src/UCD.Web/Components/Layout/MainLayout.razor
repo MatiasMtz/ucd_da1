@@ -1,0 +1,23 @@
+@inherits LayoutComponentBase
+@inject EstadoSesion Sesion
+@inject NavigationManager Navegacion
+
+<div class="app">
+    <NavMenu />
+    <main class="contenido">
+        @if (DebeCambiarContrasenaPrimero)
+        {
+            <div class="mensaje-error">Es tu primer ingreso: tenés que cambiar la contraseña antes de continuar.</div>
+            <a class="boton primario" href="cambiar-contrasena">Cambiar contraseña</a>
+        }
+        else
+        {
+            @Body
+        }
+    </main>
+</div>
+
+@code {
+    private bool DebeCambiarContrasenaPrimero =>
+        Sesion.UsuarioActual?.DebeCambiarContraseña == true && !Navegacion.Uri.EndsWith("cambiar-contrasena");
+}

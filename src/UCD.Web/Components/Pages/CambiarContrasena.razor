@@ -1,0 +1,59 @@
+@page "/cambiar-contrasena"
+@using UCD.Dominio.Excepciones
+@using UCD.Servicios.Usuarios
+@inject EstadoSesion Sesion
+@inject IServicioAutenticacion ServicioAutenticacion
+@inject NavigationManager Navegacion
+
+<PageTitle>Cambiar contraseña · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Cuenta</div>
+        <h1>Cambiar contraseña</h1>
+    </div>
+</div>
+
+<div class="card formulario-ingreso">
+    @if (Sesion.UsuarioActual?.DebeCambiarContraseña == true)
+    {
+        <div class="mensaje-error">Es tu primer ingreso: tenés que cambiar la contraseña para continuar.</div>
+    }
+    @if (error is not null)
+    {
+        <div class="mensaje-error">@error</div>
+    }
+
+    <label class="campo"><span>Contraseña actual</span><input type="password" @bind="actual" /></label>
+    <label class="campo"><span>Contraseña nueva</span><input type="password" @bind="nueva" /></label>
+
+    <button class="boton primario" @onclick="Cambiar">Guardar</button>
+</div>
+
+@code {
+    private string actual = "";
+    private string nueva = "";
+    private string? error;
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+        }
+    }
+
+    private void Cambiar()
+    {
+        try
+        {
+            ServicioAutenticacion.CambiarContrasena(Sesion.UsuarioActual!, actual, nueva);
+            Sesion.Cerrar();
+            Navegacion.NavigateTo("", forceLoad: true);
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+    }
+}

@@ -1,0 +1,73 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "UCD.Web/1.0.0": {
+        "dependencies": {
+          "UCD.Dominio": "1.0.0",
+          "UCD.Persistencia": "1.0.0",
+          "UCD.Servicios": "1.0.0"
+        },
+        "runtime": {
+          "UCD.Web.dll": {}
+        }
+      },
+      "UCD.Dominio/1.0.0": {
+        "runtime": {
+          "UCD.Dominio.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "UCD.Persistencia/1.0.0": {
+        "dependencies": {
+          "UCD.Dominio": "1.0.0"
+        },
+        "runtime": {
+          "UCD.Persistencia.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "UCD.Servicios/1.0.0": {
+        "dependencies": {
+          "UCD.Dominio": "1.0.0"
+        },
+        "runtime": {
+          "UCD.Servicios.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "UCD.Web/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "UCD.Dominio/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "UCD.Persistencia/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "UCD.Servicios/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

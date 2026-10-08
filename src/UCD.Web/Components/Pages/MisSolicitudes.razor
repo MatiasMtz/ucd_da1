@@ -1,0 +1,57 @@
+@page "/mis-solicitudes"
+@using UCD.Dominio.Excepciones
+@inject EstadoSesion Sesion
+@inject IServicioPrestamos ServicioPrestamos
+@inject NavigationManager Navegacion
+
+<PageTitle>Mis solicitudes · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Préstamos</div>
+        <h1>Mis solicitudes</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+
+@if (error is null && prestamos.Count == 0)
+{
+    <div class="vacio">Todavía no hiciste solicitudes. Podés pedir equipamiento desde el <a href="catalogo">catálogo</a>.</div>
+}
+else if (prestamos.Count > 0)
+{
+    <TablaDeSolicitudes Prestamos="prestamos" />
+}
+
+@code {
+    private IReadOnlyList<Prestamo> prestamos = [];
+    private string? error;
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        try
+        {
+            prestamos = ServicioPrestamos.ListarDeSolicitante(Sesion.UsuarioActual!)
+                .OrderByDescending(prestamo => prestamo.FechaInicio)
+                .ToList();
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+    }
+}

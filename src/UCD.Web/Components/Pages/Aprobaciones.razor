@@ -1,0 +1,155 @@
+@page "/aprobaciones"
+@using UCD.Dominio.Excepciones
+@inject EstadoSesion Sesion
+@inject IServicioPrestamos ServicioPrestamos
+@inject NavigationManager Navegacion
+
+<PageTitle>Aprobaciones · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Préstamos</div>
+        <h1>Aprobaciones</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+@if (aviso is not null)
+{
+    <div class="mensaje-ok">@aviso</div>
+}
+
+@if (error is null && pendientes.Count == 0)
+{
+    <div class="vacio">No hay solicitudes pendientes de aprobación.</div>
+}
+else if (pendientes.Count > 0)
+{
+    <div class="card">
+        <table class="tabla">
+            <thead>
+            <tr>
+                <th>Solicitante</th>
+                <th>Equipamiento</th>
+                <th>Cantidad</th>
+                <th>Solicitado</th>
+                <th>Devolución esperada</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var prestamo in pendientes)
+            {
+                <tr>
+                    <td>@prestamo.Solicitante.Nombre @prestamo.Solicitante.Apellido</td>
+                    <td>@prestamo.TipoEquipamiento.Nombre</td>
+                    <td>@prestamo.Cantidad</td>
+                    <td>@prestamo.FechaInicio.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@prestamo.FechaEsperadaDevolucion.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @if (prestamoEnRechazo == prestamo)
+                        {
+                            <div class="acciones">
+                                <input @bind="motivo" placeholder="Motivo del rechazo" />
+                                <button class="boton primario" @onclick="() => Rechazar(prestamo)">Confirmar</button>
+                                <button class="boton secundario" @onclick="CancelarRechazo">Cancelar</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="acciones">
+                                <button class="boton primario" @onclick="() => Aprobar(prestamo)">Aprobar</button>
+                                <button class="boton secundario" @onclick="() => IniciarRechazo(prestamo)">Rechazar</button>
+                            </div>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<Prestamo> pendientes = [];
+    private Prestamo? prestamoEnRechazo;
+    private string motivo = "";
+    private string? error;
+    private string? aviso;
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        Ejecutar(Cargar);
+    }
+
+    private void Cargar()
+    {
+        pendientes = ServicioPrestamos.ListarPendientesDeAprobacion(Sesion.UsuarioActual!);
+    }
+
+    private void Aprobar(Prestamo prestamo)
+    {
+        Ejecutar(() =>
+        {
+            ServicioPrestamos.Aprobar(prestamo, Sesion.UsuarioActual!);
+            aviso = prestamo.Estado == EstadoPrestamo.Aprobado
+                ? $"Se aprobó la solicitud de {prestamo.Solicitante.Nombre}."
+                : prestamo.MotivoRechazo;
+            Cargar();
+        });
+    }
+
+    private void IniciarRechazo(Prestamo prestamo)
+    {
+        prestamoEnRechazo = prestamo;
+        motivo = "";
+    }
+
+    private void CancelarRechazo()
+    {
+        prestamoEnRechazo = null;
+    }
+
+    private void Rechazar(Prestamo prestamo)
+    {
+        Ejecutar(() =>
+        {
+            ServicioPrestamos.Rechazar(prestamo, Sesion.UsuarioActual!, motivo);
+            aviso = $"Se rechazó la solicitud de {prestamo.Solicitante.Nombre}.";
+            prestamoEnRechazo = null;
+            Cargar();
+        });
+    }
+
+    private void Ejecutar(Action operacion)
+    {
+        try
+        {
+            operacion();
+            error = null;
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+    }
+
+    private void MostrarError(string mensaje)
+    {
+        error = mensaje;
+        aviso = null;
+    }
+}

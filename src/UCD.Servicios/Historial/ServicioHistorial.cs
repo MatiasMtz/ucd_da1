@@ -1,0 +1,52 @@
+using UCD.Dominio.Historial;
+using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Excepciones;
+
+namespace UCD.Servicios.Historial;
+
+public class ServicioHistorial : IServicioHistorial
+{
+    private readonly IRepositorioMovimientos repositorio;
+
+    public ServicioHistorial(IRepositorioMovimientos repositorio)
+    {
+        ValidarRepositorioNoNulo(repositorio);
+
+        this.repositorio = repositorio;
+    }
+
+    public IReadOnlyList<Movimiento> Consultar(Usuario usuario)
+    {
+        ValidarUsuarioNoNulo(usuario);
+        ValidarPermisoDeHistorial(usuario);
+
+        return repositorio.ObtenerTodos()
+            .OrderByDescending(movimiento => movimiento.FechaHora)
+            .ToList();
+    }
+
+    private void ValidarUsuarioNoNulo(Usuario usuario)
+    {
+        if (usuario is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario es obligatorio");
+        }
+    }
+
+    private void ValidarPermisoDeHistorial(Usuario usuario)
+    {
+        if (!usuario.TienePermiso(Permiso.ConsultarHistorico))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para consultar el historial");
+        }
+    }
+
+    private void ValidarRepositorioNoNulo(IRepositorioMovimientos repositorio)
+    {
+        if (repositorio is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
+        }
+    }
+}

@@ -1,0 +1,102 @@
+@page "/estado-prestamos"
+@using UCD.Dominio.Excepciones
+@inject EstadoSesion Sesion
+@inject IServicioConsultaPrestamos ServicioConsultaPrestamos
+@inject NavigationManager Navegacion
+
+<PageTitle>Estado de préstamos · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Préstamos</div>
+        <h1>Estado de los préstamos</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+else
+{
+    <div class="filtros">
+        <label class="campo" style="margin:0">
+            <span>Estado</span>
+            <select @bind="estadoElegido">
+                <option value="">Todos</option>
+                @foreach (var estado in Enum.GetValues<EstadoPrestamo>())
+                {
+                    <option value="@estado">@estado</option>
+                }
+            </select>
+        </label>
+    </div>
+
+    @if (PrestamosMostrados.Count == 0)
+    {
+        <div class="vacio">No hay préstamos para mostrar.</div>
+    }
+    else
+    {
+        <div class="card">
+            <table class="tabla">
+                <thead>
+                <tr>
+                    <th>Solicitante</th>
+                    <th>Equipamiento</th>
+                    <th>Cantidad</th>
+                    <th>Inicio</th>
+                    <th>Devolución esperada</th>
+                    <th>Estado</th>
+                    <th>Aprobó o rechazó</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var prestamo in PrestamosMostrados)
+                {
+                    <tr>
+                        <td>@prestamo.Solicitante.Nombre @prestamo.Solicitante.Apellido</td>
+                        <td>@prestamo.TipoEquipamiento.Nombre</td>
+                        <td>@prestamo.Cantidad</td>
+                        <td>@prestamo.FechaInicio.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@prestamo.FechaEsperadaDevolucion.ToString("dd/MM/yyyy")</td>
+                        <td><EstadoDelPrestamo Estado="prestamo.Estado" /></td>
+                        <td>@(prestamo.Resolutor is null ? "—" : $"{prestamo.Resolutor.Nombre} {prestamo.Resolutor.Apellido}")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private IReadOnlyList<Prestamo> prestamos = [];
+    private EstadoPrestamo? estadoElegido;
+    private string? error;
+
+    private IReadOnlyList<Prestamo> PrestamosMostrados =>
+        prestamos.Where(prestamo => estadoElegido is null || prestamo.Estado == estadoElegido).ToList();
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        try
+        {
+            prestamos = ServicioConsultaPrestamos.ConsultarEstados(Sesion.UsuarioActual!);
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+    }
+}

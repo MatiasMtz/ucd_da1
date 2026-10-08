@@ -1,0 +1,210 @@
+@page "/devoluciones"
+@using UCD.Dominio.Devoluciones
+@using UCD.Dominio.Excepciones
+@using UCD.Dominio.Prestamos
+@using UCD.Servicios.Devoluciones
+@inject EstadoSesion Sesion
+@inject IServicioDevoluciones ServicioDevoluciones
+@inject NavigationManager Navegacion
+
+<PageTitle>Devoluciones · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Centro de Equipamiento</div>
+        <h1>Devoluciones</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+@if (aviso is not null)
+{
+    <div class="mensaje-ok">@aviso</div>
+}
+
+@if (prestamoElegido is not null)
+{
+    <div class="card" style="margin-bottom:16px">
+        <h2>Registrar devolución de @prestamoElegido.Solicitante.Nombre @prestamoElegido.Solicitante.Apellido</h2>
+        <p>@prestamoElegido.TipoEquipamiento.Nombre · esperada para el @prestamoElegido.FechaEsperadaDevolucion.ToString("dd/MM/yyyy")</p>
+
+        <label class="campo">
+            <span>Fecha y hora de devolución (no puede ser anterior al @prestamoElegido.FechaInicio.ToString("dd/MM/yyyy HH:mm"))</span>
+            <input type="datetime-local" @bind="fechaHora" />
+        </label>
+
+        <table class="tabla">
+            <thead>
+            <tr>
+                <th>Unidad</th>
+                <th>Condición</th>
+                <th>Observaciones (opcional)</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var unidad in unidadesDevueltas)
+            {
+                <tr>
+                    <td>@unidad.Unidad.Identificacion</td>
+                    <td>
+                        <select @bind="unidad.Condicion">
+                            @foreach (var condicion in condiciones.Keys)
+                            {
+                                <option value="@condicion">@condicion</option>
+                            }
+                        </select>
+                    </td>
+                    <td><input @bind="unidad.Observaciones" maxlength="300" /></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+
+        <div class="acciones">
+            <button class="boton primario" @onclick="Registrar">Registrar devolución</button>
+            <button class="boton secundario" @onclick="Cancelar">Cancelar</button>
+        </div>
+    </div>
+}
+
+<div class="card">
+    <h2>Préstamos activos</h2>
+    @if (prestamosActivos.Count == 0)
+    {
+        <p>No hay préstamos activos para devolver.</p>
+    }
+    else
+    {
+        <table class="tabla">
+            <thead>
+            <tr>
+                <th>Solicitante</th>
+                <th>Tipo de equipamiento</th>
+                <th>Unidades</th>
+                <th>Inicio</th>
+                <th>Devolución esperada</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var prestamo in prestamosActivos)
+            {
+                <tr>
+                    <td>@prestamo.Solicitante.Nombre @prestamo.Solicitante.Apellido</td>
+                    <td>@prestamo.TipoEquipamiento.Nombre</td>
+                    <td>@string.Join(", ", prestamo.UnidadesAsignadas.Select(unidad => unidad.Identificacion))</td>
+                    <td class="num">@prestamo.FechaInicio.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="num">@prestamo.FechaEsperadaDevolucion.ToString("dd/MM/yyyy")</td>
+                    <td><button class="boton secundario" @onclick="() => Elegir(prestamo)">Registrar devolución</button></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</div>
+
+@code {
+    private const string SinObservaciones = "Sin observaciones";
+
+    private readonly Dictionary<string, Func<CondicionDevolucion>> condiciones = new()
+    {
+        [SinObservaciones] = () => new CondicionSinObservaciones(),
+        ["Con fallas"] = () => new CondicionConFallas(),
+        ["Dañada"] = () => new CondicionDañada()
+    };
+
+    private IReadOnlyList<Prestamo> prestamosActivos = [];
+    private Prestamo? prestamoElegido;
+    private List<UnidadDevuelta> unidadesDevueltas = [];
+    private DateTime fechaHora;
+    private string? error;
+    private string? aviso;
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        Ejecutar(CargarPrestamosActivos, null);
+    }
+
+    private void CargarPrestamosActivos()
+    {
+        prestamosActivos = ServicioDevoluciones.ListarPrestamosActivos(Sesion.UsuarioActual!)
+            .OrderBy(prestamo => prestamo.FechaEsperadaDevolucion)
+            .ToList();
+    }
+
+    private void Elegir(Prestamo prestamo)
+    {
+        prestamoElegido = prestamo;
+        unidadesDevueltas = prestamo.UnidadesAsignadas
+            .Select(unidad => new UnidadDevuelta { Unidad = unidad, Condicion = SinObservaciones })
+            .ToList();
+        fechaHora = DateTime.Now;
+        error = null;
+        aviso = null;
+    }
+
+    private void Cancelar()
+    {
+        prestamoElegido = null;
+        unidadesDevueltas = [];
+    }
+
+    private void Registrar()
+    {
+        var prestamo = prestamoElegido!;
+        Ejecutar(() =>
+        {
+            ServicioDevoluciones.Registrar(Sesion.UsuarioActual!, prestamo, fechaHora, CrearDetalles());
+            Cancelar();
+            CargarPrestamosActivos();
+        }, $"Se registró la devolución del préstamo de {prestamo.Solicitante.Nombre} {prestamo.Solicitante.Apellido}.");
+    }
+
+    private List<DetalleDevolucion> CrearDetalles()
+    {
+        return unidadesDevueltas
+            .Select(unidad => new DetalleDevolucion(unidad.Unidad, condiciones[unidad.Condicion](),
+                string.IsNullOrWhiteSpace(unidad.Observaciones) ? null : unidad.Observaciones))
+            .ToList();
+    }
+
+    private void Ejecutar(Action operacion, string? mensajeExito)
+    {
+        try
+        {
+            operacion();
+            error = null;
+            aviso = mensajeExito;
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+    }
+
+    private void MostrarError(string mensaje)
+    {
+        error = mensaje;
+        aviso = null;
+    }
+
+    private class UnidadDevuelta
+    {
+        public required UnidadFisica Unidad { get; init; }
+        public string Condicion { get; set; } = SinObservaciones;
+        public string? Observaciones { get; set; }
+    }
+}

@@ -1,0 +1,236 @@
+@page "/catalogo/{Nombre}"
+@using UCD.Dominio.Excepciones
+@inject IServicioConsultaCatalogo ServicioCatalogo
+@inject IServicioConsultaInventario ServicioInventario
+@inject IServicioPrestamos ServicioPrestamos
+@inject EstadoSesion Sesion
+@inject NavigationManager Navegacion
+
+<PageTitle>@Nombre · UCD</PageTitle>
+
+@if (error is not null)
+{
+    <div class="vacio">@error</div>
+}
+else if (tipo is not null)
+{
+    <div class="encabezado">
+        <div>
+            <div class="migaja"><a href="catalogo">Catálogo</a> › @tipo.Categoria</div>
+            <h1>@tipo.Nombre</h1>
+        </div>
+    </div>
+
+    @if (errorSolicitud is not null)
+    {
+        <div class="mensaje-error">@errorSolicitud</div>
+    }
+    @if (resultadoSolicitud is not null)
+    {
+        <div class="@(resultadoSolicitud.Estado == EstadoPrestamo.Rechazado ? "mensaje-error" : "mensaje-ok")">
+            @MensajeDelResultado(resultadoSolicitud) <a href="mis-solicitudes">Ver mis solicitudes</a>
+        </div>
+    }
+
+    @if (PuedeSolicitar)
+    {
+        <div class="card" style="margin-bottom:16px">
+            <h2>Solicitar préstamo</h2>
+            <label class="campo">
+                <span>Cantidad de unidades</span>
+                <input type="number" min="1" @bind="cantidad" />
+            </label>
+            <div class="acciones">
+                <button class="boton primario" @onclick="Solicitar">Solicitar préstamo →</button>
+            </div>
+        </div>
+    }
+
+    <div class="detalle">
+        <div class="card">
+            <h2>Descripción</h2>
+            <p>@(string.IsNullOrWhiteSpace(tipo.Descripcion) ? "Sin descripción." : tipo.Descripcion)</p>
+
+            <div class="ficha">
+                <div class="dato"><span>Categoría</span><strong>@tipo.Categoria</strong></div>
+                <div class="dato"><span>Duración máxima</span><strong>@tipo.DuracionMaximaDias días</strong></div>
+                <div class="dato">
+                    <span>Aprobación previa</span>
+                    <strong>@(tipo.AprobacionPrevia ? "Requerida" : "No requerida")</strong>
+                </div>
+                <div class="dato">
+                    <span>Estado</span>
+                    <strong>@tipo.Estado</strong>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            @if (PuedeVerDisponibilidad || inventario is not null)
+            {
+                <div class="card oscura">
+                    <div class="etiqueta">Disponibilidad hoy</div>
+
+                    @if (PuedeVerDisponibilidad)
+                    {
+                        <div class="metrica">
+                            @disponibles.Count
+                            <span style="font-size:.95rem; font-weight:400">
+                                unidades disponibles de @tipo.UnidadesFisicas.Count
+                            </span>
+                        </div>
+                    }
+
+                    @if (inventario is not null)
+                    {
+                        <div style="margin-top:14px">
+                            <BarraDeDistribucion Inventario="inventario" />
+                        </div>
+                        <div class="referencias">
+                            <div>
+                                <span class="punto" style="background:var(--estado-disponible)"></span>
+                                Disponibles <span class="valor">@inventario.Disponibles</span>
+                            </div>
+                            <div>
+                                <span class="punto" style="background:var(--estado-prestada)"></span>
+                                Prestadas <span class="valor">@inventario.Prestadas</span>
+                            </div>
+                            <div>
+                                <span class="punto" style="background:var(--estado-mantenimiento)"></span>
+                                En mantenimiento <span class="valor">@inventario.EnMantenimiento</span>
+                            </div>
+                            <div>
+                                <span class="punto" style="background:var(--estado-baja)"></span>
+                                Dadas de baja <span class="valor">@inventario.DadasDeBaja</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (PuedeSolicitar)
+            {
+                <div class="pasos" style="margin-top:16px">
+                    <strong>Cómo funciona</strong>
+                    <ol>
+                        <li>Enviás la solicitud con la cantidad; el préstamo empieza en ese momento.</li>
+                        <li>
+                            @(tipo.AprobacionPrevia
+                                ? "Un supervisor la aprueba y el Centro de Equipamiento te entrega las unidades."
+                                : "El sistema asigna las unidades disponibles automáticamente.")
+                        </li>
+                        <li>Retirás en el Centro de Equipamiento.</li>
+                        <li>Devolvés antes de la fecha esperada.</li>
+                    </ol>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string Nombre { get; set; } = "";
+
+    private TipoEquipamiento? tipo;
+    private IReadOnlyList<UnidadFisica> disponibles = [];
+    private InventarioDeEquipamiento? inventario;
+    private string? error;
+    private int cantidad = 1;
+    private Prestamo? resultadoSolicitud;
+    private string? errorSolicitud;
+    private bool PuedeSolicitar => Sesion.Puede(Permiso.SolicitarPrestamo);
+
+    private bool PuedeVerDisponibilidad => Sesion.Puede(Permiso.ConsultarEquipamientoDisponible);
+
+    protected override void OnParametersSet()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        Cargar();
+    }
+
+    private void Cargar()
+    {
+        try
+        {
+            tipo = BuscarEnElCatalogo();
+
+            if (tipo is null)
+            {
+                error = "No encontramos ese tipo de equipamiento en el catálogo.";
+                return;
+            }
+
+            if (PuedeVerDisponibilidad)
+            {
+                disponibles = ServicioCatalogo.ConsultarUnidadesDisponibles(Sesion.UsuarioActual!, tipo);
+            }
+            inventario = Sesion.Puede(Permiso.ConsultarInventario)
+                ? ServicioInventario.ConsultarPorTipo(Sesion.UsuarioActual!, tipo)
+                : null;
+            error = null;
+        }
+        catch (UsuarioNoAutorizadoExcepcion)
+        {
+            error = "No tenés permiso para ver este equipamiento.";
+        }
+    }
+
+    private TipoEquipamiento? BuscarEnElCatalogo()
+    {
+        foreach (EstadoTipoEquipamiento unEstado in Enum.GetValues<EstadoTipoEquipamiento>())
+        {
+            var filtro = new FiltroCatalogo { Estado = unEstado };
+
+            TipoEquipamiento? encontrado = ServicioCatalogo
+                .Consultar(Sesion.UsuarioActual!, filtro)
+                .FirstOrDefault(unTipo => unTipo.Nombre == Nombre);
+
+            if (encontrado is not null)
+            {
+                return encontrado;
+            }
+        }
+
+        return null;
+    }
+
+    private void Solicitar()
+    {
+        try
+        {
+            resultadoSolicitud = ServicioPrestamos.Solicitar(Sesion.UsuarioActual!, tipo!, cantidad);
+            errorSolicitud = null;
+            Cargar();
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            MostrarErrorDeSolicitud(excepcion.Message);
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            MostrarErrorDeSolicitud(excepcion.Message);
+        }
+    }
+
+    private void MostrarErrorDeSolicitud(string mensaje)
+    {
+        errorSolicitud = mensaje;
+        resultadoSolicitud = null;
+    }
+
+    private string MensajeDelResultado(Prestamo prestamo)
+    {
+        return prestamo.Estado switch
+        {
+            EstadoPrestamo.Activo => "Préstamo activo. Unidades asignadas: " +
+                                     string.Join(", ", prestamo.UnidadesAsignadas.Select(unidad => unidad.Identificacion)) + ".",
+            EstadoPrestamo.Rechazado => prestamo.MotivoRechazo + ".",
+            _ => "Solicitud enviada, queda pendiente de aprobación."
+        };
+    }
+}
