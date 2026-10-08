@@ -322,4 +322,10 @@ public class ServicioPrestamosTest
 
         CollectionAssert.AreEqual(new List<Prestamo> { pendiente }, prestamos.ToList());
     }
+
+    [TestMethod]
+    public void ListarPendientesDeAprobacion_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.ListarPendientesDeAprobacion(solicitante));
+    }
 }
