@@ -13,4 +13,6 @@ public interface IServicioPrestamos
     void Rechazar(Prestamo prestamo, Usuario resolutor, string motivo);
 
     void Entregar(Prestamo prestamo, Usuario funcionario);
+
+    IReadOnlyList<Prestamo> ListarPendientesDeAprobacion(Usuario resolutor);
 }

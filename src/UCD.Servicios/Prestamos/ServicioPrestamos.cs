@@ -72,6 +72,11 @@ public class ServicioPrestamos : IServicioPrestamos
         prestamo.Entregar(SeleccionarUnidadesDisponibles(prestamo.TipoEquipamiento, prestamo.Cantidad));
     }
 
+    public IReadOnlyList<Prestamo> ListarPendientesDeAprobacion(Usuario resolutor)
+    {
+        return [];
+    }
+
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
     {
         if (!HayUnidadesSuficientes(tipoEquipamiento, cantidad))

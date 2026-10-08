@@ -310,4 +310,16 @@ public class ServicioPrestamosTest
     {
         Assert.ThrowsExactly<PrestamoNuloExcepcion>(() => servicio.Entregar(null!, funcionario));
     }
+
+    [TestMethod]
+    public void ListarPendientesDeAprobacion_PrestamosEnVariosEstados_DevuelveSoloLosSolicitados()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        Prestamo pendiente = SolicitarConAprobacionPrevia();
+        SolicitarYAprobar();
+
+        IReadOnlyList<Prestamo> prestamos = servicio.ListarPendientesDeAprobacion(supervisor);
+
+        CollectionAssert.AreEqual(new List<Prestamo> { pendiente }, prestamos.ToList());
+    }
 }
