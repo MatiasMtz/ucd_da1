@@ -1,0 +1,32 @@
+using UCD.Dominio.Prestamos;
+using UCD.Dominio.Usuarios;
+
+namespace UCD.Dominio.Devoluciones;
+
+public class Devolucion
+{
+    private readonly List<DetalleDevolucion> detalles;
+
+    public Prestamo Prestamo { get; private set; }
+    public Usuario Registrador { get; private set; }
+    public IReadOnlyList<DetalleDevolucion> Detalles => detalles;
+
+    public Devolucion(Prestamo prestamo, Usuario registrador, DateTime fechaHora,
+        IReadOnlyList<DetalleDevolucion> detalles)
+    {
+        Prestamo = prestamo;
+        Registrador = registrador;
+        this.detalles = detalles.ToList();
+
+        AplicarCondiciones();
+        Prestamo.Devolver();
+    }
+
+    private void AplicarCondiciones()
+    {
+        foreach (var detalle in detalles)
+        {
+            detalle.AplicarCondicion();
+        }
+    }
+}
