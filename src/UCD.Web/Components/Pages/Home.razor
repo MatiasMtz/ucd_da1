@@ -3,6 +3,7 @@
 @using UCD.Servicios.Usuarios
 @inject EstadoSesion Sesion
 @inject IServicioAutenticacion ServicioAutenticacion
+@inject IServicioPrestamos ServicioPrestamos
 @inject NavigationManager Navegacion
 
 <PageTitle>UCD</PageTitle>
@@ -50,12 +51,36 @@ else
     {
         <div class="vacio">Tu cuenta todavía no tiene permisos. Un administrador tiene que asignarte un tipo de usuario.</div>
     }
+
+    @if (Sesion.Puede(Permiso.ConsultarSolicitudesPropias))
+    {
+        <h2>Mis solicitudes y retiros</h2>
+        @if (errorSolicitudes is not null)
+        {
+            <div class="mensaje-error">@errorSolicitudes</div>
+        }
+        else if (solicitudes.Count == 0)
+        {
+            <div class="vacio">Todavía no hiciste solicitudes. Podés pedir equipamiento desde el <a href="catalogo">catálogo</a>.</div>
+        }
+        else
+        {
+            <TablaDeSolicitudes Prestamos="solicitudes" />
+        }
+    }
 }
 
 @code {
     private string email = "";
     private string contrasena = "";
     private string? error;
+    private IReadOnlyList<Prestamo> solicitudes = [];
+    private string? errorSolicitudes;
+
+    protected override void OnInitialized()
+    {
+        CargarSolicitudes();
+    }
 
     private void Ingresar()
     {
@@ -64,11 +89,36 @@ else
             var usuario = ServicioAutenticacion.IniciarSesion(email, contrasena);
             Sesion.Iniciar(usuario);
             error = null;
+            CargarSolicitudes();
             RedirigirSiDebeCambiarContrasena(usuario);
         }
         catch (ServicioExcepcion excepcion)
         {
             error = excepcion.Message;
+        }
+    }
+
+    private void CargarSolicitudes()
+    {
+        if (!Sesion.Puede(Permiso.ConsultarSolicitudesPropias))
+        {
+            return;
+        }
+
+        try
+        {
+            solicitudes = ServicioPrestamos.ListarDeSolicitante(Sesion.UsuarioActual!)
+                .OrderByDescending(prestamo => prestamo.FechaInicio)
+                .ToList();
+            errorSolicitudes = null;
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            errorSolicitudes = excepcion.Message;
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            errorSolicitudes = excepcion.Message;
         }
     }
 

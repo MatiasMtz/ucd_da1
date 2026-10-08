@@ -1,4 +1,5 @@
 @page "/mis-solicitudes"
+@using UCD.Dominio.Excepciones
 @inject EstadoSesion Sesion
 @inject IServicioPrestamos ServicioPrestamos
 @inject NavigationManager Navegacion
@@ -23,33 +24,7 @@
 }
 else if (prestamos.Count > 0)
 {
-    <div class="card">
-        <table class="tabla">
-            <thead>
-            <tr>
-                <th>Equipamiento</th>
-                <th>Cantidad</th>
-                <th>Inicio</th>
-                <th>Devolución esperada</th>
-                <th>Estado</th>
-                <th>Detalle</th>
-            </tr>
-            </thead>
-            <tbody>
-            @foreach (var prestamo in prestamos)
-            {
-                <tr>
-                    <td>@prestamo.TipoEquipamiento.Nombre</td>
-                    <td>@prestamo.Cantidad</td>
-                    <td>@prestamo.FechaInicio.ToString("dd/MM/yyyy HH:mm")</td>
-                    <td>@prestamo.FechaEsperadaDevolucion.ToString("dd/MM/yyyy")</td>
-                    <td><EstadoDelPrestamo Estado="prestamo.Estado" /></td>
-                    <td>@Detalle(prestamo)</td>
-                </tr>
-            }
-            </tbody>
-        </table>
-    </div>
+    <TablaDeSolicitudes Prestamos="prestamos" />
 }
 
 @code {
@@ -74,22 +49,9 @@ else if (prestamos.Count > 0)
         {
             error = excepcion.Message;
         }
-    }
-
-    private string Detalle(Prestamo prestamo)
-    {
-        if (prestamo.Estado == EstadoPrestamo.Rechazado)
+        catch (DominioExcepcion excepcion)
         {
-            return prestamo.MotivoRechazo ?? "";
+            error = excepcion.Message;
         }
-
-        if (prestamo.UnidadesAsignadas.Count > 0)
-        {
-            return string.Join(", ", prestamo.UnidadesAsignadas.Select(unidad => unidad.Identificacion));
-        }
-
-        return prestamo.Estado == EstadoPrestamo.Aprobado
-            ? "Aprobado, retiralo en el Centro de Equipamiento"
-            : "Esperando aprobación";
     }
 }

@@ -1,0 +1,48 @@
+<div class="card">
+    <table class="tabla">
+        <thead>
+        <tr>
+            <th>Equipamiento</th>
+            <th>Cantidad</th>
+            <th>Inicio</th>
+            <th>Devolución esperada</th>
+            <th>Estado</th>
+            <th>Detalle</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var prestamo in Prestamos)
+        {
+            <tr>
+                <td>@prestamo.TipoEquipamiento.Nombre</td>
+                <td>@prestamo.Cantidad</td>
+                <td>@prestamo.FechaInicio.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@prestamo.FechaEsperadaDevolucion.ToString("dd/MM/yyyy")</td>
+                <td><EstadoDelPrestamo Estado="prestamo.Estado" /></td>
+                <td>@Detalle(prestamo)</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<Prestamo> Prestamos { get; set; } = [];
+
+    private string Detalle(Prestamo prestamo)
+    {
+        if (prestamo.Estado == EstadoPrestamo.Rechazado)
+        {
+            return prestamo.MotivoRechazo ?? "";
+        }
+
+        if (prestamo.UnidadesAsignadas.Count > 0)
+        {
+            return string.Join(", ", prestamo.UnidadesAsignadas.Select(unidad => unidad.Identificacion));
+        }
+
+        return prestamo.Estado == EstadoPrestamo.Aprobado
+            ? "Aprobado, retiralo en el Centro de Equipamiento"
+            : "Esperando aprobación";
+    }
+}
