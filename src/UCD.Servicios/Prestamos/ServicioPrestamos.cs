@@ -77,9 +77,7 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarResolutorNoNulo(resolutor);
         ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
 
-        return repositorio.ObtenerTodos()
-            .Where(prestamo => prestamo.Estado == EstadoPrestamo.Solicitado)
-            .ToList();
+        return ListarEn(EstadoPrestamo.Solicitado);
     }
 
     public IReadOnlyList<Prestamo> ListarParaEntregar(Usuario funcionario)
@@ -87,9 +85,7 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarUsuarioNoNulo(funcionario);
         ValidarPermiso(funcionario, Permiso.RealizarPrestamo);
 
-        return repositorio.ObtenerTodos()
-            .Where(prestamo => prestamo.Estado == EstadoPrestamo.Aprobado)
-            .ToList();
+        return ListarEn(EstadoPrestamo.Aprobado);
     }
 
     public IReadOnlyList<Prestamo> ListarDeSolicitante(Usuario solicitante)
@@ -98,6 +94,13 @@ public class ServicioPrestamos : IServicioPrestamos
 
         return repositorio.ObtenerTodos()
             .Where(prestamo => prestamo.Solicitante == solicitante)
+            .ToList();
+    }
+
+    private List<Prestamo> ListarEn(EstadoPrestamo estado)
+    {
+        return repositorio.ObtenerTodos()
+            .Where(prestamo => prestamo.Estado == estado)
             .ToList();
     }
 
