@@ -166,4 +166,26 @@ public class DevolucionTest
 
         Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
     }
+
+    [TestMethod]
+    public void Constructor_DetallesNulos_LanzaUnidadesDevueltasInvalidasExcepcion()
+    {
+        IReadOnlyList<DetalleDevolucion> detallesNulos = null!;
+
+        Assert.ThrowsExactly<UnidadesDevueltasInvalidasExcepcion>(
+            () => RegistrarDevolucion(fechaInicio.AddDays(2), detallesNulos));
+    }
+
+    [TestMethod]
+    public void Constructor_UnidadRepetida_LanzaUnidadesDevueltasInvalidasExcepcion()
+    {
+        List<DetalleDevolucion> detalles =
+        [
+            new DetalleDevolucion(primeraUnidad, new CondicionSinObservaciones(), null),
+            new DetalleDevolucion(primeraUnidad, new CondicionSinObservaciones(), null)
+        ];
+
+        Assert.ThrowsExactly<UnidadesDevueltasInvalidasExcepcion>(
+            () => RegistrarDevolucion(fechaInicio.AddDays(2), detalles));
+    }
 }

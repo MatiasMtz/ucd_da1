@@ -1,8 +1,11 @@
+using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Prestamos;
+using UCD.Persistencia.Devoluciones;
 using UCD.Persistencia.Equipamiento;
 using UCD.Persistencia.Prestamos;
+using UCD.Servicios.Devoluciones;
 using UCD.Servicios.Equipamiento;
 using UCD.Servicios.Prestamos;
 using UCD.Servicios.Tiempo;
@@ -36,6 +39,8 @@ builder.Services.AddSingleton(new CalculadoraDiasHabiles(
 ]));
 builder.Services.AddSingleton<IReloj, RelojSistema>();
 builder.Services.AddScoped<IServicioPrestamos, ServicioPrestamos>();
+builder.Services.AddSingleton<IRepositorioDevoluciones, RepositorioDevolucionesEnMemoria>();
+builder.Services.AddScoped<IServicioDevoluciones, ServicioDevoluciones>();
 builder.Services.AddScoped<EstadoSesion>();
 
 var app = builder.Build();
