@@ -334,4 +334,16 @@ public class ServicioPrestamosTest
     {
         Assert.ThrowsExactly<ResolutorNuloExcepcion>(() => servicio.ListarPendientesDeAprobacion(null!));
     }
+
+    [TestMethod]
+    public void ListarParaEntregar_PrestamosEnVariosEstados_DevuelveSoloLosAprobados()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        SolicitarConAprobacionPrevia();
+        Prestamo aprobado = SolicitarYAprobar();
+
+        IReadOnlyList<Prestamo> prestamos = servicio.ListarParaEntregar(funcionario);
+
+        CollectionAssert.AreEqual(new List<Prestamo> { aprobado }, prestamos.ToList());
+    }
 }

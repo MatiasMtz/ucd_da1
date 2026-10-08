@@ -15,4 +15,6 @@ public interface IServicioPrestamos
     void Entregar(Prestamo prestamo, Usuario funcionario);
 
     IReadOnlyList<Prestamo> ListarPendientesDeAprobacion(Usuario resolutor);
+
+    IReadOnlyList<Prestamo> ListarParaEntregar(Usuario funcionario);
 }
