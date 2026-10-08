@@ -470,4 +470,19 @@ public class ServicioPrestamosTest
         var movimiento = repositorioMovimientos.ObtenerTodos().OfType<MovimientoRechazo>().Single();
         Assert.AreEqual(supervisor, movimiento.Resolutor);
     }
+
+    [TestMethod]
+    public void Entregar_PrestamoAprobado_RegistraUnMovimientoDePrestamoPorUnidadConElFuncionario()
+    {
+        List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
+        Prestamo prestamo = SolicitarYAprobar();
+
+        servicio.Entregar(prestamo, funcionario);
+
+        List<MovimientoPrestamo> movimientos = repositorioMovimientos.ObtenerTodos()
+            .OfType<MovimientoPrestamo>()
+            .ToList();
+        CollectionAssert.AreEquivalent(unidades, movimientos.Select(movimiento => movimiento.Unidad).ToList());
+        Assert.IsTrue(movimientos.All(movimiento => movimiento.Resolutor == funcionario));
+    }
 }
