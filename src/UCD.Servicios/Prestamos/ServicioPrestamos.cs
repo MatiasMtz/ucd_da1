@@ -84,6 +84,7 @@ public class ServicioPrestamos : IServicioPrestamos
 
     public IReadOnlyList<Prestamo> ListarParaEntregar(Usuario funcionario)
     {
+        ValidarUsuarioNoNulo(funcionario);
         ValidarPermiso(funcionario, Permiso.RealizarPrestamo);
 
         return repositorio.ObtenerTodos()
