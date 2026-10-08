@@ -65,4 +65,27 @@ public class ServicioHistorialTest
 
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioHistorial.Consultar(usuarioNulo));
     }
+
+    [TestMethod]
+    public void Consultar_VariosMovimientos_DevuelveDelMasRecienteAlMasAntiguo()
+    {
+        var anterior = new MovimientoSolicitud(fechaHoraValida, solicitante);
+        var posterior = new MovimientoSolicitud(fechaHoraValida.AddDays(1), solicitante);
+        repositorioMovimientos.Agregar(anterior);
+        repositorioMovimientos.Agregar(posterior);
+
+        IReadOnlyList<Movimiento> movimientos = servicioHistorial.Consultar(CrearUsuarioDeTipo(new Supervisor()));
+
+        Assert.AreSame(posterior, movimientos[0]);
+    }
+
+    [TestMethod]
+    public void Consultar_Administrador_DevuelveLosMovimientos()
+    {
+        repositorioMovimientos.Agregar(new MovimientoSolicitud(fechaHoraValida, solicitante));
+
+        IReadOnlyList<Movimiento> movimientos = servicioHistorial.Consultar(CrearUsuarioDeTipo(new Administrador()));
+
+        Assert.HasCount(1, movimientos);
+    }
 }
