@@ -8,6 +8,7 @@ public class RepositorioPrestamosEnMemoria : IRepositorioPrestamos
 
     public void Agregar(Prestamo prestamo)
     {
+        prestamos.Add(prestamo);
     }
 
     public IReadOnlyList<Prestamo> ObtenerTodos()
