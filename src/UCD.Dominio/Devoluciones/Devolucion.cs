@@ -1,3 +1,4 @@
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
@@ -79,10 +80,17 @@ public class Devolucion
 
     private void ValidarUnidades(Prestamo prestamo, IReadOnlyList<DetalleDevolucion> detalles)
     {
-        if (detalles.Count != prestamo.UnidadesAsignadas.Count ||
-            detalles.Any(detalle => !prestamo.UnidadesAsignadas.Contains(detalle.Unidad)))
+        if (detalles is null || !SonLasUnidadesDelPrestamo(prestamo, detalles))
         {
             throw new UnidadesDevueltasInvalidasExcepcion("Se deben devolver todas las unidades del préstamo, y solo esas");
         }
+    }
+
+    private bool SonLasUnidadesDelPrestamo(Prestamo prestamo, IReadOnlyList<DetalleDevolucion> detalles)
+    {
+        List<UnidadFisica> unidadesDevueltas = detalles.Select(detalle => detalle.Unidad).Distinct().ToList();
+        return unidadesDevueltas.Count == detalles.Count &&
+            unidadesDevueltas.Count == prestamo.UnidadesAsignadas.Count &&
+            unidadesDevueltas.All(unidad => prestamo.UnidadesAsignadas.Contains(unidad));
     }
 }
