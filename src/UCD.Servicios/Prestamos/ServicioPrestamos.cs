@@ -53,6 +53,7 @@ public class ServicioPrestamos
 
     public void Rechazar(Prestamo prestamo, Usuario resolutor, string motivo)
     {
+        ValidarPrestamoNoNulo(prestamo);
         ValidarResolutorNoNulo(resolutor);
         prestamo.Rechazar(resolutor, motivo);
     }
