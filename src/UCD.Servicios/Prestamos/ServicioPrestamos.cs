@@ -10,8 +10,6 @@ namespace UCD.Servicios.Prestamos;
 
 public class ServicioPrestamos : IServicioPrestamos
 {
-    private const string MotivoSinUnidadesDisponibles = "No hay unidades disponibles";
-
     private readonly IRepositorioPrestamos repositorio;
     private readonly CalculadoraDiasHabiles calculadora;
     private readonly IReloj reloj;
@@ -49,7 +47,7 @@ public class ServicioPrestamos : IServicioPrestamos
 
         if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
         {
-            prestamo.Rechazar(null, MotivoSinUnidadesDisponibles);
+            prestamo.Rechazar(null, MotivoSinUnidades(prestamo.TipoEquipamiento, prestamo.Cantidad));
             return;
         }
 
@@ -108,7 +106,7 @@ public class ServicioPrestamos : IServicioPrestamos
     {
         if (!HayUnidadesSuficientes(tipoEquipamiento, cantidad))
         {
-            prestamo.Rechazar(null, MotivoSinUnidadesDisponibles);
+            prestamo.Rechazar(null, MotivoSinUnidades(tipoEquipamiento, cantidad));
             return;
         }
 
@@ -118,6 +116,13 @@ public class ServicioPrestamos : IServicioPrestamos
     private List<UnidadFisica> SeleccionarUnidadesDisponibles(TipoEquipamiento tipoEquipamiento, int cantidad)
     {
         return tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible).Take(cantidad).ToList();
+    }
+
+    private string MotivoSinUnidades(TipoEquipamiento tipoEquipamiento, int cantidad)
+    {
+        int disponibles = tipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.Disponible);
+        return "Solicitud rechazada: no hay unidades suficientes disponibles " +
+               $"(solicitadas: {cantidad}, disponibles: {disponibles})";
     }
 
     private bool HayUnidadesSuficientes(TipoEquipamiento tipoEquipamiento, int cantidad)
