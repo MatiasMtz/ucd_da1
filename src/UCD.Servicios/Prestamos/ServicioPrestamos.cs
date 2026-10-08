@@ -84,7 +84,9 @@ public class ServicioPrestamos : IServicioPrestamos
 
     public IReadOnlyList<Prestamo> ListarParaEntregar(Usuario funcionario)
     {
-        return [];
+        return repositorio.ObtenerTodos()
+            .Where(prestamo => prestamo.Estado == EstadoPrestamo.Aprobado)
+            .ToList();
     }
 
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
