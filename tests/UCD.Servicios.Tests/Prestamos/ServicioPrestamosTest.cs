@@ -1,5 +1,6 @@
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
+using UCD.Dominio.Historial;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
@@ -19,6 +20,7 @@ public class ServicioPrestamosTest
     private CalculadoraDiasHabiles calculadora = null!;
     private RelojFake reloj = null!;
     private RepositorioPrestamosFake repositorio = null!;
+    private RepositorioMovimientosFake repositorioMovimientos = null!;
     private ServicioPrestamos servicio = null!;
     private Usuario solicitante = null!;
     private Usuario supervisor = null!;
@@ -33,7 +35,8 @@ public class ServicioPrestamosTest
         calculadora = new CalculadoraDiasHabiles([]);
         reloj = new RelojFake(fechaInicio);
         repositorio = new RepositorioPrestamosFake();
-        servicio = new ServicioPrestamos(repositorio, calculadora, reloj);
+        repositorioMovimientos = new RepositorioMovimientosFake();
+        servicio = new ServicioPrestamos(repositorio, repositorioMovimientos, calculadora, reloj);
 
         solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         solicitante.CambiarTipo(new Docente());
@@ -82,19 +85,19 @@ public class ServicioPrestamosTest
     [TestMethod]
     public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
     {
-        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioPrestamos(null!, calculadora, reloj));
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioPrestamos(null!, repositorioMovimientos, calculadora, reloj));
     }
 
     [TestMethod]
     public void Constructor_CalculadoraNula_LanzaCalculadoraDiasHabilesNulaExcepcion()
     {
-        Assert.ThrowsExactly<CalculadoraDiasHabilesNulaExcepcion>(() => new ServicioPrestamos(repositorio, null!, reloj));
+        Assert.ThrowsExactly<CalculadoraDiasHabilesNulaExcepcion>(() => new ServicioPrestamos(repositorio, repositorioMovimientos, null!, reloj));
     }
 
     [TestMethod]
     public void Constructor_RelojNulo_LanzaRelojNuloExcepcion()
     {
-        Assert.ThrowsExactly<RelojNuloExcepcion>(() => new ServicioPrestamos(repositorio, calculadora, null!));
+        Assert.ThrowsExactly<RelojNuloExcepcion>(() => new ServicioPrestamos(repositorio, repositorioMovimientos, calculadora, null!));
     }
 
     [TestMethod]
