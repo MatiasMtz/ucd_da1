@@ -371,4 +371,10 @@ public class ServicioPrestamosTest
 
         CollectionAssert.AreEqual(new List<Prestamo> { propio }, prestamos.ToList());
     }
+
+    [TestMethod]
+    public void ListarDeSolicitante_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
+    {
+        Assert.ThrowsExactly<SolicitanteNuloExcepcion>(() => servicio.ListarDeSolicitante(null!));
+    }
 }
