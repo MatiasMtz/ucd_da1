@@ -23,6 +23,20 @@
     <div class="mensaje-ok">@aviso</div>
 }
 
+@if (usuarioEnEdicion is not null)
+{
+    <div class="card" style="margin-bottom:16px">
+        <h2>Modificar datos de @usuarioEnEdicion.Nombre @usuarioEnEdicion.Apellido</h2>
+        <label class="campo"><span>Nombre (2 a 50 caracteres)</span><input @bind="nombre" /></label>
+        <label class="campo"><span>Apellido (2 a 50 caracteres)</span><input @bind="apellido" /></label>
+        <label class="campo"><span>Correo electrónico</span><input type="email" @bind="email" /></label>
+        <div class="acciones">
+            <button class="boton primario" @onclick="GuardarDatos">Guardar cambios</button>
+            <button class="boton secundario" @onclick="CancelarEdicion">Cancelar</button>
+        </div>
+    </div>
+}
+
 <div class="card">
     <table class="tabla">
         <thead>
@@ -55,6 +69,7 @@
                     </select>
                 </td>
                 <td>
+                    <button class="boton secundario" @onclick="() => Editar(usuario)">Modificar datos</button>
                     @if (usuario.Activo)
                     {
                         <button class="boton secundario" @onclick="() => Desactivar(usuario)">Desactivar</button>
@@ -84,6 +99,10 @@
     private IReadOnlyList<Usuario> usuarios = [];
     private string? error;
     private string? aviso;
+    private Usuario? usuarioEnEdicion;
+    private string nombre = "";
+    private string apellido = "";
+    private string email = "";
 
     protected override void OnInitialized()
     {
@@ -105,6 +124,33 @@
 
         Ejecutar(() => ServicioUsuarios.CambiarTipo(Sesion.UsuarioActual!, usuario, tipos[nombreTipo]()),
             $"{usuario.Nombre} ahora es {nombreTipo}.");
+    }
+
+    private void Editar(Usuario usuario)
+    {
+        usuarioEnEdicion = usuario;
+        nombre = usuario.Nombre;
+        apellido = usuario.Apellido;
+        email = usuario.Email;
+        error = null;
+        aviso = null;
+    }
+
+    private void CancelarEdicion()
+    {
+        usuarioEnEdicion = null;
+    }
+
+    private void GuardarDatos()
+    {
+        var usuario = usuarioEnEdicion!;
+        Ejecutar(() =>
+        {
+            ServicioUsuarios.ActualizarNombre(Sesion.UsuarioActual!, usuario, nombre);
+            ServicioUsuarios.ActualizarApellido(Sesion.UsuarioActual!, usuario, apellido);
+            ServicioUsuarios.ActualizarEmail(Sesion.UsuarioActual!, usuario, email);
+            usuarioEnEdicion = null;
+        }, $"Se actualizaron los datos de {nombre} {apellido}.");
     }
 
     private void Desactivar(Usuario usuario)
