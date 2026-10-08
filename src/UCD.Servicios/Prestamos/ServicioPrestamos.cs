@@ -8,7 +8,7 @@ using UCD.Servicios.Tiempo;
 
 namespace UCD.Servicios.Prestamos;
 
-public class ServicioPrestamos
+public class ServicioPrestamos : IServicioPrestamos
 {
     private const string MotivoSinUnidadesDisponibles = "No hay unidades disponibles";
 
