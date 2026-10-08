@@ -4,10 +4,12 @@ namespace UCD.Servicios.Tests.Fakes;
 
 public class RelojFake : IReloj
 {
-    public DateTime Hoy { get; }
+    public DateTime Hoy => Ahora.Date;
 
-    public RelojFake(DateTime hoy)
+    public DateTime Ahora { get; }
+
+    public RelojFake(DateTime ahora)
     {
-        Hoy = hoy.Date;
+        Ahora = ahora;
     }
 }

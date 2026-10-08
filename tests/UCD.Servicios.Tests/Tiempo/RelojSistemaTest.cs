@@ -12,4 +12,15 @@ public class RelojSistemaTest
 
         Assert.AreEqual(DateTime.Today, reloj.Hoy);
     }
+
+    [TestMethod]
+    public void Ahora_DevuelveElMomentoActual()
+    {
+        var reloj = new RelojSistema();
+        DateTime antes = DateTime.Now;
+
+        DateTime ahora = reloj.Ahora;
+
+        Assert.IsTrue(ahora >= antes && ahora <= DateTime.Now);
+    }
 }
