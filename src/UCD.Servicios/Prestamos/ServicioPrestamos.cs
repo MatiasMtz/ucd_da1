@@ -65,6 +65,7 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarPrestamoNoNulo(prestamo);
         ValidarResolutorNoNulo(resolutor);
         prestamo.Rechazar(resolutor, motivo);
+        repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo.Solicitante, resolutor));
     }
 
     public void Entregar(Prestamo prestamo, Usuario funcionario)
