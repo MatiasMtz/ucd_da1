@@ -1,6 +1,8 @@
 @page "/catalogo/{Nombre}"
+@using UCD.Dominio.Excepciones
 @inject IServicioConsultaCatalogo ServicioCatalogo
 @inject IServicioConsultaInventario ServicioInventario
+@inject IServicioPrestamos ServicioPrestamos
 @inject EstadoSesion Sesion
 @inject NavigationManager Navegacion
 
@@ -17,13 +19,32 @@ else if (tipo is not null)
             <div class="migaja"><a href="catalogo">Catálogo</a> › @tipo.Categoria</div>
             <h1>@tipo.Nombre</h1>
         </div>
-        @if (PuedeSolicitar)
-        {
-            <button class="boton primario" disabled title="Disponible cuando esté la pantalla de préstamos">
-                Solicitar préstamo →
-            </button>
-        }
     </div>
+
+    @if (errorSolicitud is not null)
+    {
+        <div class="mensaje-error">@errorSolicitud</div>
+    }
+    @if (resultadoSolicitud is not null)
+    {
+        <div class="@(resultadoSolicitud.Estado == EstadoPrestamo.Rechazado ? "mensaje-error" : "mensaje-ok")">
+            @MensajeDelResultado(resultadoSolicitud) <a href="mis-solicitudes">Ver mis solicitudes</a>
+        </div>
+    }
+
+    @if (PuedeSolicitar)
+    {
+        <div class="card" style="margin-bottom:16px">
+            <h2>Solicitar préstamo</h2>
+            <label class="campo">
+                <span>Cantidad de unidades</span>
+                <input type="number" min="1" @bind="cantidad" />
+            </label>
+            <div class="acciones">
+                <button class="boton primario" @onclick="Solicitar">Solicitar préstamo →</button>
+            </div>
+        </div>
+    }
 
     <div class="detalle">
         <div class="card">
@@ -92,10 +113,10 @@ else if (tipo is not null)
                 <div class="pasos" style="margin-top:16px">
                     <strong>Cómo funciona</strong>
                     <ol>
-                        <li>Enviás la solicitud con la cantidad y la fecha de retiro.</li>
+                        <li>Enviás la solicitud con la cantidad; el préstamo empieza en ese momento.</li>
                         <li>
                             @(tipo.AprobacionPrevia
-                                ? "Un supervisor la aprueba y el sistema asigna las unidades."
+                                ? "Un supervisor la aprueba y el Centro de Equipamiento te entrega las unidades."
                                 : "El sistema asigna las unidades disponibles automáticamente.")
                         </li>
                         <li>Retirás en el Centro de Equipamiento.</li>
@@ -114,6 +135,9 @@ else if (tipo is not null)
     private IReadOnlyList<UnidadFisica> disponibles = [];
     private InventarioDeEquipamiento? inventario;
     private string? error;
+    private int cantidad = 1;
+    private Prestamo? resultadoSolicitud;
+    private string? errorSolicitud;
     private bool PuedeSolicitar => Sesion.Puede(Permiso.SolicitarPrestamo);
 
     private bool PuedeVerDisponibilidad => Sesion.Puede(Permiso.ConsultarEquipamientoDisponible);
@@ -173,5 +197,40 @@ else if (tipo is not null)
         }
 
         return null;
+    }
+
+    private void Solicitar()
+    {
+        try
+        {
+            resultadoSolicitud = ServicioPrestamos.Solicitar(Sesion.UsuarioActual!, tipo!, cantidad);
+            errorSolicitud = null;
+            Cargar();
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            MostrarErrorDeSolicitud(excepcion.Message);
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            MostrarErrorDeSolicitud(excepcion.Message);
+        }
+    }
+
+    private void MostrarErrorDeSolicitud(string mensaje)
+    {
+        errorSolicitud = mensaje;
+        resultadoSolicitud = null;
+    }
+
+    private string MensajeDelResultado(Prestamo prestamo)
+    {
+        return prestamo.Estado switch
+        {
+            EstadoPrestamo.Activo => "Préstamo activo. Unidades asignadas: " +
+                                     string.Join(", ", prestamo.UnidadesAsignadas.Select(unidad => unidad.Identificacion)) + ".",
+            EstadoPrestamo.Rechazado => prestamo.MotivoRechazo + ".",
+            _ => "Solicitud enviada, queda pendiente de aprobación."
+        };
     }
 }

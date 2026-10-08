@@ -1,5 +1,6 @@
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
+using UCD.Dominio.Historial;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
@@ -19,6 +20,7 @@ public class ServicioPrestamosTest
     private CalculadoraDiasHabiles calculadora = null!;
     private RelojFake reloj = null!;
     private RepositorioPrestamosFake repositorio = null!;
+    private RepositorioMovimientosFake repositorioMovimientos = null!;
     private ServicioPrestamos servicio = null!;
     private Usuario solicitante = null!;
     private Usuario supervisor = null!;
@@ -33,7 +35,8 @@ public class ServicioPrestamosTest
         calculadora = new CalculadoraDiasHabiles([]);
         reloj = new RelojFake(fechaInicio);
         repositorio = new RepositorioPrestamosFake();
-        servicio = new ServicioPrestamos(repositorio, calculadora, reloj);
+        repositorioMovimientos = new RepositorioMovimientosFake();
+        servicio = new ServicioPrestamos(repositorio, repositorioMovimientos, calculadora, reloj);
 
         solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         solicitante.CambiarTipo(new Docente());
@@ -82,19 +85,19 @@ public class ServicioPrestamosTest
     [TestMethod]
     public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
     {
-        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioPrestamos(null!, calculadora, reloj));
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioPrestamos(null!, repositorioMovimientos, calculadora, reloj));
     }
 
     [TestMethod]
     public void Constructor_CalculadoraNula_LanzaCalculadoraDiasHabilesNulaExcepcion()
     {
-        Assert.ThrowsExactly<CalculadoraDiasHabilesNulaExcepcion>(() => new ServicioPrestamos(repositorio, null!, reloj));
+        Assert.ThrowsExactly<CalculadoraDiasHabilesNulaExcepcion>(() => new ServicioPrestamos(repositorio, repositorioMovimientos, null!, reloj));
     }
 
     [TestMethod]
     public void Constructor_RelojNulo_LanzaRelojNuloExcepcion()
     {
-        Assert.ThrowsExactly<RelojNuloExcepcion>(() => new ServicioPrestamos(repositorio, calculadora, null!));
+        Assert.ThrowsExactly<RelojNuloExcepcion>(() => new ServicioPrestamos(repositorio, repositorioMovimientos, calculadora, null!));
     }
 
     [TestMethod]
@@ -392,5 +395,115 @@ public class ServicioPrestamosTest
         Assert.AreEqual(
             "Solicitud rechazada: no hay unidades suficientes disponibles (solicitadas: 2, disponibles: 1)",
             prestamo.MotivoRechazo);
+    }
+
+    [TestMethod]
+    public void Constructor_RepositorioMovimientosNulo_LanzaRepositorioNuloExcepcion()
+    {
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioPrestamos(repositorio, null!, calculadora, reloj));
+    }
+
+    [TestMethod]
+    public void Solicitar_TipoConAprobacionPrevia_RegistraElMovimientoDeSolicitud()
+    {
+        SolicitarConAprobacionPrevia();
+
+        var movimiento = (MovimientoSolicitud)repositorioMovimientos.ObtenerTodos().Single();
+        Assert.AreEqual((reloj.Ahora, solicitante), (movimiento.FechaHora, movimiento.Solicitante));
+    }
+
+    [TestMethod]
+    public void Solicitar_TipoSinAprobacionConUnidadesDisponibles_RegistraUnMovimientoDePrestamoPorUnidad()
+    {
+        List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
+
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        List<UnidadFisica> unidadesPrestadas = repositorioMovimientos.ObtenerTodos()
+            .OfType<MovimientoPrestamo>()
+            .Select(movimiento => movimiento.Unidad)
+            .ToList();
+        CollectionAssert.AreEquivalent(unidades, unidadesPrestadas);
+    }
+
+    [TestMethod]
+    public void Solicitar_TipoSinAprobacionSinUnidadesSuficientes_RegistraElRechazoSinResolutor()
+    {
+        CrearUnidadesDisponibles(CantidadValida - 1);
+
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        var movimiento = repositorioMovimientos.ObtenerTodos().OfType<MovimientoRechazo>().Single();
+        Assert.IsNull(movimiento.Resolutor);
+    }
+
+    [TestMethod]
+    public void Aprobar_ConUnidadesDisponibles_RegistraLaAprobacionConElResolutor()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+
+        SolicitarYAprobar();
+
+        var movimiento = repositorioMovimientos.ObtenerTodos().OfType<MovimientoAprobacion>().Single();
+        Assert.AreEqual((solicitante, supervisor), (movimiento.Solicitante, movimiento.Resolutor));
+    }
+
+    [TestMethod]
+    public void Aprobar_SinUnidadesSuficientes_RegistraElRechazoSinResolutor()
+    {
+        CrearUnidadesDisponibles(CantidadValida - 1);
+
+        SolicitarYAprobar();
+
+        var movimiento = repositorioMovimientos.ObtenerTodos().OfType<MovimientoRechazo>().Single();
+        Assert.IsNull(movimiento.Resolutor);
+    }
+
+    [TestMethod]
+    public void Rechazar_DatosValidos_RegistraElRechazoConElResolutor()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Rechazar(prestamo, supervisor, MotivoRechazo);
+
+        var movimiento = repositorioMovimientos.ObtenerTodos().OfType<MovimientoRechazo>().Single();
+        Assert.AreEqual(supervisor, movimiento.Resolutor);
+    }
+
+    [TestMethod]
+    public void Entregar_PrestamoAprobado_RegistraUnMovimientoDePrestamoPorUnidadConElFuncionario()
+    {
+        List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
+        Prestamo prestamo = SolicitarYAprobar();
+
+        servicio.Entregar(prestamo, funcionario);
+
+        List<MovimientoPrestamo> movimientos = repositorioMovimientos.ObtenerTodos()
+            .OfType<MovimientoPrestamo>()
+            .ToList();
+        CollectionAssert.AreEquivalent(unidades, movimientos.Select(movimiento => movimiento.Unidad).ToList());
+        Assert.IsTrue(movimientos.All(movimiento => movimiento.Resolutor == funcionario));
+    }
+
+    [TestMethod]
+    public void Solicitar_UsuarioConMaximoDePrestamosVigentes_NoRegistraMovimientoNuevo()
+    {
+        tipoEquipamiento.AprobacionPrevia = true;
+        for (var i = 0; i < MaxPrestamosConcurrentesDocente; i++)
+        {
+            servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+        }
+
+        Assert.ThrowsExactly<LimitePrestamosAlcanzadoExcepcion>(
+            () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida));
+
+        Assert.HasCount(MaxPrestamosConcurrentesDocente, repositorioMovimientos.ObtenerTodos());
+    }
+
+    [TestMethod]
+    public void ListarDeSolicitante_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.ListarDeSolicitante(supervisor));
     }
 }

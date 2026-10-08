@@ -1,0 +1,95 @@
+@page "/mis-solicitudes"
+@inject EstadoSesion Sesion
+@inject IServicioPrestamos ServicioPrestamos
+@inject NavigationManager Navegacion
+
+<PageTitle>Mis solicitudes · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Préstamos</div>
+        <h1>Mis solicitudes</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+
+@if (error is null && prestamos.Count == 0)
+{
+    <div class="vacio">Todavía no hiciste solicitudes. Podés pedir equipamiento desde el <a href="catalogo">catálogo</a>.</div>
+}
+else if (prestamos.Count > 0)
+{
+    <div class="card">
+        <table class="tabla">
+            <thead>
+            <tr>
+                <th>Equipamiento</th>
+                <th>Cantidad</th>
+                <th>Inicio</th>
+                <th>Devolución esperada</th>
+                <th>Estado</th>
+                <th>Detalle</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var prestamo in prestamos)
+            {
+                <tr>
+                    <td>@prestamo.TipoEquipamiento.Nombre</td>
+                    <td>@prestamo.Cantidad</td>
+                    <td>@prestamo.FechaInicio.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@prestamo.FechaEsperadaDevolucion.ToString("dd/MM/yyyy")</td>
+                    <td><EstadoDelPrestamo Estado="prestamo.Estado" /></td>
+                    <td>@Detalle(prestamo)</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<Prestamo> prestamos = [];
+    private string? error;
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        try
+        {
+            prestamos = ServicioPrestamos.ListarDeSolicitante(Sesion.UsuarioActual!)
+                .OrderByDescending(prestamo => prestamo.FechaInicio)
+                .ToList();
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+    }
+
+    private string Detalle(Prestamo prestamo)
+    {
+        if (prestamo.Estado == EstadoPrestamo.Rechazado)
+        {
+            return prestamo.MotivoRechazo ?? "";
+        }
+
+        if (prestamo.UnidadesAsignadas.Count > 0)
+        {
+            return string.Join(", ", prestamo.UnidadesAsignadas.Select(unidad => unidad.Identificacion));
+        }
+
+        return prestamo.Estado == EstadoPrestamo.Aprobado
+            ? "Aprobado, retiralo en el Centro de Equipamiento"
+            : "Esperando aprobación";
+    }
+}
