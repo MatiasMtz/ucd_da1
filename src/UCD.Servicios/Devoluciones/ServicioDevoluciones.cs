@@ -2,6 +2,7 @@ using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Devoluciones;
@@ -10,14 +11,17 @@ public class ServicioDevoluciones : IServicioDevoluciones
 {
     private readonly IRepositorioDevoluciones repositorio;
     private readonly IRepositorioMovimientos repositorioMovimientos;
+    private readonly IRepositorioPrestamos repositorioPrestamos;
 
-    public ServicioDevoluciones(IRepositorioDevoluciones repositorio, IRepositorioMovimientos repositorioMovimientos)
+    public ServicioDevoluciones(IRepositorioDevoluciones repositorio, IRepositorioMovimientos repositorioMovimientos,
+        IRepositorioPrestamos repositorioPrestamos)
     {
         ValidarRepositorioNoNulo(repositorio);
         ValidarRepositorioMovimientosNoNulo(repositorioMovimientos);
 
         this.repositorio = repositorio;
         this.repositorioMovimientos = repositorioMovimientos;
+        this.repositorioPrestamos = repositorioPrestamos;
     }
 
     public Devolucion Registrar(Usuario registrador, Prestamo prestamo, DateTime fechaHora,
@@ -27,6 +31,15 @@ public class ServicioDevoluciones : IServicioDevoluciones
         repositorio.Agregar(devolucion);
         RegistrarMovimientos(devolucion);
         return devolucion;
+    }
+
+    public IReadOnlyList<Prestamo> ListarPrestamosActivos(Usuario usuario)
+    {
+        ValidarPermisoDeDevolucion(usuario);
+
+        return repositorioPrestamos.ObtenerTodos()
+            .Where(prestamo => prestamo.Estado == EstadoPrestamo.Activo)
+            .ToList();
     }
 
     private void RegistrarMovimientos(Devolucion devolucion)
@@ -51,6 +64,14 @@ public class ServicioDevoluciones : IServicioDevoluciones
         if (repositorioMovimientos is null)
         {
             throw new RepositorioNuloExcepcion("El repositorio de movimientos es obligatorio");
+        }
+    }
+
+    private void ValidarPermisoDeDevolucion(Usuario usuario)
+    {
+        if (!usuario.TienePermiso(Permiso.RegistrarDevolucion))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para registrar devoluciones");
         }
     }
 }

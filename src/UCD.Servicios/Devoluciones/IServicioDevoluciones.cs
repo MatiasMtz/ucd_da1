@@ -8,4 +8,6 @@ public interface IServicioDevoluciones
 {
     Devolucion Registrar(Usuario registrador, Prestamo prestamo, DateTime fechaHora,
         IReadOnlyList<DetalleDevolucion> detalles);
+
+    IReadOnlyList<Prestamo> ListarPrestamosActivos(Usuario usuario);
 }
