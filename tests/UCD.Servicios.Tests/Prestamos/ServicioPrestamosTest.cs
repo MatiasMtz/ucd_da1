@@ -448,4 +448,15 @@ public class ServicioPrestamosTest
         var movimiento = repositorioMovimientos.ObtenerTodos().OfType<MovimientoAprobacion>().Single();
         Assert.AreEqual((solicitante, supervisor), (movimiento.Solicitante, movimiento.Resolutor));
     }
+
+    [TestMethod]
+    public void Aprobar_SinUnidadesSuficientes_RegistraElRechazoSinResolutor()
+    {
+        CrearUnidadesDisponibles(CantidadValida - 1);
+
+        SolicitarYAprobar();
+
+        var movimiento = repositorioMovimientos.ObtenerTodos().OfType<MovimientoRechazo>().Single();
+        Assert.IsNull(movimiento.Resolutor);
+    }
 }
