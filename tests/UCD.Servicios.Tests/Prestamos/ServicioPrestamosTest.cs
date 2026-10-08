@@ -403,4 +403,13 @@ public class ServicioPrestamosTest
         Assert.ThrowsExactly<RepositorioNuloExcepcion>(
             () => new ServicioPrestamos(repositorio, null!, calculadora, reloj));
     }
+
+    [TestMethod]
+    public void Solicitar_TipoConAprobacionPrevia_RegistraElMovimientoDeSolicitud()
+    {
+        SolicitarConAprobacionPrevia();
+
+        var movimiento = (MovimientoSolicitud)repositorioMovimientos.ObtenerTodos().Single();
+        Assert.AreEqual((reloj.Ahora, solicitante), (movimiento.FechaHora, movimiento.Solicitante));
+    }
 }
