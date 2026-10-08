@@ -33,6 +33,10 @@
         {
             <NavLink class="nav-item" href="aprobaciones"><Icono Nombre="aprobar" /> Aprobaciones</NavLink>
         }
+        @if (Sesion.Puede(Permiso.ConsultarEstadoPrestamos))
+        {
+            <NavLink class="nav-item" href="estado-prestamos"><Icono Nombre="solicitudes" /> Estado de préstamos</NavLink>
+        }
         @if (Sesion.Puede(Permiso.RealizarPrestamo))
         {
             <NavLink class="nav-item" href="entregas"><Icono Nombre="entregas" /> Entregas</NavLink>

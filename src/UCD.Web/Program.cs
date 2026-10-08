@@ -42,6 +42,7 @@ builder.Services.AddSingleton(new CalculadoraDiasHabiles(
 ]));
 builder.Services.AddSingleton<IReloj, RelojSistema>();
 builder.Services.AddScoped<IServicioPrestamos, ServicioPrestamos>();
+builder.Services.AddScoped<IServicioConsultaPrestamos, ServicioConsultaPrestamos>();
 builder.Services.AddSingleton<IRepositorioDevoluciones, RepositorioDevolucionesEnMemoria>();
 builder.Services.AddScoped<IServicioDevoluciones, ServicioDevoluciones>();
 builder.Services.AddSingleton<IRepositorioMovimientos, RepositorioMovimientosEnMemoria>();
