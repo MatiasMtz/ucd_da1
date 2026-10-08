@@ -92,6 +92,12 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Constructor_RelojNulo_LanzaRelojNuloExcepcion()
+    {
+        Assert.ThrowsExactly<RelojNuloExcepcion>(() => new ServicioPrestamos(repositorio, calculadora, null!));
+    }
+
+    [TestMethod]
     public void Solicitar_TipoConAprobacionPrevia_QuedaSolicitado()
     {
         tipoEquipamiento.AprobacionPrevia = true;
