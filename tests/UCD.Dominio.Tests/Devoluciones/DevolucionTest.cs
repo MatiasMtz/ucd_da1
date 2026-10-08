@@ -1,0 +1,70 @@
+using UCD.Dominio.Devoluciones;
+using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
+using UCD.Dominio.Prestamos;
+using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
+
+namespace UCD.Dominio.Tests.Devoluciones;
+
+[TestClass]
+public class DevolucionTest
+{
+    private const string UbicacionValida = "Depósito Central";
+    private const string ObservacionDañada = "La pantalla está rota";
+
+    private Usuario funcionario = null!;
+    private Prestamo prestamo = null!;
+    private UnidadFisica primeraUnidad = null!;
+    private UnidadFisica segundaUnidad = null!;
+    private DateTime fechaInicio;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        var solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
+        solicitante.CambiarTipo(new Docente());
+        funcionario = new Usuario("30000004", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
+        funcionario.CambiarTipo(new FuncionarioCentroEquipamiento());
+
+        var tipo = new TipoEquipamiento { Nombre = "Notebook", DuracionMaximaDias = 5, Categoria = Categoria.Computacion };
+        primeraUnidad = new UnidadFisica("NTB-0001", UbicacionValida, null);
+        segundaUnidad = new UnidadFisica("NTB-0002", UbicacionValida, null);
+        tipo.AgregarUnidadFisica(primeraUnidad);
+        tipo.AgregarUnidadFisica(segundaUnidad);
+
+        fechaInicio = new DateTime(2026, 10, 5, 10, 0, 0);
+        prestamo = new Prestamo(solicitante, tipo, 2, fechaInicio, new CalculadoraDiasHabiles([]));
+        prestamo.AsignarUnidades([primeraUnidad, segundaUnidad]);
+    }
+
+    private List<DetalleDevolucion> DetallesSinObservaciones()
+    {
+        return
+        [
+            new DetalleDevolucion(primeraUnidad, new CondicionSinObservaciones(), null),
+            new DetalleDevolucion(segundaUnidad, new CondicionSinObservaciones(), null)
+        ];
+    }
+
+    private Devolucion RegistrarDevolucion(DateTime fechaHora, IReadOnlyList<DetalleDevolucion> detalles)
+    {
+        return new Devolucion(prestamo, funcionario, fechaHora, detalles);
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_ElPrestamoQuedaDevuelto()
+    {
+        RegistrarDevolucion(fechaInicio.AddDays(2), DetallesSinObservaciones());
+
+        Assert.AreEqual(EstadoPrestamo.Devuelto, prestamo.Estado);
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_RegistraQuienLaRegistra()
+    {
+        var devolucion = RegistrarDevolucion(fechaInicio.AddDays(2), DetallesSinObservaciones());
+
+        Assert.AreSame(funcionario, devolucion.Registrador);
+    }
+}
