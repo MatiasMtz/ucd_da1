@@ -389,4 +389,17 @@ public class ServicioPrestamosTest
             "Solicitud rechazada: no hay unidades suficientes disponibles (solicitadas: 2, disponibles: 1)",
             prestamo.MotivoRechazo);
     }
+
+    [TestMethod]
+    public void Aprobar_SinUnidadesSuficientes_RechazaConLasCantidades()
+    {
+        CrearUnidadesDisponibles(CantidadValida - 1);
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        Assert.AreEqual(
+            "Solicitud rechazada: no hay unidades suficientes disponibles (solicitadas: 2, disponibles: 1)",
+            prestamo.MotivoRechazo);
+    }
 }
