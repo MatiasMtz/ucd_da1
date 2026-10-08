@@ -18,8 +18,10 @@ public class Devolucion
         IReadOnlyList<DetalleDevolucion> detalles)
     {
         ValidarPrestamo(prestamo);
+        ValidarPrestamoActivo(prestamo);
         ValidarRegistrador(registrador);
         ValidarFecha(prestamo, fechaHora);
+        ValidarUnidades(prestamo, detalles);
 
         Prestamo = prestamo;
         Registrador = registrador;
@@ -46,6 +48,14 @@ public class Devolucion
         }
     }
 
+    private void ValidarPrestamoActivo(Prestamo prestamo)
+    {
+        if (prestamo.Estado != EstadoPrestamo.Activo)
+        {
+            throw new CambioDeEstadoInvalidoExcepcion("Solo se puede devolver un préstamo activo");
+        }
+    }
+
     private void ValidarRegistrador(Usuario registrador)
     {
         if (registrador is null)
@@ -64,6 +74,14 @@ public class Devolucion
         if (fechaHora < prestamo.FechaInicio)
         {
             throw new FechaDevolucionInvalidaExcepcion("La fecha de devolución no puede ser anterior al inicio del préstamo");
+        }
+    }
+
+    private void ValidarUnidades(Prestamo prestamo, IReadOnlyList<DetalleDevolucion> detalles)
+    {
+        if (detalles.Count != prestamo.UnidadesAsignadas.Count)
+        {
+            throw new UnidadesDevueltasInvalidasExcepcion("Se deben devolver todas las unidades del préstamo, y solo esas");
         }
     }
 }
