@@ -90,4 +90,23 @@ public class DevolucionTest
         Assert.ThrowsExactly<PrestamoNuloExcepcion>(
             () => new Devolucion(prestamoNulo, funcionario, fechaInicio.AddDays(2), DetallesSinObservaciones()));
     }
+
+    [TestMethod]
+    public void Constructor_RegistradorNulo_LanzaRegistradorNuloExcepcion()
+    {
+        Usuario registradorNulo = null!;
+
+        Assert.ThrowsExactly<RegistradorNuloExcepcion>(
+            () => new Devolucion(prestamo, registradorNulo, fechaInicio.AddDays(2), DetallesSinObservaciones()));
+    }
+
+    [TestMethod]
+    public void Constructor_RegistradorSinPermiso_LanzaUsuarioNoHabilitadoExcepcion()
+    {
+        var docente = new Usuario("45678905", "Luis", "Díaz", "luis@ucd.edu.uy", "Clave1234");
+        docente.CambiarTipo(new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(
+            () => new Devolucion(prestamo, docente, fechaInicio.AddDays(2), DetallesSinObservaciones()));
+    }
 }
