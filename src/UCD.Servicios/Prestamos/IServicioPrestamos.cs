@@ -6,7 +6,7 @@ namespace UCD.Servicios.Prestamos;
 
 public interface IServicioPrestamos
 {
-    Prestamo Solicitar(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio);
+    Prestamo Solicitar(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad);
 
     void Aprobar(Prestamo prestamo, Usuario resolutor);
 

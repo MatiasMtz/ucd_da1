@@ -55,7 +55,7 @@ public class ServicioPrestamosTest
     private Prestamo SolicitarConAprobacionPrevia()
     {
         tipoEquipamiento.AprobacionPrevia = true;
-        return servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        return servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
     }
 
     private Prestamo SolicitarYAprobar()
@@ -102,7 +102,7 @@ public class ServicioPrestamosTest
     {
         tipoEquipamiento.AprobacionPrevia = true;
 
-        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
 
         Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
     }
@@ -112,7 +112,7 @@ public class ServicioPrestamosTest
     {
         tipoEquipamiento.AprobacionPrevia = true;
 
-        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
 
         CollectionAssert.Contains(repositorio.ObtenerTodos().ToList(), prestamo);
     }
@@ -122,7 +122,7 @@ public class ServicioPrestamosTest
     {
         CrearUnidadesDisponibles(CantidadValida);
 
-        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
 
         Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
     }
@@ -132,7 +132,7 @@ public class ServicioPrestamosTest
     {
         CrearUnidadesDisponibles(CantidadValida - 1);
 
-        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
 
         Assert.AreEqual(EstadoPrestamo.Rechazado, prestamo.Estado);
     }
@@ -143,11 +143,11 @@ public class ServicioPrestamosTest
         tipoEquipamiento.AprobacionPrevia = true;
         for (var i = 0; i < MaxPrestamosConcurrentesDocente; i++)
         {
-            servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+            servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
         }
 
         Assert.ThrowsExactly<LimitePrestamosAlcanzadoExcepcion>(
-            () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio));
+            () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida));
     }
 
     [TestMethod]
@@ -155,11 +155,11 @@ public class ServicioPrestamosTest
     {
         for (var i = 0; i < MaxPrestamosConcurrentesDocente; i++)
         {
-            servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+            servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
         }
         tipoEquipamiento.AprobacionPrevia = true;
 
-        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
 
         Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
     }
@@ -170,31 +170,12 @@ public class ServicioPrestamosTest
         CrearUnidadesDisponibles(CantidadValida * MaxPrestamosConcurrentesDocente);
         for (var i = 0; i < MaxPrestamosConcurrentesDocente; i++)
         {
-            Prestamo prestamoActivo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+            Prestamo prestamoActivo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
             prestamoActivo.Devolver();
         }
         tipoEquipamiento.AprobacionPrevia = true;
 
-        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
-
-        Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
-    }
-
-    [TestMethod]
-    public void Solicitar_FechaInicioAnteriorAHoy_LanzaFechaInicioInvalidaExcepcion()
-    {
-        tipoEquipamiento.AprobacionPrevia = true;
-
-        Assert.ThrowsExactly<FechaInicioInvalidaExcepcion>(
-            () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio.AddDays(-1)));
-    }
-
-    [TestMethod]
-    public void Solicitar_FechaInicioHoyAUnaHoraAnterior_QuedaSolicitado()
-    {
-        tipoEquipamiento.AprobacionPrevia = true;
-
-        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio.Date);
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
 
         Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
     }
@@ -203,7 +184,7 @@ public class ServicioPrestamosTest
     public void Solicitar_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
     {
         Assert.ThrowsExactly<SolicitanteNuloExcepcion>(
-            () => servicio.Solicitar(null!, tipoEquipamiento, CantidadValida, fechaInicio));
+            () => servicio.Solicitar(null!, tipoEquipamiento, CantidadValida));
     }
 
     [TestMethod]
@@ -365,7 +346,7 @@ public class ServicioPrestamosTest
         Prestamo propio = SolicitarConAprobacionPrevia();
         var otroSolicitante = new Usuario("45678905", "Sofía", "Rodríguez", "sofia@ucd.edu.uy", "Clave1234");
         otroSolicitante.CambiarTipo(new Estudiante());
-        servicio.Solicitar(otroSolicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        servicio.Solicitar(otroSolicitante, tipoEquipamiento, CantidadValida);
 
         IReadOnlyList<Prestamo> prestamos = servicio.ListarDeSolicitante(solicitante);
 
@@ -383,7 +364,7 @@ public class ServicioPrestamosTest
     {
         CrearUnidadesDisponibles(CantidadValida - 1);
 
-        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
 
         Assert.AreEqual(
             "Solicitud rechazada: no hay unidades suficientes disponibles (solicitadas: 2, disponibles: 1)",
