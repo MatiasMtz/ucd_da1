@@ -1,6 +1,6 @@
 ---
 name: revision-pre-pr
-description: Checklist de verificación antes de abrir o actualizar un pull request a develop en el proyecto UCD (Obligatorio DA1) — nombre de rama GitFlow, commits RED/GREEN/REFACTOR, dotnet build y dotnet test, archivos que no deberían versionarse, código comentado y TODOs, tests FIRST/AAA y cobertura de lo agregado. Usar cuando el usuario diga que va a abrir una PR, pregunte si la rama está lista, pida revisar la rama antes de pushear o mergear, o al terminar una funcionalidad en una feature branch. Termina con un veredicto listo/no listo.
+description: Checklist de verificación antes de abrir, actualizar o mergear un pull request a develop en el proyecto UCD (Obligatorio DA1) — nombre de rama GitFlow (feature/, fix/, refactor/, chore/), commits RED/GREEN/REFACTOR, dotnet build y dotnet test, archivos que no deberían versionarse, código comentado y TODOs, tests FIRST/AAA y cobertura de lo agregado. Termina con un veredicto listo/no listo. Usar SIEMPRE antes de hacer git push de una rama o gh pr create en este repo, y cuando el usuario diga "pusheá", "abrí la PR", "mergeá", "¿está lista la rama?", "revisá la rama" o similar, o al terminar una funcionalidad o un RF en una feature branch.
 ---
 
 # Revisión pre-PR — UCD
