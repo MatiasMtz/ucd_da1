@@ -67,4 +67,20 @@ public class ServicioConsultaPrestamosTest
 
         CollectionAssert.AreEquivalent(new[] { solicitado, activo }, prestamos.ToList());
     }
+
+    [TestMethod]
+    public void ConsultarEstados_Docente_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        Usuario docente = CrearUsuarioDeTipo("45678905", "luis@ucd.edu.uy", new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.ConsultarEstados(docente));
+    }
+
+    [TestMethod]
+    public void ConsultarEstados_UsuarioNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario usuarioNulo = null!;
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicio.ConsultarEstados(usuarioNulo));
+    }
 }
