@@ -109,4 +109,27 @@ public class ServicioDevolucionesTest
         var movimiento = (MovimientoDevolucion)repositorioMovimientos.ObtenerTodos().Single();
         Assert.AreSame(unidad, movimiento.Unidad);
     }
+
+    [TestMethod]
+    public void Registrar_DatosValidos_ElMovimientoTieneLaFechaYElSolicitante()
+    {
+        var fechaEfectiva = fechaInicio.AddDays(2);
+
+        servicioDevoluciones.Registrar(funcionario, prestamo, fechaEfectiva, DetallesSinObservaciones());
+
+        Movimiento movimiento = repositorioMovimientos.ObtenerTodos().Single();
+        Assert.AreEqual((fechaEfectiva, prestamo.Solicitante), (movimiento.FechaHora, movimiento.Solicitante));
+    }
+
+    [TestMethod]
+    public void Registrar_RegistradorSinPermiso_NoRegistraMovimientos()
+    {
+        var docente = new Usuario("45678905", "Luis", "Díaz", "luis@ucd.edu.uy", "Clave1234");
+        docente.CambiarTipo(new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(() => servicioDevoluciones.Registrar(docente, prestamo,
+            fechaInicio.AddDays(2), DetallesSinObservaciones()));
+
+        Assert.IsEmpty(repositorioMovimientos.ObtenerTodos());
+    }
 }
