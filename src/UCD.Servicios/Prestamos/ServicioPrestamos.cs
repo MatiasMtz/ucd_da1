@@ -116,6 +116,16 @@ public class ServicioPrestamos : IServicioPrestamos
         }
 
         prestamo.AsignarUnidades(SeleccionarUnidadesDisponibles(tipoEquipamiento, cantidad));
+        RegistrarMovimientosDePrestamo(prestamo, null);
+    }
+
+    private void RegistrarMovimientosDePrestamo(Prestamo prestamo, Usuario? resolutor)
+    {
+        DateTime ahora = reloj.Ahora;
+        foreach (UnidadFisica unidad in prestamo.UnidadesAsignadas)
+        {
+            repositorioMovimientos.Agregar(new MovimientoPrestamo(ahora, prestamo.Solicitante, resolutor, unidad));
+        }
     }
 
     private List<UnidadFisica> SeleccionarUnidadesDisponibles(TipoEquipamiento tipoEquipamiento, int cantidad)
