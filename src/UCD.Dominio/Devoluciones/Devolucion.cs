@@ -11,6 +11,7 @@ public class Devolucion
 
     public Prestamo Prestamo { get; private set; }
     public Usuario Registrador { get; private set; }
+    public DateTime FechaHora { get; private set; }
     public IReadOnlyList<DetalleDevolucion> Detalles => detalles;
 
     public Devolucion(Prestamo prestamo, Usuario registrador, DateTime fechaHora,
@@ -18,9 +19,11 @@ public class Devolucion
     {
         ValidarPrestamo(prestamo);
         ValidarRegistrador(registrador);
+        ValidarFecha(prestamo, fechaHora);
 
         Prestamo = prestamo;
         Registrador = registrador;
+        FechaHora = fechaHora;
         this.detalles = detalles.ToList();
 
         AplicarCondiciones();
@@ -53,6 +56,14 @@ public class Devolucion
         if (!registrador.TienePermiso(Permiso.RegistrarDevolucion))
         {
             throw new UsuarioNoHabilitadoExcepcion("El usuario no está habilitado para registrar devoluciones");
+        }
+    }
+
+    private void ValidarFecha(Prestamo prestamo, DateTime fechaHora)
+    {
+        if (fechaHora < prestamo.FechaInicio)
+        {
+            throw new FechaDevolucionInvalidaExcepcion("La fecha de devolución no puede ser anterior al inicio del préstamo");
         }
     }
 }
