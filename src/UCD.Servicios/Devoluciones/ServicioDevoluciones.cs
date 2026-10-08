@@ -18,6 +18,7 @@ public class ServicioDevoluciones : IServicioDevoluciones
     {
         ValidarRepositorioNoNulo(repositorio);
         ValidarRepositorioMovimientosNoNulo(repositorioMovimientos);
+        ValidarRepositorioPrestamosNoNulo(repositorioPrestamos);
 
         this.repositorio = repositorio;
         this.repositorioMovimientos = repositorioMovimientos;
@@ -35,6 +36,7 @@ public class ServicioDevoluciones : IServicioDevoluciones
 
     public IReadOnlyList<Prestamo> ListarPrestamosActivos(Usuario usuario)
     {
+        ValidarUsuarioNoNulo(usuario);
         ValidarPermisoDeDevolucion(usuario);
 
         return repositorioPrestamos.ObtenerTodos()
@@ -67,11 +69,27 @@ public class ServicioDevoluciones : IServicioDevoluciones
         }
     }
 
+    private void ValidarUsuarioNoNulo(Usuario usuario)
+    {
+        if (usuario is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario es obligatorio");
+        }
+    }
+
     private void ValidarPermisoDeDevolucion(Usuario usuario)
     {
         if (!usuario.TienePermiso(Permiso.RegistrarDevolucion))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para registrar devoluciones");
+        }
+    }
+
+    private void ValidarRepositorioPrestamosNoNulo(IRepositorioPrestamos repositorioPrestamos)
+    {
+        if (repositorioPrestamos is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio de préstamos es obligatorio");
         }
     }
 }
