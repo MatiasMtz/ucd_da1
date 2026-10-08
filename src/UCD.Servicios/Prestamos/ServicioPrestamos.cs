@@ -60,6 +60,7 @@ public class ServicioPrestamos
 
     public void Entregar(Prestamo prestamo, Usuario funcionario)
     {
+        ValidarPrestamoNoNulo(prestamo);
         ValidarUsuarioNoNulo(funcionario);
         ValidarPermiso(funcionario, Permiso.RealizarPrestamo);
 
