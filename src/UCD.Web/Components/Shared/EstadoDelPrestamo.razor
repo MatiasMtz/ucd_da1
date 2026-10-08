@@ -1,0 +1,14 @@
+<span class="pill @coloresPorEstado[Estado]">@Estado</span>
+
+@code {
+    [Parameter] public EstadoPrestamo Estado { get; set; }
+
+    private readonly Dictionary<EstadoPrestamo, string> coloresPorEstado = new()
+    {
+        [EstadoPrestamo.Solicitado] = "ambar",
+        [EstadoPrestamo.Aprobado] = "ambar",
+        [EstadoPrestamo.Activo] = "verde",
+        [EstadoPrestamo.Rechazado] = "rojo",
+        [EstadoPrestamo.Devuelto] = "gris"
+    };
+}

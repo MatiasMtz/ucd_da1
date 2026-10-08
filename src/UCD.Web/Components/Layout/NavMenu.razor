@@ -32,6 +32,10 @@
         {
             <NavLink class="nav-item" href="aprobaciones"><Icono Nombre="aprobar" /> Aprobaciones</NavLink>
         }
+        @if (Sesion.Puede(Permiso.RealizarPrestamo))
+        {
+            <NavLink class="nav-item" href="entregas"><Icono Nombre="entregas" /> Entregas</NavLink>
+        }
         @if (Sesion.Puede(Permiso.GestionarTiposEquipamiento))
         {
             <NavLink class="nav-item" href="tipos-equipamiento"><Icono Nombre="tipos" /> Tipos de equipo</NavLink>
