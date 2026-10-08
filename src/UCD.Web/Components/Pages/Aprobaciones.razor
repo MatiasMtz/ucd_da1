@@ -22,11 +22,11 @@
     <div class="mensaje-ok">@aviso</div>
 }
 
-@if (pendientes.Count == 0)
+@if (error is null && pendientes.Count == 0)
 {
     <div class="vacio">No hay solicitudes pendientes de aprobación.</div>
 }
-else
+else if (pendientes.Count > 0)
 {
     <div class="card">
         <table class="tabla">

@@ -17,11 +17,11 @@
     <div class="mensaje-error">@error</div>
 }
 
-@if (prestamos.Count == 0)
+@if (error is null && prestamos.Count == 0)
 {
     <div class="vacio">Todavía no hiciste solicitudes. Podés pedir equipamiento desde el <a href="catalogo">catálogo</a>.</div>
 }
-else
+else if (prestamos.Count > 0)
 {
     <div class="card">
         <table class="tabla">
