@@ -20,6 +20,7 @@ public class ServicioPrestamos
     {
         ValidarRepositorioNoNulo(repositorio);
         ValidarCalculadoraNoNula(calculadora);
+        ValidarRelojNoNulo(reloj);
         this.repositorio = repositorio;
         this.calculadora = calculadora;
         this.reloj = reloj;
@@ -152,6 +153,14 @@ public class ServicioPrestamos
         if (calculadora is null)
         {
             throw new CalculadoraDiasHabilesNulaExcepcion("El servicio de préstamos necesita una calculadora de días hábiles");
+        }
+    }
+
+    private void ValidarRelojNoNulo(IReloj reloj)
+    {
+        if (reloj is null)
+        {
+            throw new RelojNuloExcepcion("El servicio de préstamos necesita un reloj");
         }
     }
 }
