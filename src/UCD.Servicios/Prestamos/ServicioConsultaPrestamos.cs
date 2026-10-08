@@ -21,7 +21,9 @@ public class ServicioConsultaPrestamos : IServicioConsultaPrestamos
         ValidarUsuarioNoNulo(usuario);
         ValidarPermiso(usuario);
 
-        return repositorio.ObtenerTodos();
+        return repositorio.ObtenerTodos()
+            .OrderByDescending(prestamo => prestamo.FechaInicio)
+            .ToList();
     }
 
     private void ValidarUsuarioNoNulo(Usuario usuario)
