@@ -52,8 +52,7 @@ public class ServicioPrestamos : IServicioPrestamos
 
         if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
         {
-            prestamo.Rechazar(null, MotivoSinUnidades(prestamo.TipoEquipamiento, prestamo.Cantidad));
-            repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo.Solicitante, null));
+            RechazarPorFaltaDeUnidades(prestamo, prestamo.TipoEquipamiento, prestamo.Cantidad);
             return;
         }
 
@@ -113,13 +112,18 @@ public class ServicioPrestamos : IServicioPrestamos
     {
         if (!HayUnidadesSuficientes(tipoEquipamiento, cantidad))
         {
-            prestamo.Rechazar(null, MotivoSinUnidades(tipoEquipamiento, cantidad));
-            repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo.Solicitante, null));
+            RechazarPorFaltaDeUnidades(prestamo, tipoEquipamiento, cantidad);
             return;
         }
 
         prestamo.AsignarUnidades(SeleccionarUnidadesDisponibles(tipoEquipamiento, cantidad));
         RegistrarMovimientosDePrestamo(prestamo, null);
+    }
+
+    private void RechazarPorFaltaDeUnidades(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
+    {
+        prestamo.Rechazar(null, MotivoSinUnidades(tipoEquipamiento, cantidad));
+        repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo.Solicitante, null));
     }
 
     private void RegistrarMovimientosDePrestamo(Prestamo prestamo, Usuario? resolutor)
