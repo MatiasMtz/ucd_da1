@@ -1,0 +1,65 @@
+using UCD.Dominio.Devoluciones;
+using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Prestamos;
+using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Devoluciones;
+using UCD.Servicios.Excepciones;
+using UCD.Servicios.Tests.Fakes;
+
+namespace UCD.Servicios.Tests.Devoluciones;
+
+[TestClass]
+public class ServicioDevolucionesTest
+{
+    private const string UbicacionValida = "Depósito Central";
+
+    private RepositorioDevolucionesFake repositorioDevoluciones = null!;
+    private ServicioDevoluciones servicioDevoluciones = null!;
+    private Usuario funcionario = null!;
+    private Prestamo prestamo = null!;
+    private UnidadFisica unidad = null!;
+    private DateTime fechaInicio;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        repositorioDevoluciones = new RepositorioDevolucionesFake();
+        servicioDevoluciones = new ServicioDevoluciones(repositorioDevoluciones);
+
+        var solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
+        solicitante.CambiarTipo(new Docente());
+        funcionario = new Usuario("30000004", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
+        funcionario.CambiarTipo(new FuncionarioCentroEquipamiento());
+
+        var tipo = new TipoEquipamiento { Nombre = "Notebook", DuracionMaximaDias = 5, Categoria = Categoria.Computacion };
+        unidad = new UnidadFisica("NTB-0001", UbicacionValida, null);
+        tipo.AgregarUnidadFisica(unidad);
+
+        fechaInicio = new DateTime(2026, 10, 5, 10, 0, 0);
+        prestamo = new Prestamo(solicitante, tipo, 1, fechaInicio, new CalculadoraDiasHabiles([]));
+        prestamo.AsignarUnidades([unidad]);
+    }
+
+    private List<DetalleDevolucion> DetallesSinObservaciones()
+    {
+        return [new DetalleDevolucion(unidad, new CondicionSinObservaciones(), null)];
+    }
+
+    [TestMethod]
+    public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioDevoluciones repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioDevoluciones(repositorioNulo));
+    }
+
+    [TestMethod]
+    public void Registrar_DatosValidos_GuardaLaDevolucion()
+    {
+        Devolucion devolucion = servicioDevoluciones.Registrar(funcionario, prestamo, fechaInicio.AddDays(2),
+            DetallesSinObservaciones());
+
+        Assert.Contains(devolucion, repositorioDevoluciones.ObtenerTodas());
+    }
+}
