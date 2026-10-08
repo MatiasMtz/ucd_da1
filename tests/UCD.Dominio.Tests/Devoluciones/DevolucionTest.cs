@@ -109,4 +109,19 @@ public class DevolucionTest
         Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(
             () => new Devolucion(prestamo, docente, fechaInicio.AddDays(2), DetallesSinObservaciones()));
     }
+
+    [TestMethod]
+    public void Constructor_FechaAnteriorAlInicio_LanzaFechaDevolucionInvalidaExcepcion()
+    {
+        Assert.ThrowsExactly<FechaDevolucionInvalidaExcepcion>(
+            () => RegistrarDevolucion(fechaInicio.AddDays(-1), DetallesSinObservaciones()));
+    }
+
+    [TestMethod]
+    public void Constructor_FechaPosteriorALaEsperada_SeRegistraIgual()
+    {
+        var devolucion = RegistrarDevolucion(prestamo.FechaEsperadaDevolucion.AddDays(3), DetallesSinObservaciones());
+
+        Assert.AreEqual(prestamo.FechaEsperadaDevolucion.AddDays(3), devolucion.FechaHora);
+    }
 }
