@@ -426,4 +426,15 @@ public class ServicioPrestamosTest
             .ToList();
         CollectionAssert.AreEquivalent(unidades, unidadesPrestadas);
     }
+
+    [TestMethod]
+    public void Solicitar_TipoSinAprobacionSinUnidadesSuficientes_RegistraElRechazoSinResolutor()
+    {
+        CrearUnidadesDisponibles(CantidadValida - 1);
+
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        var movimiento = repositorioMovimientos.ObtenerTodos().OfType<MovimientoRechazo>().Single();
+        Assert.IsNull(movimiento.Resolutor);
+    }
 }
