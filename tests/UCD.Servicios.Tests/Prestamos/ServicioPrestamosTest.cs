@@ -244,6 +244,12 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Rechazar_PrestamoNulo_LanzaPrestamoNuloExcepcion()
+    {
+        Assert.ThrowsExactly<PrestamoNuloExcepcion>(() => servicio.Rechazar(null!, supervisor, MotivoRechazo));
+    }
+
+    [TestMethod]
     public void Entregar_PrestamoAprobado_QuedaActivoConLasUnidadesDisponibles()
     {
         List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
