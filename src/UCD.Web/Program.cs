@@ -1,12 +1,15 @@
 using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Prestamos;
 using UCD.Persistencia.Devoluciones;
 using UCD.Persistencia.Equipamiento;
+using UCD.Persistencia.Historial;
 using UCD.Persistencia.Prestamos;
 using UCD.Servicios.Devoluciones;
 using UCD.Servicios.Equipamiento;
+using UCD.Servicios.Historial;
 using UCD.Servicios.Prestamos;
 using UCD.Servicios.Tiempo;
 using UCD.Servicios.Usuarios;
@@ -41,6 +44,8 @@ builder.Services.AddSingleton<IReloj, RelojSistema>();
 builder.Services.AddScoped<IServicioPrestamos, ServicioPrestamos>();
 builder.Services.AddSingleton<IRepositorioDevoluciones, RepositorioDevolucionesEnMemoria>();
 builder.Services.AddScoped<IServicioDevoluciones, ServicioDevoluciones>();
+builder.Services.AddSingleton<IRepositorioMovimientos, RepositorioMovimientosEnMemoria>();
+builder.Services.AddScoped<IServicioHistorial, ServicioHistorial>();
 builder.Services.AddScoped<EstadoSesion>();
 
 var app = builder.Build();
