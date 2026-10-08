@@ -13,6 +13,6 @@ public class RepositorioMovimientosEnMemoria : IRepositorioMovimientos
 
     public IReadOnlyList<Movimiento> ObtenerTodos()
     {
-        return movimientos;
+        return movimientos.AsReadOnly();
     }
 }
