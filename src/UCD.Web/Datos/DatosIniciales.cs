@@ -17,12 +17,14 @@ public class DatosIniciales
         new SemillaDeTipo
         {
             Nombre = "Proyector Epson PowerLite", Categoria = Categoria.Audiovisual,
-            DuracionMaximaDias = 3, Prefijo = "PRY", Disponibles = 5, EnMantenimiento = 1
+            DuracionMaximaDias = 3, Prefijo = "PRY", Disponibles = 5, EnMantenimiento = 1,
+            AprobacionPrevia = true
         },
         new SemillaDeTipo
         {
             Nombre = "Cámara digital Canon EOS", Categoria = Categoria.Audiovisual,
-            DuracionMaximaDias = 5, Prefijo = "CAM", Disponibles = 3, EnMantenimiento = 1
+            DuracionMaximaDias = 5, Prefijo = "CAM", Disponibles = 3, EnMantenimiento = 1,
+            AprobacionPrevia = true
         },
         new SemillaDeTipo
         {
@@ -65,7 +67,8 @@ public class DatosIniciales
         {
             Nombre = semilla.Nombre,
             Categoria = semilla.Categoria,
-            DuracionMaximaDias = semilla.DuracionMaximaDias
+            DuracionMaximaDias = semilla.DuracionMaximaDias,
+            AprobacionPrevia = semilla.AprobacionPrevia
         };
 
         AgregarUnidades(tipoEquipamiento, semilla);
@@ -117,5 +120,6 @@ public class DatosIniciales
         public int EnMantenimiento { get; init; }
         public int DadasDeBaja { get; init; }
         public bool Discontinuado { get; init; }
+        public bool AprobacionPrevia { get; init; }
     }
 }
