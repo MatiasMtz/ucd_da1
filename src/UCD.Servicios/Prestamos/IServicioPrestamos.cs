@@ -17,4 +17,6 @@ public interface IServicioPrestamos
     IReadOnlyList<Prestamo> ListarPendientesDeAprobacion(Usuario resolutor);
 
     IReadOnlyList<Prestamo> ListarParaEntregar(Usuario funcionario);
+
+    IReadOnlyList<Prestamo> ListarDeSolicitante(Usuario solicitante);
 }

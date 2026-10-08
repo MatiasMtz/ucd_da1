@@ -358,4 +358,17 @@ public class ServicioPrestamosTest
     {
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicio.ListarParaEntregar(null!));
     }
+
+    [TestMethod]
+    public void ListarDeSolicitante_PrestamosDeVariosUsuarios_DevuelveSoloLosDelSolicitante()
+    {
+        Prestamo propio = SolicitarConAprobacionPrevia();
+        var otroSolicitante = new Usuario("45678905", "Sofía", "Rodríguez", "sofia@ucd.edu.uy", "Clave1234");
+        otroSolicitante.CambiarTipo(new Estudiante());
+        servicio.Solicitar(otroSolicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+
+        IReadOnlyList<Prestamo> prestamos = servicio.ListarDeSolicitante(solicitante);
+
+        CollectionAssert.AreEqual(new List<Prestamo> { propio }, prestamos.ToList());
+    }
 }

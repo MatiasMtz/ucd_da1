@@ -92,6 +92,11 @@ public class ServicioPrestamos : IServicioPrestamos
             .ToList();
     }
 
+    public IReadOnlyList<Prestamo> ListarDeSolicitante(Usuario solicitante)
+    {
+        return [];
+    }
+
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
     {
         if (!HayUnidadesSuficientes(tipoEquipamiento, cantidad))
