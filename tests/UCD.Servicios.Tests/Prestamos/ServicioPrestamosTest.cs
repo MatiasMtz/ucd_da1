@@ -181,6 +181,15 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Solicitar_FechaInicioAnteriorAHoy_LanzaFechaInicioInvalidaExcepcion()
+    {
+        tipoEquipamiento.AprobacionPrevia = true;
+
+        Assert.ThrowsExactly<FechaInicioInvalidaExcepcion>(
+            () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio.AddDays(-1)));
+    }
+
+    [TestMethod]
     public void Solicitar_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
     {
         Assert.ThrowsExactly<SolicitanteNuloExcepcion>(
