@@ -412,4 +412,18 @@ public class ServicioPrestamosTest
         var movimiento = (MovimientoSolicitud)repositorioMovimientos.ObtenerTodos().Single();
         Assert.AreEqual((reloj.Ahora, solicitante), (movimiento.FechaHora, movimiento.Solicitante));
     }
+
+    [TestMethod]
+    public void Solicitar_TipoSinAprobacionConUnidadesDisponibles_RegistraUnMovimientoDePrestamoPorUnidad()
+    {
+        List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
+
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        List<UnidadFisica> unidadesPrestadas = repositorioMovimientos.ObtenerTodos()
+            .OfType<MovimientoPrestamo>()
+            .Select(movimiento => movimiento.Unidad)
+            .ToList();
+        CollectionAssert.AreEquivalent(unidades, unidadesPrestadas);
+    }
 }
