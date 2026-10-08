@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 
@@ -14,6 +15,8 @@ public class Devolucion
     public Devolucion(Prestamo prestamo, Usuario registrador, DateTime fechaHora,
         IReadOnlyList<DetalleDevolucion> detalles)
     {
+        ValidarPrestamo(prestamo);
+
         Prestamo = prestamo;
         Registrador = registrador;
         this.detalles = detalles.ToList();
@@ -27,6 +30,14 @@ public class Devolucion
         foreach (var detalle in detalles)
         {
             detalle.AplicarCondicion();
+        }
+    }
+
+    private void ValidarPrestamo(Prestamo prestamo)
+    {
+        if (prestamo is null)
+        {
+            throw new PrestamoNuloExcepcion("La devolución debe indicar el préstamo devuelto");
         }
     }
 }
