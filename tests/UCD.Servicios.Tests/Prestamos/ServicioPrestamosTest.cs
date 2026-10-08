@@ -352,4 +352,10 @@ public class ServicioPrestamosTest
     {
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.ListarParaEntregar(solicitante));
     }
+
+    [TestMethod]
+    public void ListarParaEntregar_FuncionarioNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicio.ListarParaEntregar(null!));
+    }
 }
