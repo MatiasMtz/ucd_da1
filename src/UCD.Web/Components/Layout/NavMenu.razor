@@ -1,6 +1,7 @@
 @using UCD.Dominio.Usuarios.Tipos
 @using UCD.Web.Estado
 @inject EstadoSesion Sesion
+@inject NavigationManager Navegacion
 @implements IDisposable
 
 <nav class="sidebar">
@@ -84,5 +85,9 @@
 
     private void Refrescar() => InvokeAsync(StateHasChanged);
 
-    private void CerrarSesion() => Sesion.Cerrar();
+    private void CerrarSesion()
+    {
+        Sesion.Cerrar();
+        Navegacion.NavigateTo("", forceLoad: true);
+    }
 }
