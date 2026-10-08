@@ -346,4 +346,10 @@ public class ServicioPrestamosTest
 
         CollectionAssert.AreEqual(new List<Prestamo> { aprobado }, prestamos.ToList());
     }
+
+    [TestMethod]
+    public void ListarParaEntregar_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.ListarParaEntregar(solicitante));
+    }
 }
