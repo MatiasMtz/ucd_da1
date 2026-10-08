@@ -1,5 +1,6 @@
 using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
@@ -61,5 +62,28 @@ public class ServicioDevolucionesTest
             DetallesSinObservaciones());
 
         Assert.Contains(devolucion, repositorioDevoluciones.ObtenerTodas());
+    }
+
+    [TestMethod]
+    public void Registrar_DatosValidos_GuardaLaFechaQueAnotaElRegistrador()
+    {
+        var fechaEfectiva = fechaInicio.AddDays(4);
+
+        Devolucion devolucion = servicioDevoluciones.Registrar(funcionario, prestamo, fechaEfectiva,
+            DetallesSinObservaciones());
+
+        Assert.AreEqual(fechaEfectiva, devolucion.FechaHora);
+    }
+
+    [TestMethod]
+    public void Registrar_RegistradorSinPermiso_NoGuardaLaDevolucion()
+    {
+        var docente = new Usuario("45678905", "Luis", "Díaz", "luis@ucd.edu.uy", "Clave1234");
+        docente.CambiarTipo(new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(() => servicioDevoluciones.Registrar(docente, prestamo,
+            fechaInicio.AddDays(2), DetallesSinObservaciones()));
+
+        Assert.IsEmpty(repositorioDevoluciones.ObtenerTodas());
     }
 }
