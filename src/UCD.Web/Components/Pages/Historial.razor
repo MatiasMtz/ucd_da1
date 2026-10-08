@@ -1,0 +1,99 @@
+@page "/historial"
+@using UCD.Dominio.Excepciones
+@using UCD.Dominio.Historial
+@using UCD.Servicios.Historial
+@inject EstadoSesion Sesion
+@inject IServicioHistorial ServicioHistorial
+@inject NavigationManager Navegacion
+
+<PageTitle>Historial · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Registro histórico</div>
+        <h1>Historial de préstamos y devoluciones</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+
+<div class="card">
+    @if (movimientos.Count == 0)
+    {
+        <p>Todavía no hay movimientos registrados.</p>
+    }
+    else
+    {
+        <table class="tabla">
+            <thead>
+            <tr>
+                <th>Fecha y hora</th>
+                <th>Tipo de movimiento</th>
+                <th>Solicitante</th>
+                <th>Aprobó o rechazó</th>
+                <th>Unidad</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var movimiento in movimientos)
+            {
+                <tr>
+                    <td class="num">@movimiento.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td><span class="pill @colores[movimiento.Tipo]">@nombres[movimiento.Tipo]</span></td>
+                    <td>@movimiento.Solicitante.Nombre @movimiento.Solicitante.Apellido</td>
+                    <td>@(movimiento.Resolutor is null ? "—" : $"{movimiento.Resolutor.Nombre} {movimiento.Resolutor.Apellido}")</td>
+                    <td>@(movimiento is MovimientoDeUnidad deUnidad ? deUnidad.Unidad.Identificacion : "—")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</div>
+
+@code {
+    private readonly Dictionary<TipoMovimiento, string> nombres = new()
+    {
+        [TipoMovimiento.Solicitud] = "Solicitud",
+        [TipoMovimiento.Aprobacion] = "Aprobación",
+        [TipoMovimiento.Rechazo] = "Rechazo",
+        [TipoMovimiento.Prestamo] = "Préstamo",
+        [TipoMovimiento.Devolucion] = "Devolución"
+    };
+
+    private readonly Dictionary<TipoMovimiento, string> colores = new()
+    {
+        [TipoMovimiento.Solicitud] = "gris",
+        [TipoMovimiento.Aprobacion] = "verde",
+        [TipoMovimiento.Rechazo] = "rojo",
+        [TipoMovimiento.Prestamo] = "ambar",
+        [TipoMovimiento.Devolucion] = "verde"
+    };
+
+    private IReadOnlyList<Movimiento> movimientos = [];
+    private string? error;
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        try
+        {
+            movimientos = ServicioHistorial.Consultar(Sesion.UsuarioActual!);
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+    }
+}
