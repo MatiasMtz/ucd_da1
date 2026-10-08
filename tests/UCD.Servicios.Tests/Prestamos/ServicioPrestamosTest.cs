@@ -459,4 +459,15 @@ public class ServicioPrestamosTest
         var movimiento = repositorioMovimientos.ObtenerTodos().OfType<MovimientoRechazo>().Single();
         Assert.IsNull(movimiento.Resolutor);
     }
+
+    [TestMethod]
+    public void Rechazar_DatosValidos_RegistraElRechazoConElResolutor()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Rechazar(prestamo, supervisor, MotivoRechazo);
+
+        var movimiento = repositorioMovimientos.ObtenerTodos().OfType<MovimientoRechazo>().Single();
+        Assert.AreEqual(supervisor, movimiento.Resolutor);
+    }
 }
