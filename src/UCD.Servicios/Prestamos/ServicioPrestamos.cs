@@ -20,6 +20,7 @@ public class ServicioPrestamos : IServicioPrestamos
         CalculadoraDiasHabiles calculadora, IReloj reloj)
     {
         ValidarRepositorioNoNulo(repositorio);
+        ValidarRepositorioMovimientosNoNulo(repositorioMovimientos);
         ValidarCalculadoraNoNula(calculadora);
         ValidarRelojNoNulo(reloj);
         this.repositorio = repositorio;
@@ -210,6 +211,14 @@ public class ServicioPrestamos : IServicioPrestamos
         if (reloj is null)
         {
             throw new RelojNuloExcepcion("El servicio de préstamos necesita un reloj");
+        }
+    }
+
+    private void ValidarRepositorioMovimientosNoNulo(IRepositorioMovimientos repositorioMovimientos)
+    {
+        if (repositorioMovimientos is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio de movimientos es obligatorio");
         }
     }
 }
