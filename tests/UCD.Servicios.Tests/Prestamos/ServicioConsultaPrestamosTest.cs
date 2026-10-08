@@ -83,4 +83,15 @@ public class ServicioConsultaPrestamosTest
 
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicio.ConsultarEstados(usuarioNulo));
     }
+
+    [TestMethod]
+    public void ConsultarEstados_VariosPrestamos_DevuelveDelMasRecienteAlMasAntiguo()
+    {
+        CrearPrestamo("12345672", "juan@ucd.edu.uy", fechaInicio);
+        Prestamo posterior = CrearPrestamo("45678905", "luis@ucd.edu.uy", fechaInicio.AddDays(1));
+
+        IReadOnlyList<Prestamo> prestamos = servicio.ConsultarEstados(supervisor);
+
+        Assert.AreSame(posterior, prestamos[0]);
+    }
 }
