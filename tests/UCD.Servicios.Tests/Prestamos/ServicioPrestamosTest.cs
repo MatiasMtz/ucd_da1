@@ -485,4 +485,19 @@ public class ServicioPrestamosTest
         CollectionAssert.AreEquivalent(unidades, movimientos.Select(movimiento => movimiento.Unidad).ToList());
         Assert.IsTrue(movimientos.All(movimiento => movimiento.Resolutor == funcionario));
     }
+
+    [TestMethod]
+    public void Solicitar_UsuarioConMaximoDePrestamosVigentes_NoRegistraMovimientoNuevo()
+    {
+        tipoEquipamiento.AprobacionPrevia = true;
+        for (var i = 0; i < MaxPrestamosConcurrentesDocente; i++)
+        {
+            servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+        }
+
+        Assert.ThrowsExactly<LimitePrestamosAlcanzadoExcepcion>(
+            () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida));
+
+        Assert.HasCount(MaxPrestamosConcurrentesDocente, repositorioMovimientos.ObtenerTodos());
+    }
 }
