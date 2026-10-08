@@ -29,6 +29,7 @@ public class ServicioPrestamos
     public Prestamo Solicitar(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio)
     {
         var prestamo = new Prestamo(solicitante, tipoEquipamiento, cantidad, fechaInicio, calculadora);
+        ValidarFechaInicioNoPasada(fechaInicio);
         ValidarLimitePrestamos(solicitante);
 
         if (!tipoEquipamiento.AprobacionPrevia)
@@ -100,6 +101,14 @@ public class ServicioPrestamos
         if (!solicitante.PuedeTenerOtroPrestamo(prestamosVigentes))
         {
             throw new LimitePrestamosAlcanzadoExcepcion("El usuario alcanzó el máximo de préstamos concurrentes");
+        }
+    }
+
+    private void ValidarFechaInicioNoPasada(DateTime fechaInicio)
+    {
+        if (fechaInicio.Date < reloj.Hoy)
+        {
+            throw new FechaInicioInvalidaExcepcion("La fecha de inicio no puede ser anterior a hoy");
         }
     }
 
