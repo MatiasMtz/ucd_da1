@@ -105,12 +105,14 @@ public class ServicioEquipamiento : IServicioEquipamiento
     public void EnviarAMantenimiento(Usuario solicitante, UnidadFisica unidad)
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
+        ValidarQueNoEstePrestada(unidad);
         unidad.EnviarAMantenimiento();
     }
 
     public void MarcarDisponible(Usuario solicitante, UnidadFisica unidad)
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
+        ValidarQueNoEstePrestada(unidad);
         unidad.MarcarDisponible();
     }
 
@@ -138,6 +140,14 @@ public class ServicioEquipamiento : IServicioEquipamiento
         if (!solicitante.TienePermiso(permiso))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para esta operación");
+        }
+    }
+
+    private void ValidarQueNoEstePrestada(UnidadFisica unidad)
+    {
+        if (unidad.Estado == EstadoUnidadFisica.Prestada)
+        {
+            throw new OperacionNoPermitidaExcepcion("Una unidad prestada solo cambia de estado al registrar su devolución");
         }
     }
 

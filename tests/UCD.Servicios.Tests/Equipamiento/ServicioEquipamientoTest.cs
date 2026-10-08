@@ -382,4 +382,26 @@ public class ServicioEquipamientoTest
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(
             () => servicioEquipamiento.CambiarNombreCatalogo(solicitanteNulo, NombreCatalogoNuevo));
     }
+
+    [TestMethod]
+    public void EnviarAMantenimiento_UnidadPrestada_LanzaOperacionNoPermitidaExcepcion()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
+        unidad.Prestar();
+
+        Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(() => servicioEquipamiento.EnviarAMantenimiento(
+            CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), unidad));
+    }
+
+    [TestMethod]
+    public void MarcarDisponible_UnidadPrestada_LanzaOperacionNoPermitidaExcepcion()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
+        unidad.Prestar();
+
+        Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(() => servicioEquipamiento.MarcarDisponible(
+            CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), unidad));
+    }
 }
