@@ -1,6 +1,7 @@
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Dominio.Devoluciones;
 
@@ -16,6 +17,7 @@ public class Devolucion
         IReadOnlyList<DetalleDevolucion> detalles)
     {
         ValidarPrestamo(prestamo);
+        ValidarRegistrador(registrador);
 
         Prestamo = prestamo;
         Registrador = registrador;
@@ -38,6 +40,19 @@ public class Devolucion
         if (prestamo is null)
         {
             throw new PrestamoNuloExcepcion("La devolución debe indicar el préstamo devuelto");
+        }
+    }
+
+    private void ValidarRegistrador(Usuario registrador)
+    {
+        if (registrador is null)
+        {
+            throw new RegistradorNuloExcepcion("La devolución debe indicar quién la registra");
+        }
+
+        if (!registrador.TienePermiso(Permiso.RegistrarDevolucion))
+        {
+            throw new UsuarioNoHabilitadoExcepcion("El usuario no está habilitado para registrar devoluciones");
         }
     }
 }
