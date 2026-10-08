@@ -79,7 +79,8 @@ public class Devolucion
 
     private void ValidarUnidades(Prestamo prestamo, IReadOnlyList<DetalleDevolucion> detalles)
     {
-        if (detalles.Count != prestamo.UnidadesAsignadas.Count)
+        if (detalles.Count != prestamo.UnidadesAsignadas.Count ||
+            detalles.Any(detalle => !prestamo.UnidadesAsignadas.Contains(detalle.Unidad)))
         {
             throw new UnidadesDevueltasInvalidasExcepcion("Se deben devolver todas las unidades del préstamo, y solo esas");
         }
