@@ -34,4 +34,23 @@ public class RepositorioMovimientosEnMemoriaTest
 
         Assert.Contains(movimiento, repositorio.ObtenerTodos());
     }
+
+    [TestMethod]
+    public void ObtenerTodos_MovimientosAgregados_NoSePuedenModificar()
+    {
+        repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida, solicitante));
+
+        var movimientos = (ICollection<Movimiento>)repositorio.ObtenerTodos();
+
+        Assert.IsTrue(movimientos.IsReadOnly);
+    }
+
+    [TestMethod]
+    public void Agregar_DosMovimientos_ConservaAmbos()
+    {
+        repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida, solicitante));
+        repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida.AddHours(1), solicitante));
+
+        Assert.HasCount(2, repositorio.ObtenerTodos());
+    }
 }
