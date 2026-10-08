@@ -124,4 +124,22 @@ public class DevolucionTest
 
         Assert.AreEqual(prestamo.FechaEsperadaDevolucion.AddDays(3), devolucion.FechaHora);
     }
+
+    [TestMethod]
+    public void Constructor_PrestamoNoActivo_LanzaCambioDeEstadoInvalidoExcepcion()
+    {
+        RegistrarDevolucion(fechaInicio.AddDays(2), DetallesSinObservaciones());
+
+        Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(
+            () => RegistrarDevolucion(fechaInicio.AddDays(3), DetallesSinObservaciones()));
+    }
+
+    [TestMethod]
+    public void Constructor_FaltaUnaUnidad_LanzaUnidadesDevueltasInvalidasExcepcion()
+    {
+        List<DetalleDevolucion> detalles = [new DetalleDevolucion(primeraUnidad, new CondicionSinObservaciones(), null)];
+
+        Assert.ThrowsExactly<UnidadesDevueltasInvalidasExcepcion>(
+            () => RegistrarDevolucion(fechaInicio.AddDays(2), detalles));
+    }
 }
