@@ -1,5 +1,6 @@
 using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Historial;
@@ -17,7 +18,26 @@ public class ServicioHistorial : IServicioHistorial
 
     public IReadOnlyList<Movimiento> Consultar(Usuario usuario)
     {
+        ValidarUsuarioNoNulo(usuario);
+        ValidarPermisoDeHistorial(usuario);
+
         return repositorio.ObtenerTodos();
+    }
+
+    private void ValidarUsuarioNoNulo(Usuario usuario)
+    {
+        if (usuario is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario es obligatorio");
+        }
+    }
+
+    private void ValidarPermisoDeHistorial(Usuario usuario)
+    {
+        if (!usuario.TienePermiso(Permiso.ConsultarHistorico))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para consultar el historial");
+        }
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioMovimientos repositorio)
