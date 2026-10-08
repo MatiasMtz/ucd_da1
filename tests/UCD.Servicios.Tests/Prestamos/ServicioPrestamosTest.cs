@@ -396,4 +396,11 @@ public class ServicioPrestamosTest
             "Solicitud rechazada: no hay unidades suficientes disponibles (solicitadas: 2, disponibles: 1)",
             prestamo.MotivoRechazo);
     }
+
+    [TestMethod]
+    public void Constructor_RepositorioMovimientosNulo_LanzaRepositorioNuloExcepcion()
+    {
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioPrestamos(repositorio, null!, calculadora, reloj));
+    }
 }
