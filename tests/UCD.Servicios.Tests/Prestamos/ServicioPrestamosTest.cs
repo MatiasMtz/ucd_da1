@@ -500,4 +500,10 @@ public class ServicioPrestamosTest
 
         Assert.HasCount(MaxPrestamosConcurrentesDocente, repositorioMovimientos.ObtenerTodos());
     }
+
+    [TestMethod]
+    public void ListarDeSolicitante_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.ListarDeSolicitante(supervisor));
+    }
 }
