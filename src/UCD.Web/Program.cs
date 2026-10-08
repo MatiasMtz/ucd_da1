@@ -26,7 +26,6 @@ builder.Services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
 builder.Services.AddScoped<IServicioRegistro, ServicioRegistro>();
 builder.Services.AddScoped<IServicioUsuarios, ServicioUsuarios>();
 builder.Services.AddSingleton<IRepositorioPrestamos, RepositorioPrestamosEnMemoria>();
-// Feriados de fecha fija de Uruguay: la calculadora solo compara día y mes.
 builder.Services.AddSingleton(new CalculadoraDiasHabiles(
 [
     new DateTime(2000, 1, 1),
