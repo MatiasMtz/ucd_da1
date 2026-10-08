@@ -1,7 +1,11 @@
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Prestamos;
 using UCD.Persistencia.Equipamiento;
+using UCD.Persistencia.Prestamos;
 using UCD.Servicios.Equipamiento;
+using UCD.Servicios.Prestamos;
+using UCD.Servicios.Tiempo;
 using UCD.Servicios.Usuarios;
 using UCD.Web.Components;
 using UCD.Web.Datos;
@@ -21,6 +25,17 @@ builder.Services.AddScoped<IServicioEquipamiento, ServicioEquipamiento>();
 builder.Services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
 builder.Services.AddScoped<IServicioRegistro, ServicioRegistro>();
 builder.Services.AddScoped<IServicioUsuarios, ServicioUsuarios>();
+builder.Services.AddSingleton<IRepositorioPrestamos, RepositorioPrestamosEnMemoria>();
+builder.Services.AddSingleton(new CalculadoraDiasHabiles(
+[
+    new DateTime(2000, 1, 1),
+    new DateTime(2000, 5, 1),
+    new DateTime(2000, 7, 18),
+    new DateTime(2000, 8, 25),
+    new DateTime(2000, 12, 25)
+]));
+builder.Services.AddSingleton<IReloj, RelojSistema>();
+builder.Services.AddScoped<IServicioPrestamos, ServicioPrestamos>();
 builder.Services.AddScoped<EstadoSesion>();
 
 var app = builder.Build();

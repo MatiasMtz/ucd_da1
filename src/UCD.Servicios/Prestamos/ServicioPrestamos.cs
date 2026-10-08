@@ -1,0 +1,211 @@
+using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
+using UCD.Dominio.Prestamos;
+using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Excepciones;
+using UCD.Servicios.Tiempo;
+
+namespace UCD.Servicios.Prestamos;
+
+public class ServicioPrestamos : IServicioPrestamos
+{
+    private readonly IRepositorioPrestamos repositorio;
+    private readonly CalculadoraDiasHabiles calculadora;
+    private readonly IReloj reloj;
+
+    public ServicioPrestamos(IRepositorioPrestamos repositorio, CalculadoraDiasHabiles calculadora, IReloj reloj)
+    {
+        ValidarRepositorioNoNulo(repositorio);
+        ValidarCalculadoraNoNula(calculadora);
+        ValidarRelojNoNulo(reloj);
+        this.repositorio = repositorio;
+        this.calculadora = calculadora;
+        this.reloj = reloj;
+    }
+
+    public Prestamo Solicitar(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad)
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, cantidad, reloj.Ahora, calculadora);
+        ValidarLimitePrestamos(solicitante);
+
+        if (!tipoEquipamiento.AprobacionPrevia)
+        {
+            AsignarUnidadesORechazar(prestamo, tipoEquipamiento, cantidad);
+        }
+
+        repositorio.Agregar(prestamo);
+        return prestamo;
+    }
+
+    public void Aprobar(Prestamo prestamo, Usuario resolutor)
+    {
+        ValidarPrestamoNoNulo(prestamo);
+        ValidarResolutorNoNulo(resolutor);
+        ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
+
+        if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
+        {
+            prestamo.Rechazar(null, MotivoSinUnidades(prestamo.TipoEquipamiento, prestamo.Cantidad));
+            return;
+        }
+
+        prestamo.Aprobar(resolutor);
+    }
+
+    public void Rechazar(Prestamo prestamo, Usuario resolutor, string motivo)
+    {
+        ValidarPrestamoNoNulo(prestamo);
+        ValidarResolutorNoNulo(resolutor);
+        prestamo.Rechazar(resolutor, motivo);
+    }
+
+    public void Entregar(Prestamo prestamo, Usuario funcionario)
+    {
+        ValidarPrestamoNoNulo(prestamo);
+        ValidarUsuarioNoNulo(funcionario);
+        ValidarPermiso(funcionario, Permiso.RealizarPrestamo);
+
+        prestamo.Entregar(SeleccionarUnidadesDisponibles(prestamo.TipoEquipamiento, prestamo.Cantidad));
+    }
+
+    public IReadOnlyList<Prestamo> ListarPendientesDeAprobacion(Usuario resolutor)
+    {
+        ValidarResolutorNoNulo(resolutor);
+        ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
+
+        return ListarEn(EstadoPrestamo.Solicitado);
+    }
+
+    public IReadOnlyList<Prestamo> ListarParaEntregar(Usuario funcionario)
+    {
+        ValidarUsuarioNoNulo(funcionario);
+        ValidarPermiso(funcionario, Permiso.RealizarPrestamo);
+
+        return ListarEn(EstadoPrestamo.Aprobado);
+    }
+
+    public IReadOnlyList<Prestamo> ListarDeSolicitante(Usuario solicitante)
+    {
+        ValidarSolicitanteNoNulo(solicitante);
+
+        return repositorio.ObtenerTodos()
+            .Where(prestamo => prestamo.Solicitante == solicitante)
+            .ToList();
+    }
+
+    private List<Prestamo> ListarEn(EstadoPrestamo estado)
+    {
+        return repositorio.ObtenerTodos()
+            .Where(prestamo => prestamo.Estado == estado)
+            .ToList();
+    }
+
+    private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
+    {
+        if (!HayUnidadesSuficientes(tipoEquipamiento, cantidad))
+        {
+            prestamo.Rechazar(null, MotivoSinUnidades(tipoEquipamiento, cantidad));
+            return;
+        }
+
+        prestamo.AsignarUnidades(SeleccionarUnidadesDisponibles(tipoEquipamiento, cantidad));
+    }
+
+    private List<UnidadFisica> SeleccionarUnidadesDisponibles(TipoEquipamiento tipoEquipamiento, int cantidad)
+    {
+        return tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible).Take(cantidad).ToList();
+    }
+
+    private string MotivoSinUnidades(TipoEquipamiento tipoEquipamiento, int cantidad)
+    {
+        int disponibles = tipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.Disponible);
+        return "Solicitud rechazada: no hay unidades suficientes disponibles " +
+               $"(solicitadas: {cantidad}, disponibles: {disponibles})";
+    }
+
+    private bool HayUnidadesSuficientes(TipoEquipamiento tipoEquipamiento, int cantidad)
+    {
+        return tipoEquipamiento.CantidadUnidadesEn(EstadoUnidadFisica.Disponible) >= cantidad;
+    }
+
+    private void ValidarLimitePrestamos(Usuario solicitante)
+    {
+        int prestamosVigentes = repositorio.ObtenerTodos()
+            .Count(prestamo => prestamo.Solicitante == solicitante && EstaVigente(prestamo));
+
+        if (!solicitante.PuedeTenerOtroPrestamo(prestamosVigentes))
+        {
+            throw new LimitePrestamosAlcanzadoExcepcion("El usuario alcanzó el máximo de préstamos concurrentes");
+        }
+    }
+
+    private bool EstaVigente(Prestamo prestamo)
+    {
+        return prestamo.Estado != EstadoPrestamo.Rechazado && prestamo.Estado != EstadoPrestamo.Devuelto;
+    }
+
+    private void ValidarPrestamoNoNulo(Prestamo prestamo)
+    {
+        if (prestamo is null)
+        {
+            throw new PrestamoNuloExcepcion("El préstamo no puede ser nulo");
+        }
+    }
+
+    private void ValidarSolicitanteNoNulo(Usuario solicitante)
+    {
+        if (solicitante is null)
+        {
+            throw new SolicitanteNuloExcepcion("El préstamo debe tener un solicitante");
+        }
+    }
+
+    private void ValidarUsuarioNoNulo(Usuario usuario)
+    {
+        if (usuario is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario no puede ser nulo");
+        }
+    }
+
+    private void ValidarPermiso(Usuario usuario, Permiso permiso)
+    {
+        if (!usuario.TienePermiso(permiso))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permisos para esta operación");
+        }
+    }
+
+    private void ValidarResolutorNoNulo(Usuario resolutor)
+    {
+        if (resolutor is null)
+        {
+            throw new ResolutorNuloExcepcion("El préstamo debe tener el usuario que lo aprueba o rechaza");
+        }
+    }
+
+    private void ValidarRepositorioNoNulo(IRepositorioPrestamos repositorio)
+    {
+        if (repositorio is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio de préstamos no puede ser nulo");
+        }
+    }
+
+    private void ValidarCalculadoraNoNula(CalculadoraDiasHabiles calculadora)
+    {
+        if (calculadora is null)
+        {
+            throw new CalculadoraDiasHabilesNulaExcepcion("El servicio de préstamos necesita una calculadora de días hábiles");
+        }
+    }
+
+    private void ValidarRelojNoNulo(IReloj reloj)
+    {
+        if (reloj is null)
+        {
+            throw new RelojNuloExcepcion("El servicio de préstamos necesita un reloj");
+        }
+    }
+}
