@@ -17,6 +17,7 @@ public class ServicioPrestamosTest
     private const string MotivoRechazo = "El equipamiento está reservado para un evento";
 
     private CalculadoraDiasHabiles calculadora = null!;
+    private RelojFake reloj = null!;
     private RepositorioPrestamosFake repositorio = null!;
     private ServicioPrestamos servicio = null!;
     private Usuario solicitante = null!;
@@ -28,9 +29,11 @@ public class ServicioPrestamosTest
     [TestInitialize]
     public void Inicializar()
     {
+        fechaInicio = new DateTime(2026, 10, 5, 10, 0, 0);
         calculadora = new CalculadoraDiasHabiles([]);
+        reloj = new RelojFake(fechaInicio);
         repositorio = new RepositorioPrestamosFake();
-        servicio = new ServicioPrestamos(repositorio, calculadora);
+        servicio = new ServicioPrestamos(repositorio, calculadora, reloj);
 
         solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         solicitante.CambiarTipo(new Docente());
@@ -41,8 +44,6 @@ public class ServicioPrestamosTest
             DuracionMaximaDias = 5,
             Categoria = Categoria.Computacion
         };
-
-        fechaInicio = new DateTime(2026, 10, 5, 10, 0, 0);
 
         supervisor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
         supervisor.CambiarTipo(new Supervisor());
@@ -81,13 +82,13 @@ public class ServicioPrestamosTest
     [TestMethod]
     public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
     {
-        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioPrestamos(null!, calculadora));
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioPrestamos(null!, calculadora, reloj));
     }
 
     [TestMethod]
     public void Constructor_CalculadoraNula_LanzaCalculadoraDiasHabilesNulaExcepcion()
     {
-        Assert.ThrowsExactly<CalculadoraDiasHabilesNulaExcepcion>(() => new ServicioPrestamos(repositorio, null!));
+        Assert.ThrowsExactly<CalculadoraDiasHabilesNulaExcepcion>(() => new ServicioPrestamos(repositorio, null!, reloj));
     }
 
     [TestMethod]

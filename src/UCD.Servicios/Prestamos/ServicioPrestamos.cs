@@ -4,6 +4,7 @@ using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
+using UCD.Servicios.Tiempo;
 
 namespace UCD.Servicios.Prestamos;
 
@@ -13,13 +14,15 @@ public class ServicioPrestamos
 
     private readonly IRepositorioPrestamos repositorio;
     private readonly CalculadoraDiasHabiles calculadora;
+    private readonly IReloj reloj;
 
-    public ServicioPrestamos(IRepositorioPrestamos repositorio, CalculadoraDiasHabiles calculadora)
+    public ServicioPrestamos(IRepositorioPrestamos repositorio, CalculadoraDiasHabiles calculadora, IReloj reloj)
     {
         ValidarRepositorioNoNulo(repositorio);
         ValidarCalculadoraNoNula(calculadora);
         this.repositorio = repositorio;
         this.calculadora = calculadora;
+        this.reloj = reloj;
     }
 
     public Prestamo Solicitar(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio)
