@@ -94,6 +94,8 @@ public class ServicioPrestamos : IServicioPrestamos
 
     public IReadOnlyList<Prestamo> ListarDeSolicitante(Usuario solicitante)
     {
+        ValidarSolicitanteNoNulo(solicitante);
+
         return repositorio.ObtenerTodos()
             .Where(prestamo => prestamo.Solicitante == solicitante)
             .ToList();
@@ -149,6 +151,14 @@ public class ServicioPrestamos : IServicioPrestamos
         if (prestamo is null)
         {
             throw new PrestamoNuloExcepcion("El préstamo no puede ser nulo");
+        }
+    }
+
+    private void ValidarSolicitanteNoNulo(Usuario solicitante)
+    {
+        if (solicitante is null)
+        {
+            throw new SolicitanteNuloExcepcion("El préstamo debe tener un solicitante");
         }
     }
 
