@@ -94,7 +94,9 @@ public class ServicioPrestamos : IServicioPrestamos
 
     public IReadOnlyList<Prestamo> ListarDeSolicitante(Usuario solicitante)
     {
-        return [];
+        return repositorio.ObtenerTodos()
+            .Where(prestamo => prestamo.Solicitante == solicitante)
+            .ToList();
     }
 
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
