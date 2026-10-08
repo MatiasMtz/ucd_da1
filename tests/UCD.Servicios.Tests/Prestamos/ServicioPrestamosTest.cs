@@ -328,4 +328,10 @@ public class ServicioPrestamosTest
     {
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.ListarPendientesDeAprobacion(solicitante));
     }
+
+    [TestMethod]
+    public void ListarPendientesDeAprobacion_ResolutorNulo_LanzaResolutorNuloExcepcion()
+    {
+        Assert.ThrowsExactly<ResolutorNuloExcepcion>(() => servicio.ListarPendientesDeAprobacion(null!));
+    }
 }
