@@ -74,7 +74,9 @@ public class ServicioPrestamos : IServicioPrestamos
 
     public IReadOnlyList<Prestamo> ListarPendientesDeAprobacion(Usuario resolutor)
     {
-        return [];
+        return repositorio.ObtenerTodos()
+            .Where(prestamo => prestamo.Estado == EstadoPrestamo.Solicitado)
+            .ToList();
     }
 
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
