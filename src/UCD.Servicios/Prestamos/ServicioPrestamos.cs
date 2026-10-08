@@ -84,6 +84,8 @@ public class ServicioPrestamos : IServicioPrestamos
 
     public IReadOnlyList<Prestamo> ListarParaEntregar(Usuario funcionario)
     {
+        ValidarPermiso(funcionario, Permiso.RealizarPrestamo);
+
         return repositorio.ObtenerTodos()
             .Where(prestamo => prestamo.Estado == EstadoPrestamo.Aprobado)
             .ToList();
