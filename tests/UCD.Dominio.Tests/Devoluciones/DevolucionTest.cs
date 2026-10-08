@@ -67,4 +67,27 @@ public class DevolucionTest
 
         Assert.AreSame(funcionario, devolucion.Registrador);
     }
+
+    [TestMethod]
+    public void Constructor_UnidadDañada_QuedaEnMantenimiento()
+    {
+        List<DetalleDevolucion> detalles =
+        [
+            new DetalleDevolucion(primeraUnidad, new CondicionDañada(), ObservacionDañada),
+            new DetalleDevolucion(segundaUnidad, new CondicionSinObservaciones(), null)
+        ];
+
+        RegistrarDevolucion(fechaInicio.AddDays(2), detalles);
+
+        Assert.AreEqual(EstadoUnidadFisica.EnMantenimiento, primeraUnidad.Estado);
+    }
+
+    [TestMethod]
+    public void Constructor_PrestamoNulo_LanzaPrestamoNuloExcepcion()
+    {
+        Prestamo prestamoNulo = null!;
+
+        Assert.ThrowsExactly<PrestamoNuloExcepcion>(
+            () => new Devolucion(prestamoNulo, funcionario, fechaInicio.AddDays(2), DetallesSinObservaciones()));
+    }
 }
