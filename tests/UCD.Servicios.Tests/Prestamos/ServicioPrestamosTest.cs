@@ -278,4 +278,10 @@ public class ServicioPrestamosTest
 
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicio.Entregar(prestamo, null!));
     }
+
+    [TestMethod]
+    public void Entregar_PrestamoNulo_LanzaPrestamoNuloExcepcion()
+    {
+        Assert.ThrowsExactly<PrestamoNuloExcepcion>(() => servicio.Entregar(null!, funcionario));
+    }
 }
