@@ -18,6 +18,7 @@ public class ServicioDevolucionesTest
 
     private RepositorioDevolucionesFake repositorioDevoluciones = null!;
     private RepositorioMovimientosFake repositorioMovimientos = null!;
+    private RepositorioPrestamosFake repositorioPrestamos = null!;
     private ServicioDevoluciones servicioDevoluciones = null!;
     private Usuario funcionario = null!;
     private Prestamo prestamo = null!;
@@ -29,7 +30,9 @@ public class ServicioDevolucionesTest
     {
         repositorioDevoluciones = new RepositorioDevolucionesFake();
         repositorioMovimientos = new RepositorioMovimientosFake();
-        servicioDevoluciones = new ServicioDevoluciones(repositorioDevoluciones, repositorioMovimientos);
+        repositorioPrestamos = new RepositorioPrestamosFake();
+        servicioDevoluciones = new ServicioDevoluciones(repositorioDevoluciones, repositorioMovimientos,
+            repositorioPrestamos);
 
         var solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         solicitante.CambiarTipo(new Docente());
@@ -45,6 +48,13 @@ public class ServicioDevolucionesTest
         prestamo.AsignarUnidades([unidad]);
     }
 
+    private Prestamo CrearPrestamoSolicitado()
+    {
+        var docente = new Usuario("45678905", "Luis", "Díaz", "luis@ucd.edu.uy", "Clave1234");
+        docente.CambiarTipo(new Docente());
+        return new Prestamo(docente, prestamo.TipoEquipamiento, 1, fechaInicio, new CalculadoraDiasHabiles([]));
+    }
+
     private List<DetalleDevolucion> DetallesSinObservaciones()
     {
         return [new DetalleDevolucion(unidad, new CondicionSinObservaciones(), null)];
@@ -55,7 +65,8 @@ public class ServicioDevolucionesTest
     {
         IRepositorioDevoluciones repositorioNulo = null!;
 
-        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioDevoluciones(repositorioNulo, repositorioMovimientos));
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioDevoluciones(repositorioNulo, repositorioMovimientos,
+            repositorioPrestamos));
     }
 
     [TestMethod]
@@ -64,7 +75,7 @@ public class ServicioDevolucionesTest
         IRepositorioMovimientos repositorioNulo = null!;
 
         Assert.ThrowsExactly<RepositorioNuloExcepcion>(
-            () => new ServicioDevoluciones(repositorioDevoluciones, repositorioNulo));
+            () => new ServicioDevoluciones(repositorioDevoluciones, repositorioNulo, repositorioPrestamos));
     }
 
     [TestMethod]
@@ -131,5 +142,42 @@ public class ServicioDevolucionesTest
             fechaInicio.AddDays(2), DetallesSinObservaciones()));
 
         Assert.IsEmpty(repositorioMovimientos.ObtenerTodos());
+    }
+
+    [TestMethod]
+    public void ListarPrestamosActivos_Funcionario_DevuelveSoloLosActivos()
+    {
+        repositorioPrestamos.Agregar(prestamo);
+        repositorioPrestamos.Agregar(CrearPrestamoSolicitado());
+
+        IReadOnlyList<Prestamo> activos = servicioDevoluciones.ListarPrestamosActivos(funcionario);
+
+        Assert.AreSame(prestamo, activos.Single());
+    }
+
+    [TestMethod]
+    public void ListarPrestamosActivos_Docente_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var docente = new Usuario("45678905", "Luis", "Díaz", "luis@ucd.edu.uy", "Clave1234");
+        docente.CambiarTipo(new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioDevoluciones.ListarPrestamosActivos(docente));
+    }
+
+    [TestMethod]
+    public void Constructor_RepositorioPrestamosNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioPrestamos repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioDevoluciones(repositorioDevoluciones, repositorioMovimientos, repositorioNulo));
+    }
+
+    [TestMethod]
+    public void ListarPrestamosActivos_UsuarioNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario usuarioNulo = null!;
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioDevoluciones.ListarPrestamosActivos(usuarioNulo));
     }
 }
