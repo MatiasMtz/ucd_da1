@@ -108,6 +108,16 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Solicitar_DatosValidos_FechaInicioEsElMomentoDelReloj()
+    {
+        tipoEquipamiento.AprobacionPrevia = true;
+
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        Assert.AreEqual(reloj.Ahora, prestamo.FechaInicio);
+    }
+
+    [TestMethod]
     public void Solicitar_DatosValidos_GuardaElPrestamoEnElRepositorio()
     {
         tipoEquipamiento.AprobacionPrevia = true;
