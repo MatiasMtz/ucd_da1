@@ -472,7 +472,7 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
-    public void Entregar_PrestamoAprobado_RegistraUnMovimientoDePrestamoPorUnidadConElFuncionario()
+    public void Entregar_PrestamoAprobado_RegistraUnMovimientoDePrestamoPorUnidadConQuienLoAprobo()
     {
         List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
         Prestamo prestamo = SolicitarYAprobar();
@@ -483,7 +483,7 @@ public class ServicioPrestamosTest
             .OfType<MovimientoPrestamo>()
             .ToList();
         CollectionAssert.AreEquivalent(unidades, movimientos.Select(movimiento => movimiento.Unidad).ToList());
-        Assert.IsTrue(movimientos.All(movimiento => movimiento.Resolutor == funcionario));
+        Assert.IsTrue(movimientos.All(movimiento => movimiento.Resolutor == supervisor));
     }
 
     [TestMethod]
