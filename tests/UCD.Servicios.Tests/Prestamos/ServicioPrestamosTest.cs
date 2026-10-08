@@ -219,6 +219,12 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Aprobar_PrestamoNulo_LanzaPrestamoNuloExcepcion()
+    {
+        Assert.ThrowsExactly<PrestamoNuloExcepcion>(() => servicio.Aprobar(null!, supervisor));
+    }
+
+    [TestMethod]
     public void Rechazar_DatosValidos_QuedaRechazadoConElMotivo()
     {
         Prestamo prestamo = SolicitarConAprobacionPrevia();
