@@ -377,4 +377,16 @@ public class ServicioPrestamosTest
     {
         Assert.ThrowsExactly<SolicitanteNuloExcepcion>(() => servicio.ListarDeSolicitante(null!));
     }
+
+    [TestMethod]
+    public void Solicitar_TipoSinAprobacionSinUnidadesSuficientes_RechazaConLasCantidades()
+    {
+        CrearUnidadesDisponibles(CantidadValida - 1);
+
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio);
+
+        Assert.AreEqual(
+            "Solicitud rechazada: no hay unidades suficientes disponibles (solicitadas: 2, disponibles: 1)",
+            prestamo.MotivoRechazo);
+    }
 }
