@@ -163,4 +163,21 @@ public class ServicioDevolucionesTest
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioDevoluciones.ListarPrestamosActivos(docente));
     }
+
+    [TestMethod]
+    public void Constructor_RepositorioPrestamosNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioPrestamos repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioDevoluciones(repositorioDevoluciones, repositorioMovimientos, repositorioNulo));
+    }
+
+    [TestMethod]
+    public void ListarPrestamosActivos_UsuarioNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario usuarioNulo = null!;
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioDevoluciones.ListarPrestamosActivos(usuarioNulo));
+    }
 }
