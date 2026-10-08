@@ -74,6 +74,8 @@ public class ServicioPrestamos : IServicioPrestamos
 
     public IReadOnlyList<Prestamo> ListarPendientesDeAprobacion(Usuario resolutor)
     {
+        ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
+
         return repositorio.ObtenerTodos()
             .Where(prestamo => prestamo.Estado == EstadoPrestamo.Solicitado)
             .ToList();
