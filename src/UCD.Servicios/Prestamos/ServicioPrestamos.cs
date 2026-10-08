@@ -75,6 +75,7 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarPermiso(funcionario, Permiso.RealizarPrestamo);
 
         prestamo.Entregar(SeleccionarUnidadesDisponibles(prestamo.TipoEquipamiento, prestamo.Cantidad));
+        RegistrarMovimientosDePrestamo(prestamo, funcionario);
     }
 
     public IReadOnlyList<Prestamo> ListarPendientesDeAprobacion(Usuario resolutor)
