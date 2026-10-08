@@ -49,4 +49,20 @@ public class ServicioHistorialTest
 
         Assert.Contains(movimiento, movimientos);
     }
+
+    [TestMethod]
+    public void Consultar_Estudiante_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var estudiante = CrearUsuarioDeTipo(new Estudiante());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioHistorial.Consultar(estudiante));
+    }
+
+    [TestMethod]
+    public void Consultar_UsuarioNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario usuarioNulo = null!;
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioHistorial.Consultar(usuarioNulo));
+    }
 }
