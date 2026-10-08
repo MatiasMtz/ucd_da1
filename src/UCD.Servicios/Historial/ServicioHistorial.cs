@@ -21,7 +21,9 @@ public class ServicioHistorial : IServicioHistorial
         ValidarUsuarioNoNulo(usuario);
         ValidarPermisoDeHistorial(usuario);
 
-        return repositorio.ObtenerTodos();
+        return repositorio.ObtenerTodos()
+            .OrderByDescending(movimiento => movimiento.FechaHora)
+            .ToList();
     }
 
     private void ValidarUsuarioNoNulo(Usuario usuario)
