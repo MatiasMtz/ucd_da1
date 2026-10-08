@@ -33,6 +33,7 @@ public class ServicioPrestamos : IServicioPrestamos
     {
         var prestamo = new Prestamo(solicitante, tipoEquipamiento, cantidad, reloj.Ahora, calculadora);
         ValidarLimitePrestamos(solicitante);
+        repositorioMovimientos.Agregar(new MovimientoSolicitud(prestamo.FechaInicio, solicitante));
 
         if (!tipoEquipamiento.AprobacionPrevia)
         {
