@@ -23,10 +23,6 @@
     {
         <div class="mensaje-error">@error</div>
     }
-    @if (cambiada)
-    {
-        <div class="mensaje-ok">La contraseña se cambió correctamente.</div>
-    }
 
     <label class="campo"><span>Contraseña actual</span><input type="password" @bind="actual" /></label>
     <label class="campo"><span>Contraseña nueva</span><input type="password" @bind="nueva" /></label>
@@ -38,7 +34,6 @@
     private string actual = "";
     private string nueva = "";
     private string? error;
-    private bool cambiada;
 
     protected override void OnInitialized()
     {
@@ -53,13 +48,12 @@
         try
         {
             ServicioAutenticacion.CambiarContrasena(Sesion.UsuarioActual!, actual, nueva);
-            cambiada = true;
-            error = null;
+            Sesion.Cerrar();
+            Navegacion.NavigateTo("", forceLoad: true);
         }
         catch (DominioExcepcion excepcion)
         {
             error = excepcion.Message;
-            cambiada = false;
         }
     }
 }
