@@ -190,6 +190,16 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Solicitar_FechaInicioHoyAUnaHoraAnterior_QuedaSolicitado()
+    {
+        tipoEquipamiento.AprobacionPrevia = true;
+
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida, fechaInicio.Date);
+
+        Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
+    }
+
+    [TestMethod]
     public void Solicitar_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
     {
         Assert.ThrowsExactly<SolicitanteNuloExcepcion>(
