@@ -53,6 +53,7 @@ public class ServicioPrestamos : IServicioPrestamos
         if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
         {
             prestamo.Rechazar(null, MotivoSinUnidades(prestamo.TipoEquipamiento, prestamo.Cantidad));
+            repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo.Solicitante, null));
             return;
         }
 
