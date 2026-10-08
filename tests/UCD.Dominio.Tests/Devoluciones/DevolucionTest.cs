@@ -142,4 +142,28 @@ public class DevolucionTest
         Assert.ThrowsExactly<UnidadesDevueltasInvalidasExcepcion>(
             () => RegistrarDevolucion(fechaInicio.AddDays(2), detalles));
     }
+
+    [TestMethod]
+    public void Constructor_UnidadAjenaAlPrestamo_LanzaUnidadesDevueltasInvalidasExcepcion()
+    {
+        var unidadAjena = new UnidadFisica("NTB-0099", UbicacionValida, null);
+        unidadAjena.Prestar();
+        List<DetalleDevolucion> detalles =
+        [
+            new DetalleDevolucion(primeraUnidad, new CondicionSinObservaciones(), null),
+            new DetalleDevolucion(unidadAjena, new CondicionSinObservaciones(), null)
+        ];
+
+        Assert.ThrowsExactly<UnidadesDevueltasInvalidasExcepcion>(
+            () => RegistrarDevolucion(fechaInicio.AddDays(2), detalles));
+    }
+
+    [TestMethod]
+    public void Constructor_FechaInvalida_NoCambiaElEstadoDelPrestamo()
+    {
+        Assert.ThrowsExactly<FechaDevolucionInvalidaExcepcion>(
+            () => RegistrarDevolucion(fechaInicio.AddDays(-1), DetallesSinObservaciones()));
+
+        Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
+    }
 }
