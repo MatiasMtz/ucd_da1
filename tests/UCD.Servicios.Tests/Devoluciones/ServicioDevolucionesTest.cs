@@ -1,6 +1,7 @@
 using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
+using UCD.Dominio.Historial;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
@@ -16,6 +17,7 @@ public class ServicioDevolucionesTest
     private const string UbicacionValida = "Depósito Central";
 
     private RepositorioDevolucionesFake repositorioDevoluciones = null!;
+    private RepositorioMovimientosFake repositorioMovimientos = null!;
     private ServicioDevoluciones servicioDevoluciones = null!;
     private Usuario funcionario = null!;
     private Prestamo prestamo = null!;
@@ -26,7 +28,8 @@ public class ServicioDevolucionesTest
     public void Inicializar()
     {
         repositorioDevoluciones = new RepositorioDevolucionesFake();
-        servicioDevoluciones = new ServicioDevoluciones(repositorioDevoluciones);
+        repositorioMovimientos = new RepositorioMovimientosFake();
+        servicioDevoluciones = new ServicioDevoluciones(repositorioDevoluciones, repositorioMovimientos);
 
         var solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         solicitante.CambiarTipo(new Docente());
@@ -52,7 +55,16 @@ public class ServicioDevolucionesTest
     {
         IRepositorioDevoluciones repositorioNulo = null!;
 
-        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioDevoluciones(repositorioNulo));
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioDevoluciones(repositorioNulo, repositorioMovimientos));
+    }
+
+    [TestMethod]
+    public void Constructor_RepositorioMovimientosNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioMovimientos repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioDevoluciones(repositorioDevoluciones, repositorioNulo));
     }
 
     [TestMethod]
@@ -85,5 +97,39 @@ public class ServicioDevolucionesTest
             fechaInicio.AddDays(2), DetallesSinObservaciones()));
 
         Assert.IsEmpty(repositorioDevoluciones.ObtenerTodas());
+    }
+
+    [TestMethod]
+    public void Registrar_DatosValidos_RegistraUnMovimientoDeDevolucionPorUnidad()
+    {
+        var fechaEfectiva = fechaInicio.AddDays(2);
+
+        servicioDevoluciones.Registrar(funcionario, prestamo, fechaEfectiva, DetallesSinObservaciones());
+
+        var movimiento = (MovimientoDevolucion)repositorioMovimientos.ObtenerTodos().Single();
+        Assert.AreSame(unidad, movimiento.Unidad);
+    }
+
+    [TestMethod]
+    public void Registrar_DatosValidos_ElMovimientoTieneLaFechaYElSolicitante()
+    {
+        var fechaEfectiva = fechaInicio.AddDays(2);
+
+        servicioDevoluciones.Registrar(funcionario, prestamo, fechaEfectiva, DetallesSinObservaciones());
+
+        Movimiento movimiento = repositorioMovimientos.ObtenerTodos().Single();
+        Assert.AreEqual((fechaEfectiva, prestamo.Solicitante), (movimiento.FechaHora, movimiento.Solicitante));
+    }
+
+    [TestMethod]
+    public void Registrar_RegistradorSinPermiso_NoRegistraMovimientos()
+    {
+        var docente = new Usuario("45678905", "Luis", "Díaz", "luis@ucd.edu.uy", "Clave1234");
+        docente.CambiarTipo(new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(() => servicioDevoluciones.Registrar(docente, prestamo,
+            fechaInicio.AddDays(2), DetallesSinObservaciones()));
+
+        Assert.IsEmpty(repositorioMovimientos.ObtenerTodos());
     }
 }
