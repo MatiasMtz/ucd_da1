@@ -1,6 +1,6 @@
 ---
 name: convenciones-csharp-ucd
-description: Revisa estilo y convenciones de C# en el proyecto UCD (Obligatorio DA1, .NET 8) — naming por tipo de elemento, identificadores ASCII, idioma español del dominio, uso de var, readonly, auto-properties, orden de miembros y correspondencia carpeta/namespace por capa. Usar cuando se pida revisar convenciones, estilo, naming o "cómo está escrito" un archivo .cs o una rama de UCD, o al terminar de escribir código C# en este repo antes de commitear. No cubre diseño (SOLID, acoplamiento, responsabilidades) ni el checklist de PR.
+description: Convenciones de estilo C# del proyecto UCD (Obligatorio DA1, .NET 8) — naming por tipo de elemento (clases, métodos, excepciones *Excepcion, interfaces IRepositorio*/IServicio*, tests Metodo_Escenario_Resultado, fakes *Fake), identificadores ASCII sin ñ ni tildes, español del dominio, var, readonly/const, auto-properties, orden de miembros y carpeta/namespace por capa (UCD.Dominio, UCD.Servicios, UCD.Persistencia, UCD.Web, tests). Usar SIEMPRE que se escriba o modifique un archivo .cs en src/ o tests/ de este repo — antes de cada commit RED, GREEN o REFACTOR —, al crear una clase, excepción, interfaz, servicio, repositorio, fake o test nuevo y haya que decidir su nombre o su carpeta, cuando se pregunte "¿cómo lo llamo?" o si algo está bien escrito, y cuando se pida revisar estilo, naming o convenciones de un archivo, rama o PR. No cubre diseño (SOLID, acoplamiento, responsabilidades) ni el checklist de PR (ver revision-pre-pr).
 ---
 
 # Convenciones C# — UCD
