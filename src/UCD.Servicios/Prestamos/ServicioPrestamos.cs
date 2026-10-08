@@ -97,6 +97,7 @@ public class ServicioPrestamos : IServicioPrestamos
     public IReadOnlyList<Prestamo> ListarDeSolicitante(Usuario solicitante)
     {
         ValidarSolicitanteNoNulo(solicitante);
+        ValidarPermiso(solicitante, Permiso.ConsultarSolicitudesPropias);
 
         return repositorio.ObtenerTodos()
             .Where(prestamo => prestamo.Solicitante == solicitante)
