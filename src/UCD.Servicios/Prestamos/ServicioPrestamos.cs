@@ -38,6 +38,7 @@ public class ServicioPrestamos
 
     public void Aprobar(Prestamo prestamo, Usuario resolutor)
     {
+        ValidarPrestamoNoNulo(prestamo);
         ValidarResolutorNoNulo(resolutor);
         ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
 
@@ -99,6 +100,14 @@ public class ServicioPrestamos
     private bool EstaVigente(Prestamo prestamo)
     {
         return prestamo.Estado != EstadoPrestamo.Rechazado && prestamo.Estado != EstadoPrestamo.Devuelto;
+    }
+
+    private void ValidarPrestamoNoNulo(Prestamo prestamo)
+    {
+        if (prestamo is null)
+        {
+            throw new PrestamoNuloExcepcion("El préstamo no puede ser nulo");
+        }
     }
 
     private void ValidarUsuarioNoNulo(Usuario usuario)
