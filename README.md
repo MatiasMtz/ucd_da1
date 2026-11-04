@@ -89,6 +89,19 @@ cambios y al volver a iniciarla se recargan los datos iniciales.
 
 ---
 
+## Base de datos local
+
+Requisitos: Docker Desktop con WSL 2.
+
+1. Levantar la base desde la raíz del repositorio: `docker compose up -d`
+2. Instalar las herramientas del proyecto (`dotnet-ef`): `dotnet tool restore`
+3. Conectarse con DBeaver u otro cliente: servidor `localhost,1433`, usuario `sa`,
+   contraseña `Ucd2026!Pass`, con *Trust Server Certificate* activado.
+
+Para apagarla: `docker compose stop`. Para borrarla junto con sus datos: `docker compose down -v`.
+
+---
+
 ## Pruebas
 
 ```bash
