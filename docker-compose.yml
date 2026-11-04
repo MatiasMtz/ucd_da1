@@ -1,0 +1,16 @@
+services:
+  sqledge:
+    image: mcr.microsoft.com/azure-sql-edge:latest
+    container_name: ucd-sqledge
+    cap_add:
+      - SYS_PTRACE
+    environment:
+      ACCEPT_EULA: "1"
+      MSSQL_SA_PASSWORD: "Ucd2026!Pass"
+    ports:
+      - "1433:1433"
+    volumes:
+      - ucd-sqledge-data:/var/opt/mssql
+
+volumes:
+  ucd-sqledge-data:
