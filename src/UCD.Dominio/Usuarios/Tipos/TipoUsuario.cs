@@ -17,5 +17,6 @@ public abstract class TipoUsuario
 
     public void ActualizarDescripcion(string descripcion)
     {
+        Descripcion = descripcion;
     }
 }
