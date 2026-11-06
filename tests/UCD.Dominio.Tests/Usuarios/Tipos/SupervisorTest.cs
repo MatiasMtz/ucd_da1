@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Dominio.Tests.Usuarios.Tipos;
@@ -5,6 +6,9 @@ namespace UCD.Dominio.Tests.Usuarios.Tipos;
 [TestClass]
 public class SupervisorTest
 {
+    private const int MaxUnidadesValido = 10;
+    private const int MaxPrestamosValido = 5;
+
     private Supervisor supervisor = null!;
 
     [TestInitialize]
@@ -107,5 +111,12 @@ public class SupervisorTest
         var tienePermiso = supervisor.TienePermiso(Permiso.ConsultarCatalogo);
 
         Assert.IsTrue(tienePermiso);
+    }
+
+    [TestMethod]
+    public void ActualizarTopes_Supervisor_LanzaTopesNoConfigurablesExcepcion()
+    {
+        Assert.ThrowsExactly<TopesNoConfigurablesExcepcion>(
+            () => supervisor.ActualizarTopes(MaxUnidadesValido, MaxPrestamosValido));
     }
 }
