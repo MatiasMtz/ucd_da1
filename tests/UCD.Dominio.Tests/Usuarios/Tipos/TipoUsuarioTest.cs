@@ -63,4 +63,12 @@ public class TipoUsuarioTest
 
         Assert.AreEqual(MaxUnidadesValido, docente.MaxUnidadesPorCatalogo);
     }
+
+    [TestMethod]
+    public void ActualizarTopes_DocenteConTopesValidos_GuardaElMaximoDePrestamos()
+    {
+        docente.ActualizarTopes(MaxUnidadesValido, MaxPrestamosValido);
+
+        Assert.AreEqual(MaxPrestamosValido, docente.MaxPrestamosConcurrentes);
+    }
 }
