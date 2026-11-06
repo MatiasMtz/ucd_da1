@@ -1,12 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.EntityFrameworkCore;
 
-namespace UCD.Persistencia
+namespace UCD.Persistencia;
+
+public class ContextoUCD : DbContext
 {
-    internal class ContextoUCD
+    public ContextoUCD(DbContextOptions<ContextoUCD> opciones) : base(opciones)
     {
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ContextoUCD).Assembly);
     }
 }
