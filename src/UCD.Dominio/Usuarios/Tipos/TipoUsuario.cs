@@ -37,6 +37,10 @@ public abstract class TipoUsuario
         Descripcion = descripcion;
     }
 
+    public void ActualizarTopes(int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
+    {
+    }
+
     private void ValidarDescripcionNoNula(string descripcion)
     {
         if (descripcion is null)

@@ -7,6 +7,8 @@ namespace UCD.Dominio.Tests.Usuarios.Tipos;
 public class TipoUsuarioTest
 {
     private const string DescripcionValida = "Personal docente que solicita equipamiento para sus clases";
+    private const int MaxUnidadesValido = 10;
+    private const int MaxPrestamosValido = 5;
 
     private TipoUsuario docente = null!;
 
@@ -52,5 +54,13 @@ public class TipoUsuarioTest
         docente.ActualizarDescripcion(descripcionEnElLimite);
 
         Assert.AreEqual(descripcionEnElLimite, docente.Descripcion);
+    }
+
+    [TestMethod]
+    public void ActualizarTopes_DocenteConTopesValidos_GuardaElMaximoDeUnidades()
+    {
+        docente.ActualizarTopes(MaxUnidadesValido, MaxPrestamosValido);
+
+        Assert.AreEqual(MaxUnidadesValido, docente.MaxUnidadesPorCatalogo);
     }
 }
