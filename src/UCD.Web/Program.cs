@@ -1,8 +1,10 @@
+using Microsoft.EntityFrameworkCore;
 using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Prestamos;
+using UCD.Persistencia;
 using UCD.Persistencia.Devoluciones;
 using UCD.Persistencia.Equipamiento;
 using UCD.Persistencia.Historial;
@@ -21,6 +23,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+builder.Services.AddDbContext<ContextoUCD>(opciones =>
+    opciones.UseSqlServer(builder.Configuration.GetConnectionString("UCD")));
 
 builder.Services.AddSingleton<IRepositorioCatalogo>(
     new RepositorioCatalogoEnMemoria(new DatosIniciales().CrearCatalogo()));
