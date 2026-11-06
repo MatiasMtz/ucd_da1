@@ -1,3 +1,5 @@
+using UCD.Dominio.Excepciones;
+
 namespace UCD.Dominio.Usuarios.Tipos;
 
 public abstract class TipoUsuario
@@ -17,6 +19,15 @@ public abstract class TipoUsuario
 
     public void ActualizarDescripcion(string descripcion)
     {
+        ValidarDescripcionNoNula(descripcion);
         Descripcion = descripcion;
+    }
+
+    private void ValidarDescripcionNoNula(string descripcion)
+    {
+        if (descripcion is null)
+        {
+            throw new DescripcionTipoUsuarioInvalidaExcepcion("La descripción es obligatoria");
+        }
     }
 }
