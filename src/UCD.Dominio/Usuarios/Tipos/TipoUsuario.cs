@@ -20,6 +20,7 @@ public abstract class TipoUsuario
     public void ActualizarDescripcion(string descripcion)
     {
         ValidarDescripcionNoNula(descripcion);
+        ValidarDescripcionNoVacia(descripcion);
         Descripcion = descripcion;
     }
 
@@ -28,6 +29,14 @@ public abstract class TipoUsuario
         if (descripcion is null)
         {
             throw new DescripcionTipoUsuarioInvalidaExcepcion("La descripción es obligatoria");
+        }
+    }
+
+    private void ValidarDescripcionNoVacia(string descripcion)
+    {
+        if (string.IsNullOrWhiteSpace(descripcion))
+        {
+            throw new DescripcionTipoUsuarioInvalidaExcepcion("La descripción no puede estar vacía");
         }
     }
 }
