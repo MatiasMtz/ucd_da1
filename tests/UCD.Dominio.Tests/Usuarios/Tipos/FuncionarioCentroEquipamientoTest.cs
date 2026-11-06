@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Dominio.Tests.Usuarios.Tipos;
@@ -5,6 +6,9 @@ namespace UCD.Dominio.Tests.Usuarios.Tipos;
 [TestClass]
 public class FuncionarioCentroEquipamientoTest
 {
+    private const int MaxUnidadesValido = 10;
+    private const int MaxPrestamosValido = 5;
+
     private FuncionarioCentroEquipamiento funcionario = null!;
 
     [TestInitialize]
@@ -91,5 +95,12 @@ public class FuncionarioCentroEquipamientoTest
         var tienePermiso = funcionario.TienePermiso(Permiso.ConsultarInventario);
 
         Assert.IsTrue(tienePermiso);
+    }
+
+    [TestMethod]
+    public void ActualizarTopes_FuncionarioCentroEquipamiento_LanzaTopesNoConfigurablesExcepcion()
+    {
+        Assert.ThrowsExactly<TopesNoConfigurablesExcepcion>(
+            () => funcionario.ActualizarTopes(MaxUnidadesValido, MaxPrestamosValido));
     }
 }
