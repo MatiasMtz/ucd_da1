@@ -13,6 +13,8 @@ public class FuncionarioCentroEquipamiento : TipoUsuario
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosFuncionario;
 
+    protected override bool TopesConfigurables => false;
+
     public FuncionarioCentroEquipamiento() : base(SinPrestamos, SinPrestamos)
     {
     }
