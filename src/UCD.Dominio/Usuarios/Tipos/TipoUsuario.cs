@@ -39,6 +39,7 @@ public abstract class TipoUsuario
 
     public void ActualizarTopes(int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
     {
+        MaxUnidadesPorCatalogo = maxUnidadesPorCatalogo;
     }
 
     private void ValidarDescripcionNoNula(string descripcion)
