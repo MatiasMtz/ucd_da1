@@ -4,6 +4,8 @@ namespace UCD.Dominio.Usuarios.Tipos;
 
 public abstract class TipoUsuario
 {
+    private const int LargoMaximoDescripcion = 100;
+
     protected abstract IReadOnlySet<Permiso> Permisos { get; }
 
     public abstract int MaxUnidadesPorPrestamo { get; }
@@ -21,6 +23,7 @@ public abstract class TipoUsuario
     {
         ValidarDescripcionNoNula(descripcion);
         ValidarDescripcionNoVacia(descripcion);
+        ValidarLargoMaximoDescripcion(descripcion);
         Descripcion = descripcion;
     }
 
@@ -37,6 +40,15 @@ public abstract class TipoUsuario
         if (string.IsNullOrWhiteSpace(descripcion))
         {
             throw new DescripcionTipoUsuarioInvalidaExcepcion("La descripción no puede estar vacía");
+        }
+    }
+
+    private void ValidarLargoMaximoDescripcion(string descripcion)
+    {
+        if (descripcion.Length > LargoMaximoDescripcion)
+        {
+            throw new DescripcionTipoUsuarioInvalidaExcepcion(
+                $"La descripción puede tener hasta {LargoMaximoDescripcion} caracteres");
         }
     }
 }
