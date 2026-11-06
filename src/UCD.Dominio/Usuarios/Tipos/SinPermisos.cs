@@ -6,8 +6,6 @@ public class SinPermisos : TipoUsuario
 
     protected override IReadOnlySet<Permiso> Permisos => NingunPermiso;
 
-    protected override bool TopesConfigurables => false;
-
     public SinPermisos() : base(SinPrestamos, SinPrestamos)
     {
     }

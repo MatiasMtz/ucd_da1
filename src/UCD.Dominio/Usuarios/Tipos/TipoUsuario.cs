@@ -12,7 +12,7 @@ public abstract class TipoUsuario
 
     protected abstract IReadOnlySet<Permiso> Permisos { get; }
 
-    protected virtual bool TopesConfigurables => true;
+    protected virtual bool TopesConfigurables => false;
 
     protected TipoUsuario(int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
     {

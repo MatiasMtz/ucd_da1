@@ -16,8 +16,6 @@ public class Supervisor : TipoUsuario
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosSupervisor;
 
-    protected override bool TopesConfigurables => false;
-
     public Supervisor() : base(SinPrestamos, SinPrestamos)
     {
     }

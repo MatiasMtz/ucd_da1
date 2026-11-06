@@ -17,6 +17,8 @@ public class Estudiante : TipoUsuario
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosEstudiante;
 
+    protected override bool TopesConfigurables => true;
+
     public Estudiante() : base(MaxUnidadesInicial, MaxPrestamosInicial)
     {
     }

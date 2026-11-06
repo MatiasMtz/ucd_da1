@@ -18,6 +18,8 @@ public class Docente : TipoUsuario
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosDocente;
 
+    protected override bool TopesConfigurables => true;
+
     public Docente() : base(MaxUnidadesInicial, MaxPrestamosInicial)
     {
     }
