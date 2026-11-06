@@ -95,8 +95,12 @@ Requisitos: Docker Desktop con WSL 2.
 
 1. Levantar la base desde la raíz del repositorio: `docker compose up -d`
 2. Instalar las herramientas del proyecto (`dotnet-ef`): `dotnet tool restore`
-3. Conectarse con DBeaver u otro cliente: servidor `localhost,1433`, usuario `sa`,
+3. Crear o actualizar las tablas:
+   `dotnet ef database update --project src/UCD.Persistencia --startup-project src/UCD.Web`
+4. Conectarse con DBeaver u otro cliente: servidor `localhost,1433`, usuario `sa`,
    contraseña `Ucd2026!Pass`, con *Trust Server Certificate* activado.
+
+Cada vez que se baja de `develop` una migración nueva, hay que repetir el paso 3.
 
 Para apagarla: `docker compose stop`. Para borrarla junto con sus datos: `docker compose down -v`.
 
