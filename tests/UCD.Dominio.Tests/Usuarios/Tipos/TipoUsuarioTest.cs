@@ -35,4 +35,12 @@ public class TipoUsuarioTest
     {
         Assert.ThrowsExactly<DescripcionTipoUsuarioInvalidaExcepcion>(() => docente.ActualizarDescripcion("   "));
     }
+
+    [TestMethod]
+    public void ActualizarDescripcion_DescripcionDe101Caracteres_LanzaDescripcionTipoUsuarioInvalidaExcepcion()
+    {
+        var descripcionLarga = new string('a', 101);
+
+        Assert.ThrowsExactly<DescripcionTipoUsuarioInvalidaExcepcion>(() => docente.ActualizarDescripcion(descripcionLarga));
+    }
 }
