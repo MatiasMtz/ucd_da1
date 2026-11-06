@@ -23,9 +23,9 @@ public class AdministradorTest
     }
 
     [TestMethod]
-    public void MaxUnidadesPorPrestamo_Administrador_NoTieneLimite()
+    public void MaxUnidadesPorCatalogo_Administrador_NoTieneLimite()
     {
-        var maxUnidades = administrador.MaxUnidadesPorPrestamo;
+        var maxUnidades = administrador.MaxUnidadesPorCatalogo;
 
         Assert.AreEqual(int.MaxValue, maxUnidades);
     }

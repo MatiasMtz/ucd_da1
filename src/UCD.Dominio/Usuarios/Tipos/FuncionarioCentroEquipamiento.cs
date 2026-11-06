@@ -13,7 +13,7 @@ public class FuncionarioCentroEquipamiento : TipoUsuario
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosFuncionario;
 
-    public override int MaxUnidadesPorPrestamo => 0;
-
-    public override int MaxPrestamosConcurrentes => 0;
+    public FuncionarioCentroEquipamiento() : base(SinPrestamos, SinPrestamos)
+    {
+    }
 }

@@ -16,7 +16,7 @@ public class Supervisor : TipoUsuario
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosSupervisor;
 
-    public override int MaxUnidadesPorPrestamo => 0;
-
-    public override int MaxPrestamosConcurrentes => 0;
+    public Supervisor() : base(SinPrestamos, SinPrestamos)
+    {
+    }
 }

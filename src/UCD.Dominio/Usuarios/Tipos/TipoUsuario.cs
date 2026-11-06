@@ -6,11 +6,21 @@ public abstract class TipoUsuario
 {
     private const int LargoMaximoDescripcion = 100;
 
+    protected const int SinPrestamos = 0;
+
+    protected const int SinLimite = int.MaxValue;
+
     protected abstract IReadOnlySet<Permiso> Permisos { get; }
 
-    public abstract int MaxUnidadesPorPrestamo { get; }
+    protected TipoUsuario(int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
+    {
+        MaxUnidadesPorCatalogo = maxUnidadesPorCatalogo;
+        MaxPrestamosConcurrentes = maxPrestamosConcurrentes;
+    }
 
-    public abstract int MaxPrestamosConcurrentes { get; }
+    public int MaxUnidadesPorCatalogo { get; private set; }
+
+    public int MaxPrestamosConcurrentes { get; private set; }
 
     public string? Descripcion { get; private set; }
 

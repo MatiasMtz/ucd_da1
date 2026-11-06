@@ -30,9 +30,9 @@ public class SupervisorTest
     }
 
     [TestMethod]
-    public void MaxUnidadesPorPrestamo_Supervisor_Es0()
+    public void MaxUnidadesPorCatalogo_Supervisor_Es0()
     {
-        var maxUnidades = supervisor.MaxUnidadesPorPrestamo;
+        var maxUnidades = supervisor.MaxUnidadesPorCatalogo;
 
         Assert.AreEqual(0, maxUnidades);
     }

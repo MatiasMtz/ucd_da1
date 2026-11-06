@@ -23,9 +23,9 @@ public class SinPermisosTest
     }
 
     [TestMethod]
-    public void MaxUnidadesPorPrestamo_SinPermisos_Es0()
+    public void MaxUnidadesPorCatalogo_SinPermisos_Es0()
     {
-        var maxUnidades = sinPermisos.MaxUnidadesPorPrestamo;
+        var maxUnidades = sinPermisos.MaxUnidadesPorCatalogo;
 
         Assert.AreEqual(0, maxUnidades);
     }

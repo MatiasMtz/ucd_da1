@@ -30,9 +30,9 @@ public class FuncionarioCentroEquipamientoTest
     }
 
     [TestMethod]
-    public void MaxUnidadesPorPrestamo_FuncionarioCentroEquipamiento_Es0()
+    public void MaxUnidadesPorCatalogo_FuncionarioCentroEquipamiento_Es0()
     {
-        var maxUnidades = funcionario.MaxUnidadesPorPrestamo;
+        var maxUnidades = funcionario.MaxUnidadesPorCatalogo;
 
         Assert.AreEqual(0, maxUnidades);
     }

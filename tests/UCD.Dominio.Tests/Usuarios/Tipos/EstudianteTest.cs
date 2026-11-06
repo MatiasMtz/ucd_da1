@@ -22,9 +22,9 @@ public class EstudianteTest
     }
 
     [TestMethod]
-    public void MaxUnidadesPorPrestamo_Estudiante_Es2()
+    public void MaxUnidadesPorCatalogo_Estudiante_Es2()
     {
-        var maxUnidades = estudiante.MaxUnidadesPorPrestamo;
+        var maxUnidades = estudiante.MaxUnidadesPorCatalogo;
 
         Assert.AreEqual(2, maxUnidades);
     }

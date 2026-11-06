@@ -38,9 +38,9 @@ public class DocenteTest
     }
 
     [TestMethod]
-    public void MaxUnidadesPorPrestamo_Docente_Es40()
+    public void MaxUnidadesPorCatalogo_Docente_Es40()
     {
-        var maxUnidades = docente.MaxUnidadesPorPrestamo;
+        var maxUnidades = docente.MaxUnidadesPorCatalogo;
 
         Assert.AreEqual(40, maxUnidades);
     }
