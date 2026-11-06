@@ -6,6 +6,8 @@ public class Administrador : TipoUsuario
 
     protected override IReadOnlySet<Permiso> Permisos => TodosLosPermisos;
 
+    protected override bool TopesConfigurables => false;
+
     public Administrador() : base(SinLimite, SinLimite)
     {
     }

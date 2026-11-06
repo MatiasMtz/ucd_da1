@@ -12,6 +12,8 @@ public abstract class TipoUsuario
 
     protected abstract IReadOnlySet<Permiso> Permisos { get; }
 
+    protected virtual bool TopesConfigurables => true;
+
     protected TipoUsuario(int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
     {
         MaxUnidadesPorCatalogo = maxUnidadesPorCatalogo;
@@ -39,8 +41,17 @@ public abstract class TipoUsuario
 
     public void ActualizarTopes(int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
     {
+        ValidarTopesConfigurables();
         MaxUnidadesPorCatalogo = maxUnidadesPorCatalogo;
         MaxPrestamosConcurrentes = maxPrestamosConcurrentes;
+    }
+
+    private void ValidarTopesConfigurables()
+    {
+        if (!TopesConfigurables)
+        {
+            throw new TopesNoConfigurablesExcepcion("Los topes de este tipo de usuario no se pueden modificar");
+        }
     }
 
     private void ValidarDescripcionNoNula(string descripcion)
