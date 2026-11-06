@@ -8,8 +8,14 @@ public abstract class TipoUsuario
 
     public abstract int MaxPrestamosConcurrentes { get; }
 
+    public string? Descripcion { get; private set; }
+
     public bool TienePermiso(Permiso permiso)
     {
         return Permisos.Contains(permiso);
+    }
+
+    public void ActualizarDescripcion(string descripcion)
+    {
     }
 }

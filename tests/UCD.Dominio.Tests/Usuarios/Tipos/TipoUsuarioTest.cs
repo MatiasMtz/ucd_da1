@@ -1,0 +1,25 @@
+using UCD.Dominio.Usuarios.Tipos;
+
+namespace UCD.Dominio.Tests.Usuarios.Tipos;
+
+[TestClass]
+public class TipoUsuarioTest
+{
+    private const string DescripcionValida = "Personal docente que solicita equipamiento para sus clases";
+
+    private TipoUsuario docente = null!;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        docente = new Docente();
+    }
+
+    [TestMethod]
+    public void ActualizarDescripcion_DescripcionValida_GuardaLaDescripcion()
+    {
+        docente.ActualizarDescripcion(DescripcionValida);
+
+        Assert.AreEqual(DescripcionValida, docente.Descripcion);
+    }
+}
