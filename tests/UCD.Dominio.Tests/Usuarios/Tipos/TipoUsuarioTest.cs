@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Dominio.Tests.Usuarios.Tipos;
@@ -21,5 +22,11 @@ public class TipoUsuarioTest
         docente.ActualizarDescripcion(DescripcionValida);
 
         Assert.AreEqual(DescripcionValida, docente.Descripcion);
+    }
+
+    [TestMethod]
+    public void ActualizarDescripcion_DescripcionNula_LanzaDescripcionTipoUsuarioInvalidaExcepcion()
+    {
+        Assert.ThrowsExactly<DescripcionTipoUsuarioInvalidaExcepcion>(() => docente.ActualizarDescripcion(null!));
     }
 }
