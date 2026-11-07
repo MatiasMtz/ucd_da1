@@ -13,6 +13,7 @@ public class TipoEquipamientoConfiguracion : IEntityTypeConfiguration<TipoEquipa
         builder.Property(tipo => tipo.Descripcion).HasMaxLength(TipoEquipamiento.LargoMaximoDescripcion);
         builder.HasMany(tipo => tipo.UnidadesFisicas)
             .WithOne()
-            .IsRequired();
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
