@@ -123,4 +123,21 @@ public class CatalogoTest
 
         Assert.IsTrue(nuevoCatalogo.EstaEliminado);
     }
+
+    [TestMethod]
+    public void AgregarTipoEquipamiento_TipoValido_AsignaElCatalogoAlTipo()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        var tipoEquipamiento = new TipoEquipamiento
+        {
+            Nombre = "Notebook",
+            DuracionMaximaDias = 5,
+            AprobacionPrevia = false,
+            Categoria = Categoria.Computacion
+        };
+
+        nuevoCatalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+
+        Assert.AreEqual(nuevoCatalogo, tipoEquipamiento.Catalogo);
+    }
 }

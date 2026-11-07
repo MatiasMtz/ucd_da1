@@ -49,6 +49,8 @@ public class TipoEquipamiento
 
     public EstadoTipoEquipamiento Estado { get; private set; } = EstadoTipoEquipamiento.Activo;
 
+    public Catalogo Catalogo { get; } = null!;
+
     public IReadOnlyList<UnidadFisica> UnidadesFisicas => unidadesFisicas;
 
     public void Discontinuar()
