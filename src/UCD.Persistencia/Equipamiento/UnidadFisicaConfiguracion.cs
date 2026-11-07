@@ -10,5 +10,6 @@ public class UnidadFisicaConfiguracion : IEntityTypeConfiguration<UnidadFisica>
     {
         builder.HasKey(unidad => unidad.Id);
         builder.HasIndex(unidad => unidad.Identificacion).IsUnique();
+        builder.HasIndex(unidad => unidad.NumeroSerie).IsUnique();
     }
 }
