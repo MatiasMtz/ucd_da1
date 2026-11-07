@@ -10,21 +10,19 @@ public class MovimientoAprobacionTest
 {
     private readonly DateTime fechaHoraValida = new(2026, 10, 1, 10, 30, 0);
 
-    private Usuario solicitante = null!;
     private Usuario resolutor = null!;
     private Prestamo prestamo = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
-        solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         resolutor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
         prestamo = PrestamoDePrueba.Crear();
     }
 
     private MovimientoAprobacion CrearMovimientoAprobacionValido()
     {
-        return new MovimientoAprobacion(fechaHoraValida, solicitante, resolutor);
+        return new MovimientoAprobacion(fechaHoraValida, prestamo, resolutor);
     }
 
     [TestMethod]
@@ -41,7 +39,7 @@ public class MovimientoAprobacionTest
         Usuario resolutorNulo = null!;
 
         Assert.ThrowsExactly<ResolutorNuloExcepcion>(
-            () => new MovimientoAprobacion(fechaHoraValida, solicitante, resolutorNulo));
+            () => new MovimientoAprobacion(fechaHoraValida, prestamo, resolutorNulo));
     }
 
     [TestMethod]
@@ -50,7 +48,7 @@ public class MovimientoAprobacionTest
         var fechaVacia = default(DateTime);
 
         Assert.ThrowsExactly<FechaMovimientoInvalidaExcepcion>(
-            () => new MovimientoAprobacion(fechaVacia, solicitante, resolutor));
+            () => new MovimientoAprobacion(fechaVacia, prestamo, resolutor));
     }
 
     [TestMethod]

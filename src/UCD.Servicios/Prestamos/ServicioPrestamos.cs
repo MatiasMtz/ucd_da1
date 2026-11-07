@@ -57,7 +57,7 @@ public class ServicioPrestamos : IServicioPrestamos
         }
 
         prestamo.Aprobar(resolutor);
-        repositorioMovimientos.Agregar(new MovimientoAprobacion(reloj.Ahora, prestamo.Solicitante, resolutor));
+        repositorioMovimientos.Agregar(new MovimientoAprobacion(reloj.Ahora, prestamo, resolutor));
     }
 
     public void Rechazar(Prestamo prestamo, Usuario resolutor, string motivo)
