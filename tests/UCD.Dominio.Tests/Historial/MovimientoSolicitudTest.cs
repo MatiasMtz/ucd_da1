@@ -53,4 +53,12 @@ public class MovimientoSolicitudTest
 
         Assert.AreSame(prestamo, movimiento.Prestamo);
     }
+
+    [TestMethod]
+    public void Constructor_PrestamoNulo_LanzaPrestamoNuloExcepcion()
+    {
+        Prestamo prestamoNulo = null!;
+
+        Assert.ThrowsExactly<PrestamoNuloExcepcion>(() => new MovimientoSolicitud(fechaHoraValida, prestamoNulo));
+    }
 }
