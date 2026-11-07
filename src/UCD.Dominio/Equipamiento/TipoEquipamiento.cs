@@ -77,10 +77,7 @@ public class TipoEquipamiento
 
     internal void AsignarCatalogo(Catalogo catalogo)
     {
-        if (Catalogo is not null && Catalogo != catalogo)
-        {
-            throw new DatosInvalidosExcepcion("El tipo de equipamiento ya pertenece a otro catálogo");
-        }
+        ValidarQueNoPertenezcaAOtroCatalogo(catalogo);
         Catalogo = catalogo;
     }
 
@@ -170,6 +167,14 @@ public class TipoEquipamiento
         if (duracionEnDias <= 0)
         {
             throw new DatosInvalidosExcepcion("La duración debe ser mayor que cero");
+        }
+    }
+
+    private void ValidarQueNoPertenezcaAOtroCatalogo(Catalogo catalogo)
+    {
+        if (Catalogo is not null && Catalogo != catalogo)
+        {
+            throw new DatosInvalidosExcepcion("El tipo de equipamiento ya pertenece a otro catálogo");
         }
     }
 }
