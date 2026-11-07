@@ -8,19 +8,9 @@ public abstract class Movimiento
 {
     public DateTime FechaHora { get; }
     public TipoMovimiento Tipo { get; }
-    public Usuario Solicitante { get; }
+    public Usuario Solicitante => Prestamo.Solicitante;
     public Usuario? Resolutor { get; }
-    public Prestamo Prestamo { get; } = null!;
-
-    protected Movimiento(DateTime fechaHora, TipoMovimiento tipo, Usuario solicitante, Usuario? resolutor)
-    {
-        ValidarFechaHora(fechaHora);
-        ValidarSolicitante(solicitante);
-        FechaHora = fechaHora;
-        Tipo = tipo;
-        Solicitante = solicitante;
-        Resolutor = resolutor;
-    }
+    public Prestamo Prestamo { get; }
 
     protected Movimiento(DateTime fechaHora, TipoMovimiento tipo, Prestamo prestamo, Usuario? resolutor)
     {
@@ -29,7 +19,6 @@ public abstract class Movimiento
         FechaHora = fechaHora;
         Tipo = tipo;
         Prestamo = prestamo;
-        Solicitante = prestamo.Solicitante;
         Resolutor = resolutor;
     }
 
@@ -38,14 +27,6 @@ public abstract class Movimiento
         if (fechaHora == default)
         {
             throw new FechaMovimientoInvalidaExcepcion("El movimiento debe tener fecha y hora");
-        }
-    }
-
-    private void ValidarSolicitante(Usuario solicitante)
-    {
-        if (solicitante is null)
-        {
-            throw new SolicitanteNuloExcepcion("El movimiento debe tener un usuario solicitante");
         }
     }
 
