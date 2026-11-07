@@ -16,6 +16,17 @@ public class CatalogoTest
         };
         return nuevoCatalogo;
     }
+
+    private static TipoEquipamiento CrearTipoEquipamientoValido()
+    {
+        return new TipoEquipamiento
+        {
+            Nombre = "Notebook",
+            DuracionMaximaDias = 5,
+            AprobacionPrevia = false,
+            Categoria = Categoria.Computacion
+        };
+    }
     
     [TestMethod]
     public void Constructor_DatosValidos_AsignaNombre()
@@ -85,13 +96,7 @@ public class CatalogoTest
     public void AgregarTipoEquipamiento_TipoValido_SeGuardaEnElCatalogo()
     {
         var nuevoCatalogo = CrearCatalogoValido();
-        var tipoEquipamiento = new TipoEquipamiento
-        {
-            Nombre = "Notebook", 
-            DuracionMaximaDias = 5,
-            AprobacionPrevia = false, 
-            Categoria = Categoria.Computacion
-        };
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
 
         nuevoCatalogo.AgregarTipoEquipamiento(tipoEquipamiento);
         
@@ -128,13 +133,7 @@ public class CatalogoTest
     public void AgregarTipoEquipamiento_TipoValido_AsignaElCatalogoAlTipo()
     {
         var nuevoCatalogo = CrearCatalogoValido();
-        var tipoEquipamiento = new TipoEquipamiento
-        {
-            Nombre = "Notebook",
-            DuracionMaximaDias = 5,
-            AprobacionPrevia = false,
-            Categoria = Categoria.Computacion
-        };
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
 
         nuevoCatalogo.AgregarTipoEquipamiento(tipoEquipamiento);
 
