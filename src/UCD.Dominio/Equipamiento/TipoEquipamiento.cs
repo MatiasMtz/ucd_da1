@@ -77,6 +77,10 @@ public class TipoEquipamiento
 
     internal void AsignarCatalogo(Catalogo catalogo)
     {
+        if (Catalogo is not null && Catalogo != catalogo)
+        {
+            throw new DatosInvalidosExcepcion("El tipo de equipamiento ya pertenece a otro catálogo");
+        }
         Catalogo = catalogo;
     }
 
