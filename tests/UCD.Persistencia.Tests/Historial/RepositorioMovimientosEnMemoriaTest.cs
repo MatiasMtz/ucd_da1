@@ -1,5 +1,5 @@
 using UCD.Dominio.Historial;
-using UCD.Dominio.Usuarios;
+using UCD.Dominio.Prestamos;
 using UCD.Persistencia.Historial;
 
 namespace UCD.Persistencia.Tests.Historial;
@@ -10,13 +10,13 @@ public class RepositorioMovimientosEnMemoriaTest
     private readonly DateTime fechaHoraValida = new(2026, 10, 5, 10, 0, 0);
 
     private RepositorioMovimientosEnMemoria repositorio = null!;
-    private Usuario solicitante = null!;
+    private Prestamo prestamo = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
         repositorio = new RepositorioMovimientosEnMemoria();
-        solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
+        prestamo = PrestamoDePrueba.Crear();
     }
 
     [TestMethod]
@@ -28,7 +28,7 @@ public class RepositorioMovimientosEnMemoriaTest
     [TestMethod]
     public void Agregar_MovimientoValido_SeObtieneEnTodos()
     {
-        var movimiento = new MovimientoSolicitud(fechaHoraValida, solicitante);
+        var movimiento = new MovimientoSolicitud(fechaHoraValida, prestamo);
 
         repositorio.Agregar(movimiento);
 
@@ -38,7 +38,7 @@ public class RepositorioMovimientosEnMemoriaTest
     [TestMethod]
     public void ObtenerTodos_MovimientosAgregados_NoSePuedenModificar()
     {
-        repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida, solicitante));
+        repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida, prestamo));
 
         var movimientos = (ICollection<Movimiento>)repositorio.ObtenerTodos();
 
@@ -48,8 +48,8 @@ public class RepositorioMovimientosEnMemoriaTest
     [TestMethod]
     public void Agregar_DosMovimientos_ConservaAmbos()
     {
-        repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida, solicitante));
-        repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida.AddHours(1), solicitante));
+        repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida, prestamo));
+        repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida.AddHours(1), prestamo));
 
         Assert.HasCount(2, repositorio.ObtenerTodos());
     }

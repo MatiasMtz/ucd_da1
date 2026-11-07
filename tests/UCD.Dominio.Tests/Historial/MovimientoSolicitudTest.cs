@@ -1,6 +1,5 @@
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Historial;
-using UCD.Dominio.Usuarios;
 using UCD.Dominio.Prestamos;
 
 namespace UCD.Dominio.Tests.Historial;
@@ -10,20 +9,17 @@ public class MovimientoSolicitudTest
 {
     private readonly DateTime fechaHoraValida = new(2026, 10, 1, 10, 30, 0);
 
-    private Usuario solicitante = null!;
-
     private Prestamo prestamo = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
-        solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         prestamo = PrestamoDePrueba.Crear();
     }
 
     private MovimientoSolicitud CrearMovimientoSolicitudValido()
     {
-        return new MovimientoSolicitud(fechaHoraValida, solicitante);
+        return new MovimientoSolicitud(fechaHoraValida, prestamo);
     }
 
     [TestMethod]
@@ -39,7 +35,7 @@ public class MovimientoSolicitudTest
     {
         var movimiento = CrearMovimientoSolicitudValido();
 
-        Assert.AreSame(solicitante, movimiento.Solicitante);
+        Assert.AreSame(prestamo.Solicitante, movimiento.Solicitante);
     }
 
     [TestMethod]
@@ -47,15 +43,7 @@ public class MovimientoSolicitudTest
     {
         var fechaVacia = default(DateTime);
 
-        Assert.ThrowsExactly<FechaMovimientoInvalidaExcepcion>(() => new MovimientoSolicitud(fechaVacia, solicitante));
-    }
-
-    [TestMethod]
-    public void Constructor_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
-    {
-        Usuario solicitanteNulo = null!;
-
-        Assert.ThrowsExactly<SolicitanteNuloExcepcion>(() => new MovimientoSolicitud(fechaHoraValida, solicitanteNulo));
+        Assert.ThrowsExactly<FechaMovimientoInvalidaExcepcion>(() => new MovimientoSolicitud(fechaVacia, prestamo));
     }
 
     [TestMethod]
