@@ -21,4 +21,15 @@ public class TipoEquipamientoConfiguracionTest
         Assert.AreEqual(LargoMaximoNombre, nombre.GetMaxLength());
         Assert.AreEqual(LargoMaximoDescripcion, descripcion.GetMaxLength());
     }
+
+    [TestMethod]
+    public void RelacionConUnidades_EnElModelo_EsObligatoria()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+        var unidad = contexto.Model.FindEntityType(typeof(UnidadFisica))!;
+
+        var claveAlTipo = unidad.GetForeignKeys().Single(clave => clave.PrincipalEntityType.ClrType == typeof(TipoEquipamiento));
+
+        Assert.IsTrue(claveAlTipo.IsRequired);
+    }
 }
