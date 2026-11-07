@@ -30,6 +30,10 @@ public class Catalogo
         tiposEquipamiento.Add(tipoEquipamiento);
     }
 
+    public void Eliminar()
+    {
+    }
+
     private void ValidarTipoEquipamientoNoNulo(TipoEquipamiento tipoEquipamiento)
     {
         if (tipoEquipamiento is null)

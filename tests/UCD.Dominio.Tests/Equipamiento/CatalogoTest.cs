@@ -113,4 +113,14 @@ public class CatalogoTest
 
         Assert.IsFalse(nuevoCatalogo.EstaEliminado);
     }
+
+    [TestMethod]
+    public void Eliminar_CatalogoActivo_QuedaEliminado()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+
+        nuevoCatalogo.Eliminar();
+
+        Assert.IsTrue(nuevoCatalogo.EstaEliminado);
+    }
 }
