@@ -10,5 +10,8 @@ public class CatalogoConfiguracion : IEntityTypeConfiguration<Catalogo>
     {
         builder.HasKey(catalogo => catalogo.Id);
         builder.Property(catalogo => catalogo.Nombre).HasMaxLength(Catalogo.LargoMaximoNombre);
+        builder.HasMany(catalogo => catalogo.TiposEquipamiento)
+            .WithOne(tipo => tipo.Catalogo)
+            .IsRequired();
     }
 }
