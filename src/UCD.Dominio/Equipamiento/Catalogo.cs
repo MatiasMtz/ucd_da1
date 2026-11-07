@@ -5,7 +5,7 @@ namespace UCD.Dominio.Equipamiento;
 public class Catalogo
 {
     private const int LargoMinimoNombre = 3;
-    private const int LargoMaximoNombre = 80;
+    public const int LargoMaximoNombre = 80;
     
     private string nombre = null!;
     private readonly List<TipoEquipamiento> tiposEquipamiento = new();
