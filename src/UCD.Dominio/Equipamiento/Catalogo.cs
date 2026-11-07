@@ -22,7 +22,7 @@ public class Catalogo
     
     public IReadOnlyList<TipoEquipamiento> TiposEquipamiento => tiposEquipamiento;
 
-    public bool EstaEliminado { get; }
+    public bool EstaEliminado { get; private set; }
 
     public void AgregarTipoEquipamiento(TipoEquipamiento tipoEquipamiento)
     {
@@ -32,6 +32,7 @@ public class Catalogo
 
     public void Eliminar()
     {
+        EstaEliminado = true;
     }
 
     private void ValidarTipoEquipamientoNoNulo(TipoEquipamiento tipoEquipamiento)
