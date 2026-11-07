@@ -10,6 +10,8 @@ public abstract class TipoUsuario
 
     private const int MaximoUnidadesPorCatalogo = 100;
 
+    private const int MinimoPrestamosConcurrentes = 1;
+
     protected const int SinPrestamos = 0;
 
     protected const int SinLimite = int.MaxValue;
@@ -48,6 +50,7 @@ public abstract class TipoUsuario
         ValidarTopesConfigurables();
         ValidarMinimoUnidades(maxUnidadesPorCatalogo);
         ValidarMaximoUnidades(maxUnidadesPorCatalogo);
+        ValidarMinimoPrestamos(maxPrestamosConcurrentes);
         MaxUnidadesPorCatalogo = maxUnidadesPorCatalogo;
         MaxPrestamosConcurrentes = maxPrestamosConcurrentes;
     }
@@ -75,6 +78,15 @@ public abstract class TipoUsuario
         {
             throw new TopeInvalidoExcepcion(
                 $"El máximo de unidades por catálogo puede ser hasta {MaximoUnidadesPorCatalogo}");
+        }
+    }
+
+    private void ValidarMinimoPrestamos(int maxPrestamosConcurrentes)
+    {
+        if (maxPrestamosConcurrentes < MinimoPrestamosConcurrentes)
+        {
+            throw new TopeInvalidoExcepcion(
+                $"El máximo de préstamos concurrentes debe ser al menos {MinimoPrestamosConcurrentes}");
         }
     }
 
