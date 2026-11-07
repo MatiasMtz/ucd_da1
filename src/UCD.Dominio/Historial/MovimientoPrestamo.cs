@@ -12,7 +12,7 @@ public class MovimientoPrestamo : MovimientoDeUnidad
     }
 
     public MovimientoPrestamo(DateTime fechaHora, Prestamo prestamo, Usuario? resolutor, UnidadFisica unidad)
-        : base(fechaHora, TipoMovimiento.Prestamo, prestamo.Solicitante, resolutor, unidad)
+        : base(fechaHora, TipoMovimiento.Prestamo, prestamo, resolutor, unidad)
     {
     }
 }
