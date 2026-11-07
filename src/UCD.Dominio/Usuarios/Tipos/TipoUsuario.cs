@@ -6,6 +6,8 @@ public abstract class TipoUsuario
 {
     private const int LargoMaximoDescripcion = 100;
 
+    private const int MinimoUnidadesPorCatalogo = 1;
+
     protected const int SinPrestamos = 0;
 
     protected const int SinLimite = int.MaxValue;
@@ -42,6 +44,7 @@ public abstract class TipoUsuario
     public void ActualizarTopes(int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
     {
         ValidarTopesConfigurables();
+        ValidarMinimoUnidades(maxUnidadesPorCatalogo);
         MaxUnidadesPorCatalogo = maxUnidadesPorCatalogo;
         MaxPrestamosConcurrentes = maxPrestamosConcurrentes;
     }
@@ -51,6 +54,15 @@ public abstract class TipoUsuario
         if (!TopesConfigurables)
         {
             throw new TopesNoConfigurablesExcepcion("Los topes de este tipo de usuario no se pueden modificar");
+        }
+    }
+
+    private void ValidarMinimoUnidades(int maxUnidadesPorCatalogo)
+    {
+        if (maxUnidadesPorCatalogo < MinimoUnidadesPorCatalogo)
+        {
+            throw new TopeInvalidoExcepcion(
+                $"El máximo de unidades por catálogo debe ser al menos {MinimoUnidadesPorCatalogo}");
         }
     }
 
