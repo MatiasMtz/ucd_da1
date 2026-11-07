@@ -1,6 +1,7 @@
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Historial;
+using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 
 namespace UCD.Dominio.Tests.Historial;
@@ -13,6 +14,7 @@ public class MovimientoPrestamoTest
     private Usuario solicitante = null!;
     private Usuario resolutor = null!;
     private UnidadFisica unidad = null!;
+    private Prestamo prestamo = null!;
 
     [TestInitialize]
     public void Inicializar()
@@ -20,6 +22,7 @@ public class MovimientoPrestamoTest
         solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         resolutor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
         unidad = new UnidadFisica("EQP-0042", "Depósito Central", "SN-123456");
+        prestamo = PrestamoDePrueba.Crear();
     }
 
     private MovimientoPrestamo CrearMovimientoPrestamoValido()
@@ -91,5 +94,13 @@ public class MovimientoPrestamoTest
 
         Assert.ThrowsExactly<SolicitanteNuloExcepcion>(
             () => new MovimientoPrestamo(fechaHoraValida, solicitanteNulo, resolutor, unidad));
+    }
+
+    [TestMethod]
+    public void Constructor_ConPrestamo_AsignaElPrestamo()
+    {
+        var movimiento = new MovimientoPrestamo(fechaHoraValida, prestamo, resolutor, unidad);
+
+        Assert.AreSame(prestamo, movimiento.Prestamo);
     }
 }
