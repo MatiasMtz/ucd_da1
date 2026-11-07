@@ -71,4 +71,10 @@ public class TipoUsuarioTest
 
         Assert.AreEqual(MaxPrestamosValido, docente.MaxPrestamosConcurrentes);
     }
+
+    [TestMethod]
+    public void ActualizarTopes_MaxUnidadesEnCero_LanzaTopeInvalidoExcepcion()
+    {
+        Assert.ThrowsExactly<TopeInvalidoExcepcion>(() => docente.ActualizarTopes(0, MaxPrestamosValido));
+    }
 }
