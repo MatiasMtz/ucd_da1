@@ -139,4 +139,15 @@ public class CatalogoTest
 
         Assert.AreEqual(nuevoCatalogo, tipoEquipamiento.Catalogo);
     }
+
+    [TestMethod]
+    public void AgregarTipoEquipamiento_TipoDeOtroCatalogo_LanzaDatosInvalidosExcepcion()
+    {
+        var otroCatalogo = CrearCatalogoValido();
+        var nuevoCatalogo = CrearCatalogoValido();
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        otroCatalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.AgregarTipoEquipamiento(tipoEquipamiento));
+    }
 }
