@@ -83,4 +83,10 @@ public class TipoUsuarioTest
     {
         Assert.ThrowsExactly<TopeInvalidoExcepcion>(() => docente.ActualizarTopes(101, MaxPrestamosValido));
     }
+
+    [TestMethod]
+    public void ActualizarTopes_MaxPrestamosEnCero_LanzaTopeInvalidoExcepcion()
+    {
+        Assert.ThrowsExactly<TopeInvalidoExcepcion>(() => docente.ActualizarTopes(MaxUnidadesValido, 0));
+    }
 }
