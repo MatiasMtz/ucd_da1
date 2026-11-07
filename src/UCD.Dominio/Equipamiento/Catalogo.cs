@@ -22,7 +22,7 @@ public class Catalogo
     
     public IReadOnlyList<TipoEquipamiento> TiposEquipamiento => tiposEquipamiento;
 
-    public bool EstaEliminado => throw new NotImplementedException();
+    public bool EstaEliminado { get; }
 
     public void AgregarTipoEquipamiento(TipoEquipamiento tipoEquipamiento)
     {
