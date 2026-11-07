@@ -1,5 +1,6 @@
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Prestamos;
 
 namespace UCD.Dominio.Historial;
 
@@ -9,6 +10,7 @@ public abstract class Movimiento
     public TipoMovimiento Tipo { get; }
     public Usuario Solicitante { get; }
     public Usuario? Resolutor { get; }
+    public Prestamo Prestamo => throw new NotImplementedException();
 
     protected Movimiento(DateTime fechaHora, TipoMovimiento tipo, Usuario solicitante, Usuario? resolutor)
     {
