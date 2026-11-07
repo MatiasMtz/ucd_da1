@@ -5,8 +5,8 @@ namespace UCD.Dominio.Equipamiento;
 public class TipoEquipamiento
 {
     private const int LargoMinimoNombre = 3;
-    private const int LargoMaximoNombre = 80;
-    private const int LargoMaximoDescripcion = 300;
+    public const int LargoMaximoNombre = 80;
+    public const int LargoMaximoDescripcion = 300;
 
     private string nombre = null!;
     private string? descripcion;

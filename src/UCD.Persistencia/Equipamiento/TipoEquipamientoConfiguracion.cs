@@ -9,7 +9,7 @@ public class TipoEquipamientoConfiguracion : IEntityTypeConfiguration<TipoEquipa
     public void Configure(EntityTypeBuilder<TipoEquipamiento> builder)
     {
         builder.HasKey(tipo => tipo.Id);
-        builder.Property(tipo => tipo.Nombre).HasMaxLength(80);
-        builder.Property(tipo => tipo.Descripcion).HasMaxLength(300);
+        builder.Property(tipo => tipo.Nombre).HasMaxLength(TipoEquipamiento.LargoMaximoNombre);
+        builder.Property(tipo => tipo.Descripcion).HasMaxLength(TipoEquipamiento.LargoMaximoDescripcion);
     }
 }
