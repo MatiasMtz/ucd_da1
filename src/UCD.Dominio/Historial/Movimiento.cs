@@ -10,7 +10,7 @@ public abstract class Movimiento
     public TipoMovimiento Tipo { get; }
     public Usuario Solicitante { get; }
     public Usuario? Resolutor { get; }
-    public Prestamo Prestamo => throw new NotImplementedException();
+    public Prestamo Prestamo { get; } = null!;
 
     protected Movimiento(DateTime fechaHora, TipoMovimiento tipo, Usuario solicitante, Usuario? resolutor)
     {
@@ -20,6 +20,12 @@ public abstract class Movimiento
         Tipo = tipo;
         Solicitante = solicitante;
         Resolutor = resolutor;
+    }
+
+    protected Movimiento(DateTime fechaHora, TipoMovimiento tipo, Prestamo prestamo, Usuario? resolutor)
+        : this(fechaHora, tipo, prestamo.Solicitante, resolutor)
+    {
+        Prestamo = prestamo;
     }
 
     private void ValidarFechaHora(DateTime fechaHora)

@@ -11,7 +11,7 @@ public class MovimientoSolicitud : Movimiento
     }
 
     public MovimientoSolicitud(DateTime fechaHora, Prestamo prestamo)
-        : base(fechaHora, TipoMovimiento.Solicitud, prestamo.Solicitante, null)
+        : base(fechaHora, TipoMovimiento.Solicitud, prestamo, null)
     {
     }
 }
