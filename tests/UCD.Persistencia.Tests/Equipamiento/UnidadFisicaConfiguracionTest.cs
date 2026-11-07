@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.Metadata;
 using UCD.Dominio.Equipamiento;
 
 namespace UCD.Persistencia.Tests.Equipamiento;
@@ -5,14 +6,19 @@ namespace UCD.Persistencia.Tests.Equipamiento;
 [TestClass]
 public class UnidadFisicaConfiguracionTest
 {
-    [TestMethod]
-    public void Identificacion_EnElModelo_EsUnica()
+    private static IReadOnlyIndex? BuscarIndiceDe(string nombrePropiedad)
     {
         using var contexto = ContextoEnMemoria.Crear();
         var unidad = contexto.Model.FindEntityType(typeof(UnidadFisica))!;
-        var identificacion = unidad.FindProperty(nameof(UnidadFisica.Identificacion))!;
+        var propiedad = unidad.FindProperty(nombrePropiedad)!;
 
-        var indice = unidad.FindIndex(identificacion);
+        return unidad.FindIndex(propiedad);
+    }
+
+    [TestMethod]
+    public void Identificacion_EnElModelo_EsUnica()
+    {
+        var indice = BuscarIndiceDe(nameof(UnidadFisica.Identificacion));
 
         Assert.IsNotNull(indice);
         Assert.IsTrue(indice.IsUnique);
@@ -21,11 +27,7 @@ public class UnidadFisicaConfiguracionTest
     [TestMethod]
     public void NumeroSerie_EnElModelo_EsUnico()
     {
-        using var contexto = ContextoEnMemoria.Crear();
-        var unidad = contexto.Model.FindEntityType(typeof(UnidadFisica))!;
-        var numeroSerie = unidad.FindProperty(nameof(UnidadFisica.NumeroSerie))!;
-
-        var indice = unidad.FindIndex(numeroSerie);
+        var indice = BuscarIndiceDe(nameof(UnidadFisica.NumeroSerie));
 
         Assert.IsNotNull(indice);
         Assert.IsTrue(indice.IsUnique);
