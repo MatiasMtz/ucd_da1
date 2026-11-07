@@ -13,6 +13,8 @@ public class TipoEquipamiento
     private int duracionMaximaDias;
     private readonly List<UnidadFisica> unidadesFisicas = new();
 
+    public int Id { get; private set; }
+
     public required string Nombre
     {
         get => nombre;

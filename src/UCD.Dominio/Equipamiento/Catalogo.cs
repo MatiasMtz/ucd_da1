@@ -10,6 +10,8 @@ public class Catalogo
     private string nombre = null!;
     private readonly List<TipoEquipamiento> tiposEquipamiento = new();
 
+    public int Id { get; private set; }
+
     public required string Nombre
     {
         get => nombre;

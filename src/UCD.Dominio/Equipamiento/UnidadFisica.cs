@@ -11,6 +11,8 @@ public class UnidadFisica
     private const int LargoMaximoNumeroSerie = 50;
     private const int LargoMaximoObservaciones = 300;
 
+    public int Id { get; private set; }
+
     public string Identificacion { get; private set; }
     public string Ubicacion { get; private set; }
     public string? NumeroSerie { get; private set; }
