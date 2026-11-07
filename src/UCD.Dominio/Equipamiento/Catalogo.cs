@@ -21,7 +21,9 @@ public class Catalogo
     }
     
     public IReadOnlyList<TipoEquipamiento> TiposEquipamiento => tiposEquipamiento;
-    
+
+    public bool EstaEliminado => throw new NotImplementedException();
+
     public void AgregarTipoEquipamiento(TipoEquipamiento tipoEquipamiento)
     {
         ValidarTipoEquipamientoNoNulo(tipoEquipamiento);
