@@ -49,7 +49,7 @@ public class TipoEquipamiento
 
     public EstadoTipoEquipamiento Estado { get; private set; } = EstadoTipoEquipamiento.Activo;
 
-    public Catalogo Catalogo { get; } = null!;
+    public Catalogo Catalogo { get; private set; } = null!;
 
     public IReadOnlyList<UnidadFisica> UnidadesFisicas => unidadesFisicas;
 
@@ -73,6 +73,11 @@ public class TipoEquipamiento
         ValidarUnidadNoNula(unidad);
         ValidarQueEsteActivo();
         unidadesFisicas.Add(unidad);
+    }
+
+    internal void AsignarCatalogo(Catalogo catalogo)
+    {
+        Catalogo = catalogo;
     }
 
     private void ValidarQueEsteActivo()

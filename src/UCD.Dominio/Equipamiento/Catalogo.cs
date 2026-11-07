@@ -27,6 +27,7 @@ public class Catalogo
     public void AgregarTipoEquipamiento(TipoEquipamiento tipoEquipamiento)
     {
         ValidarTipoEquipamientoNoNulo(tipoEquipamiento);
+        tipoEquipamiento.AsignarCatalogo(this);
         tiposEquipamiento.Add(tipoEquipamiento);
     }
 
