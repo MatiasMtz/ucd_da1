@@ -105,4 +105,12 @@ public class CatalogoTest
 
         Assert.ThrowsExactly<TipoEquipamientoNuloExcepcion>(() => nuevoCatalogo.AgregarTipoEquipamiento(null!));
     }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_NoEstaEliminado()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+
+        Assert.IsFalse(nuevoCatalogo.EstaEliminado);
+    }
 }
