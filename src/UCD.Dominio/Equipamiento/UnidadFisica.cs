@@ -7,9 +7,10 @@ public class UnidadFisica
 {
     private const string FormatoIdentificacion = "^[A-Z]{3}-[0-9]{4}$";
     private const int LargoMinimoUbicacion = 3;
-    private const int LargoMaximoUbicacion = 80;
-    private const int LargoMaximoNumeroSerie = 50;
-    private const int LargoMaximoObservaciones = 300;
+    public const int LargoIdentificacion = 8;
+    public const int LargoMaximoUbicacion = 80;
+    public const int LargoMaximoNumeroSerie = 50;
+    public const int LargoMaximoObservaciones = 300;
 
     public int Id { get; private set; }
 
