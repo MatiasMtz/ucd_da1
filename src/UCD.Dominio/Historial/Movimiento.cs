@@ -23,9 +23,14 @@ public abstract class Movimiento
     }
 
     protected Movimiento(DateTime fechaHora, TipoMovimiento tipo, Prestamo prestamo, Usuario? resolutor)
-        : this(fechaHora, tipo, prestamo.Solicitante, resolutor)
     {
+        ValidarFechaHora(fechaHora);
+        ValidarPrestamo(prestamo);
+        FechaHora = fechaHora;
+        Tipo = tipo;
         Prestamo = prestamo;
+        Solicitante = prestamo.Solicitante;
+        Resolutor = resolutor;
     }
 
     private void ValidarFechaHora(DateTime fechaHora)
@@ -41,6 +46,14 @@ public abstract class Movimiento
         if (solicitante is null)
         {
             throw new SolicitanteNuloExcepcion("El movimiento debe tener un usuario solicitante");
+        }
+    }
+
+    private void ValidarPrestamo(Prestamo prestamo)
+    {
+        if (prestamo is null)
+        {
+            throw new PrestamoNuloExcepcion("El movimiento debe pertenecer a un préstamo");
         }
     }
 }
