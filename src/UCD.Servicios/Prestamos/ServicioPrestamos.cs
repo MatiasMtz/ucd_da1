@@ -134,7 +134,7 @@ public class ServicioPrestamos : IServicioPrestamos
         DateTime ahora = reloj.Ahora;
         foreach (UnidadFisica unidad in prestamo.UnidadesAsignadas)
         {
-            repositorioMovimientos.Agregar(new MovimientoPrestamo(ahora, prestamo.Solicitante, resolutor, unidad));
+            repositorioMovimientos.Agregar(new MovimientoPrestamo(ahora, prestamo, resolutor, unidad));
         }
     }
 

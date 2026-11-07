@@ -11,7 +11,6 @@ public class MovimientoPrestamoTest
 {
     private readonly DateTime fechaHoraValida = new(2026, 10, 1, 10, 30, 0);
 
-    private Usuario solicitante = null!;
     private Usuario resolutor = null!;
     private UnidadFisica unidad = null!;
     private Prestamo prestamo = null!;
@@ -19,7 +18,6 @@ public class MovimientoPrestamoTest
     [TestInitialize]
     public void Inicializar()
     {
-        solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         resolutor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
         unidad = new UnidadFisica("EQP-0042", "Depósito Central", "SN-123456");
         prestamo = PrestamoDePrueba.Crear();
@@ -27,7 +25,7 @@ public class MovimientoPrestamoTest
 
     private MovimientoPrestamo CrearMovimientoPrestamoValido()
     {
-        return new MovimientoPrestamo(fechaHoraValida, solicitante, resolutor, unidad);
+        return new MovimientoPrestamo(fechaHoraValida, prestamo, resolutor, unidad);
     }
 
     [TestMethod]
@@ -44,7 +42,7 @@ public class MovimientoPrestamoTest
         UnidadFisica unidadNula = null!;
 
         Assert.ThrowsExactly<UnidadFisicaNulaExcepcion>(
-            () => new MovimientoPrestamo(fechaHoraValida, solicitante, resolutor, unidadNula));
+            () => new MovimientoPrestamo(fechaHoraValida, prestamo, resolutor, unidadNula));
     }
 
     [TestMethod]
@@ -60,7 +58,7 @@ public class MovimientoPrestamoTest
     {
         var movimiento = CrearMovimientoPrestamoValido();
 
-        Assert.AreSame(solicitante, movimiento.Solicitante);
+        Assert.AreSame(prestamo.Solicitante, movimiento.Solicitante);
     }
 
     [TestMethod]
@@ -82,18 +80,9 @@ public class MovimientoPrestamoTest
     [TestMethod]
     public void Constructor_SinResolutor_ResolutorEsNulo()
     {
-        var movimiento = new MovimientoPrestamo(fechaHoraValida, solicitante, null, unidad);
+        var movimiento = new MovimientoPrestamo(fechaHoraValida, prestamo, null, unidad);
 
         Assert.IsNull(movimiento.Resolutor);
-    }
-
-    [TestMethod]
-    public void Constructor_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
-    {
-        Usuario solicitanteNulo = null!;
-
-        Assert.ThrowsExactly<SolicitanteNuloExcepcion>(
-            () => new MovimientoPrestamo(fechaHoraValida, solicitanteNulo, resolutor, unidad));
     }
 
     [TestMethod]
