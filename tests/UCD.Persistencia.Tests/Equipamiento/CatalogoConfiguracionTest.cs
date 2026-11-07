@@ -31,4 +31,18 @@ public class CatalogoConfiguracionTest
 
         Assert.AreEqual(LargoMaximoNombre, nombre.GetMaxLength());
     }
+
+    [TestMethod]
+    public void Relaciones_EnElModelo_NoBorranEnCascada()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+        var tipo = contexto.Model.FindEntityType(typeof(TipoEquipamiento))!;
+        var unidad = contexto.Model.FindEntityType(typeof(UnidadFisica))!;
+
+        var claveAlCatalogo = tipo.GetForeignKeys().Single(clave => clave.PrincipalEntityType.ClrType == typeof(Catalogo));
+        var claveAlTipo = unidad.GetForeignKeys().Single(clave => clave.PrincipalEntityType.ClrType == typeof(TipoEquipamiento));
+
+        Assert.AreEqual(DeleteBehavior.Restrict, claveAlCatalogo.DeleteBehavior);
+        Assert.AreEqual(DeleteBehavior.Restrict, claveAlTipo.DeleteBehavior);
+    }
 }
