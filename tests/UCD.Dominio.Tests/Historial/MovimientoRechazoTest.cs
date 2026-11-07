@@ -1,4 +1,5 @@
 using UCD.Dominio.Historial;
+using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 
 namespace UCD.Dominio.Tests.Historial;
@@ -10,12 +11,14 @@ public class MovimientoRechazoTest
 
     private Usuario solicitante = null!;
     private Usuario resolutor = null!;
+    private Prestamo prestamo = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
         solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         resolutor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
+        prestamo = PrestamoDePrueba.Crear();
     }
 
     private MovimientoRechazo CrearMovimientoRechazoValido()
@@ -45,5 +48,13 @@ public class MovimientoRechazoTest
         var movimiento = CrearMovimientoRechazoValido();
 
         Assert.AreSame(resolutor, movimiento.Resolutor);
+    }
+
+    [TestMethod]
+    public void Constructor_ConPrestamo_AsignaElPrestamo()
+    {
+        var movimiento = new MovimientoRechazo(fechaHoraValida, prestamo, resolutor);
+
+        Assert.AreSame(prestamo, movimiento.Prestamo);
     }
 }
