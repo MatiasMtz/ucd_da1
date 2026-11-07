@@ -11,7 +11,7 @@ public class MovimientoAprobacion : MovimientoConResolutor
     }
 
     public MovimientoAprobacion(DateTime fechaHora, Prestamo prestamo, Usuario resolutor)
-        : base(fechaHora, TipoMovimiento.Aprobacion, prestamo.Solicitante, resolutor)
+        : base(fechaHora, TipoMovimiento.Aprobacion, prestamo, resolutor)
     {
     }
 }

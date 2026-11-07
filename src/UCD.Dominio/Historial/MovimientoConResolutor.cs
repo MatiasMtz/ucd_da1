@@ -1,4 +1,5 @@
 using UCD.Dominio.Excepciones;
+using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 
 namespace UCD.Dominio.Historial;
@@ -7,6 +8,12 @@ public abstract class MovimientoConResolutor : Movimiento
 {
     protected MovimientoConResolutor(DateTime fechaHora, TipoMovimiento tipo, Usuario solicitante, Usuario resolutor)
         : base(fechaHora, tipo, solicitante, resolutor)
+    {
+        ValidarResolutor(resolutor);
+    }
+
+    protected MovimientoConResolutor(DateTime fechaHora, TipoMovimiento tipo, Prestamo prestamo, Usuario resolutor)
+        : base(fechaHora, tipo, prestamo, resolutor)
     {
         ValidarResolutor(resolutor);
     }
