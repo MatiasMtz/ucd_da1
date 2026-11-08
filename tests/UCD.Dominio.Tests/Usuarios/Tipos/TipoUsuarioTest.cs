@@ -122,4 +122,16 @@ public class TipoUsuarioTest
 
         Assert.AreEqual(imagenJpeg, docente.Imagen);
     }
+
+    [TestMethod]
+    public void ActualizarImagen_ImagenNula_LanzaImagenTipoUsuarioInvalidaExcepcion()
+    {
+        Assert.ThrowsExactly<ImagenTipoUsuarioInvalidaExcepcion>(() => docente.ActualizarImagen(null!));
+    }
+
+    [TestMethod]
+    public void ActualizarImagen_TextoQueNoEsBase64_LanzaImagenTipoUsuarioInvalidaExcepcion()
+    {
+        Assert.ThrowsExactly<ImagenTipoUsuarioInvalidaExcepcion>(() => docente.ActualizarImagen("esto no es base64"));
+    }
 }
