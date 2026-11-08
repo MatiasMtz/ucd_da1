@@ -10,6 +10,9 @@ public class TipoUsuarioTest
     private const int MaxUnidadesValido = 10;
     private const int MaxPrestamosValido = 5;
 
+    private readonly string imagenPng = Convert.ToBase64String([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00]);
+    private readonly string imagenJpeg = Convert.ToBase64String([0xFF, 0xD8, 0xFF, 0xE0, 0x00]);
+
     private TipoUsuario docente = null!;
 
     [TestInitialize]
@@ -102,5 +105,21 @@ public class TipoUsuarioTest
         docente.ActualizarTopes(100, 20);
 
         Assert.AreEqual(20, docente.MaxPrestamosConcurrentes);
+    }
+
+    [TestMethod]
+    public void ActualizarImagen_ImagenPng_GuardaLaImagen()
+    {
+        docente.ActualizarImagen(imagenPng);
+
+        Assert.AreEqual(imagenPng, docente.Imagen);
+    }
+
+    [TestMethod]
+    public void ActualizarImagen_ImagenJpeg_GuardaLaImagen()
+    {
+        docente.ActualizarImagen(imagenJpeg);
+
+        Assert.AreEqual(imagenJpeg, docente.Imagen);
     }
 }

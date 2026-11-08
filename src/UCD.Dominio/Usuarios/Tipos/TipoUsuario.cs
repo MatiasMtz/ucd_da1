@@ -34,6 +34,8 @@ public abstract class TipoUsuario
 
     public string? Descripcion { get; private set; }
 
+    public string? Imagen { get; private set; }
+
     public bool TienePermiso(Permiso permiso)
     {
         return Permisos.Contains(permiso);
@@ -45,6 +47,10 @@ public abstract class TipoUsuario
         ValidarDescripcionNoVacia(descripcion);
         ValidarLargoMaximoDescripcion(descripcion);
         Descripcion = descripcion;
+    }
+
+    public void ActualizarImagen(string imagen)
+    {
     }
 
     public void ActualizarTopes(int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
