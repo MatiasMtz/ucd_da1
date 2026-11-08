@@ -1,4 +1,5 @@
 using UCD.Dominio.Auditoria;
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
 
 namespace UCD.Dominio.Tests.Auditoria;
@@ -48,5 +49,19 @@ public class RegistroAuditoriaTest
         var registro = new RegistroAuditoria(fechaHoraValida, null, AccionValida);
 
         Assert.IsTrue(registro.EsDelSistema);
+    }
+
+    [TestMethod]
+    public void Constructor_FechaVacia_LanzaRegistroAuditoriaInvalidoExcepcion()
+    {
+        Assert.ThrowsExactly<RegistroAuditoriaInvalidoExcepcion>(
+            () => new RegistroAuditoria(default, ejecutor, AccionValida));
+    }
+
+    [TestMethod]
+    public void Constructor_AccionVacia_LanzaRegistroAuditoriaInvalidoExcepcion()
+    {
+        Assert.ThrowsExactly<RegistroAuditoriaInvalidoExcepcion>(
+            () => new RegistroAuditoria(fechaHoraValida, ejecutor, "   "));
     }
 }
