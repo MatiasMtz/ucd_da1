@@ -51,6 +51,7 @@ public abstract class TipoUsuario
 
     public void ActualizarImagen(string imagen)
     {
+        Imagen = imagen;
     }
 
     public void ActualizarTopes(int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
