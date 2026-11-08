@@ -6,6 +6,8 @@ public class RegistroAuditoria
 {
     public RegistroAuditoria(DateTime fechaHora, Usuario? ejecutor, string accion)
     {
+        FechaHora = fechaHora;
+        Accion = accion;
     }
 
     public DateTime FechaHora { get; private set; }
