@@ -15,4 +15,6 @@ public class RegistroAuditoria
     public Usuario? Ejecutor { get; private set; }
 
     public string Accion { get; private set; } = null!;
+
+    public bool EsDelSistema => false;
 }

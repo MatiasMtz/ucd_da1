@@ -33,4 +33,20 @@ public class RegistroAuditoriaTest
 
         Assert.AreEqual(fechaHoraValida, registro.FechaHora);
     }
+
+    [TestMethod]
+    public void Constructor_ConEjecutor_AsignaElEjecutor()
+    {
+        var registro = new RegistroAuditoria(fechaHoraValida, ejecutor, AccionValida);
+
+        Assert.AreSame(ejecutor, registro.Ejecutor);
+    }
+
+    [TestMethod]
+    public void Constructor_SinEjecutor_EsDelSistema()
+    {
+        var registro = new RegistroAuditoria(fechaHoraValida, null, AccionValida);
+
+        Assert.IsTrue(registro.EsDelSistema);
+    }
 }
