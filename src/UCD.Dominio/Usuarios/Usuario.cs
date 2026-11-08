@@ -23,6 +23,7 @@ public class Usuario
     public bool Activo { get; private set; }
     public TipoUsuario Tipo { get; private set; }
     public bool DebeCambiarContraseña { get; private set; }
+    public string NombreCompleto => $"{Nombre} {Apellido}";
     private string Contraseña { get; set; }
     private int[] CoeficientesDigitoVerificador => [2, 9, 8, 7, 6, 3, 4];
 
