@@ -22,6 +22,10 @@ public class RegistroAuditoria
 
     public bool EsDelSistema => Ejecutor is null;
 
+    public string FechaHoraIso8601 => string.Empty;
+
+    public string NombreEjecutor => string.Empty;
+
     private void ValidarFechaHora(DateTime fechaHora)
     {
         if (fechaHora == default)

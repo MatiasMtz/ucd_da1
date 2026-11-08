@@ -64,4 +64,20 @@ public class RegistroAuditoriaTest
         Assert.ThrowsExactly<RegistroAuditoriaInvalidoExcepcion>(
             () => new RegistroAuditoria(fechaHoraValida, ejecutor, "   "));
     }
+
+    [TestMethod]
+    public void FechaHoraIso8601_RegistroValido_DevuelveLaFechaEnFormatoIso8601()
+    {
+        var registro = new RegistroAuditoria(fechaHoraValida, ejecutor, AccionValida);
+
+        Assert.AreEqual("2026-11-08T10:30:00", registro.FechaHoraIso8601);
+    }
+
+    [TestMethod]
+    public void NombreEjecutor_SinEjecutor_DevuelveSistema()
+    {
+        var registro = new RegistroAuditoria(fechaHoraValida, null, AccionValida);
+
+        Assert.AreEqual("Sistema", registro.NombreEjecutor);
+    }
 }
