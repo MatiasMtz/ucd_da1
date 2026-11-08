@@ -17,5 +17,7 @@ public enum Permiso
     ConsultarEstadoPrestamos,
     ConsultarInventario,
     GestionarCatalogos,
-    ExportarHistorico
+    ExportarHistorico,
+    ConsultarLogAuditoria,
+    ModificarTiposUsuario
 }
