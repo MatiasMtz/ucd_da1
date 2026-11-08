@@ -12,7 +12,7 @@ public class UnidadFisicaConfiguracionTest
     private const int LargoMaximoNumeroSerie = 50;
     private const int LargoMaximoObservaciones = 300;
 
-    private static IReadOnlyIndex? BuscarIndiceDe(string nombrePropiedad)
+    private IReadOnlyIndex? BuscarIndiceDe(string nombrePropiedad)
     {
         using var contexto = ContextoEnMemoria.Crear();
         var unidad = contexto.Model.FindEntityType(typeof(UnidadFisica))!;
