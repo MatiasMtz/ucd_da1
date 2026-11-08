@@ -51,6 +51,8 @@ public abstract class TipoUsuario
 
     public void ActualizarImagen(string imagen)
     {
+        ValidarImagenNoNula(imagen);
+        ValidarImagenEnBase64(imagen);
         Imagen = imagen;
     }
 
@@ -106,6 +108,22 @@ public abstract class TipoUsuario
         {
             throw new TopeInvalidoExcepcion(
                 $"El máximo de préstamos concurrentes puede ser hasta {MaximoPrestamosConcurrentes}");
+        }
+    }
+
+    private void ValidarImagenNoNula(string imagen)
+    {
+        if (imagen is null)
+        {
+            throw new ImagenTipoUsuarioInvalidaExcepcion("La imagen es obligatoria");
+        }
+    }
+
+    private void ValidarImagenEnBase64(string imagen)
+    {
+        if (!Convert.TryFromBase64String(imagen, new byte[imagen.Length], out _))
+        {
+            throw new ImagenTipoUsuarioInvalidaExcepcion("La imagen debe estar codificada en base64");
         }
     }
 
