@@ -14,9 +14,17 @@ public abstract class TipoUsuario
 
     private const int MaximoPrestamosConcurrentes = 20;
 
+    private const int BytesPorKilobyte = 1024;
+
+    private const int PesoMaximoImagenEnBytes = 200 * BytesPorKilobyte;
+
     protected const int SinPrestamos = 0;
 
     protected const int SinLimite = int.MaxValue;
+
+    private byte[] FirmaPng => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+
+    private byte[] FirmaJpeg => [0xFF, 0xD8, 0xFF];
 
     protected abstract IReadOnlySet<Permiso> Permisos { get; }
 
@@ -52,7 +60,9 @@ public abstract class TipoUsuario
     public void ActualizarImagen(string imagen)
     {
         ValidarImagenNoNula(imagen);
-        ValidarImagenEnBase64(imagen);
+        var bytes = DecodificarImagen(imagen);
+        ValidarFormatoImagen(bytes);
+        ValidarPesoImagen(bytes);
         Imagen = imagen;
     }
 
@@ -119,11 +129,36 @@ public abstract class TipoUsuario
         }
     }
 
-    private void ValidarImagenEnBase64(string imagen)
+    private byte[] DecodificarImagen(string imagen)
     {
-        if (!Convert.TryFromBase64String(imagen, new byte[imagen.Length], out _))
+        var bytes = new byte[imagen.Length];
+        if (!Convert.TryFromBase64String(imagen, bytes, out var cantidadDeBytes))
         {
             throw new ImagenTipoUsuarioInvalidaExcepcion("La imagen debe estar codificada en base64");
+        }
+
+        return bytes[..cantidadDeBytes];
+    }
+
+    private void ValidarFormatoImagen(byte[] bytes)
+    {
+        if (!EmpiezaCon(bytes, FirmaPng) && !EmpiezaCon(bytes, FirmaJpeg))
+        {
+            throw new ImagenTipoUsuarioInvalidaExcepcion("La imagen debe ser PNG o JPEG");
+        }
+    }
+
+    private bool EmpiezaCon(byte[] bytes, byte[] firma)
+    {
+        return bytes.AsSpan().StartsWith(firma);
+    }
+
+    private void ValidarPesoImagen(byte[] bytes)
+    {
+        if (bytes.Length > PesoMaximoImagenEnBytes)
+        {
+            throw new ImagenTipoUsuarioInvalidaExcepcion(
+                $"La imagen puede pesar hasta {PesoMaximoImagenEnBytes / BytesPorKilobyte} KB");
         }
     }
 
