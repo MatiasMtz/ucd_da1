@@ -1,0 +1,36 @@
+using UCD.Dominio.Auditoria;
+using UCD.Dominio.Usuarios;
+
+namespace UCD.Dominio.Tests.Auditoria;
+
+[TestClass]
+public class RegistroAuditoriaTest
+{
+    private const string AccionValida = "Solicitud de préstamo";
+
+    private readonly DateTime fechaHoraValida = new(2026, 11, 8, 10, 30, 0);
+
+    private Usuario ejecutor = null!;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        ejecutor = new Usuario("12345672", "Ana", "Pérez", "ana@ucd.edu.uy", "Clave1234");
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaLaAccion()
+    {
+        var registro = new RegistroAuditoria(fechaHoraValida, ejecutor, AccionValida);
+
+        Assert.AreEqual(AccionValida, registro.Accion);
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_AsignaLaFechaHora()
+    {
+        var registro = new RegistroAuditoria(fechaHoraValida, ejecutor, AccionValida);
+
+        Assert.AreEqual(fechaHoraValida, registro.FechaHora);
+    }
+}
