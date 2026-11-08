@@ -25,7 +25,8 @@ public class ServicioAuditoria : IServicioAuditoria
 
     public IReadOnlyList<RegistroAuditoria> Consultar(Usuario solicitante, DateTime desde, DateTime hasta, Usuario? usuario)
     {
-        return [];
+        ValidarRangoDeFechas(desde, hasta);
+        return repositorio.Consultar(desde, hasta, usuario);
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioAuditoria repositorio)
@@ -41,6 +42,14 @@ public class ServicioAuditoria : IServicioAuditoria
         if (reloj is null)
         {
             throw new RelojNuloExcepcion("El servicio de auditoría necesita un reloj");
+        }
+    }
+
+    private void ValidarRangoDeFechas(DateTime desde, DateTime hasta)
+    {
+        if (hasta < desde)
+        {
+            throw new RangoDeFechasInvalidoExcepcion("La fecha de fin no puede ser anterior a la de inicio");
         }
     }
 }
