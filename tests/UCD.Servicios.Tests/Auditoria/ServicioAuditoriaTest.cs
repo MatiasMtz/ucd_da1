@@ -74,4 +74,28 @@ public class ServicioAuditoriaTest
         Assert.ThrowsExactly<RangoDeFechasInvalidoExcepcion>(
             () => servicio.Consultar(administrador, ahora, ahora.AddDays(-1), null));
     }
+
+    [TestMethod]
+    public void Consultar_ConUsuario_DevuelveSoloLosRegistrosDeEseUsuario()
+    {
+        repositorio.Agregar(new RegistroAuditoria(ahora, ejecutor, AccionValida));
+        repositorio.Agregar(new RegistroAuditoria(ahora, administrador, AccionValida));
+
+        var registros = servicio.Consultar(administrador, ahora.AddDays(-1), ahora.AddDays(1), ejecutor);
+
+        Assert.HasCount(1, registros);
+    }
+
+    [TestMethod]
+    public void Consultar_VariosRegistros_DevuelveDelMasRecienteAlMasAntiguo()
+    {
+        var anterior = new RegistroAuditoria(ahora, ejecutor, AccionValida);
+        var posterior = new RegistroAuditoria(ahora.AddHours(1), ejecutor, AccionValida);
+        repositorio.Agregar(anterior);
+        repositorio.Agregar(posterior);
+
+        var registros = servicio.Consultar(administrador, ahora.AddDays(-1), ahora.AddDays(1), null);
+
+        Assert.AreSame(posterior, registros[0]);
+    }
 }
