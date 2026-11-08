@@ -172,7 +172,7 @@ public class TipoEquipamiento
 
     private void ValidarQueNoPertenezcaAOtroCatalogo(Catalogo catalogo)
     {
-        if (Catalogo is not null && Catalogo != catalogo)
+        if (Catalogo is not null)
         {
             throw new DatosInvalidosExcepcion("El tipo de equipamiento ya pertenece a otro catálogo");
         }
