@@ -80,4 +80,20 @@ public class RegistroAuditoriaTest
 
         Assert.AreEqual("Sistema", registro.NombreEjecutor);
     }
+
+    [TestMethod]
+    public void NombreEjecutor_ConEjecutor_DevuelveSuNombreYApellido()
+    {
+        var registro = new RegistroAuditoria(fechaHoraValida, ejecutor, AccionValida);
+
+        Assert.AreEqual("Ana Pérez", registro.NombreEjecutor);
+    }
+
+    [TestMethod]
+    public void EsDelSistema_ConEjecutor_DevuelveFalse()
+    {
+        var registro = new RegistroAuditoria(fechaHoraValida, ejecutor, AccionValida);
+
+        Assert.IsFalse(registro.EsDelSistema);
+    }
 }
