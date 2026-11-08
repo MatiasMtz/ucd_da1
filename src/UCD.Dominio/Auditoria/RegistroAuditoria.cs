@@ -5,6 +5,10 @@ namespace UCD.Dominio.Auditoria;
 
 public class RegistroAuditoria
 {
+    private const string FormatoIso8601 = "s";
+
+    private const string NombreSistema = "Sistema";
+
     public RegistroAuditoria(DateTime fechaHora, Usuario? ejecutor, string accion)
     {
         ValidarFechaHora(fechaHora);
@@ -22,9 +26,9 @@ public class RegistroAuditoria
 
     public bool EsDelSistema => Ejecutor is null;
 
-    public string FechaHoraIso8601 => string.Empty;
+    public string FechaHoraIso8601 => FechaHora.ToString(FormatoIso8601);
 
-    public string NombreEjecutor => string.Empty;
+    public string NombreEjecutor => NombreSistema;
 
     private void ValidarFechaHora(DateTime fechaHora)
     {
