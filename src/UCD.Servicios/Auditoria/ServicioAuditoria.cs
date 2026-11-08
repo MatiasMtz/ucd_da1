@@ -26,7 +26,9 @@ public class ServicioAuditoria : IServicioAuditoria
     public IReadOnlyList<RegistroAuditoria> Consultar(Usuario solicitante, DateTime desde, DateTime hasta, Usuario? usuario)
     {
         ValidarRangoDeFechas(desde, hasta);
-        return repositorio.Consultar(desde, hasta, usuario);
+        return repositorio.Consultar(desde, hasta, usuario)
+            .OrderByDescending(registro => registro.FechaHora)
+            .ToList();
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioAuditoria repositorio)
