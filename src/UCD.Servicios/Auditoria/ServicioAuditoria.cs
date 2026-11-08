@@ -13,6 +13,7 @@ public class ServicioAuditoria : IServicioAuditoria
     public ServicioAuditoria(IRepositorioAuditoria repositorio, IReloj reloj)
     {
         ValidarRepositorioNoNulo(repositorio);
+        ValidarRelojNoNulo(reloj);
         this.repositorio = repositorio;
         this.reloj = reloj;
     }
@@ -27,6 +28,14 @@ public class ServicioAuditoria : IServicioAuditoria
         if (repositorio is null)
         {
             throw new RepositorioNuloExcepcion("El repositorio de auditoría es obligatorio");
+        }
+    }
+
+    private void ValidarRelojNoNulo(IReloj reloj)
+    {
+        if (reloj is null)
+        {
+            throw new RelojNuloExcepcion("El servicio de auditoría necesita un reloj");
         }
     }
 }
