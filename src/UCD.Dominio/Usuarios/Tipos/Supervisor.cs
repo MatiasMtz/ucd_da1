@@ -11,7 +11,9 @@ public class Supervisor : TipoUsuario
         Permiso.ConsultarEstadoPrestamos,
         Permiso.ConsultarHistorico,
         Permiso.ConsultarInventario,
-        Permiso.ConsultarCatalogo
+        Permiso.ConsultarCatalogo,
+        Permiso.GestionarCatalogos,
+        Permiso.ExportarHistorico
     ];
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosSupervisor;
