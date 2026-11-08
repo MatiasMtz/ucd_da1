@@ -150,4 +150,14 @@ public class CatalogoTest
 
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.AgregarTipoEquipamiento(tipoEquipamiento));
     }
+
+    [TestMethod]
+    public void AgregarTipoEquipamiento_MismoTipoDosVeces_LanzaDatosInvalidosExcepcion()
+    {
+        var catalogo = CrearCatalogoValido();
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        catalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => catalogo.AgregarTipoEquipamiento(tipoEquipamiento));
+    }
 }
