@@ -37,4 +37,18 @@ public class ServicioAuditoriaTest
 
         Assert.HasCount(1, repositorio.Registros);
     }
+
+    [TestMethod]
+    public void Constructor_RelojNulo_LanzaRelojNuloExcepcion()
+    {
+        Assert.ThrowsExactly<RelojNuloExcepcion>(() => new ServicioAuditoria(repositorio, null!));
+    }
+
+    [TestMethod]
+    public void Registrar_AccionValida_GuardaLaHoraDelReloj()
+    {
+        servicio.Registrar(ejecutor, AccionValida);
+
+        Assert.AreEqual(ahora, repositorio.Registros[0].FechaHora);
+    }
 }
