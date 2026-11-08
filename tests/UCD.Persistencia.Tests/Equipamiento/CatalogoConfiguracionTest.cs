@@ -33,17 +33,16 @@ public class CatalogoConfiguracionTest
     }
 
     [TestMethod]
-    public void Relaciones_EnElModelo_NoBorranEnCascada()
+    [DataRow(typeof(TipoEquipamiento), typeof(Catalogo))]
+    [DataRow(typeof(UnidadFisica), typeof(TipoEquipamiento))]
+    public void Relacion_EnElModelo_NoBorraEnCascada(Type dependiente, Type principal)
     {
         using var contexto = ContextoEnMemoria.Crear();
-        var tipo = contexto.Model.FindEntityType(typeof(TipoEquipamiento))!;
-        var unidad = contexto.Model.FindEntityType(typeof(UnidadFisica))!;
+        var claveForanea = contexto.Model.FindEntityType(dependiente)!
+            .GetForeignKeys()
+            .Single(clave => clave.PrincipalEntityType.ClrType == principal);
 
-        var claveAlCatalogo = tipo.GetForeignKeys().Single(clave => clave.PrincipalEntityType.ClrType == typeof(Catalogo));
-        var claveAlTipo = unidad.GetForeignKeys().Single(clave => clave.PrincipalEntityType.ClrType == typeof(TipoEquipamiento));
-
-        Assert.AreEqual(DeleteBehavior.Restrict, claveAlCatalogo.DeleteBehavior);
-        Assert.AreEqual(DeleteBehavior.Restrict, claveAlTipo.DeleteBehavior);
+        Assert.AreEqual(DeleteBehavior.Restrict, claveForanea.DeleteBehavior);
     }
 
     [TestMethod]

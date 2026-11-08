@@ -10,16 +10,14 @@ public class TipoEquipamientoConfiguracionTest
     private const int LargoMaximoDescripcion = 300;
 
     [TestMethod]
-    public void Textos_EnElModelo_TienenLosLargosMaximosDelDominio()
+    [DataRow(nameof(TipoEquipamiento.Nombre), TipoEquipamiento.LargoMaximoNombre)]
+    [DataRow(nameof(TipoEquipamiento.Descripcion), TipoEquipamiento.LargoMaximoDescripcion)]
+    public void Propiedad_EnElModelo_TieneSuLargoMaximo(string propiedad, int largoMaximo)
     {
         using var contexto = ContextoEnMemoria.Crear();
-        var tipo = contexto.Model.FindEntityType(typeof(TipoEquipamiento))!;
+        var entidad = contexto.Model.FindEntityType(typeof(TipoEquipamiento))!;
 
-        var nombre = tipo.FindProperty(nameof(TipoEquipamiento.Nombre))!;
-        var descripcion = tipo.FindProperty(nameof(TipoEquipamiento.Descripcion))!;
-
-        Assert.AreEqual(LargoMaximoNombre, nombre.GetMaxLength());
-        Assert.AreEqual(LargoMaximoDescripcion, descripcion.GetMaxLength());
+        Assert.AreEqual(largoMaximo, entidad.FindProperty(propiedad)!.GetMaxLength());
     }
 
     [TestMethod]

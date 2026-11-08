@@ -40,14 +40,15 @@ public class UnidadFisicaConfiguracionTest
     }
 
     [TestMethod]
-    public void Textos_EnElModelo_TienenLosLargosMaximosDelDominio()
+    [DataRow(nameof(UnidadFisica.Identificacion), UnidadFisica.LargoIdentificacion)]
+    [DataRow(nameof(UnidadFisica.Ubicacion), UnidadFisica.LargoMaximoUbicacion)]
+    [DataRow(nameof(UnidadFisica.NumeroSerie), UnidadFisica.LargoMaximoNumeroSerie)]
+    [DataRow(nameof(UnidadFisica.Observaciones), UnidadFisica.LargoMaximoObservaciones)]
+    public void Propiedad_EnElModelo_TieneSuLargoMaximo(string propiedad, int largoMaximo)
     {
         using var contexto = ContextoEnMemoria.Crear();
-        var unidad = contexto.Model.FindEntityType(typeof(UnidadFisica))!;
+        var entidad = contexto.Model.FindEntityType(typeof(UnidadFisica))!;
 
-        Assert.AreEqual(LargoIdentificacion, unidad.FindProperty(nameof(UnidadFisica.Identificacion))!.GetMaxLength());
-        Assert.AreEqual(LargoMaximoUbicacion, unidad.FindProperty(nameof(UnidadFisica.Ubicacion))!.GetMaxLength());
-        Assert.AreEqual(LargoMaximoNumeroSerie, unidad.FindProperty(nameof(UnidadFisica.NumeroSerie))!.GetMaxLength());
-        Assert.AreEqual(LargoMaximoObservaciones, unidad.FindProperty(nameof(UnidadFisica.Observaciones))!.GetMaxLength());
+        Assert.AreEqual(largoMaximo, entidad.FindProperty(propiedad)!.GetMaxLength());
     }
 }
