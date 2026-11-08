@@ -135,4 +135,20 @@ public class SupervisorTest
 
         Assert.IsTrue(tienePermiso);
     }
+
+    [TestMethod]
+    public void TienePermiso_ConsultarLogAuditoria_DevuelveFalse()
+    {
+        var tienePermiso = supervisor.TienePermiso(Permiso.ConsultarLogAuditoria);
+
+        Assert.IsFalse(tienePermiso);
+    }
+
+    [TestMethod]
+    public void TienePermiso_ModificarTiposUsuario_DevuelveFalse()
+    {
+        var tienePermiso = supervisor.TienePermiso(Permiso.ModificarTiposUsuario);
+
+        Assert.IsFalse(tienePermiso);
+    }
 }
