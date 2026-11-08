@@ -7,6 +7,7 @@ public class RegistroAuditoria
     public RegistroAuditoria(DateTime fechaHora, Usuario? ejecutor, string accion)
     {
         FechaHora = fechaHora;
+        Ejecutor = ejecutor;
         Accion = accion;
     }
 
@@ -16,5 +17,5 @@ public class RegistroAuditoria
 
     public string Accion { get; private set; } = null!;
 
-    public bool EsDelSistema => false;
+    public bool EsDelSistema => Ejecutor is null;
 }
