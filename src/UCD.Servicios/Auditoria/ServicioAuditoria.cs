@@ -23,6 +23,11 @@ public class ServicioAuditoria : IServicioAuditoria
         repositorio.Agregar(new RegistroAuditoria(reloj.Ahora, ejecutor, accion));
     }
 
+    public IReadOnlyList<RegistroAuditoria> Consultar(Usuario solicitante, DateTime desde, DateTime hasta, Usuario? usuario)
+    {
+        return [];
+    }
+
     private void ValidarRepositorioNoNulo(IRepositorioAuditoria repositorio)
     {
         if (repositorio is null)

@@ -1,4 +1,6 @@
+using UCD.Dominio.Auditoria;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Auditoria;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Tests.Fakes;
@@ -15,6 +17,7 @@ public class ServicioAuditoriaTest
     private RepositorioAuditoriaFake repositorio = null!;
     private ServicioAuditoria servicio = null!;
     private Usuario ejecutor = null!;
+    private Usuario administrador = null!;
 
     [TestInitialize]
     public void Inicializar()
@@ -22,6 +25,8 @@ public class ServicioAuditoriaTest
         repositorio = new RepositorioAuditoriaFake();
         servicio = new ServicioAuditoria(repositorio, new RelojFake(ahora));
         ejecutor = new Usuario("12345672", "Ana", "Pérez", "ana@ucd.edu.uy", "Clave1234");
+        administrador = new Usuario("45678905", "Root", "Sistema", "root@ucd.edu.uy", "Clave1234");
+        administrador.CambiarTipo(new Administrador());
     }
 
     [TestMethod]
@@ -50,5 +55,23 @@ public class ServicioAuditoriaTest
         servicio.Registrar(ejecutor, AccionValida);
 
         Assert.AreEqual(ahora, repositorio.Registros[0].FechaHora);
+    }
+
+    [TestMethod]
+    public void Consultar_RangoDeFechas_DevuelveSoloLosRegistrosDelRango()
+    {
+        repositorio.Agregar(new RegistroAuditoria(ahora, ejecutor, AccionValida));
+        repositorio.Agregar(new RegistroAuditoria(ahora.AddDays(5), ejecutor, AccionValida));
+
+        var registros = servicio.Consultar(administrador, ahora.AddDays(-1), ahora.AddDays(1), null);
+
+        Assert.HasCount(1, registros);
+    }
+
+    [TestMethod]
+    public void Consultar_HastaAnteriorADesde_LanzaRangoDeFechasInvalidoExcepcion()
+    {
+        Assert.ThrowsExactly<RangoDeFechasInvalidoExcepcion>(
+            () => servicio.Consultar(administrador, ahora, ahora.AddDays(-1), null));
     }
 }
