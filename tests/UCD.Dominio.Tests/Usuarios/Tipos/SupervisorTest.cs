@@ -119,4 +119,20 @@ public class SupervisorTest
         Assert.ThrowsExactly<TopesNoConfigurablesExcepcion>(
             () => supervisor.ActualizarTopes(MaxUnidadesValido, MaxPrestamosValido));
     }
+
+    [TestMethod]
+    public void TienePermiso_GestionarCatalogos_DevuelveTrue()
+    {
+        var tienePermiso = supervisor.TienePermiso(Permiso.GestionarCatalogos);
+
+        Assert.IsTrue(tienePermiso);
+    }
+
+    [TestMethod]
+    public void TienePermiso_ExportarHistorico_DevuelveTrue()
+    {
+        var tienePermiso = supervisor.TienePermiso(Permiso.ExportarHistorico);
+
+        Assert.IsTrue(tienePermiso);
+    }
 }
