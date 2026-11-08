@@ -153,4 +153,25 @@ public class TipoUsuarioTest
 
         Assert.ThrowsExactly<ImagenTipoUsuarioInvalidaExcepcion>(() => docente.ActualizarImagen(imagenGrande));
     }
+
+    [TestMethod]
+    public void ActualizarTopes_TopesEnElLimiteMinimo_GuardaElMaximoDeUnidades()
+    {
+        docente.ActualizarTopes(1, 1);
+
+        Assert.AreEqual(1, docente.MaxUnidadesPorCatalogo);
+    }
+
+    [TestMethod]
+    public void ActualizarImagen_ImagenDe200KB_GuardaLaImagen()
+    {
+        var bytes = new byte[200 * 1024];
+        byte[] firmaPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+        firmaPng.CopyTo(bytes, 0);
+        var imagenEnElLimite = Convert.ToBase64String(bytes);
+
+        docente.ActualizarImagen(imagenEnElLimite);
+
+        Assert.AreEqual(imagenEnElLimite, docente.Imagen);
+    }
 }
