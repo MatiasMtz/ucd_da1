@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
 
 namespace UCD.Dominio.Auditoria;
@@ -6,6 +7,8 @@ public class RegistroAuditoria
 {
     public RegistroAuditoria(DateTime fechaHora, Usuario? ejecutor, string accion)
     {
+        ValidarFechaHora(fechaHora);
+        ValidarAccion(accion);
         FechaHora = fechaHora;
         Ejecutor = ejecutor;
         Accion = accion;
@@ -18,4 +21,20 @@ public class RegistroAuditoria
     public string Accion { get; private set; } = null!;
 
     public bool EsDelSistema => Ejecutor is null;
+
+    private void ValidarFechaHora(DateTime fechaHora)
+    {
+        if (fechaHora == default)
+        {
+            throw new RegistroAuditoriaInvalidoExcepcion("El registro de auditoría debe tener fecha y hora");
+        }
+    }
+
+    private void ValidarAccion(string accion)
+    {
+        if (string.IsNullOrWhiteSpace(accion))
+        {
+            throw new RegistroAuditoriaInvalidoExcepcion("El registro de auditoría debe indicar la acción");
+        }
+    }
 }
