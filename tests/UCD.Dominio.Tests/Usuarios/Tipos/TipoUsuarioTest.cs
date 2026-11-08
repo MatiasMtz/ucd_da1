@@ -134,4 +134,23 @@ public class TipoUsuarioTest
     {
         Assert.ThrowsExactly<ImagenTipoUsuarioInvalidaExcepcion>(() => docente.ActualizarImagen("esto no es base64"));
     }
+
+    [TestMethod]
+    public void ActualizarImagen_ImagenGif_LanzaImagenTipoUsuarioInvalidaExcepcion()
+    {
+        var imagenGif = Convert.ToBase64String("GIF89a"u8.ToArray());
+
+        Assert.ThrowsExactly<ImagenTipoUsuarioInvalidaExcepcion>(() => docente.ActualizarImagen(imagenGif));
+    }
+
+    [TestMethod]
+    public void ActualizarImagen_ImagenDeMasDe200KB_LanzaImagenTipoUsuarioInvalidaExcepcion()
+    {
+        var bytes = new byte[200 * 1024 + 1];
+        byte[] firmaPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+        firmaPng.CopyTo(bytes, 0);
+        var imagenGrande = Convert.ToBase64String(bytes);
+
+        Assert.ThrowsExactly<ImagenTipoUsuarioInvalidaExcepcion>(() => docente.ActualizarImagen(imagenGrande));
+    }
 }
