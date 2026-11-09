@@ -6,13 +6,13 @@ public abstract class TipoUsuario
 {
     private const int LargoMaximoDescripcion = 100;
 
-    private const int MinimoUnidadesPorCatalogo = 1;
+    private const int MinimoPermitidoUnidades = 1;
 
-    private const int MaximoUnidadesPorCatalogo = 100;
+    private const int MaximoPermitidoUnidades = 100;
 
-    private const int MinimoPrestamosConcurrentes = 1;
+    private const int MinimoPermitidoPrestamos = 1;
 
-    private const int MaximoPrestamosConcurrentes = 20;
+    private const int MaximoPermitidoPrestamos = 20;
 
     protected const int SinPrestamos = 0;
 
@@ -75,37 +75,37 @@ public abstract class TipoUsuario
 
     private void ValidarMinimoUnidades(int maxUnidadesPorCatalogo)
     {
-        if (maxUnidadesPorCatalogo < MinimoUnidadesPorCatalogo)
+        if (maxUnidadesPorCatalogo < MinimoPermitidoUnidades)
         {
             throw new TopeInvalidoExcepcion(
-                $"El máximo de unidades por catálogo debe ser al menos {MinimoUnidadesPorCatalogo}");
+                $"El máximo de unidades por catálogo debe ser al menos {MinimoPermitidoUnidades}");
         }
     }
 
     private void ValidarMaximoUnidades(int maxUnidadesPorCatalogo)
     {
-        if (maxUnidadesPorCatalogo > MaximoUnidadesPorCatalogo)
+        if (maxUnidadesPorCatalogo > MaximoPermitidoUnidades)
         {
             throw new TopeInvalidoExcepcion(
-                $"El máximo de unidades por catálogo puede ser hasta {MaximoUnidadesPorCatalogo}");
+                $"El máximo de unidades por catálogo puede ser hasta {MaximoPermitidoUnidades}");
         }
     }
 
     private void ValidarMinimoPrestamos(int maxPrestamosConcurrentes)
     {
-        if (maxPrestamosConcurrentes < MinimoPrestamosConcurrentes)
+        if (maxPrestamosConcurrentes < MinimoPermitidoPrestamos)
         {
             throw new TopeInvalidoExcepcion(
-                $"El máximo de préstamos concurrentes debe ser al menos {MinimoPrestamosConcurrentes}");
+                $"El máximo de préstamos concurrentes debe ser al menos {MinimoPermitidoPrestamos}");
         }
     }
 
     private void ValidarMaximoPrestamos(int maxPrestamosConcurrentes)
     {
-        if (maxPrestamosConcurrentes > MaximoPrestamosConcurrentes)
+        if (maxPrestamosConcurrentes > MaximoPermitidoPrestamos)
         {
             throw new TopeInvalidoExcepcion(
-                $"El máximo de préstamos concurrentes puede ser hasta {MaximoPrestamosConcurrentes}");
+                $"El máximo de préstamos concurrentes puede ser hasta {MaximoPermitidoPrestamos}");
         }
     }
 
