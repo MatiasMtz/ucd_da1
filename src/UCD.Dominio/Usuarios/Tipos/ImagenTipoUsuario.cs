@@ -8,9 +8,9 @@ public class ImagenTipoUsuario
 
     private const int PesoMaximoEnBytes = 200 * BytesPorKilobyte;
 
-    private byte[] FirmaPng => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+    private byte[] FirmaPng => new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
 
-    private byte[] FirmaJpeg => [0xFF, 0xD8, 0xFF];
+    private byte[] FirmaJpeg => new byte[] { 0xFF, 0xD8, 0xFF };
 
     public ImagenTipoUsuario(string base64)
     {
@@ -33,13 +33,14 @@ public class ImagenTipoUsuario
 
     private byte[] Decodificar(string base64)
     {
-        var bytes = new byte[base64.Length];
-        if (!Convert.TryFromBase64String(base64, bytes, out var cantidadDeBytes))
+        try
+        {
+            return Convert.FromBase64String(base64);
+        }
+        catch (FormatException)
         {
             throw new ImagenTipoUsuarioInvalidaExcepcion("La imagen debe estar codificada en base64");
         }
-
-        return bytes[..cantidadDeBytes];
     }
 
     private void ValidarFormato(byte[] bytes)
@@ -52,7 +53,20 @@ public class ImagenTipoUsuario
 
     private bool EmpiezaCon(byte[] bytes, byte[] firma)
     {
-        return bytes.AsSpan().StartsWith(firma);
+        if (bytes.Length < firma.Length)
+        {
+            return false;
+        }
+
+        for (var posicion = 0; posicion < firma.Length; posicion++)
+        {
+            if (bytes[posicion] != firma[posicion])
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private void ValidarPeso(byte[] bytes)
