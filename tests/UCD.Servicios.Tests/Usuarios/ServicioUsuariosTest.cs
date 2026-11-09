@@ -273,4 +273,27 @@ public class ServicioUsuariosTest
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioUsuarios.DarDeAlta(
             solicitanteNulo, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, new Docente()));
     }
+
+    [TestMethod]
+    public void DarDeAlta_DatosValidos_GuardaElUsuarioEnElRepositorio()
+    {
+        var administrador = CrearAdministrador();
+
+        var usuario = servicioUsuarios.DarDeAlta(
+            administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, new Docente());
+
+        Assert.Contains(usuario, repositorioUsuarios.ObtenerTodos());
+    }
+
+    [TestMethod]
+    public void DarDeAlta_DatosValidos_AsignaElTipoElegido()
+    {
+        var administrador = CrearAdministrador();
+        var docente = new Docente();
+
+        var usuario = servicioUsuarios.DarDeAlta(
+            administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, docente);
+
+        Assert.AreEqual(docente, usuario.Tipo);
+    }
 }
