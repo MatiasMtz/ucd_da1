@@ -23,6 +23,11 @@ public class ServicioTiposUsuario : IServicioTiposUsuario
         }
     }
 
+    public IReadOnlyList<TipoUsuario> ObtenerTipos(Usuario solicitante)
+    {
+        return [];
+    }
+
     public void ActualizarDescripcion(Usuario solicitante, TipoUsuario tipo, string descripcion)
     {
         Modificar(solicitante, tipo, tipoAModificar => tipoAModificar.ActualizarDescripcion(descripcion));

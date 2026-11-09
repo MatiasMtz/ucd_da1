@@ -5,6 +5,8 @@ namespace UCD.Servicios.Usuarios;
 
 public interface IServicioTiposUsuario
 {
+    IReadOnlyList<TipoUsuario> ObtenerTipos(Usuario solicitante);
+
     void ActualizarDescripcion(Usuario solicitante, TipoUsuario tipo, string descripcion);
 
     void ActualizarImagen(Usuario solicitante, TipoUsuario tipo, string imagen);

@@ -114,4 +114,22 @@ public class ServicioTiposUsuarioTest
 
         Assert.Contains(docente, repositorioTipos.Actualizados);
     }
+
+    [TestMethod]
+    public void ObtenerTipos_SolicitanteSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var solicitante = CrearUsuarioValido();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioTipos.ObtenerTipos(solicitante));
+    }
+
+    [TestMethod]
+    public void ObtenerTipos_Administrador_DevuelveLosTiposDelRepositorio()
+    {
+        var administrador = CrearAdministrador();
+
+        var tipos = servicioTipos.ObtenerTipos(administrador);
+
+        CollectionAssert.AreEqual(repositorioTipos.ObtenerTodos().ToList(), tipos.ToList());
+    }
 }
