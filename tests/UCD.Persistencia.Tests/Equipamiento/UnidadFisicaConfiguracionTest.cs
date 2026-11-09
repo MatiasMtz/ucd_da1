@@ -7,11 +7,6 @@ namespace UCD.Persistencia.Tests.Equipamiento;
 [TestClass]
 public class UnidadFisicaConfiguracionTest
 {
-    private const int LargoIdentificacion = 8;
-    private const int LargoMaximoUbicacion = 80;
-    private const int LargoMaximoNumeroSerie = 50;
-    private const int LargoMaximoObservaciones = 300;
-
     private IReadOnlyIndex? BuscarIndiceDe(string nombrePropiedad)
     {
         using var contexto = ContextoEnMemoria.Crear();
@@ -27,7 +22,7 @@ public class UnidadFisicaConfiguracionTest
         var indice = BuscarIndiceDe(nameof(UnidadFisica.Identificacion));
 
         Assert.IsNotNull(indice);
-        Assert.IsTrue(indice.IsUnique);
+        Assert.IsTrue(indice?.IsUnique ?? false);
     }
 
     [TestMethod]
@@ -36,7 +31,7 @@ public class UnidadFisicaConfiguracionTest
         var indice = BuscarIndiceDe(nameof(UnidadFisica.NumeroSerie));
 
         Assert.IsNotNull(indice);
-        Assert.IsTrue(indice.IsUnique);
+        Assert.IsTrue(indice?.IsUnique ?? false);
     }
 
     [TestMethod]

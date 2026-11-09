@@ -6,9 +6,6 @@ namespace UCD.Persistencia.Tests.Equipamiento;
 [TestClass]
 public class TipoEquipamientoConfiguracionTest
 {
-    private const int LargoMaximoNombre = 80;
-    private const int LargoMaximoDescripcion = 300;
-
     [TestMethod]
     [DataRow(nameof(TipoEquipamiento.Nombre), TipoEquipamiento.LargoMaximoNombre)]
     [DataRow(nameof(TipoEquipamiento.Descripcion), TipoEquipamiento.LargoMaximoDescripcion)]

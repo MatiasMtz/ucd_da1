@@ -7,7 +7,6 @@ namespace UCD.Persistencia.Tests.Equipamiento;
 public class CatalogoConfiguracionTest
 {
     private const string NombreValido = "Electrónica";
-    private const int LargoMaximoNombre = 80;
 
     [TestMethod]
     public void Guardar_CatalogoValido_SeRecuperaConSuNombre()
@@ -29,7 +28,7 @@ public class CatalogoConfiguracionTest
 
         var nombre = contexto.Model.FindEntityType(typeof(Catalogo))!.FindProperty(nameof(Catalogo.Nombre))!;
 
-        Assert.AreEqual(LargoMaximoNombre, nombre.GetMaxLength());
+        Assert.AreEqual(Catalogo.LargoMaximoNombre, nombre.GetMaxLength());
     }
 
     [TestMethod]
