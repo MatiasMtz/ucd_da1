@@ -1,6 +1,6 @@
 ---
 name: cohesion-acoplamiento
-description: Analiza la cohesión y el acoplamiento de las clases C# del proyecto UCD (Obligatorio DA1, .NET 8) y propone mejoras con su principio (SRP, Experto, DIP, OCP, Ley de Demeter, dirección de capas Web → Servicios → Dominio ← Persistencia). Por defecto SOLO REPORTA hallazgos con archivo:línea, principio y corrección propuesta; aplica un refactor únicamente si el usuario lo pide de forma explícita, como commit REFACTOR con los tests en verde. Usar SIEMPRE que se pida revisar el diseño, la cohesión, el acoplamiento, las dependencias o las responsabilidades de una clase, servicio, carpeta, rama o PR; cuando se pregunte "¿esto está bien diseñado?", "¿dónde va esta lógica?", "¿esta clase hace demasiado?" o "¿cómo desacoplo esto?"; al terminar un ciclo GREEN, antes de decidir el REFACTOR; y antes de abrir una PR con código de dominio o servicios. No cubre naming ni estilo (ver convenciones-csharp-ucd) ni el checklist de proceso de PR (ver revision-pre-pr).
+description: Analiza la cohesión y el acoplamiento de las clases C# del proyecto UCD (Obligatorio DA1, .NET 8) y propone mejoras con su principio (SRP, Experto, DIP, OCP, LSP, ISP, Ley de Demeter, dirección de capas Web → Servicios → Dominio ← Persistencia). Por defecto SOLO REPORTA hallazgos con archivo:línea, principio y corrección propuesta; aplica un refactor únicamente si el usuario lo pide de forma explícita, como commit REFACTOR con los tests en verde. Usar SIEMPRE que se pida revisar el diseño, la cohesión, el acoplamiento, las dependencias o las responsabilidades de una clase, servicio, carpeta, rama o PR; cuando se pregunte "¿esto está bien diseñado?", "¿dónde va esta lógica?", "¿esta clase hace demasiado?" o "¿cómo desacoplo esto?"; al terminar un ciclo GREEN, antes de decidir el REFACTOR; y antes de abrir una PR con código de dominio o servicios. No cubre naming ni estilo (ver convenciones-csharp-ucd) ni el checklist de proceso de PR (ver revision-pre-pr).
 ---
 
 # Cohesión y acoplamiento — UCD
@@ -25,11 +25,11 @@ Aplicar un refactor solo si el usuario lo pide explícitamente ("aplicalo", "hac
 Según lo que pida el usuario:
 
 - Una clase o archivo: analizarlo junto con las clases que usa y las que lo usan.
-- Una carpeta o capa: todos los `.cs` de `src/` en esa ruta.
+- Una carpeta o capa: todos los `.cs` y `.razor` de `src/` en esa ruta.
 - Una rama o PR: los archivos de `src/` cambiados respecto de develop.
 
 ```bash
-git diff --name-only origin/develop...HEAD -- 'src/*.cs'
+git diff --name-only origin/develop...HEAD -- 'src/*.cs' 'src/*.razor'
 ```
 
 Los tests no se analizan como diseño, pero sirven de evidencia: un test que necesita mucho Arrange suele indicar una clase con demasiadas dependencias.
@@ -87,6 +87,7 @@ grep -rn " is \(Administrador\|Supervisor\|Docente\|Estudiante\|FuncionarioCentr
 - Cadenas que navegan la estructura de otros objetos para tomar decisiones (`prestamo.Solicitante.Tipo.MaxPrestamosConcurrentes > ...`) → **medio**. Proponer que el objeto intermedio responda la pregunta (`prestamo.Solicitante.PuedePedir(...)`).
 - Las cadenas en una página Blazor solo para mostrar datos se aceptan.
 - Las cadenas LINQ (`.Where(...).Select(...)`) no cuentan.
+- Las navegaciones dentro de expresiones de Entity Framework (`Where`, `Include`, `ThenInclude`) se aceptan: describen los joins de la consulta, no un objeto que le pregunta a otro por sus partes. Por ejemplo, filtrar movimientos por `movimiento.Prestamo.TipoEquipamiento.Catalogo` dentro de un `Where` del repositorio.
 
 ### 6. Cohesión de la clase
 
@@ -106,9 +107,36 @@ grep -rn "ObtenerTod[oa]s()\s*\.\(Where\|Count\|Any\|First\|Single\)" src/UCD.Se
 grep -rn "new ContextoUCD" src --include=*.cs
 ```
 
+Los comandos son una ayuda, no una revisión completa: no encuentran las cadenas partidas en varias líneas, que es como se suelen formatear. Siempre hay que leer los métodos de consulta de cada repositorio.
+
 - `ToList()` o `AsEnumerable()` antes de `Where`, `Any`, `Count` o `FirstOrDefault` → **alto**: trae la tabla completa a memoria. La rúbrica lo penaliza.
 - Un repositorio que crea su propio `ContextoUCD` en vez de recibirlo por constructor → **alto**. Principio: DIP; además impide probarlo con la base en memoria.
 - Un servicio que pide `ObtenerTodos()` para filtrar en memoria cuando el repositorio podría filtrar → **medio**. Proponer un método de consulta específico en la interfaz `IRepositorio*`.
+
+### 8. Sustitución de Liskov (LSP)
+
+Una subclase tiene que poder usarse en cualquier lugar donde se espera su clase base sin que el cliente note la diferencia (PPT de SOLID del curso).
+
+```bash
+grep -rn -A4 "override" src/UCD.Dominio src/UCD.Servicios --include=*.cs | grep -E "throw new|\{\s*\}"
+```
+
+- Un método sobrescrito que no hace nada o que lanza una excepción para "desactivar" lo que promete la clase base → **alto**. Es muy probable que viole LSP. Proponer que la clase base no prometa esa operación, o que la jerarquía se divida.
+- Una subclase que exige más precondiciones que la base, por ejemplo validaciones más estrictas en el mismo método, → **medio**.
+- Redefinir una propiedad para devolver otro valor, como `TopesConfigurables` en `Docente`, no viola LSP: es polimorfismo y el contrato se mantiene.
+
+### 9. Segregación de interfaces (ISP)
+
+Los clientes solo deben depender de los métodos que invocan (PPT de SOLID del curso). Una interfaz "para todo" acopla a cada cliente con métodos que no usa y obliga a cada fake a implementarla entera.
+
+```bash
+grep -rn "NotImplementedException\|throw new .*Excepcion(\"No se usa" tests/UCD.Servicios.Tests/Fakes --include=*.cs
+grep -c "^\s*[A-Za-z<>?\[\], ]\+ [A-Za-z]\+(.*);" src/UCD.Dominio/*/IRepositorio*.cs src/UCD.Servicios/*/IServicio*.cs
+```
+
+- Un fake con métodos vacíos o que lanzan `NotImplementedException` porque ningún test los necesita → **medio**: la interfaz es más grande de lo que necesitan sus clientes.
+- Una interfaz `IServicio*` o `IRepositorio*` cuyos clientes usan cada uno una parte distinta de los métodos → **medio**. Proponer dividirla por cliente (por ejemplo, consultas por un lado y modificaciones por otro).
+- Para decidirlo, buscar quién usa cada método de la interfaz con el comando de "Dependencias entrantes" de la sección de métricas.
 
 ## Métricas por clase
 
@@ -154,3 +182,15 @@ Reglas del reporte:
 - Si un hallazgo está en código manual, decirlo y no proponer aplicarlo.
 - Si no hay hallazgos, decirlo. No inventar problemas para llenar el reporte.
 - Cerrar ofreciendo aplicar los refactors puros, sin aplicarlos.
+
+## Evidencia de uso en cada pull request
+
+La letra pide usar la skill *"sistemáticamente"*. Para que quede evidencia, cada PR que toque `src/UCD.Dominio`, `src/UCD.Servicios` o `src/UCD.Persistencia` lleva en su descripción el resumen del reporte de la rama:
+
+```
+### Cohesión y acoplamiento
+Skill cohesion-acoplamiento sobre la rama: <n> altos, <n> medios, <n> bajos.
+- <hallazgo resuelto en el commit REFACTOR <sha>, o "pendiente: <motivo>">
+```
+
+Si no hubo hallazgos, se escribe igual: "sin hallazgos". Estos resúmenes se usan como evidencia en la sección de IA del documento.

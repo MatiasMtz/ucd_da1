@@ -137,6 +137,14 @@ Método: listar los `throw` y métodos públicos agregados (`git diff origin/dev
 
 Comportamiento nuevo sin test → **importante**; validación de regla del obligatorio sin test → **bloqueante**.
 
+## 8. Revisión de cohesión y acoplamiento
+
+Si la rama toca `src/UCD.Dominio`, `src/UCD.Servicios` o `src/UCD.Persistencia`:
+
+- Correr la skill `cohesion-acoplamiento` sobre la rama.
+- La descripción del PR tiene que incluir el resumen del reporte (sección "Evidencia de uso en cada pull request" de esa skill). Si falta → **importante**: la letra pide usar la skill sistemáticamente y ese resumen es la evidencia.
+- Un hallazgo **alto** sin resolver ni justificar en la descripción → **importante**.
+
 ## Prioridad de los hallazgos
 
 - **Bloqueante:** build roto, tests en rojo, conflictos con `develop`, secretos versionados, test no repetible, regla de negocio sin ningún test, PR apuntando a `main`.
