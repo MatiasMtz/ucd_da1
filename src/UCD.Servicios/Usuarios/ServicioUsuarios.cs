@@ -60,6 +60,19 @@ public class ServicioUsuarios : IServicioUsuarios
         usuario.Activar();
     }
 
+    public Usuario DarDeAlta(
+        Usuario solicitante,
+        string dni,
+        string nombre,
+        string apellido,
+        string email,
+        string contraseña,
+        TipoUsuario tipo)
+    {
+        ValidarGestionaUsuarios(solicitante);
+        return new Usuario(dni, nombre, apellido, email, contraseña);
+    }
+
     private void ValidarPuedeModificar(Usuario solicitante, Usuario usuario)
     {
         ValidarSolicitanteNoNulo(solicitante);
