@@ -296,4 +296,24 @@ public class ServicioUsuariosTest
 
         Assert.AreEqual(docente, usuario.Tipo);
     }
+
+    [TestMethod]
+    public void DarDeAlta_DniYaRegistrado_LanzaDniDuplicadoExcepcion()
+    {
+        var administrador = CrearAdministrador();
+        repositorioUsuarios.Agregar(CrearOtroUsuario());
+
+        Assert.ThrowsExactly<DniDuplicadoExcepcion>(() => servicioUsuarios.DarDeAlta(
+            administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailNuevo, ContraseñaValida, new Docente()));
+    }
+
+    [TestMethod]
+    public void DarDeAlta_EmailYaRegistrado_LanzaEmailDuplicadoExcepcion()
+    {
+        var administrador = CrearAdministrador();
+        repositorioUsuarios.Agregar(CrearUsuarioValido());
+
+        Assert.ThrowsExactly<EmailDuplicadoExcepcion>(() => servicioUsuarios.DarDeAlta(
+            administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailValido, ContraseñaValida, new Docente()));
+    }
 }
