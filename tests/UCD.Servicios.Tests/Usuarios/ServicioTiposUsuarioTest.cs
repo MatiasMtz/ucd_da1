@@ -1,0 +1,45 @@
+using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Excepciones;
+using UCD.Servicios.Tests.Fakes;
+using UCD.Servicios.Usuarios;
+
+namespace UCD.Servicios.Tests.Usuarios;
+
+[TestClass]
+public class ServicioTiposUsuarioTest
+{
+    private const string DescripcionValida = "Personal docente que solicita equipamiento para sus clases";
+
+    private RepositorioTiposUsuarioFake repositorioTipos = null!;
+    private ServicioTiposUsuario servicioTipos = null!;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        repositorioTipos = new RepositorioTiposUsuarioFake();
+        servicioTipos = new ServicioTiposUsuario(repositorioTipos);
+    }
+
+    private Usuario CrearUsuarioValido()
+    {
+        return new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
+    }
+
+    [TestMethod]
+    public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioTiposUsuario repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioTiposUsuario(repositorioNulo));
+    }
+
+    [TestMethod]
+    public void ActualizarDescripcion_SolicitanteSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var solicitante = CrearUsuarioValido();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioTipos.ActualizarDescripcion(solicitante, new Docente(), DescripcionValida));
+    }
+}
