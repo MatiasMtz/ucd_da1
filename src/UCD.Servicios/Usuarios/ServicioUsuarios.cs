@@ -74,6 +74,7 @@ public class ServicioUsuarios : IServicioUsuarios
         ValidarEmailNoRegistrado(email);
         var usuario = new Usuario(dni, nombre, apellido, email, contraseña);
         usuario.CambiarTipo(tipo);
+        usuario.ExigirCambioDeContraseña();
         repositorio.Agregar(usuario);
         return usuario;
     }
