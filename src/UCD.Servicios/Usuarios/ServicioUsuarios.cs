@@ -70,6 +70,8 @@ public class ServicioUsuarios : IServicioUsuarios
         TipoUsuario tipo)
     {
         ValidarGestionaUsuarios(solicitante);
+        ValidarDniNoRegistrado(dni);
+        ValidarEmailNoRegistrado(email);
         var usuario = new Usuario(dni, nombre, apellido, email, contraseña);
         usuario.CambiarTipo(tipo);
         repositorio.Agregar(usuario);
@@ -90,6 +92,22 @@ public class ServicioUsuarios : IServicioUsuarios
         if (usuario.Email != email && repositorio.ExisteEmail(email))
         {
             throw new EmailDuplicadoExcepcion("El correo ya está registrado por otro usuario");
+        }
+    }
+
+    private void ValidarDniNoRegistrado(string dni)
+    {
+        if (repositorio.ExisteDni(dni))
+        {
+            throw new DniDuplicadoExcepcion("Ya existe un usuario con ese DNI");
+        }
+    }
+
+    private void ValidarEmailNoRegistrado(string email)
+    {
+        if (repositorio.ExisteEmail(email))
+        {
+            throw new EmailDuplicadoExcepcion("Ya existe un usuario con ese correo");
         }
     }
 
