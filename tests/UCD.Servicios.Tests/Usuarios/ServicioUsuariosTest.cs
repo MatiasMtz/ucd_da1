@@ -255,4 +255,76 @@ public class ServicioUsuariosTest
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioUsuarios.ListarUsuarios(solicitante));
     }
+
+    [TestMethod]
+    public void DarDeAlta_SolicitanteSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var solicitante = CrearUsuarioValido();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioUsuarios.DarDeAlta(
+            solicitante, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, new Docente()));
+    }
+
+    [TestMethod]
+    public void DarDeAlta_SolicitanteNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario solicitanteNulo = null!;
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioUsuarios.DarDeAlta(
+            solicitanteNulo, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, new Docente()));
+    }
+
+    [TestMethod]
+    public void DarDeAlta_DatosValidos_GuardaElUsuarioEnElRepositorio()
+    {
+        var administrador = CrearAdministrador();
+
+        var usuario = servicioUsuarios.DarDeAlta(
+            administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, new Docente());
+
+        Assert.Contains(usuario, repositorioUsuarios.ObtenerTodos());
+    }
+
+    [TestMethod]
+    public void DarDeAlta_DatosValidos_AsignaElTipoElegido()
+    {
+        var administrador = CrearAdministrador();
+        var docente = new Docente();
+
+        var usuario = servicioUsuarios.DarDeAlta(
+            administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, docente);
+
+        Assert.AreEqual(docente, usuario.Tipo);
+    }
+
+    [TestMethod]
+    public void DarDeAlta_DatosValidos_ExigeCambioDeContraseñaEnElPrimerIngreso()
+    {
+        var administrador = CrearAdministrador();
+
+        var usuario = servicioUsuarios.DarDeAlta(
+            administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, new Docente());
+
+        Assert.IsTrue(usuario.DebeCambiarContraseña);
+    }
+
+    [TestMethod]
+    public void DarDeAlta_DniYaRegistrado_LanzaDniDuplicadoExcepcion()
+    {
+        var administrador = CrearAdministrador();
+        repositorioUsuarios.Agregar(CrearOtroUsuario());
+
+        Assert.ThrowsExactly<DniDuplicadoExcepcion>(() => servicioUsuarios.DarDeAlta(
+            administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailNuevo, ContraseñaValida, new Docente()));
+    }
+
+    [TestMethod]
+    public void DarDeAlta_EmailYaRegistrado_LanzaEmailDuplicadoExcepcion()
+    {
+        var administrador = CrearAdministrador();
+        repositorioUsuarios.Agregar(CrearUsuarioValido());
+
+        Assert.ThrowsExactly<EmailDuplicadoExcepcion>(() => servicioUsuarios.DarDeAlta(
+            administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailValido, ContraseñaValida, new Docente()));
+    }
 }

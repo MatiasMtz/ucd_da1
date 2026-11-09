@@ -107,7 +107,7 @@ public class Usuario
 
     public bool PuedeSolicitarUnidades(int cantidad)
     {
-        return cantidad <= Tipo.MaxUnidadesPorPrestamo;
+        return cantidad <= Tipo.MaxUnidadesPorCatalogo;
     }
 
     public bool PuedeTenerOtroPrestamo(int prestamosVigentes)
