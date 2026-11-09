@@ -15,24 +15,34 @@ public class ServicioTiposUsuario : IServicioTiposUsuario
         this.repositorio = repositorio;
     }
 
+    private void ValidarRepositorioNoNulo(IRepositorioTiposUsuario repositorio)
+    {
+        if (repositorio is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
+        }
+    }
+
     public void ActualizarDescripcion(Usuario solicitante, TipoUsuario tipo, string descripcion)
     {
-        ValidarPuedeModificarTipos(solicitante);
-        tipo.ActualizarDescripcion(descripcion);
-        repositorio.Actualizar(tipo);
+        Modificar(solicitante, tipo, tipoAModificar => tipoAModificar.ActualizarDescripcion(descripcion));
     }
 
     public void ActualizarImagen(Usuario solicitante, TipoUsuario tipo, string imagen)
     {
-        ValidarPuedeModificarTipos(solicitante);
-        tipo.ActualizarImagen(imagen);
-        repositorio.Actualizar(tipo);
+        Modificar(solicitante, tipo, tipoAModificar => tipoAModificar.ActualizarImagen(imagen));
     }
 
     public void ActualizarTopes(Usuario solicitante, TipoUsuario tipo, int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
     {
+        Modificar(solicitante, tipo,
+            tipoAModificar => tipoAModificar.ActualizarTopes(maxUnidadesPorCatalogo, maxPrestamosConcurrentes));
+    }
+
+    private void Modificar(Usuario solicitante, TipoUsuario tipo, Action<TipoUsuario> cambio)
+    {
         ValidarPuedeModificarTipos(solicitante);
-        tipo.ActualizarTopes(maxUnidadesPorCatalogo, maxPrestamosConcurrentes);
+        cambio(tipo);
         repositorio.Actualizar(tipo);
     }
 
@@ -41,14 +51,6 @@ public class ServicioTiposUsuario : IServicioTiposUsuario
         if (!solicitante.TienePermiso(Permiso.ModificarTiposUsuario))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para modificar tipos de usuario");
-        }
-    }
-
-    private void ValidarRepositorioNoNulo(IRepositorioTiposUsuario repositorio)
-    {
-        if (repositorio is null)
-        {
-            throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
         }
     }
 }
