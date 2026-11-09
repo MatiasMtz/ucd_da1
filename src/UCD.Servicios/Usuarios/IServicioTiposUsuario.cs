@@ -6,4 +6,6 @@ namespace UCD.Servicios.Usuarios;
 public interface IServicioTiposUsuario
 {
     void ActualizarDescripcion(Usuario solicitante, TipoUsuario tipo, string descripcion);
+
+    void ActualizarImagen(Usuario solicitante, TipoUsuario tipo, string imagen);
 }

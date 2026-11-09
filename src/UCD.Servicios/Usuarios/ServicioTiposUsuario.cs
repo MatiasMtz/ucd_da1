@@ -22,6 +22,10 @@ public class ServicioTiposUsuario : IServicioTiposUsuario
         repositorio.Actualizar(tipo);
     }
 
+    public void ActualizarImagen(Usuario solicitante, TipoUsuario tipo, string imagen)
+    {
+    }
+
     private void ValidarPuedeModificarTipos(Usuario solicitante)
     {
         if (!solicitante.TienePermiso(Permiso.ModificarTiposUsuario))
