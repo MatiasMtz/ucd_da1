@@ -31,24 +31,22 @@ public class ServicioTiposUsuario : IServicioTiposUsuario
 
     public void ActualizarDescripcion(Usuario solicitante, TipoUsuario tipo, string descripcion)
     {
-        Modificar(solicitante, tipo, tipoAModificar => tipoAModificar.ActualizarDescripcion(descripcion));
+        ValidarPuedeModificarTipos(solicitante);
+        tipo.ActualizarDescripcion(descripcion);
+        repositorio.Actualizar(tipo);
     }
 
     public void ActualizarImagen(Usuario solicitante, TipoUsuario tipo, string imagen)
     {
-        Modificar(solicitante, tipo, tipoAModificar => tipoAModificar.ActualizarImagen(imagen));
+        ValidarPuedeModificarTipos(solicitante);
+        tipo.ActualizarImagen(imagen);
+        repositorio.Actualizar(tipo);
     }
 
     public void ActualizarTopes(Usuario solicitante, TipoUsuario tipo, int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
     {
-        Modificar(solicitante, tipo,
-            tipoAModificar => tipoAModificar.ActualizarTopes(maxUnidadesPorCatalogo, maxPrestamosConcurrentes));
-    }
-
-    private void Modificar(Usuario solicitante, TipoUsuario tipo, Action<TipoUsuario> cambio)
-    {
         ValidarPuedeModificarTipos(solicitante);
-        cambio(tipo);
+        tipo.ActualizarTopes(maxUnidadesPorCatalogo, maxPrestamosConcurrentes);
         repositorio.Actualizar(tipo);
     }
 
