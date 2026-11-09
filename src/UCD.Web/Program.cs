@@ -3,12 +3,14 @@ using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Dominio.Prestamos;
 using UCD.Persistencia;
 using UCD.Persistencia.Devoluciones;
 using UCD.Persistencia.Equipamiento;
 using UCD.Persistencia.Historial;
 using UCD.Persistencia.Prestamos;
+using UCD.Persistencia.Usuarios;
 using UCD.Servicios.Devoluciones;
 using UCD.Servicios.Equipamiento;
 using UCD.Servicios.Historial;
@@ -36,6 +38,8 @@ builder.Services.AddScoped<IServicioEquipamiento, ServicioEquipamiento>();
 builder.Services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
 builder.Services.AddScoped<IServicioRegistro, ServicioRegistro>();
 builder.Services.AddScoped<IServicioUsuarios, ServicioUsuarios>();
+builder.Services.AddSingleton<IRepositorioTiposUsuario, RepositorioTiposUsuarioEnMemoria>();
+builder.Services.AddScoped<IServicioTiposUsuario, ServicioTiposUsuario>();
 builder.Services.AddSingleton<IRepositorioPrestamos, RepositorioPrestamosEnMemoria>();
 builder.Services.AddSingleton(new CalculadoraDiasHabiles(
 [
