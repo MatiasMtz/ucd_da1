@@ -9,6 +9,7 @@ public class TipoUsuarioTest
     private const string DescripcionValida = "Personal docente que solicita equipamiento para sus clases";
     private const int MaxUnidadesValido = 10;
     private const int MaxPrestamosValido = 5;
+    private const int BytesMaximosImagen = 200 * 1024;
 
     private readonly string imagenPng = Convert.ToBase64String([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00]);
     private readonly string imagenJpeg = Convert.ToBase64String([0xFF, 0xD8, 0xFF, 0xE0, 0x00]);
@@ -19,6 +20,14 @@ public class TipoUsuarioTest
     public void Inicializar()
     {
         docente = new Docente();
+    }
+
+    private string CrearPngDe(int cantidadDeBytes)
+    {
+        var bytes = new byte[cantidadDeBytes];
+        byte[] firmaPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+        firmaPng.CopyTo(bytes, 0);
+        return Convert.ToBase64String(bytes);
     }
 
     [TestMethod]
@@ -146,10 +155,7 @@ public class TipoUsuarioTest
     [TestMethod]
     public void ActualizarImagen_ImagenDeMasDe200KB_LanzaImagenTipoUsuarioInvalidaExcepcion()
     {
-        var bytes = new byte[200 * 1024 + 1];
-        byte[] firmaPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
-        firmaPng.CopyTo(bytes, 0);
-        var imagenGrande = Convert.ToBase64String(bytes);
+        var imagenGrande = CrearPngDe(BytesMaximosImagen + 1);
 
         Assert.ThrowsExactly<ImagenTipoUsuarioInvalidaExcepcion>(() => docente.ActualizarImagen(imagenGrande));
     }
@@ -165,10 +171,7 @@ public class TipoUsuarioTest
     [TestMethod]
     public void ActualizarImagen_ImagenDe200KB_GuardaLaImagen()
     {
-        var bytes = new byte[200 * 1024];
-        byte[] firmaPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
-        firmaPng.CopyTo(bytes, 0);
-        var imagenEnElLimite = Convert.ToBase64String(bytes);
+        var imagenEnElLimite = CrearPngDe(BytesMaximosImagen);
 
         docente.ActualizarImagen(imagenEnElLimite);
 
