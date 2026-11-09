@@ -298,6 +298,17 @@ public class ServicioUsuariosTest
     }
 
     [TestMethod]
+    public void DarDeAlta_DatosValidos_ExigeCambioDeContraseñaEnElPrimerIngreso()
+    {
+        var administrador = CrearAdministrador();
+
+        var usuario = servicioUsuarios.DarDeAlta(
+            administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, new Docente());
+
+        Assert.IsTrue(usuario.DebeCambiarContraseña);
+    }
+
+    [TestMethod]
     public void DarDeAlta_DniYaRegistrado_LanzaDniDuplicadoExcepcion()
     {
         var administrador = CrearAdministrador();
