@@ -1,4 +1,5 @@
 using UCD.Dominio.Historial;
+using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
@@ -14,14 +15,14 @@ public class ServicioHistorialTest
 
     private RepositorioMovimientosFake repositorioMovimientos = null!;
     private ServicioHistorial servicioHistorial = null!;
-    private Usuario solicitante = null!;
+    private Prestamo prestamo = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
         repositorioMovimientos = new RepositorioMovimientosFake();
         servicioHistorial = new ServicioHistorial(repositorioMovimientos);
-        solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
+        prestamo = new PrestamoDePrueba().Crear();
     }
 
     private Usuario CrearUsuarioDeTipo(TipoUsuario tipo)
@@ -42,7 +43,7 @@ public class ServicioHistorialTest
     [TestMethod]
     public void Consultar_Supervisor_DevuelveLosMovimientos()
     {
-        var movimiento = new MovimientoSolicitud(fechaHoraValida, solicitante);
+        var movimiento = new MovimientoSolicitud(fechaHoraValida, prestamo);
         repositorioMovimientos.Agregar(movimiento);
 
         IReadOnlyList<Movimiento> movimientos = servicioHistorial.Consultar(CrearUsuarioDeTipo(new Supervisor()));
@@ -69,8 +70,8 @@ public class ServicioHistorialTest
     [TestMethod]
     public void Consultar_VariosMovimientos_DevuelveDelMasRecienteAlMasAntiguo()
     {
-        var anterior = new MovimientoSolicitud(fechaHoraValida, solicitante);
-        var posterior = new MovimientoSolicitud(fechaHoraValida.AddDays(1), solicitante);
+        var anterior = new MovimientoSolicitud(fechaHoraValida, prestamo);
+        var posterior = new MovimientoSolicitud(fechaHoraValida.AddDays(1), prestamo);
         repositorioMovimientos.Agregar(anterior);
         repositorioMovimientos.Agregar(posterior);
 
@@ -82,7 +83,7 @@ public class ServicioHistorialTest
     [TestMethod]
     public void Consultar_Administrador_DevuelveLosMovimientos()
     {
-        repositorioMovimientos.Agregar(new MovimientoSolicitud(fechaHoraValida, solicitante));
+        repositorioMovimientos.Agregar(new MovimientoSolicitud(fechaHoraValida, prestamo));
 
         IReadOnlyList<Movimiento> movimientos = servicioHistorial.Consultar(CrearUsuarioDeTipo(new Administrador()));
 

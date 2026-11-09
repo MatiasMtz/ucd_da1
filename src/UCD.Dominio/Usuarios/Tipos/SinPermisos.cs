@@ -6,7 +6,7 @@ public class SinPermisos : TipoUsuario
 
     protected override IReadOnlySet<Permiso> Permisos => NingunPermiso;
 
-    public override int MaxUnidadesPorPrestamo => 0;
-
-    public override int MaxPrestamosConcurrentes => 0;
+    public SinPermisos() : base(SinPrestamos, SinPrestamos)
+    {
+    }
 }

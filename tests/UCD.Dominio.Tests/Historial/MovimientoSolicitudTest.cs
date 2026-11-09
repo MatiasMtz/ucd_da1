@@ -1,6 +1,7 @@
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Historial;
-using UCD.Dominio.Usuarios;
+using UCD.Dominio.Prestamos;
 
 namespace UCD.Dominio.Tests.Historial;
 
@@ -9,17 +10,17 @@ public class MovimientoSolicitudTest
 {
     private readonly DateTime fechaHoraValida = new(2026, 10, 1, 10, 30, 0);
 
-    private Usuario solicitante = null!;
+    private Prestamo prestamo = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
-        solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
+        prestamo = new PrestamoDePrueba().Crear();
     }
 
     private MovimientoSolicitud CrearMovimientoSolicitudValido()
     {
-        return new MovimientoSolicitud(fechaHoraValida, solicitante);
+        return new MovimientoSolicitud(fechaHoraValida, prestamo);
     }
 
     [TestMethod]
@@ -35,7 +36,7 @@ public class MovimientoSolicitudTest
     {
         var movimiento = CrearMovimientoSolicitudValido();
 
-        Assert.AreSame(solicitante, movimiento.Solicitante);
+        Assert.AreSame(prestamo.Solicitante, movimiento.Solicitante);
     }
 
     [TestMethod]
@@ -43,14 +44,32 @@ public class MovimientoSolicitudTest
     {
         var fechaVacia = default(DateTime);
 
-        Assert.ThrowsExactly<FechaMovimientoInvalidaExcepcion>(() => new MovimientoSolicitud(fechaVacia, solicitante));
+        Assert.ThrowsExactly<FechaMovimientoInvalidaExcepcion>(() => new MovimientoSolicitud(fechaVacia, prestamo));
     }
 
     [TestMethod]
-    public void Constructor_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
+    public void Constructor_ConPrestamo_AsignaElPrestamo()
     {
-        Usuario solicitanteNulo = null!;
+        var movimiento = new MovimientoSolicitud(fechaHoraValida, prestamo);
 
-        Assert.ThrowsExactly<SolicitanteNuloExcepcion>(() => new MovimientoSolicitud(fechaHoraValida, solicitanteNulo));
+        Assert.AreSame(prestamo, movimiento.Prestamo);
+    }
+
+    [TestMethod]
+    public void Constructor_PrestamoNulo_LanzaPrestamoNuloExcepcion()
+    {
+        Prestamo prestamoNulo = null!;
+
+        Assert.ThrowsExactly<PrestamoNuloExcepcion>(() => new MovimientoSolicitud(fechaHoraValida, prestamoNulo));
+    }
+
+    [TestMethod]
+    public void Catalogo_TipoDelPrestamoEnUnCatalogo_EsEseCatalogo()
+    {
+        var catalogo = new Catalogo { Nombre = "Informática" };
+        catalogo.AgregarTipoEquipamiento(prestamo.TipoEquipamiento);
+        var movimiento = new MovimientoSolicitud(fechaHoraValida, prestamo);
+
+        Assert.AreSame(catalogo, movimiento.Catalogo);
     }
 }
