@@ -26,6 +26,13 @@ public class ServicioTiposUsuarioTest
         return new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
     }
 
+    private Usuario CrearAdministrador()
+    {
+        var administrador = CrearUsuarioValido();
+        administrador.CambiarTipo(new Administrador());
+        return administrador;
+    }
+
     [TestMethod]
     public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
     {
@@ -41,5 +48,27 @@ public class ServicioTiposUsuarioTest
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
             () => servicioTipos.ActualizarDescripcion(solicitante, new Docente(), DescripcionValida));
+    }
+
+    [TestMethod]
+    public void ActualizarDescripcion_Administrador_CambiaLaDescripcionDelTipo()
+    {
+        var administrador = CrearAdministrador();
+        var docente = new Docente();
+
+        servicioTipos.ActualizarDescripcion(administrador, docente, DescripcionValida);
+
+        Assert.AreEqual(DescripcionValida, docente.Descripcion);
+    }
+
+    [TestMethod]
+    public void ActualizarDescripcion_Administrador_GuardaElTipoEnElRepositorio()
+    {
+        var administrador = CrearAdministrador();
+        var docente = new Docente();
+
+        servicioTipos.ActualizarDescripcion(administrador, docente, DescripcionValida);
+
+        Assert.Contains(docente, repositorioTipos.Actualizados);
     }
 }
