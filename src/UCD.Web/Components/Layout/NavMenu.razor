@@ -92,21 +92,11 @@
 </nav>
 
 @code {
-    protected override void OnInitialized()
-    {
-        Sesion.Cambio += Refrescar;
-        Navegacion.LocationChanged += RefrescarAlNavegar;
-    }
+    protected override void OnInitialized() => Sesion.Cambio += Refrescar;
 
-    public void Dispose()
-    {
-        Sesion.Cambio -= Refrescar;
-        Navegacion.LocationChanged -= RefrescarAlNavegar;
-    }
+    public void Dispose() => Sesion.Cambio -= Refrescar;
 
     private void Refrescar() => InvokeAsync(StateHasChanged);
-
-    private void RefrescarAlNavegar(object? remitente, LocationChangedEventArgs evento) => Refrescar();
 
     private void CerrarSesion()
     {

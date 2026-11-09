@@ -23,6 +23,11 @@ public class EstadoSesion
         Cambio?.Invoke();
     }
 
+    public void NotificarCambio()
+    {
+        Cambio?.Invoke();
+    }
+
     public bool Puede(Permiso permiso)
     {
         return UsuarioActual is not null && UsuarioActual.TienePermiso(permiso);

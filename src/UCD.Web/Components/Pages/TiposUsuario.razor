@@ -159,6 +159,7 @@
         var imagen = Convert.ToBase64String(memoria.ToArray());
         Ejecutar(() => ServicioTiposUsuario.ActualizarImagen(Sesion.UsuarioActual!, tipo, imagen),
             $"Se actualizó la imagen de {NombreDe(tipo)}.");
+        Sesion.NotificarCambio();
     }
 
     private void Ejecutar(Action operacion, string? mensajeExito)
