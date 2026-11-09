@@ -31,6 +31,9 @@ public class ServicioTiposUsuario : IServicioTiposUsuario
 
     public void ActualizarTopes(Usuario solicitante, TipoUsuario tipo, int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
     {
+        ValidarPuedeModificarTipos(solicitante);
+        tipo.ActualizarTopes(maxUnidadesPorCatalogo, maxPrestamosConcurrentes);
+        repositorio.Actualizar(tipo);
     }
 
     private void ValidarPuedeModificarTipos(Usuario solicitante)
