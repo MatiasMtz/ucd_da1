@@ -7,11 +7,11 @@ public class TipoEquipamiento
     private const int LargoMinimoNombre = 3;
     public const int LargoMaximoNombre = 80;
     public const int LargoMaximoDescripcion = 300;
-
-    private string nombre = null!;
+    private readonly List<UnidadFisica> unidadesFisicas = new();
     private string? descripcion;
     private int duracionMaximaDias;
-    private readonly List<UnidadFisica> unidadesFisicas = new();
+
+    private string nombre = null!;
 
     public int Id { get; private set; }
 
@@ -51,7 +51,7 @@ public class TipoEquipamiento
 
     public EstadoTipoEquipamiento Estado { get; private set; } = EstadoTipoEquipamiento.Activo;
 
-    public Catalogo Catalogo { get; private set; } = null!;
+    public Catalogo? Catalogo { get; private set; }
 
     public IReadOnlyList<UnidadFisica> UnidadesFisicas => unidadesFisicas;
 
@@ -79,24 +79,20 @@ public class TipoEquipamiento
 
     internal void AsignarCatalogo(Catalogo catalogo)
     {
-        ValidarQueNoPertenezcaAOtroCatalogo(catalogo);
+        ValidarQueNoTengaCatalogo(catalogo);
         Catalogo = catalogo;
     }
 
     private void ValidarQueEsteActivo()
     {
         if (!EstaActivo())
-        {
-            throw new TipoEquipamientoDiscontinuadoExcepcion("No se pueden agregar unidades a un tipo de equipamiento discontinuado");
-        }
+            throw new TipoEquipamientoDiscontinuadoExcepcion(
+                "No se pueden agregar unidades a un tipo de equipamiento discontinuado");
     }
 
     private static void ValidarUnidadNoNula(UnidadFisica unidad)
     {
-        if (unidad is null)
-        {
-            throw new UnidadFisicaNulaExcepcion("La unidad física es obligatoria");
-        }
+        if (unidad is null) throw new UnidadFisicaNulaExcepcion("La unidad física es obligatoria");
     }
 
     public bool TieneUnidadFisica(UnidadFisica unidad)
@@ -127,56 +123,40 @@ public class TipoEquipamiento
     private static void ValidarLargoMaximoNombre(string nombre)
     {
         if (nombre.Length > LargoMaximoNombre)
-        {
             throw new DatosInvalidosExcepcion($"El nombre no puede tener más de {LargoMaximoNombre} caracteres");
-        }
     }
 
     private static void ValidarLargoMinimoNombre(string nombre)
     {
         if (nombre.Length < LargoMinimoNombre)
-        {
             throw new DatosInvalidosExcepcion($"El nombre debe tener al menos {LargoMinimoNombre} caracteres");
-        }
     }
 
     private static void ValidarNombreNoNulo(string nombre)
     {
-        if (nombre is null)
-        {
-            throw new DatosInvalidosExcepcion("El nombre es obligatorio");
-        }
+        if (nombre is null) throw new DatosInvalidosExcepcion("El nombre es obligatorio");
     }
 
     private static void ValidarDescripcion(string? descripcion)
     {
-        if (descripcion is not null)
-        {
-            ValidarLargoMaximoDescripcion(descripcion);
-        }
+        if (descripcion is not null) ValidarLargoMaximoDescripcion(descripcion);
     }
-    
+
     private static void ValidarLargoMaximoDescripcion(string descripcion)
     {
         if (descripcion.Length > LargoMaximoDescripcion)
-        {
-            throw new DatosInvalidosExcepcion($"La descripción no puede tener más de {LargoMaximoDescripcion} caracteres");
-        }
+            throw new DatosInvalidosExcepcion(
+                $"La descripción no puede tener más de {LargoMaximoDescripcion} caracteres");
     }
 
     private static void ValidarDuracionMaximaDias(int duracionEnDias)
     {
-        if (duracionEnDias <= 0)
-        {
-            throw new DatosInvalidosExcepcion("La duración debe ser mayor que cero");
-        }
+        if (duracionEnDias <= 0) throw new DatosInvalidosExcepcion("La duración debe ser mayor que cero");
     }
 
-    private void ValidarQueNoPertenezcaAOtroCatalogo(Catalogo catalogo)
+    private void ValidarQueNoTengaCatalogo(Catalogo catalogo)
     {
-        if (Catalogo is not null && Catalogo != catalogo)
-        {
-            throw new DatosInvalidosExcepcion("El tipo de equipamiento ya pertenece a otro catálogo");
-        }
+        if (Catalogo is not null)
+            throw new DatosInvalidosExcepcion("El tipo de equipamiento ya pertenece a un catálogo");
     }
 }
