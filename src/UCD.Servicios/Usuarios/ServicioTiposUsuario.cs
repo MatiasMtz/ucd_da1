@@ -24,6 +24,9 @@ public class ServicioTiposUsuario : IServicioTiposUsuario
 
     public void ActualizarImagen(Usuario solicitante, TipoUsuario tipo, string imagen)
     {
+        ValidarPuedeModificarTipos(solicitante);
+        tipo.ActualizarImagen(imagen);
+        repositorio.Actualizar(tipo);
     }
 
     private void ValidarPuedeModificarTipos(Usuario solicitante)
