@@ -177,4 +177,22 @@ public class TipoUsuarioTest
 
         Assert.AreEqual(imagenEnElLimite, docente.Imagen);
     }
+
+    [TestMethod]
+    public void PuedeConfigurarTopes_Docente_DevuelveVerdadero()
+    {
+        var puedeConfigurar = docente.PuedeConfigurarTopes();
+
+        Assert.IsTrue(puedeConfigurar);
+    }
+
+    [TestMethod]
+    public void PuedeConfigurarTopes_Estudiante_DevuelveVerdadero()
+    {
+        var estudiante = new Estudiante();
+
+        var puedeConfigurar = estudiante.PuedeConfigurarTopes();
+
+        Assert.IsTrue(puedeConfigurar);
+    }
 }

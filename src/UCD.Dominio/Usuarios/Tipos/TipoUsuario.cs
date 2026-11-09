@@ -79,6 +79,11 @@ public abstract class TipoUsuario
         Imagen = new ImagenTipoUsuario(imagen).Base64;
     }
 
+    public bool PuedeConfigurarTopes()
+    {
+        return false;
+    }
+
     public void ActualizarTopes(int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
     {
         ValidarTopesConfigurables();
