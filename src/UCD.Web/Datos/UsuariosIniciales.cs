@@ -9,21 +9,27 @@ public class UsuariosIniciales
     private const string ApellidoDemo = "Demo";
     private const string ContrasenaInicial = "Inicial1234";
 
-    public IRepositorioUsuarios CrearRepositorio()
+    public IRepositorioUsuarios CrearRepositorio(IRepositorioTiposUsuario tipos)
     {
         var repositorio = new RepositorioUsuariosEnMemoria();
-        repositorio.Agregar(CrearRoot());
-        repositorio.Agregar(CrearDemo("45678905", "Docente", "docente@ucd.edu.uy", new Docente()));
-        repositorio.Agregar(CrearDemo("30000004", "Estudiante", "estudiante@ucd.edu.uy", new Estudiante()));
-        repositorio.Agregar(CrearDemo("12345672", "Funcionario", "funcionario@ucd.edu.uy", new FuncionarioCentroEquipamiento()));
-        repositorio.Agregar(CrearDemo("40000002", "Supervisor", "supervisor@ucd.edu.uy", new Supervisor()));
+        repositorio.Agregar(CrearRoot(TipoDe<Administrador>(tipos)));
+        repositorio.Agregar(CrearDemo("45678905", "Docente", "docente@ucd.edu.uy", TipoDe<Docente>(tipos)));
+        repositorio.Agregar(CrearDemo("30000004", "Estudiante", "estudiante@ucd.edu.uy", TipoDe<Estudiante>(tipos)));
+        repositorio.Agregar(CrearDemo("12345672", "Funcionario", "funcionario@ucd.edu.uy",
+            TipoDe<FuncionarioCentroEquipamiento>(tipos)));
+        repositorio.Agregar(CrearDemo("40000002", "Supervisor", "supervisor@ucd.edu.uy", TipoDe<Supervisor>(tipos)));
         return repositorio;
     }
 
-    private Usuario CrearRoot()
+    private TipoUsuario TipoDe<T>(IRepositorioTiposUsuario tipos) where T : TipoUsuario
+    {
+        return tipos.ObtenerTodos().OfType<T>().Single();
+    }
+
+    private Usuario CrearRoot(TipoUsuario administrador)
     {
         var root = new Usuario("11111111", "Root", "Sistema", "root@ucd.edu.uy", "Root1234");
-        root.CambiarTipo(new Administrador());
+        root.CambiarTipo(administrador);
         return root;
     }
 

@@ -80,18 +80,33 @@
 
             <div class="nav-titulo">Cuenta</div>
             <div class="nav-item">
-                <strong>@Sesion.UsuarioActual!.Nombre @Sesion.UsuarioActual.Apellido</strong>
+                @if (Sesion.UsuarioActual!.Tipo.Imagen is not null)
+                {
+                    <img src="data:image;base64,@Sesion.UsuarioActual.Tipo.Imagen" alt="Imagen del tipo de usuario"
+                         width="28" height="28" style="border-radius:50%;object-fit:cover" />
+                }
+                <strong>@Sesion.UsuarioActual.Nombre @Sesion.UsuarioActual.Apellido</strong>
             </div>
         </div>
     }
 </nav>
 
 @code {
-    protected override void OnInitialized() => Sesion.Cambio += Refrescar;
+    protected override void OnInitialized()
+    {
+        Sesion.Cambio += Refrescar;
+        Navegacion.LocationChanged += RefrescarAlNavegar;
+    }
 
-    public void Dispose() => Sesion.Cambio -= Refrescar;
+    public void Dispose()
+    {
+        Sesion.Cambio -= Refrescar;
+        Navegacion.LocationChanged -= RefrescarAlNavegar;
+    }
 
     private void Refrescar() => InvokeAsync(StateHasChanged);
+
+    private void RefrescarAlNavegar(object? remitente, LocationChangedEventArgs evento) => Refrescar();
 
     private void CerrarSesion()
     {

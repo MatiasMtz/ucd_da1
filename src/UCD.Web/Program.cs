@@ -31,14 +31,15 @@ builder.Services.AddDbContext<ContextoUCD>(opciones =>
 
 builder.Services.AddSingleton<IRepositorioCatalogo>(
     new RepositorioCatalogoEnMemoria(new DatosIniciales().CrearCatalogo()));
-builder.Services.AddSingleton<IRepositorioUsuarios>(new UsuariosIniciales().CrearRepositorio());
+var repositorioTiposUsuario = new RepositorioTiposUsuarioEnMemoria();
+builder.Services.AddSingleton<IRepositorioTiposUsuario>(repositorioTiposUsuario);
+builder.Services.AddSingleton<IRepositorioUsuarios>(new UsuariosIniciales().CrearRepositorio(repositorioTiposUsuario));
 builder.Services.AddScoped<IServicioConsultaCatalogo, ServicioConsultaCatalogo>();
 builder.Services.AddScoped<IServicioConsultaInventario, ServicioConsultaInventario>();
 builder.Services.AddScoped<IServicioEquipamiento, ServicioEquipamiento>();
 builder.Services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
 builder.Services.AddScoped<IServicioRegistro, ServicioRegistro>();
 builder.Services.AddScoped<IServicioUsuarios, ServicioUsuarios>();
-builder.Services.AddSingleton<IRepositorioTiposUsuario, RepositorioTiposUsuarioEnMemoria>();
 builder.Services.AddScoped<IServicioTiposUsuario, ServicioTiposUsuario>();
 builder.Services.AddSingleton<IRepositorioPrestamos, RepositorioPrestamosEnMemoria>();
 builder.Services.AddSingleton(new CalculadoraDiasHabiles(
