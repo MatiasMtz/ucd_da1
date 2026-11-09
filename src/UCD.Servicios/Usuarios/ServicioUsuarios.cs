@@ -70,7 +70,10 @@ public class ServicioUsuarios : IServicioUsuarios
         TipoUsuario tipo)
     {
         ValidarGestionaUsuarios(solicitante);
-        return new Usuario(dni, nombre, apellido, email, contraseña);
+        var usuario = new Usuario(dni, nombre, apellido, email, contraseña);
+        usuario.CambiarTipo(tipo);
+        repositorio.Agregar(usuario);
+        return usuario;
     }
 
     private void ValidarPuedeModificar(Usuario solicitante, Usuario usuario)
