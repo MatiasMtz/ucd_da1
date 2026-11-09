@@ -81,7 +81,7 @@ public abstract class TipoUsuario
 
     public bool PuedeConfigurarTopes()
     {
-        return false;
+        return TopesConfigurables;
     }
 
     public void ActualizarTopes(int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
