@@ -1,3 +1,4 @@
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Prestamos;
@@ -11,6 +12,7 @@ public abstract class Movimiento
     public Usuario Solicitante => Prestamo.Solicitante;
     public Usuario? Resolutor { get; }
     public Prestamo Prestamo { get; }
+    public Catalogo? Catalogo => null;
 
     protected Movimiento(DateTime fechaHora, TipoMovimiento tipo, Prestamo prestamo, Usuario? resolutor)
     {

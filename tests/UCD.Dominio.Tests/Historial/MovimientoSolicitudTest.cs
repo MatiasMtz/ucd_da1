@@ -1,3 +1,4 @@
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Prestamos;
@@ -60,5 +61,15 @@ public class MovimientoSolicitudTest
         Prestamo prestamoNulo = null!;
 
         Assert.ThrowsExactly<PrestamoNuloExcepcion>(() => new MovimientoSolicitud(fechaHoraValida, prestamoNulo));
+    }
+
+    [TestMethod]
+    public void Catalogo_TipoDelPrestamoEnUnCatalogo_EsEseCatalogo()
+    {
+        var catalogo = new Catalogo { Nombre = "Informática" };
+        catalogo.AgregarTipoEquipamiento(prestamo.TipoEquipamiento);
+        var movimiento = new MovimientoSolicitud(fechaHoraValida, prestamo);
+
+        Assert.AreSame(catalogo, movimiento.Catalogo);
     }
 }
