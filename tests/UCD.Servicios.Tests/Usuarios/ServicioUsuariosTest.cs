@@ -255,4 +255,22 @@ public class ServicioUsuariosTest
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioUsuarios.ListarUsuarios(solicitante));
     }
+
+    [TestMethod]
+    public void DarDeAlta_SolicitanteSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var solicitante = CrearUsuarioValido();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioUsuarios.DarDeAlta(
+            solicitante, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, new Docente()));
+    }
+
+    [TestMethod]
+    public void DarDeAlta_SolicitanteNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario solicitanteNulo = null!;
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioUsuarios.DarDeAlta(
+            solicitanteNulo, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, new Docente()));
+    }
 }
