@@ -98,4 +98,22 @@ public class ServicioAuditoriaTest
 
         Assert.AreSame(posterior, registros[0]);
     }
+
+    [TestMethod]
+    public void Consultar_SolicitanteSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var sinPermiso = ejecutor;
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicio.Consultar(sinPermiso, ahora.AddDays(-1), ahora.AddDays(1), null));
+    }
+
+    [TestMethod]
+    public void Consultar_SolicitanteNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario solicitanteNulo = null!;
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(
+            () => servicio.Consultar(solicitanteNulo, ahora.AddDays(-1), ahora.AddDays(1), null));
+    }
 }
