@@ -18,4 +18,13 @@ public interface IServicioUsuarios
     void Desactivar(Usuario solicitante, Usuario usuario);
 
     void Reactivar(Usuario solicitante, Usuario usuario);
+
+    Usuario DarDeAlta(
+        Usuario solicitante,
+        string dni,
+        string nombre,
+        string apellido,
+        string email,
+        string contraseña,
+        TipoUsuario tipo);
 }
