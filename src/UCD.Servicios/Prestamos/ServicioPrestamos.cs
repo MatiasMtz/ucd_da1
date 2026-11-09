@@ -33,7 +33,7 @@ public class ServicioPrestamos : IServicioPrestamos
     {
         var prestamo = new Prestamo(solicitante, tipoEquipamiento, cantidad, reloj.Ahora, calculadora);
         ValidarLimitePrestamos(solicitante);
-        repositorioMovimientos.Agregar(new MovimientoSolicitud(prestamo.FechaInicio, solicitante));
+        repositorioMovimientos.Agregar(new MovimientoSolicitud(prestamo.FechaInicio, prestamo));
 
         if (!tipoEquipamiento.AprobacionPrevia)
         {
@@ -57,7 +57,7 @@ public class ServicioPrestamos : IServicioPrestamos
         }
 
         prestamo.Aprobar(resolutor);
-        repositorioMovimientos.Agregar(new MovimientoAprobacion(reloj.Ahora, prestamo.Solicitante, resolutor));
+        repositorioMovimientos.Agregar(new MovimientoAprobacion(reloj.Ahora, prestamo, resolutor));
     }
 
     public void Rechazar(Prestamo prestamo, Usuario resolutor, string motivo)
@@ -65,7 +65,7 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarPrestamoNoNulo(prestamo);
         ValidarResolutorNoNulo(resolutor);
         prestamo.Rechazar(resolutor, motivo);
-        repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo.Solicitante, resolutor));
+        repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, resolutor));
     }
 
     public void Entregar(Prestamo prestamo, Usuario funcionario)
@@ -126,7 +126,7 @@ public class ServicioPrestamos : IServicioPrestamos
     private void RechazarPorFaltaDeUnidades(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
     {
         prestamo.Rechazar(null, MotivoSinUnidades(tipoEquipamiento, cantidad));
-        repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo.Solicitante, null));
+        repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, null));
     }
 
     private void RegistrarMovimientosDePrestamo(Prestamo prestamo, Usuario? resolutor)
@@ -134,7 +134,7 @@ public class ServicioPrestamos : IServicioPrestamos
         DateTime ahora = reloj.Ahora;
         foreach (UnidadFisica unidad in prestamo.UnidadesAsignadas)
         {
-            repositorioMovimientos.Agregar(new MovimientoPrestamo(ahora, prestamo.Solicitante, resolutor, unidad));
+            repositorioMovimientos.Agregar(new MovimientoPrestamo(ahora, prestamo, resolutor, unidad));
         }
     }
 

@@ -1,4 +1,5 @@
 using UCD.Dominio.Historial;
+using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 
 namespace UCD.Dominio.Tests.Historial;
@@ -7,20 +8,20 @@ namespace UCD.Dominio.Tests.Historial;
 public class MovimientoRechazoTest
 {
     private readonly DateTime fechaHoraValida = new(2026, 10, 1, 10, 30, 0);
+    private Prestamo prestamo = null!;
 
-    private Usuario solicitante = null!;
     private Usuario resolutor = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
-        solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         resolutor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
+        prestamo = new PrestamoDePrueba().Crear();
     }
 
     private MovimientoRechazo CrearMovimientoRechazoValido()
     {
-        return new MovimientoRechazo(fechaHoraValida, solicitante, resolutor);
+        return new MovimientoRechazo(fechaHoraValida, prestamo, resolutor);
     }
 
     [TestMethod]
@@ -34,7 +35,7 @@ public class MovimientoRechazoTest
     [TestMethod]
     public void Constructor_RechazoDelSistema_ResolutorEsNulo()
     {
-        var movimiento = new MovimientoRechazo(fechaHoraValida, solicitante, null);
+        var movimiento = new MovimientoRechazo(fechaHoraValida, prestamo, null);
 
         Assert.IsNull(movimiento.Resolutor);
     }
@@ -45,5 +46,13 @@ public class MovimientoRechazoTest
         var movimiento = CrearMovimientoRechazoValido();
 
         Assert.AreSame(resolutor, movimiento.Resolutor);
+    }
+
+    [TestMethod]
+    public void Constructor_ConPrestamo_AsignaElPrestamo()
+    {
+        var movimiento = new MovimientoRechazo(fechaHoraValida, prestamo, resolutor);
+
+        Assert.AreSame(prestamo, movimiento.Prestamo);
     }
 }
