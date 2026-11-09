@@ -22,12 +22,6 @@ public abstract class TipoUsuario
 
     protected virtual bool TopesConfigurables => false;
 
-    protected TipoUsuario(int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
-    {
-        MaxUnidadesPorCatalogo = maxUnidadesPorCatalogo;
-        MaxPrestamosConcurrentes = maxPrestamosConcurrentes;
-    }
-
     public int MaxUnidadesPorCatalogo { get; private set; }
 
     public int MaxPrestamosConcurrentes { get; private set; }
@@ -35,6 +29,12 @@ public abstract class TipoUsuario
     public string? Descripcion { get; private set; }
 
     public string? Imagen { get; private set; }
+
+    protected TipoUsuario(int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
+    {
+        MaxUnidadesPorCatalogo = maxUnidadesPorCatalogo;
+        MaxPrestamosConcurrentes = maxPrestamosConcurrentes;
+    }
 
     public bool TienePermiso(Permiso permiso)
     {
@@ -47,6 +47,31 @@ public abstract class TipoUsuario
         ValidarDescripcionNoVacia(descripcion);
         ValidarLargoMaximoDescripcion(descripcion);
         Descripcion = descripcion;
+    }
+
+    private void ValidarDescripcionNoNula(string descripcion)
+    {
+        if (descripcion is null)
+        {
+            throw new DescripcionTipoUsuarioInvalidaExcepcion("La descripción es obligatoria");
+        }
+    }
+
+    private void ValidarDescripcionNoVacia(string descripcion)
+    {
+        if (string.IsNullOrWhiteSpace(descripcion))
+        {
+            throw new DescripcionTipoUsuarioInvalidaExcepcion("La descripción no puede estar vacía");
+        }
+    }
+
+    private void ValidarLargoMaximoDescripcion(string descripcion)
+    {
+        if (descripcion.Length > LargoMaximoDescripcion)
+        {
+            throw new DescripcionTipoUsuarioInvalidaExcepcion(
+                $"La descripción puede tener hasta {LargoMaximoDescripcion} caracteres");
+        }
     }
 
     public void ActualizarImagen(string imagen)
@@ -106,31 +131,6 @@ public abstract class TipoUsuario
         {
             throw new TopeInvalidoExcepcion(
                 $"El máximo de préstamos concurrentes puede ser hasta {MaximoPermitidoPrestamos}");
-        }
-    }
-
-    private void ValidarDescripcionNoNula(string descripcion)
-    {
-        if (descripcion is null)
-        {
-            throw new DescripcionTipoUsuarioInvalidaExcepcion("La descripción es obligatoria");
-        }
-    }
-
-    private void ValidarDescripcionNoVacia(string descripcion)
-    {
-        if (string.IsNullOrWhiteSpace(descripcion))
-        {
-            throw new DescripcionTipoUsuarioInvalidaExcepcion("La descripción no puede estar vacía");
-        }
-    }
-
-    private void ValidarLargoMaximoDescripcion(string descripcion)
-    {
-        if (descripcion.Length > LargoMaximoDescripcion)
-        {
-            throw new DescripcionTipoUsuarioInvalidaExcepcion(
-                $"La descripción puede tener hasta {LargoMaximoDescripcion} caracteres");
         }
     }
 }
