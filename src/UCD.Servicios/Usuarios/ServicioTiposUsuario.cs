@@ -25,7 +25,8 @@ public class ServicioTiposUsuario : IServicioTiposUsuario
 
     public IReadOnlyList<TipoUsuario> ObtenerTipos(Usuario solicitante)
     {
-        return [];
+        ValidarPuedeModificarTipos(solicitante);
+        return repositorio.ObtenerTodos();
     }
 
     public void ActualizarDescripcion(Usuario solicitante, TipoUsuario tipo, string descripcion)
