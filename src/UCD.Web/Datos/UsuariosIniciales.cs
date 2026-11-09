@@ -8,22 +8,22 @@ public class UsuariosIniciales
 {
     private const string ApellidoDemo = "Demo";
     private const string ContrasenaInicial = "Inicial1234";
+    private const int PosicionAdministrador = 0;
+    private const int PosicionSupervisor = 1;
+    private const int PosicionFuncionario = 2;
+    private const int PosicionDocente = 3;
+    private const int PosicionEstudiante = 4;
 
-    public IRepositorioUsuarios CrearRepositorio(IRepositorioTiposUsuario tipos)
+    public IRepositorioUsuarios CrearRepositorio(IRepositorioTiposUsuario repositorioTipos)
     {
+        var tipos = repositorioTipos.ObtenerTodos();
         var repositorio = new RepositorioUsuariosEnMemoria();
-        repositorio.Agregar(CrearRoot(TipoDe<Administrador>(tipos)));
-        repositorio.Agregar(CrearDemo("45678905", "Docente", "docente@ucd.edu.uy", TipoDe<Docente>(tipos)));
-        repositorio.Agregar(CrearDemo("30000004", "Estudiante", "estudiante@ucd.edu.uy", TipoDe<Estudiante>(tipos)));
-        repositorio.Agregar(CrearDemo("12345672", "Funcionario", "funcionario@ucd.edu.uy",
-            TipoDe<FuncionarioCentroEquipamiento>(tipos)));
-        repositorio.Agregar(CrearDemo("40000002", "Supervisor", "supervisor@ucd.edu.uy", TipoDe<Supervisor>(tipos)));
+        repositorio.Agregar(CrearRoot(tipos[PosicionAdministrador]));
+        repositorio.Agregar(CrearDemo("45678905", "Docente", "docente@ucd.edu.uy", tipos[PosicionDocente]));
+        repositorio.Agregar(CrearDemo("30000004", "Estudiante", "estudiante@ucd.edu.uy", tipos[PosicionEstudiante]));
+        repositorio.Agregar(CrearDemo("12345672", "Funcionario", "funcionario@ucd.edu.uy", tipos[PosicionFuncionario]));
+        repositorio.Agregar(CrearDemo("40000002", "Supervisor", "supervisor@ucd.edu.uy", tipos[PosicionSupervisor]));
         return repositorio;
-    }
-
-    private TipoUsuario TipoDe<T>(IRepositorioTiposUsuario tipos) where T : TipoUsuario
-    {
-        return tipos.ObtenerTodos().OfType<T>().Single();
     }
 
     private Usuario CrearRoot(TipoUsuario administrador)
