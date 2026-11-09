@@ -12,6 +12,10 @@
         <div class="migaja">Administración</div>
         <h1>Usuarios</h1>
     </div>
+    @if (!creandoUsuario)
+    {
+        <button class="boton primario" @onclick="AbrirAlta">Nuevo usuario</button>
+    }
 </div>
 
 @if (error is not null)
@@ -21,6 +25,32 @@
 @if (aviso is not null)
 {
     <div class="mensaje-ok">@aviso</div>
+}
+
+@if (creandoUsuario)
+{
+    <div class="card" style="margin-bottom:16px">
+        <h2>Nuevo usuario</h2>
+        <label class="campo"><span>Cédula (8 dígitos)</span><input @bind="dniNuevo" /></label>
+        <label class="campo"><span>Nombre (2 a 50 caracteres)</span><input @bind="nombreNuevo" /></label>
+        <label class="campo"><span>Apellido (2 a 50 caracteres)</span><input @bind="apellidoNuevo" /></label>
+        <label class="campo"><span>Correo electrónico</span><input type="email" @bind="emailNuevo" /></label>
+        <label class="campo"><span>Contraseña inicial</span><input type="password" @bind="contraseñaNueva" /></label>
+        <label class="campo">
+            <span>Tipo de usuario</span>
+            <select @bind="tipoNuevo">
+                <option value="">Elegir…</option>
+                @foreach (var tipo in tipos.Keys)
+                {
+                    <option value="@tipo">@tipo</option>
+                }
+            </select>
+        </label>
+        <div class="acciones">
+            <button class="boton primario" @onclick="DarDeAlta">Crear usuario</button>
+            <button class="boton secundario" @onclick="CancelarAlta">Cancelar</button>
+        </div>
+    </div>
 }
 
 @if (usuarioEnEdicion is not null)
@@ -103,6 +133,13 @@
     private string nombre = "";
     private string apellido = "";
     private string email = "";
+    private bool creandoUsuario;
+    private string dniNuevo = "";
+    private string nombreNuevo = "";
+    private string apellidoNuevo = "";
+    private string emailNuevo = "";
+    private string contraseñaNueva = "";
+    private string tipoNuevo = "";
 
     protected override void OnInitialized()
     {
@@ -126,8 +163,55 @@
             $"{usuario.Nombre} ahora es {nombreTipo}.");
     }
 
+    private void AbrirAlta()
+    {
+        creandoUsuario = true;
+        usuarioEnEdicion = null;
+        error = null;
+        aviso = null;
+    }
+
+    private void CancelarAlta()
+    {
+        creandoUsuario = false;
+        LimpiarAlta();
+    }
+
+    private void DarDeAlta()
+    {
+        if (string.IsNullOrEmpty(tipoNuevo))
+        {
+            MostrarError("Elegí el tipo de usuario.");
+            return;
+        }
+
+        Ejecutar(() =>
+        {
+            ServicioUsuarios.DarDeAlta(Sesion.UsuarioActual!, dniNuevo, nombreNuevo, apellidoNuevo, emailNuevo,
+                contraseñaNueva, tipos[tipoNuevo]());
+            usuarios = ServicioUsuarios.ListarUsuarios(Sesion.UsuarioActual!);
+            creandoUsuario = false;
+        }, $"Se creó el usuario {nombreNuevo} {apellidoNuevo} como {tipoNuevo}.");
+
+        if (!creandoUsuario)
+        {
+            LimpiarAlta();
+        }
+    }
+
+    private void LimpiarAlta()
+    {
+        dniNuevo = "";
+        nombreNuevo = "";
+        apellidoNuevo = "";
+        emailNuevo = "";
+        contraseñaNueva = "";
+        tipoNuevo = "";
+    }
+
     private void Editar(Usuario usuario)
     {
+        creandoUsuario = false;
         usuarioEnEdicion = usuario;
         nombre = usuario.Nombre;
         apellido = usuario.Apellido;
