@@ -7,6 +7,7 @@ namespace UCD.Persistencia.Tests.Usuarios;
 public class RepositorioTiposUsuarioEnMemoriaTest
 {
     private const int CantidadDeTipos = 6;
+    private const int PosicionPrimerTipo = 0;
     private const string DescripcionNueva = "Personal docente que solicita equipamiento para sus clases";
 
     private RepositorioTiposUsuarioEnMemoria repositorio = null!;
@@ -28,11 +29,11 @@ public class RepositorioTiposUsuarioEnMemoriaTest
     [TestMethod]
     public void Actualizar_TipoModificado_SeObtieneConLaDescripcionNueva()
     {
-        var docente = repositorio.ObtenerTodos().OfType<Docente>().Single();
-        docente.ActualizarDescripcion(DescripcionNueva);
+        var tipo = repositorio.ObtenerTodos()[PosicionPrimerTipo];
+        tipo.ActualizarDescripcion(DescripcionNueva);
 
-        repositorio.Actualizar(docente);
+        repositorio.Actualizar(tipo);
 
-        Assert.AreEqual(DescripcionNueva, repositorio.ObtenerTodos().OfType<Docente>().Single().Descripcion);
+        Assert.AreEqual(DescripcionNueva, repositorio.ObtenerTodos()[PosicionPrimerTipo].Descripcion);
     }
 }

@@ -130,6 +130,6 @@ public class ServicioTiposUsuarioTest
 
         var tipos = servicioTipos.ObtenerTipos(administrador);
 
-        CollectionAssert.AreEqual(repositorioTipos.ObtenerTodos().ToList(), tipos.ToList());
+        Assert.AreSame(repositorioTipos.ObtenerTodos(), tipos);
     }
 }
