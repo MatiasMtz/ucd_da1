@@ -28,7 +28,18 @@ public class RegistroAuditoria
 
     public string FechaHoraIso8601 => FechaHora.ToString(FormatoIso8601);
 
-    public string NombreEjecutor => Ejecutor?.NombreCompleto ?? NombreSistema;
+    public string NombreEjecutor
+    {
+        get
+        {
+            if (Ejecutor is null)
+            {
+                return NombreSistema;
+            }
+
+            return Ejecutor.NombreCompleto;
+        }
+    }
 
     private void ValidarFechaHora(DateTime fechaHora)
     {

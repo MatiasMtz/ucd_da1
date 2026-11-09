@@ -26,9 +26,19 @@ public class ServicioAuditoria : IServicioAuditoria
     public IReadOnlyList<RegistroAuditoria> Consultar(Usuario solicitante, DateTime desde, DateTime hasta, Usuario? usuario)
     {
         ValidarRangoDeFechas(desde, hasta);
-        return repositorio.Consultar(desde, hasta, usuario)
-            .OrderByDescending(registro => registro.FechaHora)
-            .ToList();
+        var registrosEnOrdenCronologico = repositorio.Consultar(desde, hasta, usuario);
+        return DelMasRecienteAlMasAntiguo(registrosEnOrdenCronologico);
+    }
+
+    private List<RegistroAuditoria> DelMasRecienteAlMasAntiguo(IReadOnlyList<RegistroAuditoria> registros)
+    {
+        var resultado = new List<RegistroAuditoria>();
+        for (var posicion = registros.Count - 1; posicion >= 0; posicion--)
+        {
+            resultado.Add(registros[posicion]);
+        }
+
+        return resultado;
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioAuditoria repositorio)

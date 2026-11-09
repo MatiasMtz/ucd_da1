@@ -5,7 +5,7 @@ namespace UCD.Servicios.Tests.Fakes;
 
 public class RepositorioAuditoriaFake : IRepositorioAuditoria
 {
-    private readonly List<RegistroAuditoria> registros = [];
+    private readonly List<RegistroAuditoria> registros = new List<RegistroAuditoria>();
 
     public IReadOnlyList<RegistroAuditoria> Registros => registros;
 
@@ -16,9 +16,25 @@ public class RepositorioAuditoriaFake : IRepositorioAuditoria
 
     public IReadOnlyList<RegistroAuditoria> Consultar(DateTime desde, DateTime hasta, Usuario? usuario)
     {
-        return registros
-            .Where(registro => registro.FechaHora >= desde && registro.FechaHora <= hasta)
-            .Where(registro => usuario is null || registro.Ejecutor == usuario)
-            .ToList();
+        var resultado = new List<RegistroAuditoria>();
+        foreach (var registro in registros)
+        {
+            if (EstaEnElRango(registro, desde, hasta) && EsDelUsuario(registro, usuario))
+            {
+                resultado.Add(registro);
+            }
+        }
+
+        return resultado;
+    }
+
+    private bool EstaEnElRango(RegistroAuditoria registro, DateTime desde, DateTime hasta)
+    {
+        return registro.FechaHora >= desde && registro.FechaHora <= hasta;
+    }
+
+    private bool EsDelUsuario(RegistroAuditoria registro, Usuario? usuario)
+    {
+        return usuario is null || registro.Ejecutor == usuario;
     }
 }
