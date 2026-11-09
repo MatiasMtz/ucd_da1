@@ -1,5 +1,5 @@
-using UCD.Dominio.Excepciones;
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 
 namespace UCD.Dominio.Tests.Equipamiento;
 
@@ -10,26 +10,37 @@ public class CatalogoTest
 
     private static Catalogo CrearCatalogoValido()
     {
-        Catalogo nuevoCatalogo = new Catalogo
+        var nuevoCatalogo = new Catalogo
         {
             Nombre = NombreValido
         };
         return nuevoCatalogo;
     }
-    
+
+    private static TipoEquipamiento CrearTipoEquipamientoValido()
+    {
+        return new TipoEquipamiento
+        {
+            Nombre = "Notebook",
+            DuracionMaximaDias = 5,
+            AprobacionPrevia = false,
+            Categoria = Categoria.Computacion
+        };
+    }
+
     [TestMethod]
     public void Constructor_DatosValidos_AsignaNombre()
     {
         var nuevoCatalogo = CrearCatalogoValido();
-        
+
         Assert.AreEqual(NombreValido, nuevoCatalogo.Nombre);
     }
-    
+
     [TestMethod]
     public void Constructor_DatosValidos_NoTieneTiposDeEquipamiento()
     {
         var nuevoCatalogo = CrearCatalogoValido();
-        
+
         Assert.IsEmpty(nuevoCatalogo.TiposEquipamiento);
     }
 
@@ -38,24 +49,24 @@ public class CatalogoTest
     {
         var nuevoCatalogo = CrearCatalogoValido();
         var nombreInvalido = "TT";
-        
+
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.Nombre = nombreInvalido);
     }
-    
+
     [TestMethod]
     public void Nombre_De81Caracteres_LanzaDatosInvalidosExcepcion()
     {
         var nuevoCatalogo = CrearCatalogoValido();
         var nombreInvalido = new string('T', 81);
-        
+
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.Nombre = nombreInvalido);
     }
-    
+
     [TestMethod]
     public void Nombre_Nulo_LanzaDatosInvalidosExcepcion()
     {
         var nuevoCatalogo = CrearCatalogoValido();
-        
+
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.Nombre = null!);
     }
 
@@ -64,20 +75,20 @@ public class CatalogoTest
     {
         var nuevoCatalogo = CrearCatalogoValido();
         var nombreDe3Caracteres = "TTT";
-        
+
         nuevoCatalogo.Nombre = nombreDe3Caracteres;
-        
+
         Assert.AreEqual(nombreDe3Caracteres, nuevoCatalogo.Nombre);
     }
-    
+
     [TestMethod]
     public void Nombre_ConLargoMaximo_SeAsigna()
     {
         var nuevoCatalogo = CrearCatalogoValido();
-        var nombreDe80Caracteres = new string('T',80);
-        
+        var nombreDe80Caracteres = new string('T', 80);
+
         nuevoCatalogo.Nombre = nombreDe80Caracteres;
-        
+
         Assert.AreEqual(nombreDe80Caracteres, nuevoCatalogo.Nombre);
     }
 
@@ -85,16 +96,10 @@ public class CatalogoTest
     public void AgregarTipoEquipamiento_TipoValido_SeGuardaEnElCatalogo()
     {
         var nuevoCatalogo = CrearCatalogoValido();
-        var tipoEquipamiento = new TipoEquipamiento
-        {
-            Nombre = "Notebook", 
-            DuracionMaximaDias = 5,
-            AprobacionPrevia = false, 
-            Categoria = Categoria.Computacion
-        };
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
 
         nuevoCatalogo.AgregarTipoEquipamiento(tipoEquipamiento);
-        
+
         Assert.AreEqual(tipoEquipamiento, nuevoCatalogo.TiposEquipamiento[0]);
     }
 
@@ -104,5 +109,55 @@ public class CatalogoTest
         var nuevoCatalogo = CrearCatalogoValido();
 
         Assert.ThrowsExactly<TipoEquipamientoNuloExcepcion>(() => nuevoCatalogo.AgregarTipoEquipamiento(null!));
+    }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_NoEstaEliminado()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+
+        Assert.IsFalse(nuevoCatalogo.EstaEliminado);
+    }
+
+    [TestMethod]
+    public void Eliminar_CatalogoActivo_QuedaEliminado()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+
+        nuevoCatalogo.Eliminar();
+
+        Assert.IsTrue(nuevoCatalogo.EstaEliminado);
+    }
+
+    [TestMethod]
+    public void AgregarTipoEquipamiento_TipoValido_AsignaElCatalogoAlTipo()
+    {
+        var nuevoCatalogo = CrearCatalogoValido();
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+
+        nuevoCatalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+
+        Assert.AreEqual(nuevoCatalogo, tipoEquipamiento.Catalogo);
+    }
+
+    [TestMethod]
+    public void AgregarTipoEquipamiento_TipoDeOtroCatalogo_LanzaDatosInvalidosExcepcion()
+    {
+        var otroCatalogo = CrearCatalogoValido();
+        var nuevoCatalogo = CrearCatalogoValido();
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        otroCatalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => nuevoCatalogo.AgregarTipoEquipamiento(tipoEquipamiento));
+    }
+
+    [TestMethod]
+    public void AgregarTipoEquipamiento_MismoTipoDosVeces_LanzaDatosInvalidosExcepcion()
+    {
+        var catalogo = CrearCatalogoValido();
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        catalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => catalogo.AgregarTipoEquipamiento(tipoEquipamiento));
     }
 }
