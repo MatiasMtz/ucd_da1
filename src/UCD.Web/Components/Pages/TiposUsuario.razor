@@ -40,16 +40,26 @@
             <InputFile OnChange="CargarImagen" accept="image/png,image/jpeg" />
         </label>
 
-        <label class="campo">
-            <span>Máximo de unidades por catálogo (1 a 100)</span>
-            <input type="number" @bind="maxUnidades" />
-        </label>
-        <label class="campo">
-            <span>Máximo de préstamos concurrentes (1 a 20)</span>
-            <input type="number" @bind="maxPrestamos" />
-        </label>
+        @if (tipoEnEdicion.PuedeConfigurarTopes())
+        {
+            <label class="campo">
+                <span>Máximo de unidades por catálogo (1 a 100)</span>
+                <input type="number" @bind="maxUnidades" />
+            </label>
+            <label class="campo">
+                <span>Máximo de préstamos concurrentes (1 a 20)</span>
+                <input type="number" @bind="maxPrestamos" />
+            </label>
+        }
+        else
+        {
+            <p>Los topes de este tipo de usuario no se configuran.</p>
+        }
         <div class="acciones">
-            <button class="boton primario" @onclick="GuardarTopes">Guardar topes</button>
+            @if (tipoEnEdicion.PuedeConfigurarTopes())
+            {
+                <button class="boton primario" @onclick="GuardarTopes">Guardar topes</button>
+            }
             <button class="boton secundario" @onclick="CancelarEdicion">Cerrar</button>
         </div>
     </div>
