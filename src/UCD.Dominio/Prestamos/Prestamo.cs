@@ -13,6 +13,7 @@ public class Prestamo
 
     public Usuario Solicitante { get; private set; }
     public TipoEquipamiento TipoEquipamiento { get; private set; }
+    public Catalogo? Catalogo => TipoEquipamiento.Catalogo;
     public int Cantidad { get; private set; }
     public DateTime FechaInicio { get; private set; }
     public DateTime FechaEsperadaDevolucion { get; private set; }
