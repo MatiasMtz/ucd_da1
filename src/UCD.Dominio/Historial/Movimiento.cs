@@ -12,7 +12,7 @@ public abstract class Movimiento
     public Usuario Solicitante => Prestamo.Solicitante;
     public Usuario? Resolutor { get; }
     public Prestamo Prestamo { get; }
-    public Catalogo? Catalogo => null;
+    public Catalogo? Catalogo => Prestamo.TipoEquipamiento.Catalogo;
 
     protected Movimiento(DateTime fechaHora, TipoMovimiento tipo, Prestamo prestamo, Usuario? resolutor)
     {
