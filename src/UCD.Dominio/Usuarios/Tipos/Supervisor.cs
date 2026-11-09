@@ -11,12 +11,14 @@ public class Supervisor : TipoUsuario
         Permiso.ConsultarEstadoPrestamos,
         Permiso.ConsultarHistorico,
         Permiso.ConsultarInventario,
-        Permiso.ConsultarCatalogo
+        Permiso.ConsultarCatalogo,
+        Permiso.GestionarCatalogos,
+        Permiso.ExportarHistorico
     ];
 
     protected override IReadOnlySet<Permiso> Permisos => PermisosSupervisor;
 
-    public override int MaxUnidadesPorPrestamo => 0;
-
-    public override int MaxPrestamosConcurrentes => 0;
+    public Supervisor() : base(SinPrestamos, SinPrestamos)
+    {
+    }
 }

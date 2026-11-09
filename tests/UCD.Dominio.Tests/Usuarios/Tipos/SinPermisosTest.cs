@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Dominio.Tests.Usuarios.Tipos;
@@ -5,6 +6,9 @@ namespace UCD.Dominio.Tests.Usuarios.Tipos;
 [TestClass]
 public class SinPermisosTest
 {
+    private const int MaxUnidadesValido = 10;
+    private const int MaxPrestamosValido = 5;
+
     private SinPermisos sinPermisos = null!;
 
     [TestInitialize]
@@ -23,9 +27,9 @@ public class SinPermisosTest
     }
 
     [TestMethod]
-    public void MaxUnidadesPorPrestamo_SinPermisos_Es0()
+    public void MaxUnidadesPorCatalogo_SinPermisos_Es0()
     {
-        var maxUnidades = sinPermisos.MaxUnidadesPorPrestamo;
+        var maxUnidades = sinPermisos.MaxUnidadesPorCatalogo;
 
         Assert.AreEqual(0, maxUnidades);
     }
@@ -36,5 +40,12 @@ public class SinPermisosTest
         var maxPrestamos = sinPermisos.MaxPrestamosConcurrentes;
 
         Assert.AreEqual(0, maxPrestamos);
+    }
+
+    [TestMethod]
+    public void ActualizarTopes_SinPermisos_LanzaTopesNoConfigurablesExcepcion()
+    {
+        Assert.ThrowsExactly<TopesNoConfigurablesExcepcion>(
+            () => sinPermisos.ActualizarTopes(MaxUnidadesValido, MaxPrestamosValido));
     }
 }
