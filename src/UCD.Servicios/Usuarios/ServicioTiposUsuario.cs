@@ -18,6 +18,8 @@ public class ServicioTiposUsuario : IServicioTiposUsuario
     public void ActualizarDescripcion(Usuario solicitante, TipoUsuario tipo, string descripcion)
     {
         ValidarPuedeModificarTipos(solicitante);
+        tipo.ActualizarDescripcion(descripcion);
+        repositorio.Actualizar(tipo);
     }
 
     private void ValidarPuedeModificarTipos(Usuario solicitante)
