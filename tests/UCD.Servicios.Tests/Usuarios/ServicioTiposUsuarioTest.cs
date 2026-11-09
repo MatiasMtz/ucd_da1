@@ -11,6 +11,8 @@ public class ServicioTiposUsuarioTest
 {
     private const string DescripcionValida = "Personal docente que solicita equipamiento para sus clases";
     private const string ImagenPngValida = "iVBORw0KGgo=";
+    private const int UnidadesValidas = 5;
+    private const int PrestamosValidos = 3;
 
     private RepositorioTiposUsuarioFake repositorioTipos = null!;
     private ServicioTiposUsuario servicioTipos = null!;
@@ -89,6 +91,26 @@ public class ServicioTiposUsuarioTest
         var docente = new Docente();
 
         servicioTipos.ActualizarImagen(administrador, docente, ImagenPngValida);
+
+        Assert.Contains(docente, repositorioTipos.Actualizados);
+    }
+
+    [TestMethod]
+    public void ActualizarTopes_SolicitanteSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var solicitante = CrearUsuarioValido();
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioTipos.ActualizarTopes(solicitante, new Docente(), UnidadesValidas, PrestamosValidos));
+    }
+
+    [TestMethod]
+    public void ActualizarTopes_Administrador_GuardaElTipoConLosTopesNuevos()
+    {
+        var administrador = CrearAdministrador();
+        var docente = new Docente();
+
+        servicioTipos.ActualizarTopes(administrador, docente, UnidadesValidas, PrestamosValidos);
 
         Assert.Contains(docente, repositorioTipos.Actualizados);
     }

@@ -8,4 +8,6 @@ public interface IServicioTiposUsuario
     void ActualizarDescripcion(Usuario solicitante, TipoUsuario tipo, string descripcion);
 
     void ActualizarImagen(Usuario solicitante, TipoUsuario tipo, string imagen);
+
+    void ActualizarTopes(Usuario solicitante, TipoUsuario tipo, int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes);
 }
