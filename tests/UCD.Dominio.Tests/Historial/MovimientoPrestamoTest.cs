@@ -20,7 +20,7 @@ public class MovimientoPrestamoTest
     {
         resolutor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
         unidad = new UnidadFisica("EQP-0042", "Depósito Central", "SN-123456");
-        prestamo = PrestamoDePrueba.Crear();
+        prestamo = new PrestamoDePrueba().Crear();
     }
 
     private MovimientoPrestamo CrearMovimientoPrestamoValido()

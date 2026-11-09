@@ -15,7 +15,7 @@ public class MovimientoSolicitudTest
     [TestInitialize]
     public void Inicializar()
     {
-        prestamo = PrestamoDePrueba.Crear();
+        prestamo = new PrestamoDePrueba().Crear();
     }
 
     private MovimientoSolicitud CrearMovimientoSolicitudValido()

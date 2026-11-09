@@ -22,7 +22,7 @@ public class ServicioHistorialTest
     {
         repositorioMovimientos = new RepositorioMovimientosFake();
         servicioHistorial = new ServicioHistorial(repositorioMovimientos);
-        prestamo = PrestamoDePrueba.Crear();
+        prestamo = new PrestamoDePrueba().Crear();
     }
 
     private Usuario CrearUsuarioDeTipo(TipoUsuario tipo)

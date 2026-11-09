@@ -17,7 +17,7 @@ public class MovimientoDevolucionTest
     public void Inicializar()
     {
         unidad = new UnidadFisica("EQP-0042", "Depósito Central", "SN-123456");
-        prestamo = PrestamoDePrueba.Crear();
+        prestamo = new PrestamoDePrueba().Crear();
     }
 
     private MovimientoDevolucion CrearMovimientoDevolucionValido()

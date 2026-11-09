@@ -5,9 +5,9 @@ using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Dominio.Tests.Historial;
 
-public static class PrestamoDePrueba
+public class PrestamoDePrueba
 {
-    public static Prestamo Crear()
+    public Prestamo Crear()
     {
         var solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         solicitante.CambiarTipo(new Estudiante());

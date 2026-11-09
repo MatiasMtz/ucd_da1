@@ -16,7 +16,7 @@ public class RepositorioMovimientosEnMemoriaTest
     public void Inicializar()
     {
         repositorio = new RepositorioMovimientosEnMemoria();
-        prestamo = PrestamoDePrueba.Crear();
+        prestamo = new PrestamoDePrueba().Crear();
     }
 
     [TestMethod]

@@ -16,7 +16,7 @@ public class MovimientoRechazoTest
     public void Inicializar()
     {
         resolutor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
-        prestamo = PrestamoDePrueba.Crear();
+        prestamo = new PrestamoDePrueba().Crear();
     }
 
     private MovimientoRechazo CrearMovimientoRechazoValido()
