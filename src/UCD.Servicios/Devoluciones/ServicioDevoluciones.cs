@@ -49,7 +49,7 @@ public class ServicioDevoluciones : IServicioDevoluciones
         foreach (DetalleDevolucion detalle in devolucion.Detalles)
         {
             repositorioMovimientos.Agregar(new MovimientoDevolucion(devolucion.FechaHora,
-                devolucion.Prestamo.Solicitante, detalle.Unidad));
+                devolucion.Prestamo, detalle.Unidad));
         }
     }
 

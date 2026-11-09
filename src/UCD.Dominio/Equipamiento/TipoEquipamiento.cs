@@ -5,13 +5,15 @@ namespace UCD.Dominio.Equipamiento;
 public class TipoEquipamiento
 {
     private const int LargoMinimoNombre = 3;
-    private const int LargoMaximoNombre = 80;
-    private const int LargoMaximoDescripcion = 300;
+    public const int LargoMaximoNombre = 80;
+    public const int LargoMaximoDescripcion = 300;
     private readonly List<UnidadFisica> unidadesFisicas = new();
     private string? descripcion;
     private int duracionMaximaDias;
 
     private string nombre = null!;
+
+    public int Id { get; private set; }
 
     public required string Nombre
     {
