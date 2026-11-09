@@ -8,9 +8,9 @@ namespace UCD.Dominio.Tests.Historial;
 public class MovimientoRechazoTest
 {
     private readonly DateTime fechaHoraValida = new(2026, 10, 1, 10, 30, 0);
+    private Prestamo prestamo = null!;
 
     private Usuario resolutor = null!;
-    private Prestamo prestamo = null!;
 
     [TestInitialize]
     public void Inicializar()

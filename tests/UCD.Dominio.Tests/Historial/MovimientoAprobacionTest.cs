@@ -9,9 +9,9 @@ namespace UCD.Dominio.Tests.Historial;
 public class MovimientoAprobacionTest
 {
     private readonly DateTime fechaHoraValida = new(2026, 10, 1, 10, 30, 0);
+    private Prestamo prestamo = null!;
 
     private Usuario resolutor = null!;
-    private Prestamo prestamo = null!;
 
     [TestInitialize]
     public void Inicializar()
@@ -38,8 +38,8 @@ public class MovimientoAprobacionTest
     {
         Usuario resolutorNulo = null!;
 
-        Assert.ThrowsExactly<ResolutorNuloExcepcion>(
-            () => new MovimientoAprobacion(fechaHoraValida, prestamo, resolutorNulo));
+        Assert.ThrowsExactly<ResolutorNuloExcepcion>(() =>
+            new MovimientoAprobacion(fechaHoraValida, prestamo, resolutorNulo));
     }
 
     [TestMethod]
@@ -47,8 +47,8 @@ public class MovimientoAprobacionTest
     {
         var fechaVacia = default(DateTime);
 
-        Assert.ThrowsExactly<FechaMovimientoInvalidaExcepcion>(
-            () => new MovimientoAprobacion(fechaVacia, prestamo, resolutor));
+        Assert.ThrowsExactly<FechaMovimientoInvalidaExcepcion>(() =>
+            new MovimientoAprobacion(fechaVacia, prestamo, resolutor));
     }
 
     [TestMethod]

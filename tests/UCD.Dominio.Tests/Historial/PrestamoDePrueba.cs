@@ -18,6 +18,7 @@ public static class PrestamoDePrueba
             Categoria = Categoria.Computacion
         };
 
-        return new Prestamo(solicitante, tipoEquipamiento, 1, new DateTime(2026, 10, 1), new CalculadoraDiasHabiles([]));
+        return new Prestamo(solicitante, tipoEquipamiento, 1, new DateTime(2026, 10, 1),
+            new CalculadoraDiasHabiles([]));
     }
 }

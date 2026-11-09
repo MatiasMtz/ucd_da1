@@ -9,9 +9,9 @@ namespace UCD.Dominio.Tests.Historial;
 public class MovimientoDevolucionTest
 {
     private readonly DateTime fechaHoraValida = new(2026, 10, 5, 16, 0, 0);
+    private Prestamo prestamo = null!;
 
     private UnidadFisica unidad = null!;
-    private Prestamo prestamo = null!;
 
     [TestInitialize]
     public void Inicializar()
@@ -38,8 +38,8 @@ public class MovimientoDevolucionTest
     {
         UnidadFisica unidadNula = null!;
 
-        Assert.ThrowsExactly<UnidadFisicaNulaExcepcion>(
-            () => new MovimientoDevolucion(fechaHoraValida, prestamo, unidadNula));
+        Assert.ThrowsExactly<UnidadFisicaNulaExcepcion>(() =>
+            new MovimientoDevolucion(fechaHoraValida, prestamo, unidadNula));
     }
 
     [TestMethod]
