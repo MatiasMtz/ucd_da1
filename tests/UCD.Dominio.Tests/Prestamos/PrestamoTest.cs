@@ -397,6 +397,17 @@ public class PrestamoTest
     }
 
     [TestMethod]
+    public void EstaVencido_ActivoAlFinalDelDiaDeLaFechaEsperada_DevuelveFalso()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
+        prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
+
+        var vencido = prestamo.EstaVencido(prestamo.FechaEsperadaDevolucion.AddHours(23));
+
+        Assert.IsFalse(vencido);
+    }
+
+    [TestMethod]
     public void Rechazar_PrestamoSolicitado_EstadoEsRechazado()
     {
         var prestamo = CrearPrestamoConAprobacionPrevia();
