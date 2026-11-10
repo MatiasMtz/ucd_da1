@@ -39,6 +39,7 @@ public class ServicioUsuarios : IServicioUsuarios
         ValidarGestionaUsuarios(solicitante);
         ValidarNoEsElMismoUsuario(solicitante, usuario);
         usuario.CambiarTipo(tipo);
+        repositorio.Actualizar(usuario);
     }
 
     public IReadOnlyList<Usuario> ListarUsuarios(Usuario solicitante)
@@ -52,6 +53,7 @@ public class ServicioUsuarios : IServicioUsuarios
         ValidarGestionaUsuarios(solicitante);
         ValidarNoEsElMismoUsuario(solicitante, usuario);
         usuario.Desactivar();
+        repositorio.Actualizar(usuario);
     }
 
     public void Reactivar(Usuario solicitante, Usuario usuario)
