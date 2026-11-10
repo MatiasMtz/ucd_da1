@@ -23,4 +23,22 @@ public class NotificacionAprobacionTest
 
         Assert.AreSame(prestamo.Solicitante, notificacion.Destinatario);
     }
+
+    [TestMethod]
+    public void Constructor_DatosValidos_NoEstaLeida()
+    {
+        var notificacion = new NotificacionAprobacion(fechaHoraValida, prestamo);
+
+        Assert.IsFalse(notificacion.Leida);
+    }
+
+    [TestMethod]
+    public void MarcarComoLeida_NotificacionSinLeer_QuedaLeida()
+    {
+        var notificacion = new NotificacionAprobacion(fechaHoraValida, prestamo);
+
+        notificacion.MarcarComoLeida();
+
+        Assert.IsTrue(notificacion.Leida);
+    }
 }
