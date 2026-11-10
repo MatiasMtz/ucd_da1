@@ -513,4 +513,14 @@ public class PrestamoTest
 
         Assert.IsFalse(prestamo.EstaVigente());
     }
+
+    [TestMethod]
+    public void EstaVigente_PrestamoDevuelto_RetornaFalse()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
+        prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
+        prestamo.Devolver();
+
+        Assert.IsFalse(prestamo.EstaVigente());
+    }
 }
