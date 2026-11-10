@@ -96,6 +96,15 @@ public class ServicioEquipamientoTest
     }
 
     [TestMethod]
+    public void CambiarNombreCatalogo_NombreDeOtroCatalogo_LanzaNombreCatalogoDuplicadoExcepcion()
+    {
+        repositorioCatalogo.Agregar(new Catalogo { Nombre = NombreCatalogoNuevo });
+
+        Assert.ThrowsExactly<NombreCatalogoDuplicadoExcepcion>(() => servicioEquipamiento.CambiarNombreCatalogo(
+            CrearUsuarioDeTipo(new Supervisor()), catalogo, NombreCatalogoNuevo));
+    }
+
+    [TestMethod]
     public void RegistrarTipo_Supervisor_LoAgregaAlCatalogo()
     {
         var tipo = RegistrarTipoComoSupervisor(NombreTipo);
