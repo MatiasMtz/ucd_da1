@@ -107,6 +107,16 @@ public class ServicioUsuariosTest
     }
 
     [TestMethod]
+    public void ActualizarApellido_UsuarioModificaSusPropiosDatos_GuardaElCambioEnElRepositorio()
+    {
+        var usuario = CrearUsuarioValido();
+
+        servicioUsuarios.ActualizarApellido(usuario, usuario, ApellidoNuevo);
+
+        Assert.Contains(usuario, repositorioUsuarios.Actualizados);
+    }
+
+    [TestMethod]
     public void ActualizarEmail_UsuarioModificaSusPropiosDatos_ActualizaEmail()
     {
         var usuario = CrearUsuarioValido();
@@ -114,6 +124,16 @@ public class ServicioUsuariosTest
         servicioUsuarios.ActualizarEmail(usuario, usuario, EmailNuevo);
 
         Assert.AreEqual(EmailNuevo, usuario.Email);
+    }
+
+    [TestMethod]
+    public void ActualizarEmail_UsuarioModificaSusPropiosDatos_GuardaElCambioEnElRepositorio()
+    {
+        var usuario = CrearUsuarioValido();
+
+        servicioUsuarios.ActualizarEmail(usuario, usuario, EmailNuevo);
+
+        Assert.Contains(usuario, repositorioUsuarios.Actualizados);
     }
 
     [TestMethod]
