@@ -28,7 +28,9 @@ public class Catalogo
 
     public void AgregarTipoEquipamiento(TipoEquipamiento tipoEquipamiento)
     {
+        ValidarNoEliminado();
         ValidarTipoEquipamientoNoNulo(tipoEquipamiento);
+        ValidarNombreDisponible(tipoEquipamiento.Nombre);
         tipoEquipamiento.AsignarCatalogo(this);
         tiposEquipamiento.Add(tipoEquipamiento);
     }
@@ -38,9 +40,26 @@ public class Catalogo
         EstaEliminado = true;
     }
 
+    private void ValidarNoEliminado()
+    {
+        if (EstaEliminado)
+        {
+            throw new DatosInvalidosExcepcion("No se puede modificar un catálogo eliminado");
+        }
+
+    }
+
     private void ValidarTipoEquipamientoNoNulo(TipoEquipamiento tipoEquipamiento)
     {
         if (tipoEquipamiento is null) throw new TipoEquipamientoNuloExcepcion("El tipo de equipamiento es obligatorio");
+    }
+
+    private void ValidarNombreDisponible(string nombre)
+    {
+        if (tiposEquipamiento.Any(tipo => string.Equals(tipo.Nombre, nombre, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new DatosInvalidosExcepcion("Ya existe un tipo de equipamiento con ese nombre en el catálogo");
+        }
     }
 
     private void ValidarNombre(string nombre)

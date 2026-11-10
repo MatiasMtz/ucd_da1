@@ -20,6 +20,142 @@ namespace UCD.Persistencia.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("UCD.Dominio.Equipamiento.Catalogo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("EstaEliminado")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Catalogo");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Equipamiento.TipoEquipamiento", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AprobacionPrevia")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CatalogoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Categoria")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("DuracionMaximaDias")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CatalogoId");
+
+                    b.ToTable("TipoEquipamiento");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Equipamiento.UnidadFisica", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Identificacion")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("NumeroSerie")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Observaciones")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("TipoEquipamientoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Ubicacion")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Identificacion")
+                        .IsUnique();
+
+                    b.HasIndex("NumeroSerie")
+                        .IsUnique()
+                        .HasFilter("[NumeroSerie] IS NOT NULL");
+
+                    b.HasIndex("TipoEquipamientoId");
+
+                    b.ToTable("UnidadFisica");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Equipamiento.TipoEquipamiento", b =>
+                {
+                    b.HasOne("UCD.Dominio.Equipamiento.Catalogo", "Catalogo")
+                        .WithMany("TiposEquipamiento")
+                        .HasForeignKey("CatalogoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Catalogo");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Equipamiento.UnidadFisica", b =>
+                {
+                    b.HasOne("UCD.Dominio.Equipamiento.TipoEquipamiento", null)
+                        .WithMany("UnidadesFisicas")
+                        .HasForeignKey("TipoEquipamientoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Equipamiento.Catalogo", b =>
+                {
+                    b.Navigation("TiposEquipamiento");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Equipamiento.TipoEquipamiento", b =>
+                {
+                    b.Navigation("UnidadesFisicas");
+                });
 #pragma warning restore 612, 618
         }
     }

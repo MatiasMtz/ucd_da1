@@ -354,4 +354,16 @@ public class TipoEquipamientoTest
 
         Assert.IsFalse(tieneUnidad);
     }
+
+    [TestMethod]
+    public void AgregarUnidadFisica_CatalogoEliminado_LanzaDatosInvalidosExcepcion()
+    {
+        var catalogo = new Catalogo { Nombre = "Informática" };
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        catalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+        catalogo.Eliminar();
+        var unidad = CrearUnidadFisicaValida("EQP-0042");
+
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => tipoEquipamiento.AgregarUnidadFisica(unidad));
+    }
 }
