@@ -195,4 +195,24 @@ public class TipoUsuarioTest
 
         Assert.IsTrue(puedeConfigurar);
     }
+
+    [TestMethod]
+    public void PuedeConfigurarTopes_Supervisor_DevuelveFalso()
+    {
+        var supervisor = new Supervisor();
+
+        var puedeConfigurar = supervisor.PuedeConfigurarTopes();
+
+        Assert.IsFalse(puedeConfigurar);
+    }
+
+    [TestMethod]
+    public void PuedeConfigurarTopes_Administrador_DevuelveFalso()
+    {
+        var administrador = new Administrador();
+
+        var puedeConfigurar = administrador.PuedeConfigurarTopes();
+
+        Assert.IsFalse(puedeConfigurar);
+    }
 }
