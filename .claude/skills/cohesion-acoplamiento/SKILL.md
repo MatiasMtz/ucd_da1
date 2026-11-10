@@ -18,7 +18,7 @@ Aplicar un refactor solo si el usuario lo pide explícitamente ("aplicalo", "hac
 3. Correr `dotnet test UCD.sln`. Si algo falla, revertir el cambio y reportarlo.
 4. Proponer el mensaje `REFACTOR: <qué se extrajo o movió>`. El commit lo hace el integrante, no el agente.
 
-**Código de desarrollo manual** (repositorios EF de Usuario, Catálogo y Préstamo, con su configuración, mapeo y migraciones; RF2, RF5 y RF6 de la entrega 1): solo se modifica si lo pide su autor. Si lo pide otro integrante, solo se reporta.
+**Nunca modificar**, ni siquiera si se pide: el código de desarrollo manual (repositorios EF de Usuario, Catálogo y Préstamo, con su configuración, mapeo y migraciones; RF2, RF5 y RF6 de la entrega 1). Sobre ese código solo se reporta, y se aclara que el cambio lo tiene que hacer su autor.
 
 ## Alcance
 
@@ -179,7 +179,7 @@ Reglas del reporte:
 - Cada hallazgo lleva `archivo:línea`, el principio y la sección de esta skill.
 - La propuesta dice si es un refactor puro (se puede aplicar con los tests actuales) o si necesita un ciclo TDD nuevo.
 - Agrupar repeticiones del mismo problema en un solo hallazgo.
-- Si un hallazgo está en código manual, decirlo: solo se aplica si lo pide su autor.
+- Si un hallazgo está en código manual, decirlo y no proponer aplicarlo.
 - Si no hay hallazgos, decirlo. No inventar problemas para llenar el reporte.
 - Cerrar ofreciendo aplicar los refactors puros, sin aplicarlos.
 
