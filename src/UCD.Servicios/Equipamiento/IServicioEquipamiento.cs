@@ -14,6 +14,9 @@ public interface IServicioEquipamiento
     TipoEquipamiento RegistrarTipo(Usuario solicitante, string nombre, string? descripcion, int duracionMaximaDias,
         bool aprobacionPrevia, Categoria categoria);
 
+    TipoEquipamiento RegistrarTipo(Usuario solicitante, Catalogo catalogo, string nombre, string? descripcion,
+        int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria);
+
     void ModificarTipo(Usuario solicitante, TipoEquipamiento tipo, string nombre, string? descripcion,
         int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria);
 

@@ -54,6 +54,12 @@ public class ServicioEquipamiento : IServicioEquipamiento
         return tipo;
     }
 
+    public TipoEquipamiento RegistrarTipo(Usuario solicitante, Catalogo catalogo, string nombre, string? descripcion,
+        int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria)
+    {
+        throw new NotImplementedException();
+    }
+
     public void ModificarTipo(Usuario solicitante, TipoEquipamiento tipo, string nombre, string? descripcion,
         int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria)
     {

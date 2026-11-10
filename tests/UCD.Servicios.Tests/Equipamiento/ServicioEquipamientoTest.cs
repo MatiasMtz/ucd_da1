@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
@@ -52,10 +53,9 @@ public class ServicioEquipamientoTest
 
     private TipoEquipamiento RegistrarTipoComoSupervisor(string nombre)
     {
-        return servicioEquipamiento.RegistrarTipo(CrearUsuarioDeTipo(new Supervisor()), nombre, DescripcionTipo,
-            DuracionValida, false, Categoria.Computacion);
+        return servicioEquipamiento.RegistrarTipo(CrearUsuarioDeTipo(new Supervisor()), catalogo, nombre,
+            DescripcionTipo, DuracionValida, false, Categoria.Computacion);
     }
-
     private UnidadFisica RegistrarUnidadComoFuncionario(TipoEquipamiento tipo, string identificacion,
         string? numeroSerie)
     {
@@ -119,7 +119,15 @@ public class ServicioEquipamientoTest
     {
         var tipo = RegistrarTipoComoSupervisor(NombreTipo);
 
-        Assert.Contains(tipo, repositorioCatalogo.Obtener().TiposEquipamiento);
+        Assert.Contains(tipo, catalogo.TiposEquipamiento);
+    }
+
+    [TestMethod]
+    public void RegistrarTipo_Supervisor_GuardaElCatalogo()
+    {
+        RegistrarTipoComoSupervisor(NombreTipo);
+
+        Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
     }
 
     [TestMethod]
@@ -128,15 +136,15 @@ public class ServicioEquipamientoTest
         var funcionario = CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento());
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.RegistrarTipo(funcionario,
-            NombreTipo, DescripcionTipo, DuracionValida, false, Categoria.Computacion));
+            catalogo, NombreTipo, DescripcionTipo, DuracionValida, false, Categoria.Computacion));
     }
 
     [TestMethod]
-    public void RegistrarTipo_NombreRepetido_LanzaNombreTipoDuplicadoExcepcion()
+    public void RegistrarTipo_NombreRepetido_LanzaDatosInvalidosExcepcion()
     {
         RegistrarTipoComoSupervisor(NombreTipo);
 
-        Assert.ThrowsExactly<NombreTipoDuplicadoExcepcion>(() => RegistrarTipoComoSupervisor(NombreTipo));
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => RegistrarTipoComoSupervisor(NombreTipo));
     }
 
     [TestMethod]
@@ -343,8 +351,8 @@ public class ServicioEquipamientoTest
     {
         var supervisor = CrearUsuarioDeTipo(new Supervisor());
         RegistrarTipoComoSupervisor(NombreTipo);
-        servicioEquipamiento.RegistrarTipo(supervisor, OtroNombreTipo, DescripcionTipo, DuracionValida, false,
-            Categoria.Audiovisual);
+        servicioEquipamiento.RegistrarTipo(supervisor, catalogo, OtroNombreTipo, DescripcionTipo, DuracionValida,
+            false, Categoria.Audiovisual);
 
         IReadOnlyList<TipoEquipamiento> encontrados =
             servicioEquipamiento.BuscarTipos(supervisor, null, Categoria.Audiovisual);
