@@ -7,12 +7,23 @@ namespace UCD.Servicios.Notificaciones;
 
 public class ServicioNotificaciones : IServicioNotificaciones
 {
+    private readonly IRepositorioNotificaciones repositorio;
+    private readonly IRepositorioPrestamos repositorioPrestamos;
+    private readonly IReloj reloj;
+
     public ServicioNotificaciones(IRepositorioNotificaciones repositorio, IRepositorioPrestamos repositorioPrestamos,
         IReloj reloj)
     {
+        this.repositorio = repositorio;
+        this.repositorioPrestamos = repositorioPrestamos;
+        this.reloj = reloj;
     }
 
     public void GenerarVencimientos(Usuario usuario)
     {
+        foreach (Prestamo prestamo in repositorioPrestamos.ObtenerTodos())
+        {
+            repositorio.Agregar(new NotificacionVencimiento(reloj.Ahora, prestamo));
+        }
     }
 }
