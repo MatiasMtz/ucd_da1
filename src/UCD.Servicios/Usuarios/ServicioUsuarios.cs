@@ -19,6 +19,7 @@ public class ServicioUsuarios : IServicioUsuarios
     {
         ValidarPuedeModificar(solicitante, usuario);
         usuario.ActualizarNombre(nombre);
+        repositorio.Actualizar(usuario);
     }
 
     public void ActualizarApellido(Usuario solicitante, Usuario usuario, string apellido)
@@ -60,6 +61,7 @@ public class ServicioUsuarios : IServicioUsuarios
     {
         ValidarGestionaUsuarios(solicitante);
         usuario.Activar();
+        repositorio.Actualizar(usuario);
     }
 
     public Usuario DarDeAlta(
