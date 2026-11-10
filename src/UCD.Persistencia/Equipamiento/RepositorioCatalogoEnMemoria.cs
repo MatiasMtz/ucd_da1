@@ -45,7 +45,10 @@ public class RepositorioCatalogoEnMemoria : IRepositorioCatalogo
 
     public bool ExisteIdentificacion(string identificacion)
     {
-        throw new NotImplementedException();
+        return catalogos
+            .SelectMany(catalogo => catalogo.TiposEquipamiento)
+            .SelectMany(tipo => tipo.UnidadesFisicas)
+            .Any(unidad => unidad.Identificacion == identificacion);
     }
 
     public bool ExisteNumeroSerie(string numeroSerie)
