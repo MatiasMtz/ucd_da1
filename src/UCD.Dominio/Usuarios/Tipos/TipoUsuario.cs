@@ -22,6 +22,8 @@ public abstract class TipoUsuario
 
     protected virtual bool TopesConfigurables => false;
 
+    public int Id { get; private set; }
+
     public abstract string Nombre { get; }
 
     public int MaxUnidadesPorCatalogo { get; private set; }
