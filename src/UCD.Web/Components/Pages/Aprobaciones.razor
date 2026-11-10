@@ -101,7 +101,7 @@ else if (pendientes.Count > 0)
         Ejecutar(() =>
         {
             ServicioPrestamos.Aprobar(prestamo, Sesion.UsuarioActual!);
-            aviso = prestamo.Estado == EstadoPrestamo.Aprobado
+            aviso = prestamo.Estado == EstadoPrestamo.Activo
                 ? $"Se aprobó la solicitud de {prestamo.Solicitante.Nombre}."
                 : prestamo.MotivoRechazo;
             Cargar();
