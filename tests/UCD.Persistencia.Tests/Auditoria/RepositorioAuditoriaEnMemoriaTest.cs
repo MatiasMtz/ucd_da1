@@ -7,7 +7,7 @@ namespace UCD.Persistencia.Tests.Auditoria;
 [TestClass]
 public class RepositorioAuditoriaEnMemoriaTest
 {
-    private const string AccionValida = "Solicitud de préstamo";
+    private const string AccionValida = AccionesAuditoria.SolicitudPrestamo;
 
     private readonly DateTime ahora = new(2026, 11, 8, 10, 30, 0);
 

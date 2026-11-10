@@ -7,7 +7,7 @@ namespace UCD.Dominio.Tests.Auditoria;
 [TestClass]
 public class RegistroAuditoriaTest
 {
-    private const string AccionValida = "Solicitud de préstamo";
+    private const string AccionValida = AccionesAuditoria.SolicitudPrestamo;
 
     private readonly DateTime fechaHoraValida = new(2026, 11, 8, 10, 30, 0);
 
