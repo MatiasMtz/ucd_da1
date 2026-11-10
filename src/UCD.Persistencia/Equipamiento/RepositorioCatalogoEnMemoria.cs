@@ -5,28 +5,30 @@ namespace UCD.Persistencia.Equipamiento;
 public class RepositorioCatalogoEnMemoria : IRepositorioCatalogo
 {
     private Catalogo catalogo;
+    private readonly List<Catalogo> catalogos = [];
 
     public RepositorioCatalogoEnMemoria(Catalogo catalogoInicial)
     {
         ArgumentNullException.ThrowIfNull(catalogoInicial);
         catalogo = catalogoInicial;
+        catalogos.Add(catalogoInicial);
+    }
+
+    public void Agregar(Catalogo catalogo)
+    {
+        catalogos.Add(catalogo);
+    }
+
+    public IReadOnlyList<Catalogo> ObtenerNoEliminados()
+    {
+        return catalogos;
     }
 
     public void Guardar(Catalogo catalogo) => this.catalogo = catalogo;
 
     public Catalogo Obtener() => this.catalogo;
 
-    public void Agregar(Catalogo catalogo)
-    {
-        throw new NotImplementedException();
-    }
-
     public void Actualizar(Catalogo catalogo)
-    {
-        throw new NotImplementedException();
-    }
-
-    public IReadOnlyList<Catalogo> ObtenerNoEliminados()
     {
         throw new NotImplementedException();
     }
