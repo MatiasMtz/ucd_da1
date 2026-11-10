@@ -138,4 +138,30 @@ public class ServicioAuditoriaTest
 
         Assert.HasCount(1, registros);
     }
+
+    [TestMethod]
+    public void Consultar_RegistrosGuardadosDesordenados_DevuelvePrimeroElMasReciente()
+    {
+        var masReciente = new RegistroAuditoria(ahora.AddHours(2), ejecutor, AccionValida);
+        repositorio.Agregar(new RegistroAuditoria(ahora, ejecutor, AccionValida));
+        repositorio.Agregar(masReciente);
+        repositorio.Agregar(new RegistroAuditoria(ahora.AddHours(1), ejecutor, AccionValida));
+
+        var registros = servicio.Consultar(administrador, ahora.AddDays(-1), ahora.AddDays(1), null);
+
+        Assert.AreSame(masReciente, registros[0]);
+    }
+
+    [TestMethod]
+    public void Consultar_RegistrosGuardadosDesordenados_DevuelveUltimoElMasAntiguo()
+    {
+        var masAntiguo = new RegistroAuditoria(ahora, ejecutor, AccionValida);
+        repositorio.Agregar(new RegistroAuditoria(ahora.AddHours(1), ejecutor, AccionValida));
+        repositorio.Agregar(masAntiguo);
+        repositorio.Agregar(new RegistroAuditoria(ahora.AddHours(2), ejecutor, AccionValida));
+
+        var registros = servicio.Consultar(administrador, ahora.AddDays(-1), ahora.AddDays(1), null);
+
+        Assert.AreSame(masAntiguo, registros[2]);
+    }
 }
