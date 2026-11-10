@@ -28,6 +28,7 @@ public class Catalogo
 
     public void AgregarTipoEquipamiento(TipoEquipamiento tipoEquipamiento)
     {
+        ValidarNoEliminado();
         ValidarTipoEquipamientoNoNulo(tipoEquipamiento);
         ValidarNombreDisponible(tipoEquipamiento.Nombre);
         tipoEquipamiento.AsignarCatalogo(this);
@@ -37,6 +38,15 @@ public class Catalogo
     public void Eliminar()
     {
         EstaEliminado = true;
+    }
+
+    private void ValidarNoEliminado()
+    {
+        if (EstaEliminado)
+        {
+            throw new DatosInvalidosExcepcion("No se puede modificar un catálogo eliminado");
+        }
+
     }
 
     private void ValidarTipoEquipamientoNoNulo(TipoEquipamiento tipoEquipamiento)
