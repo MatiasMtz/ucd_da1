@@ -30,14 +30,15 @@ public class Catalogo
     {
         ValidarNoEliminado();
         ValidarTipoEquipamientoNoNulo(tipoEquipamiento);
-        ValidarNombreDisponible(tipoEquipamiento.Nombre);
+        ValidarNombreDisponible(tipoEquipamiento.Nombre, null);
         tipoEquipamiento.AsignarCatalogo(this);
         tiposEquipamiento.Add(tipoEquipamiento);
     }
 
     public void RenombrarTipoEquipamiento(TipoEquipamiento tipoEquipamiento, string nombre)
     {
-        throw new NotImplementedException();
+        ValidarNombreDisponible(nombre, tipoEquipamiento);
+        tipoEquipamiento.Nombre = nombre;
     }
 
     public void Eliminar()
@@ -59,9 +60,10 @@ public class Catalogo
         if (tipoEquipamiento is null) throw new TipoEquipamientoNuloExcepcion("El tipo de equipamiento es obligatorio");
     }
 
-    private void ValidarNombreDisponible(string nombre)
+    private void ValidarNombreDisponible(string nombre, TipoEquipamiento? tipoQueSeRenombra)
     {
-        if (tiposEquipamiento.Any(tipo => string.Equals(tipo.Nombre, nombre, StringComparison.OrdinalIgnoreCase)))
+        if (tiposEquipamiento.Any(tipo =>
+                tipo != tipoQueSeRenombra && string.Equals(tipo.Nombre, nombre, StringComparison.OrdinalIgnoreCase)))
         {
             throw new DatosInvalidosExcepcion("Ya existe un tipo de equipamiento con ese nombre en el catálogo");
         }
