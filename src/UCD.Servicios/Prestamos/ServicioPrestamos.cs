@@ -69,30 +69,12 @@ public class ServicioPrestamos : IServicioPrestamos
         repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, resolutor));
     }
 
-    public void Entregar(Prestamo prestamo, Usuario funcionario)
-    {
-        ValidarPrestamoNoNulo(prestamo);
-        ValidarUsuarioNoNulo(funcionario);
-        ValidarPermiso(funcionario, Permiso.RealizarPrestamo);
-
-        prestamo.Entregar(SeleccionarUnidadesDisponibles(prestamo.TipoEquipamiento, prestamo.Cantidad));
-        RegistrarMovimientosDePrestamo(prestamo, prestamo.Resolutor);
-    }
-
     public IReadOnlyList<Prestamo> ListarPendientesDeAprobacion(Usuario resolutor)
     {
         ValidarResolutorNoNulo(resolutor);
         ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
 
         return ListarEn(EstadoPrestamo.Solicitado);
-    }
-
-    public IReadOnlyList<Prestamo> ListarParaEntregar(Usuario funcionario)
-    {
-        ValidarUsuarioNoNulo(funcionario);
-        ValidarPermiso(funcionario, Permiso.RealizarPrestamo);
-
-        return ListarEn(EstadoPrestamo.Aprobado);
     }
 
     public IReadOnlyList<Prestamo> ListarDeSolicitante(Usuario solicitante)
@@ -185,14 +167,6 @@ public class ServicioPrestamos : IServicioPrestamos
         if (solicitante is null)
         {
             throw new SolicitanteNuloExcepcion("El préstamo debe tener un solicitante");
-        }
-    }
-
-    private void ValidarUsuarioNoNulo(Usuario usuario)
-    {
-        if (usuario is null)
-        {
-            throw new UsuarioNuloExcepcion("El usuario no puede ser nulo");
         }
     }
 

@@ -24,7 +24,6 @@ public class ServicioPrestamosTest
     private ServicioPrestamos servicio = null!;
     private Usuario solicitante = null!;
     private Usuario supervisor = null!;
-    private Usuario funcionario = null!;
     private TipoEquipamiento tipoEquipamiento = null!;
     private DateTime fechaInicio;
 
@@ -50,9 +49,6 @@ public class ServicioPrestamosTest
 
         supervisor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
         supervisor.CambiarTipo(new Supervisor());
-
-        funcionario = new Usuario("34567894", "Luis", "Martínez", "luis@ucd.edu.uy", "Clave1234");
-        funcionario.CambiarTipo(new FuncionarioCentroEquipamiento());
     }
 
     private Prestamo SolicitarConAprobacionPrevia()
@@ -271,30 +267,6 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
-    public void Entregar_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
-    {
-        CrearUnidadesDisponibles(CantidadValida);
-        Prestamo prestamo = SolicitarYAprobar();
-
-        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.Entregar(prestamo, solicitante));
-    }
-
-    [TestMethod]
-    public void Entregar_FuncionarioNulo_LanzaUsuarioNuloExcepcion()
-    {
-        CrearUnidadesDisponibles(CantidadValida);
-        Prestamo prestamo = SolicitarYAprobar();
-
-        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicio.Entregar(prestamo, null!));
-    }
-
-    [TestMethod]
-    public void Entregar_PrestamoNulo_LanzaPrestamoNuloExcepcion()
-    {
-        Assert.ThrowsExactly<PrestamoNuloExcepcion>(() => servicio.Entregar(null!, funcionario));
-    }
-
-    [TestMethod]
     public void ListarPendientesDeAprobacion_PrestamosEnVariosEstados_DevuelveSoloLosSolicitados()
     {
         CrearUnidadesDisponibles(CantidadValida);
@@ -316,18 +288,6 @@ public class ServicioPrestamosTest
     public void ListarPendientesDeAprobacion_ResolutorNulo_LanzaResolutorNuloExcepcion()
     {
         Assert.ThrowsExactly<ResolutorNuloExcepcion>(() => servicio.ListarPendientesDeAprobacion(null!));
-    }
-
-    [TestMethod]
-    public void ListarParaEntregar_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
-    {
-        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.ListarParaEntregar(solicitante));
-    }
-
-    [TestMethod]
-    public void ListarParaEntregar_FuncionarioNulo_LanzaUsuarioNuloExcepcion()
-    {
-        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicio.ListarParaEntregar(null!));
     }
 
     [TestMethod]
