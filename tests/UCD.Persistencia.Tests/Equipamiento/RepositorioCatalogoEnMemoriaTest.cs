@@ -182,4 +182,37 @@ public class RepositorioCatalogoEnMemoriaTest
 
         Assert.IsFalse(repositorio.ExisteIdentificacion(OtraIdentificacion));
     }
+
+    [TestMethod]
+    public void ExisteNumeroSerie_NumeroSerieDeUnaUnidad_DevuelveTrue()
+    {
+        AgregarUnidadAlCatalogoInicial();
+
+        Assert.IsTrue(repositorio.ExisteNumeroSerie(NumeroSerieValido));
+    }
+
+    [TestMethod]
+    public void ExisteNumeroSerie_NumeroSerieConOtrasMayusculas_DevuelveTrue()
+    {
+        AgregarUnidadAlCatalogoInicial();
+
+        Assert.IsTrue(repositorio.ExisteNumeroSerie(NumeroSerieEnMinusculas));
+    }
+
+    [TestMethod]
+    public void ExisteNumeroSerie_UnidadDeUnCatalogoEliminado_DevuelveTrue()
+    {
+        AgregarUnidadAlCatalogoInicial();
+        catalogoInicial.Eliminar();
+
+        Assert.IsTrue(repositorio.ExisteNumeroSerie(NumeroSerieValido));
+    }
+
+    [TestMethod]
+    public void ExisteNumeroSerie_NumeroSerieSinUsar_DevuelveFalse()
+    {
+        AgregarUnidadAlCatalogoInicial();
+
+        Assert.IsFalse(repositorio.ExisteNumeroSerie(OtroNumeroSerie));
+    }
 }
