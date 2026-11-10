@@ -116,4 +116,26 @@ public class ServicioAuditoriaTest
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(
             () => servicio.Consultar(solicitanteNulo, ahora.AddDays(-1), ahora.AddDays(1), null));
     }
+
+    [TestMethod]
+    public void Consultar_RegistroDelUltimoDiaDelRango_LoIncluye()
+    {
+        repositorio.Agregar(new RegistroAuditoria(ahora, ejecutor, AccionValida));
+        var hastaElMismoDia = ahora.Date;
+
+        var registros = servicio.Consultar(administrador, ahora.Date.AddDays(-1), hastaElMismoDia, null);
+
+        Assert.HasCount(1, registros);
+    }
+
+    [TestMethod]
+    public void Consultar_RegistroDelPrimerDiaAntesDeLaHoraDesde_LoIncluye()
+    {
+        repositorio.Agregar(new RegistroAuditoria(ahora.AddHours(-2), ejecutor, AccionValida));
+        var desdeConHora = ahora;
+
+        var registros = servicio.Consultar(administrador, desdeConHora, ahora.AddDays(1), null);
+
+        Assert.HasCount(1, registros);
+    }
 }
