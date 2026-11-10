@@ -192,13 +192,13 @@ public class PrestamoTest
     }
 
     [TestMethod]
-    public void Aprobar_PrestamoSolicitado_EstadoEsAprobado()
+    public void Aprobar_PrestamoSolicitado_EstadoEsActivo()
     {
         var prestamo = CrearPrestamoConAprobacionPrevia();
 
-        prestamo.Aprobar(supervisor);
+        prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida));
 
-        Assert.AreEqual(EstadoPrestamo.Aprobado, prestamo.Estado);
+        Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
     }
 
     [TestMethod]
