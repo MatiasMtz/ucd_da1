@@ -64,4 +64,15 @@ public class ServicioNotificacionesTest
         var notificacion = (NotificacionVencimiento)repositorio.ObtenerNoLeidasDe(solicitante).Single();
         Assert.AreSame(prestamo, notificacion.Prestamo);
     }
+
+    [TestMethod]
+    public void GenerarVencimientos_PrestamoEnFecha_NoCreaNotificaciones()
+    {
+        var prestamo = CrearPrestamoActivo();
+        var servicio = CrearServicioEn(prestamo.FechaEsperadaDevolucion);
+
+        servicio.GenerarVencimientos(solicitante);
+
+        Assert.IsEmpty(repositorio.ObtenerNoLeidasDe(solicitante));
+    }
 }
