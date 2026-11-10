@@ -1,5 +1,6 @@
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Equipamiento;
@@ -17,6 +18,7 @@ public class ServicioCatalogos : IServicioCatalogos
 
     public IReadOnlyList<Catalogo> Listar(Usuario solicitante)
     {
+        ValidarPermiso(solicitante, Permiso.ConsultarCatalogo);
         return repositorio.ObtenerNoEliminados();
     }
 
@@ -25,6 +27,19 @@ public class ServicioCatalogos : IServicioCatalogos
         if (repositorio is null)
         {
             throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
+        }
+    }
+
+    private void ValidarPermiso(Usuario solicitante, Permiso permiso)
+    {
+        if (solicitante is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario que realiza la operación es obligatorio");
+        }
+
+        if (!solicitante.TienePermiso(permiso))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para esta operación");
         }
     }
 }
