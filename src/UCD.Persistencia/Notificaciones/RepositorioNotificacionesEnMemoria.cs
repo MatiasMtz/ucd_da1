@@ -14,6 +14,8 @@ public class RepositorioNotificacionesEnMemoria : IRepositorioNotificaciones
 
     public IReadOnlyList<Notificacion> ObtenerNoLeidasDe(Usuario destinatario)
     {
-        return notificaciones;
+        return notificaciones
+            .Where(notificacion => notificacion.Destinatario == destinatario && !notificacion.Leida)
+            .ToList();
     }
 }
