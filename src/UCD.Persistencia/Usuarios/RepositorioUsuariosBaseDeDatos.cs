@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using UCD.Dominio.Usuarios;
 
 namespace UCD.Persistencia.Usuarios;
@@ -13,6 +14,8 @@ public class RepositorioUsuariosBaseDeDatos : IRepositorioUsuarios
 
     public void Agregar(Usuario usuario)
     {
+        contexto.Usuarios.Add(usuario);
+        contexto.SaveChanges();
     }
 
     public bool ExisteEmail(string email)
@@ -27,7 +30,9 @@ public class RepositorioUsuariosBaseDeDatos : IRepositorioUsuarios
 
     public Usuario? ObtenerPorEmail(string email)
     {
-        return null;
+        return contexto.Usuarios
+            .Include(usuario => usuario.Tipo)
+            .FirstOrDefault(usuario => usuario.Email == email);
     }
 
     public IReadOnlyList<Usuario> ObtenerTodos()
