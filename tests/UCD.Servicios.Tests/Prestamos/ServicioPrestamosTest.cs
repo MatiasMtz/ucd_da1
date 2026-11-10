@@ -24,7 +24,6 @@ public class ServicioPrestamosTest
     private ServicioPrestamos servicio = null!;
     private Usuario solicitante = null!;
     private Usuario supervisor = null!;
-    private Usuario funcionario = null!;
     private TipoEquipamiento tipoEquipamiento = null!;
     private DateTime fechaInicio;
 
@@ -50,9 +49,6 @@ public class ServicioPrestamosTest
 
         supervisor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
         supervisor.CambiarTipo(new Supervisor());
-
-        funcionario = new Usuario("34567894", "Luis", "Martínez", "luis@ucd.edu.uy", "Clave1234");
-        funcionario.CambiarTipo(new FuncionarioCentroEquipamiento());
     }
 
     private Prestamo SolicitarConAprobacionPrevia()
@@ -201,14 +197,28 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
-    public void Aprobar_ConUnidadesDisponibles_QuedaAprobado()
+    public void Aprobar_ConUnidadesDisponibles_QuedaActivoConLasUnidadesDisponibles()
     {
-        CrearUnidadesDisponibles(CantidadValida);
+        List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
         Prestamo prestamo = SolicitarConAprobacionPrevia();
 
         servicio.Aprobar(prestamo, supervisor);
 
-        Assert.AreEqual(EstadoPrestamo.Aprobado, prestamo.Estado);
+        Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
+        CollectionAssert.AreEquivalent(unidades, prestamo.UnidadesAsignadas.ToList());
+    }
+
+    [TestMethod]
+    public void Aprobar_ResolutorAdministrador_QuedaActivo()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+        var administrador = new Usuario("56789016", "Marta", "López", "marta@ucd.edu.uy", "Clave1234");
+        administrador.CambiarTipo(new Administrador());
+
+        servicio.Aprobar(prestamo, administrador);
+
+        Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
     }
 
     [TestMethod]
@@ -270,42 +280,6 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
-    public void Entregar_PrestamoAprobado_QuedaActivoConLasUnidadesDisponibles()
-    {
-        List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
-        Prestamo prestamo = SolicitarYAprobar();
-
-        servicio.Entregar(prestamo, funcionario);
-
-        Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
-        CollectionAssert.AreEquivalent(unidades, prestamo.UnidadesAsignadas.ToList());
-    }
-
-    [TestMethod]
-    public void Entregar_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
-    {
-        CrearUnidadesDisponibles(CantidadValida);
-        Prestamo prestamo = SolicitarYAprobar();
-
-        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.Entregar(prestamo, solicitante));
-    }
-
-    [TestMethod]
-    public void Entregar_FuncionarioNulo_LanzaUsuarioNuloExcepcion()
-    {
-        CrearUnidadesDisponibles(CantidadValida);
-        Prestamo prestamo = SolicitarYAprobar();
-
-        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicio.Entregar(prestamo, null!));
-    }
-
-    [TestMethod]
-    public void Entregar_PrestamoNulo_LanzaPrestamoNuloExcepcion()
-    {
-        Assert.ThrowsExactly<PrestamoNuloExcepcion>(() => servicio.Entregar(null!, funcionario));
-    }
-
-    [TestMethod]
     public void ListarPendientesDeAprobacion_PrestamosEnVariosEstados_DevuelveSoloLosSolicitados()
     {
         CrearUnidadesDisponibles(CantidadValida);
@@ -327,30 +301,6 @@ public class ServicioPrestamosTest
     public void ListarPendientesDeAprobacion_ResolutorNulo_LanzaResolutorNuloExcepcion()
     {
         Assert.ThrowsExactly<ResolutorNuloExcepcion>(() => servicio.ListarPendientesDeAprobacion(null!));
-    }
-
-    [TestMethod]
-    public void ListarParaEntregar_PrestamosEnVariosEstados_DevuelveSoloLosAprobados()
-    {
-        CrearUnidadesDisponibles(CantidadValida);
-        SolicitarConAprobacionPrevia();
-        Prestamo aprobado = SolicitarYAprobar();
-
-        IReadOnlyList<Prestamo> prestamos = servicio.ListarParaEntregar(funcionario);
-
-        CollectionAssert.AreEqual(new List<Prestamo> { aprobado }, prestamos.ToList());
-    }
-
-    [TestMethod]
-    public void ListarParaEntregar_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
-    {
-        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.ListarParaEntregar(solicitante));
-    }
-
-    [TestMethod]
-    public void ListarParaEntregar_FuncionarioNulo_LanzaUsuarioNuloExcepcion()
-    {
-        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicio.ListarParaEntregar(null!));
     }
 
     [TestMethod]
@@ -472,12 +422,11 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
-    public void Entregar_PrestamoAprobado_RegistraUnMovimientoDePrestamoPorUnidadConQuienLoAprobo()
+    public void Aprobar_ConUnidadesDisponibles_RegistraUnMovimientoDePrestamoPorUnidadConElResolutor()
     {
         List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
-        Prestamo prestamo = SolicitarYAprobar();
 
-        servicio.Entregar(prestamo, funcionario);
+        SolicitarYAprobar();
 
         List<MovimientoPrestamo> movimientos = repositorioMovimientos.ObtenerTodos()
             .OfType<MovimientoPrestamo>()
@@ -499,6 +448,21 @@ public class ServicioPrestamosTest
             () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida));
 
         Assert.HasCount(MaxPrestamosConcurrentesDocente, repositorioMovimientos.ObtenerTodos());
+    }
+
+    [TestMethod]
+    public void Solicitar_UsuarioConMaximoDePrestamosVigentes_NoGuardaElPrestamo()
+    {
+        tipoEquipamiento.AprobacionPrevia = true;
+        for (var i = 0; i < MaxPrestamosConcurrentesDocente; i++)
+        {
+            servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+        }
+
+        Assert.ThrowsExactly<LimitePrestamosAlcanzadoExcepcion>(
+            () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida));
+
+        Assert.HasCount(MaxPrestamosConcurrentesDocente, repositorio.ObtenerTodos());
     }
 
     [TestMethod]

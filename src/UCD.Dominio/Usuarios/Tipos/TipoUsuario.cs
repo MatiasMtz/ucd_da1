@@ -4,7 +4,7 @@ namespace UCD.Dominio.Usuarios.Tipos;
 
 public abstract class TipoUsuario
 {
-    private const int LargoMaximoDescripcion = 100;
+    public const int LargoMaximoDescripcion = 100;
 
     private const int MinimoPermitidoUnidades = 1;
 
@@ -21,6 +21,8 @@ public abstract class TipoUsuario
     protected abstract IReadOnlySet<Permiso> Permisos { get; }
 
     protected virtual bool TopesConfigurables => false;
+
+    public abstract string Nombre { get; }
 
     public int MaxUnidadesPorCatalogo { get; private set; }
 
@@ -77,6 +79,11 @@ public abstract class TipoUsuario
     public void ActualizarImagen(string imagen)
     {
         Imagen = new ImagenTipoUsuario(imagen).Base64;
+    }
+
+    public bool PuedeConfigurarTopes()
+    {
+        return TopesConfigurables;
     }
 
     public void ActualizarTopes(int maxUnidadesPorCatalogo, int maxPrestamosConcurrentes)
