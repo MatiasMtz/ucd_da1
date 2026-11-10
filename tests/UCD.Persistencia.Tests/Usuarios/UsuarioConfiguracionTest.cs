@@ -29,4 +29,15 @@ public class UsuarioConfiguracionTest
 
         Assert.IsTrue(indiceEmail is not null && indiceEmail.IsUnique);
     }
+
+    [TestMethod]
+    public void Contraseña_EnElModelo_EstaMapeada()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+
+        var entidadUsuario = contexto.Model.FindEntityType(typeof(Usuario));
+        var propiedadContraseña = entidadUsuario?.FindProperty("Contraseña");
+
+        Assert.IsNotNull(propiedadContraseña);
+    }
 }
