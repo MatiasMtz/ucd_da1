@@ -177,4 +177,60 @@ public class TipoUsuarioTest
 
         Assert.AreEqual(imagenEnElLimite, docente.Imagen);
     }
+
+    [TestMethod]
+    public void PuedeConfigurarTopes_Docente_DevuelveVerdadero()
+    {
+        var puedeConfigurar = docente.PuedeConfigurarTopes();
+
+        Assert.IsTrue(puedeConfigurar);
+    }
+
+    [TestMethod]
+    public void PuedeConfigurarTopes_Estudiante_DevuelveVerdadero()
+    {
+        var estudiante = new Estudiante();
+
+        var puedeConfigurar = estudiante.PuedeConfigurarTopes();
+
+        Assert.IsTrue(puedeConfigurar);
+    }
+
+    [TestMethod]
+    public void PuedeConfigurarTopes_Supervisor_DevuelveFalso()
+    {
+        var supervisor = new Supervisor();
+
+        var puedeConfigurar = supervisor.PuedeConfigurarTopes();
+
+        Assert.IsFalse(puedeConfigurar);
+    }
+
+    [TestMethod]
+    public void PuedeConfigurarTopes_Administrador_DevuelveFalso()
+    {
+        var administrador = new Administrador();
+
+        var puedeConfigurar = administrador.PuedeConfigurarTopes();
+
+        Assert.IsFalse(puedeConfigurar);
+    }
+
+    [TestMethod]
+    public void Nombre_Docente_EsDocente()
+    {
+        var nombre = docente.Nombre;
+
+        Assert.AreEqual("Docente", nombre);
+    }
+
+    [TestMethod]
+    public void Nombre_SinPermisos_EsSinPermisos()
+    {
+        var sinPermisos = new SinPermisos();
+
+        var nombre = sinPermisos.Nombre;
+
+        Assert.AreEqual("Sin permisos", nombre);
+    }
 }

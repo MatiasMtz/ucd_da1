@@ -1,0 +1,25 @@
+using UCD.Dominio.Usuarios.Tipos;
+
+namespace UCD.Persistencia.Usuarios;
+
+public class RepositorioTiposUsuarioEnMemoria : IRepositorioTiposUsuario
+{
+    private readonly List<TipoUsuario> tipos =
+    [
+        new Administrador(),
+        new Supervisor(),
+        new FuncionarioCentroEquipamiento(),
+        new Docente(),
+        new Estudiante(),
+        new SinPermisos()
+    ];
+
+    public IReadOnlyList<TipoUsuario> ObtenerTodos()
+    {
+        return tipos;
+    }
+
+    public void Actualizar(TipoUsuario tipo)
+    {
+    }
+}
