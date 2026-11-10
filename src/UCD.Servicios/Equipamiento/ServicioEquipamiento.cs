@@ -30,7 +30,9 @@ public class ServicioEquipamiento : IServicioEquipamiento
 
     public void CambiarNombreCatalogo(Usuario solicitante, Catalogo catalogo, string nombre)
     {
-        throw new NotImplementedException();
+        ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
+        catalogo.Nombre = nombre;
+        repositorio.Actualizar(catalogo);
     }
 
     public TipoEquipamiento RegistrarTipo(Usuario solicitante, string nombre, string? descripcion,
