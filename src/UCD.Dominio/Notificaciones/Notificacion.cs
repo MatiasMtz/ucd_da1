@@ -6,8 +6,8 @@ namespace UCD.Dominio.Notificaciones;
 
 public abstract class Notificacion
 {
-    public DateTime FechaHora { get; }
-    public Prestamo Prestamo { get; }
+    public DateTime FechaHora { get; private set; }
+    public Prestamo Prestamo { get; private set; }
     public Usuario Destinatario => Prestamo.Solicitante;
     public bool Leida { get; private set; }
     public abstract string Mensaje { get; }
