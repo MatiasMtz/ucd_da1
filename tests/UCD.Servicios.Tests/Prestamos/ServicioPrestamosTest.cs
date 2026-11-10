@@ -193,11 +193,23 @@ public class ServicioPrestamosTest
     [TestMethod]
     public void Solicitar_SuperaUnidadesAcumuladasDelCatalogo_LanzaLimiteUnidadesAlcanzadoExcepcion()
     {
-        tipoEquipamiento.AprobacionPrevia = true;
+        CrearUnidadesDisponibles(MaxUnidadesPorCatalogoDocente - 1);
         servicio.Solicitar(solicitante, tipoEquipamiento, MaxUnidadesPorCatalogoDocente - 1);
+        tipoEquipamiento.AprobacionPrevia = true;
 
         Assert.ThrowsExactly<LimiteUnidadesAlcanzadoExcepcion>(
             () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida));
+    }
+
+    [TestMethod]
+    public void Solicitar_SolicitudPendienteEnElMismoCatalogo_QuedaSolicitado()
+    {
+        tipoEquipamiento.AprobacionPrevia = true;
+        servicio.Solicitar(solicitante, tipoEquipamiento, MaxUnidadesPorCatalogoDocente - 1);
+
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
     }
 
     [TestMethod]
@@ -214,7 +226,7 @@ public class ServicioPrestamosTest
             AprobacionPrevia = true
         };
         catalogoBiotecnologia.AgregarTipoEquipamiento(otroTipo);
-        tipoEquipamiento.AprobacionPrevia = true;
+        CrearUnidadesDisponibles(MaxUnidadesPorCatalogoDocente);
         servicio.Solicitar(solicitante, tipoEquipamiento, MaxUnidadesPorCatalogoDocente);
 
         Prestamo prestamo = servicio.Solicitar(solicitante, otroTipo, CantidadValida);
@@ -237,10 +249,10 @@ public class ServicioPrestamosTest
     public void Aprobar_TopeDeUnidadesBajadoTrasLaSolicitud_LanzaLimiteUnidadesAlcanzadoExcepcion()
     {
         const int MitadDelTope = MaxUnidadesPorCatalogoDocente / 2;
-        tipoEquipamiento.AprobacionPrevia = true;
         CrearUnidadesDisponibles(MaxUnidadesPorCatalogoDocente);
-        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, MitadDelTope);
         servicio.Solicitar(solicitante, tipoEquipamiento, MitadDelTope);
+        tipoEquipamiento.AprobacionPrevia = true;
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, MitadDelTope);
         solicitante.Tipo.ActualizarTopes(MitadDelTope + 1, MaxPrestamosConcurrentesDocente);
 
         Assert.ThrowsExactly<LimiteUnidadesAlcanzadoExcepcion>(() => servicio.Aprobar(prestamo, supervisor));
