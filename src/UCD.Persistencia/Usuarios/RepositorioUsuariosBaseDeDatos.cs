@@ -37,6 +37,8 @@ public class RepositorioUsuariosBaseDeDatos : IRepositorioUsuarios
 
     public IReadOnlyList<Usuario> ObtenerTodos()
     {
-        return new List<Usuario>();
+        return contexto.Usuarios
+            .Include(usuario => usuario.Tipo)
+            .ToList();
     }
 }
