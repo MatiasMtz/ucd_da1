@@ -7,12 +7,15 @@ namespace UCD.Servicios.Usuarios;
 public class ServicioRegistro : IServicioRegistro
 {
     private readonly IRepositorioUsuarios repositorio;
+    private readonly IRepositorioTiposUsuario repositorioTipos;
 
     public ServicioRegistro(IRepositorioUsuarios repositorio, IRepositorioTiposUsuario repositorioTipos)
     {
         ValidarRepositorioNoNulo(repositorio);
+        ValidarRepositorioDeTiposNoNulo(repositorioTipos);
 
         this.repositorio = repositorio;
+        this.repositorioTipos = repositorioTipos;
     }
 
     public Usuario Registrar(
@@ -27,6 +30,7 @@ public class ServicioRegistro : IServicioRegistro
         ValidarDniNoRegistrado(dni);
         ValidarEmailNoRegistrado(email);
 
+        usuario.CambiarTipo(repositorioTipos.ObtenerSinPermisos());
         repositorio.Agregar(usuario);
 
         return usuario;
@@ -37,6 +41,14 @@ public class ServicioRegistro : IServicioRegistro
         if (repositorio is null)
         {
             throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
+        }
+    }
+
+    private void ValidarRepositorioDeTiposNoNulo(IRepositorioTiposUsuario repositorioTipos)
+    {
+        if (repositorioTipos is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio de tipos de usuario es obligatorio");
         }
     }
 
