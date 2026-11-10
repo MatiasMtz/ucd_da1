@@ -121,7 +121,10 @@ public class ServicioEquipamiento : IServicioEquipamiento
     public IReadOnlyList<TipoEquipamiento> BuscarTipos(Usuario solicitante, Catalogo catalogo, string? texto,
         Categoria? categoria)
     {
-        throw new NotImplementedException();
+        ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
+        return catalogo.TiposEquipamiento
+            .Where(tipo => CoincideTexto(tipo, texto) && CoincideCategoria(tipo, categoria))
+            .ToList();
     }
 
     public UnidadFisica RegistrarUnidad(Usuario solicitante, TipoEquipamiento tipo, string identificacion,
