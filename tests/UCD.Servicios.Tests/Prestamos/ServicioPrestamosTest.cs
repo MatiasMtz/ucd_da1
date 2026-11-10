@@ -527,4 +527,16 @@ public class ServicioPrestamosTest
     {
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.ListarDeSolicitante(supervisor));
     }
+
+    [TestMethod]
+    public void ContarPrestamosVigentes_UnSolicitadoYUnRechazado_RetornaUno()
+    {
+        SolicitarConAprobacionPrevia();
+        Prestamo rechazado = SolicitarConAprobacionPrevia();
+        servicio.Rechazar(rechazado, supervisor, MotivoRechazo);
+
+        int vigentes = servicio.ContarPrestamosVigentes(solicitante);
+
+        Assert.AreEqual(1, vigentes);
+    }
 }

@@ -89,6 +89,11 @@ public class ServicioPrestamos : IServicioPrestamos
             .ToList();
     }
 
+    public int ContarPrestamosVigentes(Usuario solicitante)
+    {
+        return 0;
+    }
+
     private List<Prestamo> ListarEn(EstadoPrestamo estado)
     {
         return repositorio.ObtenerTodos()
