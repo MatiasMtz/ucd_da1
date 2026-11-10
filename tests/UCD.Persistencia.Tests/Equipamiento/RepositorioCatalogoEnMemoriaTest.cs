@@ -1,5 +1,6 @@
 using UCD.Persistencia.Equipamiento;
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 
 namespace UCD.Persistencia.Tests.Equipamiento;
 
@@ -42,9 +43,9 @@ public class RepositorioCatalogoEnMemoriaTest
     }
 
     [TestMethod]
-    public void Constructor_Nulo_LanzaArgumentNullException()
+    public void Constructor_CatalogoInicialNulo_LanzaDatosInvalidosExcepcion()
     {
-        Assert.ThrowsExactly<ArgumentNullException>(() => new RepositorioCatalogoEnMemoria(null!));
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => new RepositorioCatalogoEnMemoria(null!));
     }
 
         [TestMethod]
