@@ -3,6 +3,7 @@ using UCD.Dominio.Notificaciones;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Excepciones;
 using UCD.Servicios.Notificaciones;
 using UCD.Servicios.Tests.Fakes;
 
@@ -134,5 +135,64 @@ public class ServicioNotificacionesTest
 
         Assert.IsTrue(notificacion.Leida);
         CollectionAssert.Contains(repositorio.Actualizadas, notificacion);
+    }
+
+    [TestMethod]
+    public void MarcarComoLeida_NotificacionDeOtroUsuario_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var notificacion = new NotificacionAprobacion(fechaInicio, CrearPrestamoActivo());
+        var otroUsuario = new Usuario("45678905", "Sofía", "Rodríguez", "sofia@ucd.edu.uy", "Clave1234");
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => CrearServicioEn(fechaInicio).MarcarComoLeida(otroUsuario, notificacion));
+    }
+
+    [TestMethod]
+    public void MarcarComoLeida_NotificacionNula_LanzaNotificacionNulaExcepcion()
+    {
+        Assert.ThrowsExactly<NotificacionNulaExcepcion>(
+            () => CrearServicioEn(fechaInicio).MarcarComoLeida(solicitante, null!));
+    }
+
+    [TestMethod]
+    public void MarcarComoLeida_UsuarioNulo_LanzaUsuarioNuloExcepcion()
+    {
+        var notificacion = new NotificacionAprobacion(fechaInicio, CrearPrestamoActivo());
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(
+            () => CrearServicioEn(fechaInicio).MarcarComoLeida(null!, notificacion));
+    }
+
+    [TestMethod]
+    public void ListarNoLeidas_UsuarioNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => CrearServicioEn(fechaInicio).ListarNoLeidas(null!));
+    }
+
+    [TestMethod]
+    public void GenerarVencimientos_UsuarioNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => CrearServicioEn(fechaInicio).GenerarVencimientos(null!));
+    }
+
+    [TestMethod]
+    public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
+    {
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioNotificaciones(null!, repositorioPrestamos, new RelojFake(fechaInicio)));
+    }
+
+    [TestMethod]
+    public void Constructor_RepositorioPrestamosNulo_LanzaRepositorioNuloExcepcion()
+    {
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioNotificaciones(repositorio, null!, new RelojFake(fechaInicio)));
+    }
+
+    [TestMethod]
+    public void Constructor_RelojNulo_LanzaRelojNuloExcepcion()
+    {
+        Assert.ThrowsExactly<RelojNuloExcepcion>(
+            () => new ServicioNotificaciones(repositorio, repositorioPrestamos, null!));
     }
 }
