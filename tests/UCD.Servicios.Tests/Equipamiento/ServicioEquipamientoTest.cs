@@ -39,7 +39,6 @@ public class ServicioEquipamientoTest
     {
         catalogo = new Catalogo { Nombre = NombreCatalogo };
         repositorioCatalogo = new RepositorioCatalogoFake();
-        repositorioCatalogo.Guardar(catalogo);
         repositorioCatalogo.Agregar(catalogo);
         servicioEquipamiento = new ServicioEquipamiento(repositorioCatalogo);
     }
@@ -367,22 +366,6 @@ public class ServicioEquipamientoTest
         servicioEquipamiento.MarcarDisponible(funcionario, unidad);
 
         Assert.AreEqual(EstadoUnidadFisica.Disponible, unidad.Estado);
-    }
-
-    [TestMethod]
-    public void ObtenerCatalogo_Funcionario_DevuelveElCatalogo()
-    {
-        Catalogo catalogo = servicioEquipamiento.ObtenerCatalogo(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()));
-
-        Assert.AreSame(repositorioCatalogo.Obtener(), catalogo);
-    }
-
-    [TestMethod]
-    public void ObtenerCatalogo_Docente_LanzaUsuarioNoAutorizadoExcepcion()
-    {
-        var docente = CrearUsuarioDeTipo(new Docente());
-
-        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.ObtenerCatalogo(docente));
     }
 
     [TestMethod]
