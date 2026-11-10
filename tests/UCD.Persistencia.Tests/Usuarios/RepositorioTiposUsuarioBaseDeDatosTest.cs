@@ -7,6 +7,7 @@ namespace UCD.Persistencia.Tests.Usuarios;
 public class RepositorioTiposUsuarioBaseDeDatosTest
 {
     private const string DescripcionSinPermisos = "Usuario registrado sin tipo asignado";
+    private const string DescripcionInicial = "Personal docente de la universidad";
     private const string DescripcionNueva = "Personal docente que solicita equipamiento para sus clases";
 
     private ContextoUCD contexto = null!;
@@ -28,6 +29,7 @@ public class RepositorioTiposUsuarioBaseDeDatosTest
     private Docente GuardarDocente()
     {
         var docente = new Docente();
+        docente.ActualizarDescripcion(DescripcionInicial);
         contexto.TiposUsuario.Add(docente);
         contexto.SaveChanges();
         return docente;
