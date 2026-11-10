@@ -28,8 +28,8 @@ public class ServicioAuditoria : IServicioAuditoria, IServicioConsultaAuditoria
     {
         ValidarPuedeConsultarLog(solicitante);
         ValidarRangoDeFechas(desde, hasta);
-        var registrosEnOrdenCronologico = repositorio.Consultar(InicioDelDia(desde), FinDelDia(hasta), usuario);
-        return DelMasRecienteAlMasAntiguo(registrosEnOrdenCronologico);
+        var registros = repositorio.Consultar(InicioDelDia(desde), FinDelDia(hasta), usuario);
+        return registros.OrderByDescending(registro => registro.FechaHora).ToList();
     }
 
     private void ValidarPuedeConsultarLog(Usuario solicitante)
@@ -53,17 +53,6 @@ public class ServicioAuditoria : IServicioAuditoria, IServicioConsultaAuditoria
     private DateTime FinDelDia(DateTime fecha)
     {
         return fecha.Date.AddDays(1).AddTicks(-1);
-    }
-
-    private List<RegistroAuditoria> DelMasRecienteAlMasAntiguo(IReadOnlyList<RegistroAuditoria> registros)
-    {
-        var resultado = new List<RegistroAuditoria>();
-        for (var posicion = registros.Count - 1; posicion >= 0; posicion--)
-        {
-            resultado.Add(registros[posicion]);
-        }
-
-        return resultado;
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioAuditoria repositorio)
