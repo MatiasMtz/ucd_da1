@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Persistencia.Tests.Usuarios;
 
@@ -39,5 +40,17 @@ public class UsuarioConfiguracionTest
         var propiedadContraseña = entidadUsuario?.FindProperty("Contraseña");
 
         Assert.IsNotNull(propiedadContraseña);
+    }
+
+    [TestMethod]
+    public void Relacion_EnElModelo_NoBorraEnCascada()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+
+        var entidadUsuario = contexto.Model.FindEntityType(typeof(Usuario));
+        var claveForaneaTipo = entidadUsuario?.GetForeignKeys()
+            .FirstOrDefault(claveForanea => claveForanea.PrincipalEntityType.ClrType == typeof(TipoUsuario));
+
+        Assert.AreEqual(DeleteBehavior.Restrict, claveForaneaTipo?.DeleteBehavior);
     }
 }
