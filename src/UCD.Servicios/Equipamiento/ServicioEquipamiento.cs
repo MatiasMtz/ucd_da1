@@ -57,7 +57,19 @@ public class ServicioEquipamiento : IServicioEquipamiento
     public TipoEquipamiento RegistrarTipo(Usuario solicitante, Catalogo catalogo, string nombre, string? descripcion,
         int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria)
     {
-        throw new NotImplementedException();
+        ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
+
+        var tipo = new TipoEquipamiento
+        {
+            Nombre = nombre,
+            Descripcion = descripcion,
+            DuracionMaximaDias = duracionMaximaDias,
+            AprobacionPrevia = aprobacionPrevia,
+            Categoria = categoria
+        };
+        catalogo.AgregarTipoEquipamiento(tipo);
+        repositorio.Actualizar(catalogo);
+        return tipo;
     }
 
     public void ModificarTipo(Usuario solicitante, TipoEquipamiento tipo, string nombre, string? descripcion,
