@@ -86,7 +86,7 @@ public class Prestamo
 
     public bool EstaVigente()
     {
-        return false;
+        return true;
     }
 
     private void ValidarSolicitante(Usuario solicitante)
