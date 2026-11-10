@@ -39,7 +39,8 @@ public class RepositorioCatalogoEnMemoria : IRepositorioCatalogo
 
     public bool ExisteNombre(string nombre)
     {
-        throw new NotImplementedException();
+        return ObtenerNoEliminados()
+            .Any(catalogo => string.Equals(catalogo.Nombre, nombre, StringComparison.OrdinalIgnoreCase));
     }
 
     public bool ExisteIdentificacion(string identificacion)
