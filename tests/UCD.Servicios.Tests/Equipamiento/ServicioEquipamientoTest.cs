@@ -16,6 +16,7 @@ public class ServicioEquipamientoTest
     private const string EmailValido = "juan@ucd.edu.uy";
     private const string ContrasenaValida = "Clave1234";
     private const string NombreCatalogo = "Equipamiento UCD";
+    private const string NombreCatalogoEnMayusculas = "EQUIPAMIENTO UCD";
     private const string NombreCatalogoNuevo = "Catálogo Campus Pocitos";
     private const string NombreTipo = "Notebook Lenovo ThinkPad T14";
     private const string OtroNombreTipo = "Proyector Epson PowerLite";
@@ -102,6 +103,15 @@ public class ServicioEquipamientoTest
 
         Assert.ThrowsExactly<NombreCatalogoDuplicadoExcepcion>(() => servicioEquipamiento.CambiarNombreCatalogo(
             CrearUsuarioDeTipo(new Supervisor()), catalogo, NombreCatalogoNuevo));
+    }
+
+    [TestMethod]
+    public void CambiarNombreCatalogo_MismoNombreConOtrasMayusculas_CambiaElNombre()
+    {
+        servicioEquipamiento.CambiarNombreCatalogo(CrearUsuarioDeTipo(new Supervisor()), catalogo,
+            NombreCatalogoEnMayusculas);
+
+        Assert.AreEqual(NombreCatalogoEnMayusculas, catalogo.Nombre);
     }
 
     [TestMethod]
