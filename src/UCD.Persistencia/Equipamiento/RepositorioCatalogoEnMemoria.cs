@@ -53,6 +53,9 @@ public class RepositorioCatalogoEnMemoria : IRepositorioCatalogo
 
     public bool ExisteNumeroSerie(string numeroSerie)
     {
-        throw new NotImplementedException();
+        return catalogos
+            .SelectMany(catalogo => catalogo.TiposEquipamiento)
+            .SelectMany(tipo => tipo.UnidadesFisicas)
+            .Any(unidad => string.Equals(unidad.NumeroSerie, numeroSerie, StringComparison.OrdinalIgnoreCase));
     }
 }
