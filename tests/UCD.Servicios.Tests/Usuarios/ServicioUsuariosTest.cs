@@ -66,6 +66,16 @@ public class ServicioUsuariosTest
     }
 
     [TestMethod]
+    public void ActualizarNombre_UsuarioModificaSusPropiosDatos_GuardaElCambioEnElRepositorio()
+    {
+        var usuario = CrearUsuarioValido();
+
+        servicioUsuarios.ActualizarNombre(usuario, usuario, NombreNuevo);
+
+        Assert.Contains(usuario, repositorioUsuarios.Actualizados);
+    }
+
+    [TestMethod]
     public void ActualizarNombre_AdministradorModificaAOtroUsuario_ActualizaNombre()
     {
         var administrador = CrearAdministrador();
@@ -233,6 +243,18 @@ public class ServicioUsuariosTest
         servicioUsuarios.Reactivar(administrador, otroUsuario);
 
         Assert.IsTrue(otroUsuario.Activo);
+    }
+
+    [TestMethod]
+    public void Reactivar_AdministradorReactivaAOtro_GuardaElCambioEnElRepositorio()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+        otroUsuario.Desactivar();
+
+        servicioUsuarios.Reactivar(administrador, otroUsuario);
+
+        Assert.Contains(otroUsuario, repositorioUsuarios.Actualizados);
     }
 
     [TestMethod]
