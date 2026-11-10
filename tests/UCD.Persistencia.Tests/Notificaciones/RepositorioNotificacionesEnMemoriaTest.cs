@@ -30,4 +30,24 @@ public class RepositorioNotificacionesEnMemoriaTest
         CollectionAssert.AreEqual(new List<Notificacion> { notificacion },
             repositorio.ObtenerNoLeidasDe(prestamo.Solicitante).ToList());
     }
+
+    [TestMethod]
+    public void ObtenerNoLeidasDe_NotificacionDeOtroUsuario_NoLaDevuelve()
+    {
+        Prestamo prestamoDeOtroUsuario = new PrestamoDePrueba().Crear();
+        repositorio.Agregar(new NotificacionAprobacion(fechaHoraValida, prestamoDeOtroUsuario));
+
+        Assert.IsEmpty(repositorio.ObtenerNoLeidasDe(prestamo.Solicitante));
+    }
+
+    [TestMethod]
+    public void ObtenerNoLeidasDe_NotificacionLeida_NoLaDevuelve()
+    {
+        var notificacion = new NotificacionAprobacion(fechaHoraValida, prestamo);
+        repositorio.Agregar(notificacion);
+
+        notificacion.MarcarComoLeida();
+
+        Assert.IsEmpty(repositorio.ObtenerNoLeidasDe(prestamo.Solicitante));
+    }
 }
