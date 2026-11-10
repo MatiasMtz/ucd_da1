@@ -201,14 +201,15 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
-    public void Aprobar_ConUnidadesDisponibles_QuedaAprobado()
+    public void Aprobar_ConUnidadesDisponibles_QuedaActivoConLasUnidadesDisponibles()
     {
-        CrearUnidadesDisponibles(CantidadValida);
+        List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
         Prestamo prestamo = SolicitarConAprobacionPrevia();
 
         servicio.Aprobar(prestamo, supervisor);
 
-        Assert.AreEqual(EstadoPrestamo.Aprobado, prestamo.Estado);
+        Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
+        CollectionAssert.AreEquivalent(unidades, prestamo.UnidadesAsignadas.ToList());
     }
 
     [TestMethod]
@@ -270,18 +271,6 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
-    public void Entregar_PrestamoAprobado_QuedaActivoConLasUnidadesDisponibles()
-    {
-        List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
-        Prestamo prestamo = SolicitarYAprobar();
-
-        servicio.Entregar(prestamo, funcionario);
-
-        Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
-        CollectionAssert.AreEquivalent(unidades, prestamo.UnidadesAsignadas.ToList());
-    }
-
-    [TestMethod]
     public void Entregar_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
     {
         CrearUnidadesDisponibles(CantidadValida);
@@ -327,18 +316,6 @@ public class ServicioPrestamosTest
     public void ListarPendientesDeAprobacion_ResolutorNulo_LanzaResolutorNuloExcepcion()
     {
         Assert.ThrowsExactly<ResolutorNuloExcepcion>(() => servicio.ListarPendientesDeAprobacion(null!));
-    }
-
-    [TestMethod]
-    public void ListarParaEntregar_PrestamosEnVariosEstados_DevuelveSoloLosAprobados()
-    {
-        CrearUnidadesDisponibles(CantidadValida);
-        SolicitarConAprobacionPrevia();
-        Prestamo aprobado = SolicitarYAprobar();
-
-        IReadOnlyList<Prestamo> prestamos = servicio.ListarParaEntregar(funcionario);
-
-        CollectionAssert.AreEqual(new List<Prestamo> { aprobado }, prestamos.ToList());
     }
 
     [TestMethod]
@@ -472,12 +449,11 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
-    public void Entregar_PrestamoAprobado_RegistraUnMovimientoDePrestamoPorUnidadConQuienLoAprobo()
+    public void Aprobar_ConUnidadesDisponibles_RegistraUnMovimientoDePrestamoPorUnidadConElResolutor()
     {
         List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
-        Prestamo prestamo = SolicitarYAprobar();
 
-        servicio.Entregar(prestamo, funcionario);
+        SolicitarYAprobar();
 
         List<MovimientoPrestamo> movimientos = repositorioMovimientos.ObtenerTodos()
             .OfType<MovimientoPrestamo>()

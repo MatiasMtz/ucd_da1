@@ -39,15 +39,17 @@ public class Prestamo
         Estado = EstadoPrestamo.Solicitado;
     }
 
-    public void Aprobar(Usuario resolutor)
+    public void Aprobar(Usuario resolutor, IReadOnlyList<UnidadFisica> unidades)
     {
         ValidarQueEsteSolicitado();
         ValidarQueRequieraAprobacion();
         ValidarResolutor(resolutor);
         ValidarSolicitanteHabilitado(Solicitante);
+        ValidarUnidades(unidades);
 
         Resolutor = resolutor;
-        Estado = EstadoPrestamo.Aprobado;
+        PrestarUnidades(unidades);
+        Estado = EstadoPrestamo.Activo;
     }
 
     public void Rechazar(Usuario? resolutor, string motivo)
