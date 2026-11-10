@@ -21,7 +21,7 @@ public class RepositorioCatalogoEnMemoria : IRepositorioCatalogo
 
     public IReadOnlyList<Catalogo> ObtenerNoEliminados()
     {
-        return catalogos;
+        return catalogos.Where(catalogo => !catalogo.EstaEliminado).ToList();
     }
 
     public void Guardar(Catalogo catalogo) => this.catalogo = catalogo;
@@ -30,7 +30,6 @@ public class RepositorioCatalogoEnMemoria : IRepositorioCatalogo
 
     public void Actualizar(Catalogo catalogo)
     {
-        throw new NotImplementedException();
     }
 
     public Catalogo? ObtenerPorId(int id)
