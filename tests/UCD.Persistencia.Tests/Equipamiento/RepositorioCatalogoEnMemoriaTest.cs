@@ -7,6 +7,17 @@ namespace UCD.Persistencia.Tests.Equipamiento;
 public class RepositorioCatalogoEnMemoriaTest
 {
     private const string NombreValido = "Equipamiento UCD";
+    private const string OtroNombre = "Catálogo Campus Pocitos";
+
+    private Catalogo catalogoInicial = null!;
+    private RepositorioCatalogoEnMemoria repositorio = null!;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        catalogoInicial = new Catalogo { Nombre = NombreValido };
+        repositorio = new RepositorioCatalogoEnMemoria(catalogoInicial);
+    }
 
     [TestMethod]
     public void Constructor_ConCatalogoInicial_ObtenerLoDevuelve()
@@ -43,5 +54,23 @@ public class RepositorioCatalogoEnMemoriaTest
     public void Constructor_Nulo_LanzaArgumentNullException()
     {
         Assert.ThrowsExactly<ArgumentNullException>(() => new RepositorioCatalogoEnMemoria(null!));
+    }
+
+        [TestMethod]
+    public void ObtenerNoEliminados_ConCatalogoInicial_LoIncluye()
+    {
+        IReadOnlyList<Catalogo> catalogos = repositorio.ObtenerNoEliminados();
+
+        Assert.Contains(catalogoInicial, catalogos);
+    }
+
+    [TestMethod]
+    public void Agregar_CatalogoNuevo_ApareceEnObtenerNoEliminados()
+    {
+        var catalogoNuevo = new Catalogo { Nombre = OtroNombre };
+
+        repositorio.Agregar(catalogoNuevo);
+
+        Assert.Contains(catalogoNuevo, repositorio.ObtenerNoEliminados());
     }
 }
