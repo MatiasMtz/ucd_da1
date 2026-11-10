@@ -91,7 +91,7 @@ public class Prestamo
 
     public bool EstaActivo()
     {
-        return false;
+        return Estado == EstadoPrestamo.Activo;
     }
 
     private void ValidarSolicitante(Usuario solicitante)
