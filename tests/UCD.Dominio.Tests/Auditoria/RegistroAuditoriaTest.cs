@@ -52,16 +52,16 @@ public class RegistroAuditoriaTest
     }
 
     [TestMethod]
-    public void Constructor_FechaVacia_LanzaRegistroAuditoriaInvalidoExcepcion()
+    public void Constructor_FechaVacia_LanzaDatosInvalidosExcepcion()
     {
-        Assert.ThrowsExactly<RegistroAuditoriaInvalidoExcepcion>(
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(
             () => new RegistroAuditoria(default, ejecutor, AccionValida));
     }
 
     [TestMethod]
-    public void Constructor_AccionVacia_LanzaRegistroAuditoriaInvalidoExcepcion()
+    public void Constructor_AccionVacia_LanzaDatosInvalidosExcepcion()
     {
-        Assert.ThrowsExactly<RegistroAuditoriaInvalidoExcepcion>(
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(
             () => new RegistroAuditoria(fechaHoraValida, ejecutor, "   "));
     }
 
