@@ -143,7 +143,7 @@ public class ServicioPrestamos : IServicioPrestamos
     private void ValidarLimitePrestamos(Usuario solicitante)
     {
         int prestamosVigentes = repositorio.ObtenerTodos()
-            .Count(prestamo => prestamo.Solicitante == solicitante && EstaVigente(prestamo));
+            .Count(prestamo => prestamo.Solicitante == solicitante && prestamo.EstaVigente());
 
         if (!solicitante.PuedeTenerOtroPrestamo(prestamosVigentes))
         {
@@ -164,18 +164,13 @@ public class ServicioPrestamos : IServicioPrestamos
     private int UnidadesVigentesEnElCatalogo(Prestamo prestamo)
     {
         return repositorio.ObtenerTodos()
-            .Where(otro => otro != prestamo && EsDelMismoSolicitanteYCatalogo(otro, prestamo) && EstaVigente(otro))
+            .Where(otro => otro != prestamo && EsDelMismoSolicitanteYCatalogo(otro, prestamo) && otro.EstaVigente())
             .Sum(otro => otro.Cantidad);
     }
 
     private bool EsDelMismoSolicitanteYCatalogo(Prestamo otro, Prestamo prestamo)
     {
         return otro.Solicitante == prestamo.Solicitante && otro.Catalogo == prestamo.Catalogo;
-    }
-
-    private bool EstaVigente(Prestamo prestamo)
-    {
-        return prestamo.Estado != EstadoPrestamo.Rechazado && prestamo.Estado != EstadoPrestamo.Devuelto;
     }
 
     private void ValidarPrestamoNoNulo(Prestamo prestamo)
