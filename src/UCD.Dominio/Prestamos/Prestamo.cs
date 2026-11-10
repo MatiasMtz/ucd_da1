@@ -93,7 +93,7 @@ public class Prestamo
 
     public bool EstaVencido(DateTime ahora)
     {
-        return false;
+        return ahora > FechaEsperadaDevolucion;
     }
 
     private void ValidarSolicitante(Usuario solicitante)
