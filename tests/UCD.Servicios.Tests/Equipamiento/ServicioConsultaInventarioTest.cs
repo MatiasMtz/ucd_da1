@@ -41,11 +41,13 @@ public class ServicioConsultaInventarioTest
     private const string NombreNotebook = "Notebook Lenovo ThinkPad T14";
     private const string NombreProyector = "Proyector Epson PowerLite";
 
-    private static TipoEquipamiento CrearTipoEquipamientoDe(Categoria categoria)
+    private int tiposCreados;
+
+    private TipoEquipamiento CrearTipoEquipamientoDe(Categoria categoria)
     {
         return new TipoEquipamiento
         {
-            Nombre = NombreTipoEquipamiento,
+            Nombre = $"{NombreTipoEquipamiento} {++tiposCreados}",
             Categoria = categoria,
             DuracionMaximaDias = DuracionMaximaValida
         };
@@ -56,7 +58,7 @@ public class ServicioConsultaInventarioTest
         return new UnidadFisica(identificacion, UbicacionValida, null);
     }
 
-    private static TipoEquipamiento CrearTipoEquipamientoConDisponibles(int unidadesDisponibles)
+    private TipoEquipamiento CrearTipoEquipamientoConDisponibles(int unidadesDisponibles)
     {
         var tipoEquipamiento = CrearTipoEquipamientoDe(Categoria.Computacion);
         for (var numero = 0; numero < unidadesDisponibles; numero++)
@@ -97,7 +99,7 @@ public class ServicioConsultaInventarioTest
         }
     }
 
-    private static TipoEquipamiento CrearTipoEquipamientoConUnidadesEnLosCuatroEstados()
+    private TipoEquipamiento CrearTipoEquipamientoConUnidadesEnLosCuatroEstados()
     {
         var tipoEquipamiento = CrearTipoEquipamientoConDisponibles(CantidadDisponibles);
         AgregarUnidadesPrestadas(tipoEquipamiento);
@@ -132,7 +134,7 @@ public class ServicioConsultaInventarioTest
         return new ServicioConsultaInventario(new RepositorioCatalogoFake());
     }
 
-    private static Catalogo CrearCatalogoConTiposDeVariasCategorias()
+    private Catalogo CrearCatalogoConTiposDeVariasCategorias()
     {
         var catalogo = new Catalogo { Nombre = NombreCatalogo };
 
@@ -153,7 +155,7 @@ public class ServicioConsultaInventarioTest
         return new ServicioConsultaInventario(repositorioFake);
     }
 
-    private static Catalogo CrearCatalogoConTipoActivoYTipoDiscontinuado()
+    private Catalogo CrearCatalogoConTipoActivoYTipoDiscontinuado()
     {
         var catalogo = new Catalogo { Nombre = NombreCatalogo };
 
@@ -259,7 +261,7 @@ public class ServicioConsultaInventarioTest
 
         var inventario = servicioConsultaInventario.ConsultarPorTipo(usuario, tipoEquipamiento);
 
-        Assert.AreEqual(NombreTipoEquipamiento, inventario.NombreTipo);
+        Assert.AreEqual(tipoEquipamiento.Nombre, inventario.NombreTipo);
         Assert.AreEqual(categoriaDelTipo, inventario.Categoria);
     }
 

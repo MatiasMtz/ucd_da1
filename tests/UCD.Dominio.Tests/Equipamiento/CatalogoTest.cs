@@ -160,4 +160,25 @@ public class CatalogoTest
 
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => catalogo.AgregarTipoEquipamiento(tipoEquipamiento));
     }
+
+    [TestMethod]
+    public void AgregarTipoEquipamiento_NombreRepetidoSinImportarMayusculas_LanzaDatosInvalidosExcepcion()
+    {
+        var catalogo = CrearCatalogoValido();
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        var tipoConElMismoNombre = CrearTipoEquipamientoValido();
+        tipoConElMismoNombre.Nombre = tipoEquipamiento.Nombre.ToUpperInvariant();
+        catalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => catalogo.AgregarTipoEquipamiento(tipoConElMismoNombre));
+    }
+
+    [TestMethod]
+    public void AgregarTipoEquipamiento_CatalogoEliminado_LanzaDatosInvalidosExcepcion()
+    {
+        var catalogo = CrearCatalogoValido();
+        catalogo.Eliminar();
+
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoValido()));
+    }
 }

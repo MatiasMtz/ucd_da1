@@ -74,6 +74,7 @@ public class TipoEquipamiento
     {
         ValidarUnidadNoNula(unidad);
         ValidarQueEsteActivo();
+        ValidarCatalogoNoEliminado();
         unidadesFisicas.Add(unidad);
     }
 
@@ -90,7 +91,15 @@ public class TipoEquipamiento
                 "No se pueden agregar unidades a un tipo de equipamiento discontinuado");
     }
 
-    private static void ValidarUnidadNoNula(UnidadFisica unidad)
+    private void ValidarCatalogoNoEliminado()
+    {
+        if (Catalogo?.EstaEliminado == true)
+        {
+            throw new DatosInvalidosExcepcion("No se pueden agregar unidades a un tipo de un catálogo eliminado");
+        }
+    }
+
+    private void ValidarUnidadNoNula(UnidadFisica unidad)
     {
         if (unidad is null) throw new UnidadFisicaNulaExcepcion("La unidad física es obligatoria");
     }
@@ -113,43 +122,43 @@ public class TipoEquipamiento
             .ToList();
     }
 
-    private static void ValidarNombre(string nombre)
+    private void ValidarNombre(string nombre)
     {
         ValidarNombreNoNulo(nombre);
         ValidarLargoMinimoNombre(nombre);
         ValidarLargoMaximoNombre(nombre);
     }
 
-    private static void ValidarLargoMaximoNombre(string nombre)
+    private void ValidarLargoMaximoNombre(string nombre)
     {
         if (nombre.Length > LargoMaximoNombre)
             throw new DatosInvalidosExcepcion($"El nombre no puede tener más de {LargoMaximoNombre} caracteres");
     }
 
-    private static void ValidarLargoMinimoNombre(string nombre)
+    private void ValidarLargoMinimoNombre(string nombre)
     {
         if (nombre.Length < LargoMinimoNombre)
             throw new DatosInvalidosExcepcion($"El nombre debe tener al menos {LargoMinimoNombre} caracteres");
     }
 
-    private static void ValidarNombreNoNulo(string nombre)
+    private void ValidarNombreNoNulo(string nombre)
     {
         if (nombre is null) throw new DatosInvalidosExcepcion("El nombre es obligatorio");
     }
 
-    private static void ValidarDescripcion(string? descripcion)
+    private void ValidarDescripcion(string? descripcion)
     {
         if (descripcion is not null) ValidarLargoMaximoDescripcion(descripcion);
     }
 
-    private static void ValidarLargoMaximoDescripcion(string descripcion)
+    private void ValidarLargoMaximoDescripcion(string descripcion)
     {
         if (descripcion.Length > LargoMaximoDescripcion)
             throw new DatosInvalidosExcepcion(
                 $"La descripción no puede tener más de {LargoMaximoDescripcion} caracteres");
     }
 
-    private static void ValidarDuracionMaximaDias(int duracionEnDias)
+    private void ValidarDuracionMaximaDias(int duracionEnDias)
     {
         if (duracionEnDias <= 0) throw new DatosInvalidosExcepcion("La duración debe ser mayor que cero");
     }

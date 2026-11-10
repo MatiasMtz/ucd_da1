@@ -27,17 +27,19 @@ public class ServicioConsultaCatalogoTest
     private const string EmailValido = "juan@ucd.edu.uy";
     private const string ContraseñaValida = "Clave1234";
 
-    private static TipoEquipamiento CrearTipoEquipamientoDe(Categoria categoria)
+    private int tiposCreados;
+
+    private TipoEquipamiento CrearTipoEquipamientoDe(Categoria categoria)
     {
         return new TipoEquipamiento
         {
-            Nombre = "Equipamiento UCD",
+            Nombre = $"Equipamiento UCD {++tiposCreados}",
             Categoria = categoria,
             DuracionMaximaDias = 5
         };
     }
 
-    private static Catalogo CrearCatalogoConTiposDeVariasCategorias()
+    private Catalogo CrearCatalogoConTiposDeVariasCategorias()
     {
         var catalogoValido = new Catalogo{Nombre = NombreCatalogo};
 
@@ -51,7 +53,7 @@ public class ServicioConsultaCatalogoTest
         return catalogoValido;
     }
 
-    private static Catalogo CrearCatalogoConTiposActivosYDiscontinuados()
+    private Catalogo CrearCatalogoConTiposActivosYDiscontinuados()
     {
         var catalogoValido = new Catalogo{Nombre = NombreCatalogo};
 
@@ -110,7 +112,7 @@ public class ServicioConsultaCatalogoTest
         return unidad;
     }
 
-    private static TipoEquipamiento CrearTipoEquipamientoCon(int disponibles, int prestadas)
+    private TipoEquipamiento CrearTipoEquipamientoCon(int disponibles, int prestadas)
     {
         var tipoEquipamiento = CrearTipoEquipamientoDe(Categoria.Computacion);
         for (int i = 0; i < disponibles; i++)
