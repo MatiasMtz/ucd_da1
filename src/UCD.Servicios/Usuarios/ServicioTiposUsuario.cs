@@ -52,6 +52,11 @@ public class ServicioTiposUsuario : IServicioTiposUsuario
 
     private void ValidarPuedeModificarTipos(Usuario solicitante)
     {
+        if (solicitante is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario que realiza la operación es obligatorio");
+        }
+
         if (!solicitante.TienePermiso(Permiso.ModificarTiposUsuario))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para modificar tipos de usuario");

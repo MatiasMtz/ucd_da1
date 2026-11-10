@@ -11,6 +11,8 @@ public class FuncionarioCentroEquipamiento : TipoUsuario
         Permiso.ConsultarInventario
     ];
 
+    public override string Nombre => "Funcionario del centro";
+
     protected override IReadOnlySet<Permiso> Permisos => PermisosFuncionario;
 
     public FuncionarioCentroEquipamiento() : base(SinPrestamos, SinPrestamos)

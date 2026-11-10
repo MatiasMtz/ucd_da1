@@ -195,4 +195,42 @@ public class TipoUsuarioTest
 
         Assert.IsTrue(puedeConfigurar);
     }
+
+    [TestMethod]
+    public void PuedeConfigurarTopes_Supervisor_DevuelveFalso()
+    {
+        var supervisor = new Supervisor();
+
+        var puedeConfigurar = supervisor.PuedeConfigurarTopes();
+
+        Assert.IsFalse(puedeConfigurar);
+    }
+
+    [TestMethod]
+    public void PuedeConfigurarTopes_Administrador_DevuelveFalso()
+    {
+        var administrador = new Administrador();
+
+        var puedeConfigurar = administrador.PuedeConfigurarTopes();
+
+        Assert.IsFalse(puedeConfigurar);
+    }
+
+    [TestMethod]
+    public void Nombre_Docente_EsDocente()
+    {
+        var nombre = docente.Nombre;
+
+        Assert.AreEqual("Docente", nombre);
+    }
+
+    [TestMethod]
+    public void Nombre_SinPermisos_EsSinPermisos()
+    {
+        var sinPermisos = new SinPermisos();
+
+        var nombre = sinPermisos.Nombre;
+
+        Assert.AreEqual("Sin permisos", nombre);
+    }
 }

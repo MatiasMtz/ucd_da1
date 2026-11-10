@@ -24,6 +24,8 @@ public abstract class TipoUsuario
 
     public int Id { get; private set; }
 
+    public abstract string Nombre { get; }
+
     public int MaxUnidadesPorCatalogo { get; private set; }
 
     public int MaxPrestamosConcurrentes { get; private set; }

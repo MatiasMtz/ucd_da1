@@ -132,4 +132,21 @@ public class ServicioTiposUsuarioTest
 
         Assert.AreSame(repositorioTipos.ObtenerTodos(), tipos);
     }
+
+    [TestMethod]
+    public void ObtenerTipos_SolicitanteNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario solicitanteNulo = null!;
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioTipos.ObtenerTipos(solicitanteNulo));
+    }
+
+    [TestMethod]
+    public void ActualizarDescripcion_SolicitanteNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario solicitanteNulo = null!;
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(
+            () => servicioTipos.ActualizarDescripcion(solicitanteNulo, new Docente(), DescripcionValida));
+    }
 }

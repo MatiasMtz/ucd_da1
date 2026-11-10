@@ -3,6 +3,7 @@
 @using UCD.Servicios.Usuarios
 @inject EstadoSesion Sesion
 @inject IServicioUsuarios ServicioUsuarios
+@inject IServicioTiposUsuario ServicioTiposUsuario
 @inject NavigationManager Navegacion
 
 <PageTitle>Usuarios · UCD</PageTitle>
@@ -40,9 +41,9 @@
             <span>Tipo de usuario</span>
             <select @bind="tipoNuevo">
                 <option value="">Elegir…</option>
-                @foreach (var tipo in tipos.Keys)
+                @foreach (var tipo in tipos)
                 {
-                    <option value="@tipo">@tipo</option>
+                    <option value="@tipo.Nombre">@tipo.Nombre</option>
                 }
             </select>
         </label>
@@ -85,16 +86,16 @@
             <tr>
                 <td>@usuario.Nombre @usuario.Apellido</td>
                 <td>@usuario.Email</td>
-                <td>@NombreDelTipo(usuario)</td>
+                <td>@usuario.Tipo.Nombre</td>
                 <td>
                     <span class="pill @(usuario.Activo ? "verde" : "gris")">@(usuario.Activo ? "Activo" : "Desactivado")</span>
                 </td>
                 <td>
                     <select @onchange="evento => CambiarTipo(usuario, evento.Value?.ToString())">
                         <option value="">Elegir…</option>
-                        @foreach (var tipo in tipos.Keys)
+                        @foreach (var tipo in tipos)
                         {
-                            <option value="@tipo">@tipo</option>
+                            <option value="@tipo.Nombre">@tipo.Nombre</option>
                         }
                     </select>
                 </td>
@@ -116,16 +117,7 @@
 </div>
 
 @code {
-    private readonly Dictionary<string, Func<TipoUsuario>> tipos = new()
-    {
-        ["Administrador"] = () => new Administrador(),
-        ["Supervisor"] = () => new Supervisor(),
-        ["Funcionario"] = () => new FuncionarioCentroEquipamiento(),
-        ["Docente"] = () => new Docente(),
-        ["Estudiante"] = () => new Estudiante(),
-        ["Sin permisos"] = () => new SinPermisos()
-    };
-
+    private IReadOnlyList<TipoUsuario> tipos = [];
     private IReadOnlyList<Usuario> usuarios = [];
     private string? error;
     private string? aviso;
@@ -149,7 +141,11 @@
             return;
         }
 
-        Ejecutar(() => usuarios = ServicioUsuarios.ListarUsuarios(Sesion.UsuarioActual!), null);
+        Ejecutar(() =>
+        {
+            usuarios = ServicioUsuarios.ListarUsuarios(Sesion.UsuarioActual!);
+            tipos = ServicioTiposUsuario.ObtenerTipos(Sesion.UsuarioActual!);
+        }, null);
     }
 
     private void CambiarTipo(Usuario usuario, string? nombreTipo)
@@ -159,7 +155,7 @@
             return;
         }
 
-        Ejecutar(() => ServicioUsuarios.CambiarTipo(Sesion.UsuarioActual!, usuario, tipos[nombreTipo]()),
+        Ejecutar(() => ServicioUsuarios.CambiarTipo(Sesion.UsuarioActual!, usuario, TipoLlamado(nombreTipo)),
             $"{usuario.Nombre} ahora es {nombreTipo}.");
     }
 
@@ -188,7 +184,7 @@
         Ejecutar(() =>
         {
             ServicioUsuarios.DarDeAlta(Sesion.UsuarioActual!, dniNuevo, nombreNuevo, apellidoNuevo, emailNuevo,
-                contraseñaNueva, tipos[tipoNuevo]());
+                contraseñaNueva, TipoLlamado(tipoNuevo));
             usuarios = ServicioUsuarios.ListarUsuarios(Sesion.UsuarioActual!);
             creandoUsuario = false;
         }, $"Se creó el usuario {nombreNuevo} {apellidoNuevo} como {tipoNuevo}.");
@@ -271,8 +267,8 @@
         aviso = null;
     }
 
-    private string NombreDelTipo(Usuario usuario)
+    private TipoUsuario TipoLlamado(string nombreTipo)
     {
-        return tipos.FirstOrDefault(tipo => tipo.Value().GetType() == usuario.Tipo.GetType()).Key ?? "";
+        return tipos.First(tipo => tipo.Nombre == nombreTipo);
     }
 }
