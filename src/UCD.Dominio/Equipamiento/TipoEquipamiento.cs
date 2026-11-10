@@ -74,6 +74,7 @@ public class TipoEquipamiento
     {
         ValidarUnidadNoNula(unidad);
         ValidarQueEsteActivo();
+        ValidarCatalogoNoEliminado();
         unidadesFisicas.Add(unidad);
     }
 
@@ -88,6 +89,14 @@ public class TipoEquipamiento
         if (!EstaActivo())
             throw new TipoEquipamientoDiscontinuadoExcepcion(
                 "No se pueden agregar unidades a un tipo de equipamiento discontinuado");
+    }
+
+    private void ValidarCatalogoNoEliminado()
+    {
+        if (Catalogo?.EstaEliminado == true)
+        {
+            throw new DatosInvalidosExcepcion("No se pueden agregar unidades a un tipo de un catálogo eliminado");
+        }
     }
 
     private static void ValidarUnidadNoNula(UnidadFisica unidad)
