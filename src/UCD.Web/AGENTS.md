@@ -19,6 +19,8 @@ Interfaz Blazor Server y composición de dependencias.
 - Seguí las heurísticas de Nielsen que pide la letra: mensajes de error en español y
   comprensibles, confirmación visible de cada acción y etiquetas que indiquen los
   límites de cada campo.
+- La imagen del tipo de usuario se ve en todo momento, el catálogo seleccionado se
+  ve claro al consultar y al solicitar, y las notificaciones se muestran al ingresar.
 
 ## Pruebas
 
