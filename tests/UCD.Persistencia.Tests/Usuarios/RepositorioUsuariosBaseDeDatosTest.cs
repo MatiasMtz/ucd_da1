@@ -37,6 +37,30 @@ public class RepositorioUsuariosBaseDeDatosTest
         Assert.IsInstanceOfType(usuarioRecuperado?.Tipo, typeof(Docente));
     }
 
+    [TestMethod]
+    public void ExisteDni_UsuarioGuardado_DevuelveTrue()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+        var repositorio = new RepositorioUsuariosBaseDeDatos(contexto);
+        repositorio.Agregar(CrearUsuarioDocente());
+
+        var existe = repositorio.ExisteDni(DniValido);
+
+        Assert.IsTrue(existe);
+    }
+
+    [TestMethod]
+    public void ExisteEmail_UsuarioGuardado_DevuelveTrue()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+        var repositorio = new RepositorioUsuariosBaseDeDatos(contexto);
+        repositorio.Agregar(CrearUsuarioDocente());
+
+        var existe = repositorio.ExisteEmail(EmailValido);
+
+        Assert.IsTrue(existe);
+    }
+
     private Usuario CrearUsuarioDocente()
     {
         var usuario = new Usuario(DniValido, "Ana", "Pérez", EmailValido, "Contraseña1!");
