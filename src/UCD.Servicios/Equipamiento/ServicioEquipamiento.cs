@@ -31,6 +31,7 @@ public class ServicioEquipamiento : IServicioEquipamiento
     public void CambiarNombreCatalogo(Usuario solicitante, Catalogo catalogo, string nombre)
     {
         ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
+        ValidarNombreCatalogoDisponible(nombre);
         catalogo.Nombre = nombre;
         repositorio.Actualizar(catalogo);
     }
@@ -147,6 +148,14 @@ public class ServicioEquipamiento : IServicioEquipamiento
         if (!solicitante.TienePermiso(permiso))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para esta operación");
+        }
+    }
+
+    private void ValidarNombreCatalogoDisponible(string nombre)
+    {
+        if (repositorio.ExisteNombre(nombre))
+        {
+            throw new NombreCatalogoDuplicadoExcepcion("Ya existe un catálogo con ese nombre");
         }
     }
 
