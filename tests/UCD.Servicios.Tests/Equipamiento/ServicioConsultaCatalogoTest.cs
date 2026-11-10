@@ -98,14 +98,6 @@ public class ServicioConsultaCatalogoTest
         return usuario;
     }
 
-    private static ServicioConsultaCatalogo CrearServicioCon(Catalogo catalogo)
-    {
-        var repositorioFake = new RepositorioCatalogoFake();
-        repositorioFake.Guardar(catalogo);
-        var servicioConsultaCatalogo = new ServicioConsultaCatalogo();
-        return servicioConsultaCatalogo;
-    }
-
     private static ServicioConsultaCatalogo CrearServicio()
     {
         return new ServicioConsultaCatalogo();
@@ -352,8 +344,7 @@ public class ServicioConsultaCatalogoTest
     [TestMethod]
     public void ConsultarUnidadesDisponibles_TipoEquipamientoNulo_LanzaTipoEquipamientoNuloExcepcion()
     {
-        var catalogo = new Catalogo{Nombre = NombreCatalogo};
-        var servicioConsultaCatalogo = CrearServicioCon(catalogo);
+        var servicioConsultaCatalogo = CrearServicio();
         var usuario = CrearUsuarioConPermisos();
 
         Assert.ThrowsExactly<TipoEquipamientoNuloExcepcion>(() =>
@@ -363,10 +354,8 @@ public class ServicioConsultaCatalogoTest
     [TestMethod]
     public void ConsultarUnidadesDisponibles_TipoConUnidadesEnVariosEstados_DevuelveSoloLasDisponibles()
     {
-        var catalogo = new Catalogo{Nombre = NombreCatalogo};
         var tipoEquipamientoConVariosEstados = CrearTipoEquipamientoCon(4,5);
-        catalogo.AgregarTipoEquipamiento(tipoEquipamientoConVariosEstados);
-        var servicioConsultaCatalogo = CrearServicioCon(catalogo);
+        var servicioConsultaCatalogo = CrearServicio();
         var usuario = CrearUsuarioConPermisos();
 
         var unidadesDisponibles = servicioConsultaCatalogo.ConsultarUnidadesDisponibles(usuario, tipoEquipamientoConVariosEstados);
@@ -378,10 +367,8 @@ public class ServicioConsultaCatalogoTest
     [TestMethod]
     public void ConsultarUnidadesDisponibles_UsuarioSinPermisos_LanzaUsuarioNoAutorizadoExcepcion()
     {
-        var catalogo = new Catalogo{Nombre = NombreCatalogo};
         var tipoEquipamientoConVariosEstados = CrearTipoEquipamientoCon(0,0);
-        catalogo.AgregarTipoEquipamiento(tipoEquipamientoConVariosEstados);
-        var servicioConsultaCatalogo = CrearServicioCon(catalogo);
+        var servicioConsultaCatalogo = CrearServicio();
         var usuario = CrearUsuarioSinPermisos();
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
@@ -391,10 +378,8 @@ public class ServicioConsultaCatalogoTest
     [TestMethod]
     public void ConsultarUnidadesDisponibles_UsuarioNulo_LanzaUsuarioNuloExcepcion()
     {
-        var catalogo = new Catalogo{Nombre = NombreCatalogo};
         var tipoEquipamientoConVariosEstados = CrearTipoEquipamientoCon(0,0);
-        catalogo.AgregarTipoEquipamiento(tipoEquipamientoConVariosEstados);
-        var servicioConsultaCatalogo = CrearServicioCon(catalogo);
+        var servicioConsultaCatalogo = CrearServicio();
 
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(
             () => servicioConsultaCatalogo.ConsultarUnidadesDisponibles(null!, tipoEquipamientoConVariosEstados));
