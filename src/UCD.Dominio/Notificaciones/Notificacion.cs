@@ -16,5 +16,6 @@ public abstract class Notificacion
 
     public void MarcarComoLeida()
     {
+        Leida = true;
     }
 }
