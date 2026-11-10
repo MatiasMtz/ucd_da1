@@ -148,13 +148,6 @@ public class ServicioConsultaInventarioTest
         return catalogo;
     }
 
-    private static ServicioConsultaInventario CrearServicioCon(Catalogo catalogo)
-    {
-        var repositorioFake = new RepositorioCatalogoFake();
-        repositorioFake.Guardar(catalogo);
-        return new ServicioConsultaInventario(repositorioFake);
-    }
-
     private Catalogo CrearCatalogoConTipoActivoYTipoDiscontinuado()
     {
         var catalogo = new Catalogo { Nombre = NombreCatalogo };
@@ -311,10 +304,11 @@ public class ServicioConsultaInventarioTest
     public void ConsultarPorCategoria_CatalogoSinTipos_DevuelveListaVacia()
     {
         var servicioConsultaInventario = CrearServicio();
+        var catalogoSinTipos = new Catalogo { Nombre = NombreCatalogo };
         const Categoria categoriaCualquiera = Categoria.Computacion;
         var usuario = CrearUsuarioConPermisoDeInventario();
 
-        var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, categoriaCualquiera);
+        var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, catalogoSinTipos, categoriaCualquiera);
 
         Assert.IsEmpty(inventarios);
     }
@@ -322,11 +316,12 @@ public class ServicioConsultaInventarioTest
     [TestMethod]
     public void ConsultarPorCategoria_CatalogoConVariasCategorias_DevuelveSoloLosDeLaCategoria()
     {
-        var servicioConsultaInventario = CrearServicioCon(CrearCatalogoConTiposDeVariasCategorias());
+        var servicioConsultaInventario = CrearServicio();
+        var catalogo = CrearCatalogoConTiposDeVariasCategorias();
         const Categoria categoriaABuscar = Categoria.Computacion;
         var usuario = CrearUsuarioConPermisoDeInventario();
 
-        var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, categoriaABuscar);
+        var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, catalogo, categoriaABuscar);
 
         Assert.HasCount(CantidadTiposDeComputacion, inventarios);
         Assert.IsTrue(inventarios.All(inventario => inventario.Categoria == categoriaABuscar));
@@ -335,11 +330,12 @@ public class ServicioConsultaInventarioTest
     [TestMethod]
     public void ConsultarPorCategoria_CategoriaConTipoDiscontinuado_IncluyeElTipoDiscontinuado()
     {
-        var servicioConsultaInventario = CrearServicioCon(CrearCatalogoConTipoActivoYTipoDiscontinuado());
+        var servicioConsultaInventario = CrearServicio();
+        var catalogo = CrearCatalogoConTipoActivoYTipoDiscontinuado();
         const Categoria categoriaABuscar = Categoria.Computacion;
         var usuario = CrearUsuarioConPermisoDeInventario();
 
-        var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, categoriaABuscar);
+        var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, catalogo, categoriaABuscar);
 
         Assert.HasCount(CantidadTiposDeComputacionActivosYDiscontinuados, inventarios);
         Assert.IsTrue(inventarios.Any(inventario => inventario.EstadoTipo == EstadoTipoEquipamiento.Discontinuado));
@@ -348,32 +344,35 @@ public class ServicioConsultaInventarioTest
     [TestMethod]
     public void ConsultarPorCategoria_UsuarioSinPermisoDeInventario_LanzaUsuarioNoAutorizadoExcepcion()
     {
-        var servicioConsultaInventario = CrearServicioCon(CrearCatalogoConTiposDeVariasCategorias());
+        var servicioConsultaInventario = CrearServicio();
+        var catalogo = CrearCatalogoConTiposDeVariasCategorias();
         const Categoria categoriaABuscar = Categoria.Computacion;
         var usuario = CrearUsuarioSinPermisoDeInventario();
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
-            () => servicioConsultaInventario.ConsultarPorCategoria(usuario, categoriaABuscar));
+            () => servicioConsultaInventario.ConsultarPorCategoria(usuario, catalogo, categoriaABuscar));
     }
 
     [TestMethod]
     public void ConsultarPorCategoria_UsuarioNulo_LanzaUsuarioNuloExcepcion()
     {
-        var servicioConsultaInventario = CrearServicioCon(CrearCatalogoConTiposDeVariasCategorias());
+        var servicioConsultaInventario = CrearServicio();
+        var catalogo = CrearCatalogoConTiposDeVariasCategorias();
         const Categoria categoriaABuscar = Categoria.Computacion;
 
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(
-            () => servicioConsultaInventario.ConsultarPorCategoria(null!, categoriaABuscar));
+            () => servicioConsultaInventario.ConsultarPorCategoria(null!, catalogo, categoriaABuscar));
     }
 
     [TestMethod]
     public void ConsultarPorCategoria_CategoriaSinTiposEnElCatalogo_DevuelveListaVacia()
     {
-        var servicioConsultaInventario = CrearServicioCon(CrearCatalogoConTiposDeVariasCategorias());
+        var servicioConsultaInventario = CrearServicio();
+        var catalogo = CrearCatalogoConTiposDeVariasCategorias();
         const Categoria categoriaSinTipos = Categoria.Accesorios;
         var usuario = CrearUsuarioConPermisoDeInventario();
 
-        var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, categoriaSinTipos);
+        var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, catalogo, categoriaSinTipos);
 
         Assert.IsEmpty(inventarios);
     }
@@ -381,7 +380,8 @@ public class ServicioConsultaInventarioTest
     [TestMethod]
     public void ConsultarPorCategoria_TiposEnDesorden_DevuelveLosInventariosOrdenadosPorNombre()
     {
-        var servicioConsultaInventario = CrearServicioCon(CrearCatalogoConTiposEnDesorden());
+        var servicioConsultaInventario = CrearServicio();
+        var catalogo = CrearCatalogoConTiposEnDesorden();
         const Categoria categoriaABuscar = Categoria.Computacion;
         var usuario = CrearUsuarioConPermisoDeInventario();
         var nombresEnOrdenAlfabetico = new List<string>
@@ -392,10 +392,20 @@ public class ServicioConsultaInventarioTest
             NombreProyector
         };
 
-        var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, categoriaABuscar);
+        var inventarios = servicioConsultaInventario.ConsultarPorCategoria(usuario, catalogo, categoriaABuscar);
 
         CollectionAssert.AreEqual(
             nombresEnOrdenAlfabetico,
             inventarios.Select(inventario => inventario.NombreTipo).ToList());
+    }
+
+    [TestMethod]
+    public void ConsultarPorCategoria_CatalogoNulo_LanzaCatalogoNuloExcepcion()
+    {
+        var servicioConsultaInventario = CrearServicio();
+        var usuario = CrearUsuarioConPermisoDeInventario();
+
+        Assert.ThrowsExactly<CatalogoNuloExcepcion>(
+            () => servicioConsultaInventario.ConsultarPorCategoria(usuario, null!, Categoria.Computacion));
     }
 }

@@ -34,6 +34,12 @@ public class ServicioConsultaInventario : IServicioConsultaInventario
         return InventariosDe(categoria);
     }
 
+    public IReadOnlyList<InventarioDeEquipamiento> ConsultarPorCategoria(Usuario usuario, Catalogo catalogo,
+        Categoria categoria)
+    {
+        throw new NotImplementedException();
+    }
+
     private IReadOnlyList<InventarioDeEquipamiento> InventariosDe(Categoria categoria)
     {
         Catalogo catalogo = repositorio.Obtener();
