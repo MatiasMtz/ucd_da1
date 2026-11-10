@@ -16,6 +16,8 @@ public class Docente : TipoUsuario
         Permiso.ConsultarHistorico
     ];
 
+    public override string Nombre => "Docente";
+
     protected override IReadOnlySet<Permiso> Permisos => PermisosDocente;
 
     protected override bool TopesConfigurables => true;

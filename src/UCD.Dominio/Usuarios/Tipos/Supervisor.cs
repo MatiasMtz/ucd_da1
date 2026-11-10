@@ -16,6 +16,8 @@ public class Supervisor : TipoUsuario
         Permiso.ExportarHistorico
     ];
 
+    public override string Nombre => "Supervisor";
+
     protected override IReadOnlySet<Permiso> Permisos => PermisosSupervisor;
 
     public Supervisor() : base(SinPrestamos, SinPrestamos)

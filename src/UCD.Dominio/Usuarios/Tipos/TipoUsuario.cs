@@ -22,7 +22,7 @@ public abstract class TipoUsuario
 
     protected virtual bool TopesConfigurables => false;
 
-    public virtual string Nombre => string.Empty;
+    public abstract string Nombre { get; }
 
     public int MaxUnidadesPorCatalogo { get; private set; }
 
