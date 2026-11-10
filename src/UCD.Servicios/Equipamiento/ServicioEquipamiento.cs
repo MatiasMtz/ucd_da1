@@ -88,7 +88,14 @@ public class ServicioEquipamiento : IServicioEquipamiento
     public void ModificarTipo(Usuario solicitante, Catalogo catalogo, TipoEquipamiento tipo, string nombre,
         string? descripcion, int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria)
     {
-        throw new NotImplementedException();
+        ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
+
+        catalogo.RenombrarTipoEquipamiento(tipo, nombre);
+        tipo.Descripcion = descripcion;
+        tipo.DuracionMaximaDias = duracionMaximaDias;
+        tipo.AprobacionPrevia = aprobacionPrevia;
+        tipo.Categoria = categoria;
+        repositorio.Actualizar(catalogo);
     }
 
     public void Discontinuar(Usuario solicitante, TipoEquipamiento tipo)
