@@ -234,6 +234,19 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Aprobar_TopeDeUnidadesBajadoTrasLaSolicitud_LanzaLimiteUnidadesAlcanzadoExcepcion()
+    {
+        const int MitadDelTope = MaxUnidadesPorCatalogoDocente / 2;
+        tipoEquipamiento.AprobacionPrevia = true;
+        CrearUnidadesDisponibles(MaxUnidadesPorCatalogoDocente);
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, MitadDelTope);
+        servicio.Solicitar(solicitante, tipoEquipamiento, MitadDelTope);
+        solicitante.Tipo.ActualizarTopes(MitadDelTope + 1, MaxPrestamosConcurrentesDocente);
+
+        Assert.ThrowsExactly<LimiteUnidadesAlcanzadoExcepcion>(() => servicio.Aprobar(prestamo, supervisor));
+    }
+
+    [TestMethod]
     public void Solicitar_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
     {
         Assert.ThrowsExactly<SolicitanteNuloExcepcion>(
