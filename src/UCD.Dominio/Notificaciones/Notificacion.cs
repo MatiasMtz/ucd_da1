@@ -20,6 +20,11 @@ public abstract class Notificacion
         Prestamo = prestamo;
     }
 
+    public void MarcarComoLeida()
+    {
+        Leida = true;
+    }
+
     private void ValidarFechaHora(DateTime fechaHora)
     {
         if (fechaHora == default)
@@ -34,10 +39,5 @@ public abstract class Notificacion
         {
             throw new PrestamoNuloExcepcion("La notificación debe pertenecer a un préstamo");
         }
-    }
-
-    public void MarcarComoLeida()
-    {
-        Leida = true;
     }
 }
