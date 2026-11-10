@@ -1,0 +1,26 @@
+name: Descripción de la PR
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validar:
+    name: Validar descripción
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar secciones
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DESCRIPCION_PR: ${{ github.event.pull_request.body }}
+          REPOSITORIO: ${{ github.repository }}
+          NUMERO_PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/$REPOSITORIO/pulls/$NUMERO_PR/files" --jq '.[].filename' \
+            | python3 .github/scripts/validar_descripcion_pr.py
