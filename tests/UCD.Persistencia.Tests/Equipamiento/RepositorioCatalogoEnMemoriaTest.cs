@@ -8,6 +8,7 @@ public class RepositorioCatalogoEnMemoriaTest
 {
     private const string NombreValido = "Equipamiento UCD";
     private const string OtroNombre = "Catálogo Campus Pocitos";
+    private const int IdInexistente = 99;
 
     private Catalogo catalogoInicial = null!;
     private RepositorioCatalogoEnMemoria repositorio = null!;
@@ -82,5 +83,31 @@ public class RepositorioCatalogoEnMemoriaTest
         repositorio.Actualizar(catalogoInicial);
 
         Assert.DoesNotContain(catalogoInicial, repositorio.ObtenerNoEliminados());
+    }
+
+    [TestMethod]
+    public void ObtenerPorId_IdDelCatalogoInicial_LoDevuelve()
+    {
+        Catalogo? encontrado = repositorio.ObtenerPorId(catalogoInicial.Id);
+
+        Assert.AreSame(catalogoInicial, encontrado);
+    }
+
+    [TestMethod]
+    public void ObtenerPorId_IdInexistente_DevuelveNull()
+    {
+        Catalogo? encontrado = repositorio.ObtenerPorId(IdInexistente);
+
+        Assert.IsNull(encontrado);
+    }
+
+    [TestMethod]
+    public void ObtenerPorId_CatalogoEliminado_DevuelveNull()
+    {
+        catalogoInicial.Eliminar();
+
+        Catalogo? encontrado = repositorio.ObtenerPorId(catalogoInicial.Id);
+
+        Assert.IsNull(encontrado);
     }
 }
