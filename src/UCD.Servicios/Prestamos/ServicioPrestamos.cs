@@ -50,6 +50,7 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarPrestamoNoNulo(prestamo);
         ValidarResolutorNoNulo(resolutor);
         ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
+        ValidarLimiteUnidades(prestamo);
 
         if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
         {
@@ -153,7 +154,8 @@ public class ServicioPrestamos : IServicioPrestamos
     private void ValidarLimiteUnidades(Prestamo prestamo)
     {
         int unidadesVigentes = repositorio.ObtenerTodos()
-            .Where(otro => otro.Solicitante == prestamo.Solicitante && otro.Catalogo == prestamo.Catalogo && EstaVigente(otro))
+            .Where(otro => otro != prestamo && otro.Solicitante == prestamo.Solicitante
+                           && otro.Catalogo == prestamo.Catalogo && EstaVigente(otro))
             .Sum(otro => otro.Cantidad);
 
         if (!prestamo.Solicitante.PuedeSolicitarUnidades(unidadesVigentes + prestamo.Cantidad))
