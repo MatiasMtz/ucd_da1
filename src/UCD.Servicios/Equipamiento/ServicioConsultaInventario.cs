@@ -37,7 +37,15 @@ public class ServicioConsultaInventario : IServicioConsultaInventario
     public IReadOnlyList<InventarioDeEquipamiento> ConsultarPorCategoria(Usuario usuario, Catalogo catalogo,
         Categoria categoria)
     {
-        throw new NotImplementedException();
+        ValidarUsuarioNoNulo(usuario);
+        ValidarCatalogoNoNulo(catalogo);
+        ValidarPermisoDeInventario(usuario);
+
+        return catalogo.TiposEquipamiento
+            .Where(tipoEquipamiento => tipoEquipamiento.Categoria == categoria)
+            .OrderBy(tipoEquipamiento => tipoEquipamiento.Nombre)
+            .Select(tipoEquipamiento => new InventarioDeEquipamiento(tipoEquipamiento))
+            .ToList();
     }
 
     private IReadOnlyList<InventarioDeEquipamiento> InventariosDe(Categoria categoria)
@@ -79,6 +87,14 @@ public class ServicioConsultaInventario : IServicioConsultaInventario
         if (!usuario.TienePermiso(Permiso.ConsultarInventario))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para consultar el inventario");
+        }
+    }
+
+    private void ValidarCatalogoNoNulo(Catalogo catalogo)
+    {
+        if (catalogo is null)
+        {
+            throw new CatalogoNuloExcepcion("El catálogo es obligatorio");
         }
     }
 }
