@@ -12,5 +12,7 @@ public class UsuarioConfiguracion : IEntityTypeConfiguration<Usuario>
 
         builder.HasIndex(usuario => usuario.Dni).IsUnique();
         builder.HasIndex(usuario => usuario.Email).IsUnique();
+
+        builder.Property<string>("Contraseña").IsRequired();
     }
 }
