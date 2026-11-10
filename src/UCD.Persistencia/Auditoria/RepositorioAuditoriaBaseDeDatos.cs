@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using UCD.Dominio.Auditoria;
 using UCD.Dominio.Usuarios;
 
@@ -14,10 +15,17 @@ public class RepositorioAuditoriaBaseDeDatos : IRepositorioAuditoria
 
     public void Agregar(RegistroAuditoria registro)
     {
+        contexto.RegistrosAuditoria.Add(registro);
+        contexto.SaveChanges();
     }
 
     public IReadOnlyList<RegistroAuditoria> Consultar(DateTime desde, DateTime hasta, Usuario? usuario)
     {
-        return new List<RegistroAuditoria>();
+        var idUsuario = usuario?.Id;
+        return contexto.RegistrosAuditoria
+            .Include(registro => registro.Ejecutor)
+            .Where(registro => registro.FechaHora >= desde && registro.FechaHora <= hasta)
+            .Where(registro => idUsuario == null || (registro.Ejecutor != null && registro.Ejecutor.Id == idUsuario))
+            .ToList();
     }
 }
