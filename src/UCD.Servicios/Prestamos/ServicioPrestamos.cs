@@ -97,7 +97,7 @@ public class ServicioPrestamos : IServicioPrestamos
     public int ContarUnidadesVigentes(Usuario solicitante, Catalogo? catalogo)
     {
         return VigentesDe(solicitante)
-            .Where(prestamo => prestamo.Catalogo == catalogo)
+            .Where(prestamo => prestamo.EstaActivo() && prestamo.Catalogo == catalogo)
             .Sum(prestamo => prestamo.Cantidad);
     }
 
