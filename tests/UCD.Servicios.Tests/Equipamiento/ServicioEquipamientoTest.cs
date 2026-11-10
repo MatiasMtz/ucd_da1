@@ -15,6 +15,7 @@ public class ServicioEquipamientoTest
     private const string ApellidoValido = "Pérez";
     private const string EmailValido = "juan@ucd.edu.uy";
     private const string ContrasenaValida = "Clave1234";
+    private const string NombreCatalogo = "Equipamiento UCD";
     private const string NombreCatalogoNuevo = "Catálogo Campus Pocitos";
     private const string NombreTipo = "Notebook Lenovo ThinkPad T14";
     private const string OtroNombreTipo = "Proyector Epson PowerLite";
@@ -27,13 +28,17 @@ public class ServicioEquipamientoTest
     private const string NumeroSerieValido = "PF3A7X21";
     private const string TextoBuscado = "lenovo";
 
+    private Catalogo catalogo = null!;
     private RepositorioCatalogoFake repositorioCatalogo = null!;
     private ServicioEquipamiento servicioEquipamiento = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
+        catalogo = new Catalogo { Nombre = NombreCatalogo };
         repositorioCatalogo = new RepositorioCatalogoFake();
+        repositorioCatalogo.Guardar(catalogo);
+        repositorioCatalogo.Agregar(catalogo);
         servicioEquipamiento = new ServicioEquipamiento(repositorioCatalogo);
     }
 
@@ -68,9 +73,17 @@ public class ServicioEquipamientoTest
     [TestMethod]
     public void CambiarNombreCatalogo_Supervisor_CambiaElNombre()
     {
-        servicioEquipamiento.CambiarNombreCatalogo(CrearUsuarioDeTipo(new Supervisor()), NombreCatalogoNuevo);
+        servicioEquipamiento.CambiarNombreCatalogo(CrearUsuarioDeTipo(new Supervisor()), catalogo, NombreCatalogoNuevo);
 
-        Assert.AreEqual(NombreCatalogoNuevo, repositorioCatalogo.Obtener().Nombre);
+        Assert.AreEqual(NombreCatalogoNuevo, catalogo.Nombre);
+    }
+
+    [TestMethod]
+    public void CambiarNombreCatalogo_Supervisor_GuardaElCatalogo()
+    {
+        servicioEquipamiento.CambiarNombreCatalogo(CrearUsuarioDeTipo(new Supervisor()), catalogo, NombreCatalogoNuevo);
+
+        Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
     }
 
     [TestMethod]
@@ -79,7 +92,7 @@ public class ServicioEquipamientoTest
         var docente = CrearUsuarioDeTipo(new Docente());
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
-            () => servicioEquipamiento.CambiarNombreCatalogo(docente, NombreCatalogoNuevo));
+            () => servicioEquipamiento.CambiarNombreCatalogo(docente, catalogo, NombreCatalogoNuevo));
     }
 
     [TestMethod]
@@ -380,7 +393,7 @@ public class ServicioEquipamientoTest
         Usuario solicitanteNulo = null!;
 
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(
-            () => servicioEquipamiento.CambiarNombreCatalogo(solicitanteNulo, NombreCatalogoNuevo));
+            () => servicioEquipamiento.CambiarNombreCatalogo(solicitanteNulo, catalogo, NombreCatalogoNuevo));
     }
 
     [TestMethod]

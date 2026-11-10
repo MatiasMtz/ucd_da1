@@ -28,6 +28,11 @@ public class ServicioEquipamiento : IServicioEquipamiento
         repositorio.Obtener().Nombre = nombre;
     }
 
+    public void CambiarNombreCatalogo(Usuario solicitante, Catalogo catalogo, string nombre)
+    {
+        throw new NotImplementedException();
+    }
+
     public TipoEquipamiento RegistrarTipo(Usuario solicitante, string nombre, string? descripcion,
         int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria)
     {
