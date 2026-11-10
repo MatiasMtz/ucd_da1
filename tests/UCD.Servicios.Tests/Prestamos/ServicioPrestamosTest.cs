@@ -201,6 +201,39 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Solicitar_UnidadesAcumuladasEnOtroCatalogo_QuedaSolicitado()
+    {
+        var catalogoElectronica = new Catalogo { Nombre = "Electrónica" };
+        var catalogoBiotecnologia = new Catalogo { Nombre = "Biotecnología" };
+        catalogoElectronica.AgregarTipoEquipamiento(tipoEquipamiento);
+        var otroTipo = new TipoEquipamiento
+        {
+            Nombre = "Microscopio",
+            DuracionMaximaDias = 5,
+            Categoria = Categoria.Laboratorio,
+            AprobacionPrevia = true
+        };
+        catalogoBiotecnologia.AgregarTipoEquipamiento(otroTipo);
+        tipoEquipamiento.AprobacionPrevia = true;
+        servicio.Solicitar(solicitante, tipoEquipamiento, MaxUnidadesPorCatalogoDocente);
+
+        Prestamo prestamo = servicio.Solicitar(solicitante, otroTipo, CantidadValida);
+
+        Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
+    }
+
+    [TestMethod]
+    public void Solicitar_UnidadesAcumuladasEnPrestamoRechazado_QuedaSolicitado()
+    {
+        Prestamo rechazado = SolicitarConAprobacionPrevia();
+        servicio.Rechazar(rechazado, supervisor, MotivoRechazo);
+
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, MaxUnidadesPorCatalogoDocente);
+
+        Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
+    }
+
+    [TestMethod]
     public void Solicitar_SolicitanteNulo_LanzaSolicitanteNuloExcepcion()
     {
         Assert.ThrowsExactly<SolicitanteNuloExcepcion>(
