@@ -118,6 +118,12 @@ public class ServicioEquipamiento : IServicioEquipamiento
             .ToList();
     }
 
+    public IReadOnlyList<TipoEquipamiento> BuscarTipos(Usuario solicitante, Catalogo catalogo, string? texto,
+        Categoria? categoria)
+    {
+        throw new NotImplementedException();
+    }
+
     public UnidadFisica RegistrarUnidad(Usuario solicitante, TipoEquipamiento tipo, string identificacion,
         string ubicacion, string? numeroSerie)
     {

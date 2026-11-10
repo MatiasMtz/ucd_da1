@@ -26,6 +26,9 @@ public interface IServicioEquipamiento
 
     IReadOnlyList<TipoEquipamiento> BuscarTipos(Usuario solicitante, string? texto, Categoria? categoria);
 
+    IReadOnlyList<TipoEquipamiento> BuscarTipos(Usuario solicitante, Catalogo catalogo, string? texto,
+        Categoria? categoria);
+
     UnidadFisica RegistrarUnidad(Usuario solicitante, TipoEquipamiento tipo, string identificacion, string ubicacion,
         string? numeroSerie);
 

@@ -222,7 +222,7 @@ public class ServicioEquipamientoTest
         RegistrarTipoComoSupervisor(OtroNombreTipo);
 
         IReadOnlyList<TipoEquipamiento> encontrados =
-            servicioEquipamiento.BuscarTipos(CrearUsuarioDeTipo(new Supervisor()), TextoBuscado, null);
+            servicioEquipamiento.BuscarTipos(CrearUsuarioDeTipo(new Supervisor()), catalogo, TextoBuscado, null);
 
         Assert.HasCount(1, encontrados);
     }
@@ -379,9 +379,22 @@ public class ServicioEquipamientoTest
             false, Categoria.Audiovisual);
 
         IReadOnlyList<TipoEquipamiento> encontrados =
-            servicioEquipamiento.BuscarTipos(supervisor, null, Categoria.Audiovisual);
+            servicioEquipamiento.BuscarTipos(supervisor, catalogo, null, Categoria.Audiovisual);
 
         Assert.HasCount(1, encontrados);
+    }
+
+    [TestMethod]
+    public void BuscarTipos_TiposDeOtroCatalogo_NoLosIncluye()
+    {
+        var supervisor = CrearUsuarioDeTipo(new Supervisor());
+        var otroCatalogo = new Catalogo { Nombre = NombreCatalogoNuevo };
+        servicioEquipamiento.RegistrarTipo(supervisor, otroCatalogo, NombreTipo, DescripcionTipo, DuracionValida,
+            false, Categoria.Computacion);
+
+        IReadOnlyList<TipoEquipamiento> encontrados = servicioEquipamiento.BuscarTipos(supervisor, catalogo, null, null);
+
+        Assert.IsEmpty(encontrados);
     }
 
     [TestMethod]
