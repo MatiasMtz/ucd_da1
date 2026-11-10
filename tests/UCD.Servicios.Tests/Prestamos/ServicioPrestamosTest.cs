@@ -539,4 +539,27 @@ public class ServicioPrestamosTest
 
         Assert.AreEqual(1, vigentes);
     }
+
+    [TestMethod]
+    public void ContarUnidadesVigentes_PrestamosEnDosCatalogos_SumaSoloLasDelCatalogo()
+    {
+        var catalogoElectronica = new Catalogo { Nombre = "Electrónica" };
+        var catalogoBiotecnologia = new Catalogo { Nombre = "Biotecnología" };
+        catalogoElectronica.AgregarTipoEquipamiento(tipoEquipamiento);
+        var otroTipo = new TipoEquipamiento
+        {
+            Nombre = "Microscopio",
+            DuracionMaximaDias = 5,
+            Categoria = Categoria.Laboratorio,
+            AprobacionPrevia = true
+        };
+        catalogoBiotecnologia.AgregarTipoEquipamiento(otroTipo);
+        SolicitarConAprobacionPrevia();
+        SolicitarConAprobacionPrevia();
+        servicio.Solicitar(solicitante, otroTipo, CantidadValida);
+
+        int unidades = servicio.ContarUnidadesVigentes(solicitante, catalogoElectronica);
+
+        Assert.AreEqual(CantidadValida * 2, unidades);
+    }
 }
