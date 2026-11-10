@@ -61,6 +61,31 @@ public class RepositorioUsuariosBaseDeDatosTest
         Assert.IsTrue(existe);
     }
 
+    [TestMethod]
+    public void ObtenerTodos_UsuarioDocente_SeRecuperaConTipoDocente()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+        var repositorio = new RepositorioUsuariosBaseDeDatos(contexto);
+        repositorio.Agregar(CrearUsuarioDocente());
+        contexto.ChangeTracker.Clear();
+
+        var usuarios = repositorio.ObtenerTodos();
+
+        Assert.IsInstanceOfType(usuarios.FirstOrDefault()?.Tipo, typeof(Docente));
+    }
+
+    [TestMethod]
+    public void ObtenerTodos_UnUsuarioGuardado_DevuelveUnUsuario()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+        var repositorio = new RepositorioUsuariosBaseDeDatos(contexto);
+        repositorio.Agregar(CrearUsuarioDocente());
+
+        var usuarios = repositorio.ObtenerTodos();
+
+        Assert.AreEqual(1, usuarios.Count);
+    }
+
     private Usuario CrearUsuarioDocente()
     {
         var usuario = new Usuario(DniValido, "Ana", "Pérez", EmailValido, "Contraseña1!");
