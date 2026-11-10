@@ -10,25 +10,36 @@ public class RepositorioUsuariosBaseDeDatosTest
     private const string DniValido = "12345672";
     private const string EmailValido = "ana@ort.edu.uy";
 
+    private ContextoUCD contexto = null!;
+    private RepositorioUsuariosBaseDeDatos repositorio = null!;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        contexto = ContextoEnMemoria.Crear();
+        repositorio = new RepositorioUsuariosBaseDeDatos(contexto);
+    }
+
+    [TestCleanup]
+    public void Limpiar()
+    {
+        contexto.Dispose();
+    }
+
     [TestMethod]
     public void Agregar_UsuarioValido_SeRecuperaConSuDni()
     {
-        using var contexto = ContextoEnMemoria.Crear();
-        var repositorio = new RepositorioUsuariosBaseDeDatos(contexto);
-        var usuario = CrearUsuarioDocente();
-
-        repositorio.Agregar(usuario);
+        repositorio.Agregar(CrearUsuarioDocente());
         contexto.ChangeTracker.Clear();
 
         var usuarioGuardado = contexto.Usuarios.FirstOrDefault(usuarioEnBase => usuarioEnBase.Email == EmailValido);
+
         Assert.AreEqual(DniValido, usuarioGuardado?.Dni);
     }
 
     [TestMethod]
     public void ObtenerPorEmail_UsuarioDocente_SeRecuperaConTipoDocente()
     {
-        using var contexto = ContextoEnMemoria.Crear();
-        var repositorio = new RepositorioUsuariosBaseDeDatos(contexto);
         repositorio.Agregar(CrearUsuarioDocente());
         contexto.ChangeTracker.Clear();
 
@@ -40,8 +51,6 @@ public class RepositorioUsuariosBaseDeDatosTest
     [TestMethod]
     public void ExisteDni_UsuarioGuardado_DevuelveTrue()
     {
-        using var contexto = ContextoEnMemoria.Crear();
-        var repositorio = new RepositorioUsuariosBaseDeDatos(contexto);
         repositorio.Agregar(CrearUsuarioDocente());
 
         var existe = repositorio.ExisteDni(DniValido);
@@ -52,8 +61,6 @@ public class RepositorioUsuariosBaseDeDatosTest
     [TestMethod]
     public void ExisteEmail_UsuarioGuardado_DevuelveTrue()
     {
-        using var contexto = ContextoEnMemoria.Crear();
-        var repositorio = new RepositorioUsuariosBaseDeDatos(contexto);
         repositorio.Agregar(CrearUsuarioDocente());
 
         var existe = repositorio.ExisteEmail(EmailValido);
@@ -64,8 +71,6 @@ public class RepositorioUsuariosBaseDeDatosTest
     [TestMethod]
     public void ObtenerTodos_UsuarioDocente_SeRecuperaConTipoDocente()
     {
-        using var contexto = ContextoEnMemoria.Crear();
-        var repositorio = new RepositorioUsuariosBaseDeDatos(contexto);
         repositorio.Agregar(CrearUsuarioDocente());
         contexto.ChangeTracker.Clear();
 
@@ -77,13 +82,11 @@ public class RepositorioUsuariosBaseDeDatosTest
     [TestMethod]
     public void ObtenerTodos_UnUsuarioGuardado_DevuelveUnUsuario()
     {
-        using var contexto = ContextoEnMemoria.Crear();
-        var repositorio = new RepositorioUsuariosBaseDeDatos(contexto);
         repositorio.Agregar(CrearUsuarioDocente());
 
         var usuarios = repositorio.ObtenerTodos();
 
-        Assert.AreEqual(1, usuarios.Count);
+        Assert.HasCount(1, usuarios);
     }
 
     private Usuario CrearUsuarioDocente()
