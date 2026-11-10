@@ -9,6 +9,14 @@ public class RepositorioCatalogoEnMemoriaTest
     private const string NombreValido = "Equipamiento UCD";
     private const string OtroNombre = "Catálogo Campus Pocitos";
     private const int IdInexistente = 99;
+    private const string NombreTipo = "Notebook Lenovo ThinkPad T14";
+    private const int DuracionValida = 5;
+    private const string IdentificacionValida = "NTB-0001";
+    private const string OtraIdentificacion = "NTB-0002";
+    private const string UbicacionValida = "Depósito Central";
+    private const string NumeroSerieValido = "PF3A7X21";
+    private const string NumeroSerieEnMinusculas = "pf3a7x21";
+    private const string OtroNumeroSerie = "XK99Z001";
     private const string NombreValidoEnMayusculas = "EQUIPAMIENTO UCD";
 
     private Catalogo catalogoInicial = null!;
@@ -19,6 +27,18 @@ public class RepositorioCatalogoEnMemoriaTest
     {
         catalogoInicial = new Catalogo { Nombre = NombreValido };
         repositorio = new RepositorioCatalogoEnMemoria(catalogoInicial);
+    }
+
+    private void AgregarUnidadAlCatalogoInicial()
+    {
+        var tipo = new TipoEquipamiento
+        {
+            Nombre = NombreTipo,
+            DuracionMaximaDias = DuracionValida,
+            Categoria = Categoria.Computacion
+        };
+        catalogoInicial.AgregarTipoEquipamiento(tipo);
+        tipo.AgregarUnidadFisica(new UnidadFisica(IdentificacionValida, UbicacionValida, NumeroSerieValido));
     }
 
     [TestMethod]
@@ -136,5 +156,30 @@ public class RepositorioCatalogoEnMemoriaTest
     public void ExisteNombre_NombreSinUsar_DevuelveFalse()
     {
         Assert.IsFalse(repositorio.ExisteNombre(OtroNombre));
+    }
+
+    [TestMethod]
+    public void ExisteIdentificacion_IdentificacionDeUnaUnidad_DevuelveTrue()
+    {
+        AgregarUnidadAlCatalogoInicial();
+
+        Assert.IsTrue(repositorio.ExisteIdentificacion(IdentificacionValida));
+    }
+
+    [TestMethod]
+    public void ExisteIdentificacion_UnidadDeUnCatalogoEliminado_DevuelveTrue()
+    {
+        AgregarUnidadAlCatalogoInicial();
+        catalogoInicial.Eliminar();
+
+        Assert.IsTrue(repositorio.ExisteIdentificacion(IdentificacionValida));
+    }
+
+    [TestMethod]
+    public void ExisteIdentificacion_IdentificacionSinUsar_DevuelveFalse()
+    {
+        AgregarUnidadAlCatalogoInicial();
+
+        Assert.IsFalse(repositorio.ExisteIdentificacion(OtraIdentificacion));
     }
 }
