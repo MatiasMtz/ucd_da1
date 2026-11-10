@@ -45,7 +45,7 @@ public class RegistroAuditoria
     {
         if (fechaHora == default)
         {
-            throw new RegistroAuditoriaInvalidoExcepcion("El registro de auditoría debe tener fecha y hora");
+            throw new DatosInvalidosExcepcion("El registro de auditoría debe tener fecha y hora");
         }
     }
 
@@ -53,7 +53,7 @@ public class RegistroAuditoria
     {
         if (string.IsNullOrWhiteSpace(accion))
         {
-            throw new RegistroAuditoriaInvalidoExcepcion("El registro de auditoría debe indicar la acción");
+            throw new DatosInvalidosExcepcion("El registro de auditoría debe indicar la acción");
         }
     }
 }
