@@ -142,7 +142,14 @@ public class ServicioEquipamiento : IServicioEquipamiento
     public UnidadFisica RegistrarUnidad(Usuario solicitante, Catalogo catalogo, TipoEquipamiento tipo,
         string identificacion, string ubicacion, string? numeroSerie)
     {
-        throw new NotImplementedException();
+        ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
+        ValidarIdentificacionNoRegistrada(identificacion);
+        ValidarNumeroSerieNoRegistrado(numeroSerie);
+
+        var unidad = new UnidadFisica(identificacion, ubicacion, numeroSerie);
+        tipo.AgregarUnidadFisica(unidad);
+        repositorio.Actualizar(catalogo);
+        return unidad;
     }
 
     public void ModificarUnidad(Usuario solicitante, UnidadFisica unidad, string ubicacion, string? numeroSerie,
@@ -238,6 +245,22 @@ public class ServicioEquipamiento : IServicioEquipamiento
         if (TodasLasUnidades().Any(unidad => unidad.Identificacion == identificacion))
         {
             throw new IdentificacionDuplicadaExcepcion("Ya existe una unidad con esa identificación institucional");
+        }
+    }
+
+    private void ValidarIdentificacionNoRegistrada(string identificacion)
+    {
+        if (repositorio.ExisteIdentificacion(identificacion))
+        {
+            throw new IdentificacionDuplicadaExcepcion("Ya existe una unidad con esa identificación institucional");
+        }
+    }
+
+    private void ValidarNumeroSerieNoRegistrado(string? numeroSerie)
+    {
+        if (!string.IsNullOrWhiteSpace(numeroSerie) && repositorio.ExisteNumeroSerie(numeroSerie))
+        {
+            throw new NumeroSerieDuplicadoExcepcion("Ya existe una unidad con ese número de serie");
         }
     }
 
