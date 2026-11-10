@@ -1,0 +1,32 @@
+using Microsoft.EntityFrameworkCore;
+using UCD.Dominio.Usuarios;
+
+namespace UCD.Persistencia.Tests.Usuarios;
+
+[TestClass]
+public class UsuarioConfiguracionTest
+{
+    [TestMethod]
+    public void Dni_EnElModelo_EsUnico()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+
+        var entidadUsuario = contexto.Model.FindEntityType(typeof(Usuario));
+        var indiceDni = entidadUsuario?.GetIndexes()
+            .FirstOrDefault(indice => indice.Properties.Any(propiedad => propiedad.Name == nameof(Usuario.Dni)));
+
+        Assert.IsTrue(indiceDni is not null && indiceDni.IsUnique);
+    }
+
+    [TestMethod]
+    public void Email_EnElModelo_EsUnico()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+
+        var entidadUsuario = contexto.Model.FindEntityType(typeof(Usuario));
+        var indiceEmail = entidadUsuario?.GetIndexes()
+            .FirstOrDefault(indice => indice.Properties.Any(propiedad => propiedad.Name == nameof(Usuario.Email)));
+
+        Assert.IsTrue(indiceEmail is not null && indiceEmail.IsUnique);
+    }
+}
