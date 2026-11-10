@@ -73,4 +73,14 @@ public class RepositorioCatalogoEnMemoriaTest
 
         Assert.Contains(catalogoNuevo, repositorio.ObtenerNoEliminados());
     }
+
+    [TestMethod]
+    public void ObtenerNoEliminados_CatalogoEliminado_NoLoIncluye()
+    {
+        catalogoInicial.Eliminar();
+
+        repositorio.Actualizar(catalogoInicial);
+
+        Assert.DoesNotContain(catalogoInicial, repositorio.ObtenerNoEliminados());
+    }
 }
