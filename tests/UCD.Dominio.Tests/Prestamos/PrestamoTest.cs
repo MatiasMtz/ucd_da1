@@ -504,4 +504,13 @@ public class PrestamoTest
 
         Assert.IsTrue(prestamo.EstaVigente());
     }
+
+    [TestMethod]
+    public void EstaVigente_PrestamoRechazado_RetornaFalse()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+        prestamo.Rechazar(supervisor, MotivoValido);
+
+        Assert.IsFalse(prestamo.EstaVigente());
+    }
 }
