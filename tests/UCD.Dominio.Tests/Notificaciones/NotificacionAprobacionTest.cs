@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Notificaciones;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Tests.Historial;
@@ -40,5 +41,17 @@ public class NotificacionAprobacionTest
         notificacion.MarcarComoLeida();
 
         Assert.IsTrue(notificacion.Leida);
+    }
+
+    [TestMethod]
+    public void Constructor_PrestamoNulo_LanzaPrestamoNuloExcepcion()
+    {
+        Assert.ThrowsExactly<PrestamoNuloExcepcion>(() => new NotificacionAprobacion(fechaHoraValida, null!));
+    }
+
+    [TestMethod]
+    public void Constructor_FechaHoraSinValor_LanzaFechaNotificacionInvalidaExcepcion()
+    {
+        Assert.ThrowsExactly<FechaNotificacionInvalidaExcepcion>(() => new NotificacionAprobacion(default, prestamo));
     }
 }
