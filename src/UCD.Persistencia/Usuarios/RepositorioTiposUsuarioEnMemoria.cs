@@ -25,6 +25,6 @@ public class RepositorioTiposUsuarioEnMemoria : IRepositorioTiposUsuario
 
     public TipoUsuario ObtenerSinPermisos()
     {
-        return null!;
+        return tipos.OfType<SinPermisos>().First();
     }
 }

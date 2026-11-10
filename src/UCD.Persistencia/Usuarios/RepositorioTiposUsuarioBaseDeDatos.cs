@@ -24,6 +24,6 @@ public class RepositorioTiposUsuarioBaseDeDatos : IRepositorioTiposUsuario
 
     public TipoUsuario ObtenerSinPermisos()
     {
-        return null!;
+        return contexto.TiposUsuario.OfType<SinPermisos>().First();
     }
 }
