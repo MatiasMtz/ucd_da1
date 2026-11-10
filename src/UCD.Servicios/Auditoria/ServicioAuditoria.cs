@@ -28,7 +28,7 @@ public class ServicioAuditoria : IServicioAuditoria
     {
         ValidarPuedeConsultarLog(solicitante);
         ValidarRangoDeFechas(desde, hasta);
-        var registrosEnOrdenCronologico = repositorio.Consultar(desde, hasta, usuario);
+        var registrosEnOrdenCronologico = repositorio.Consultar(InicioDelDia(desde), FinDelDia(hasta), usuario);
         return DelMasRecienteAlMasAntiguo(registrosEnOrdenCronologico);
     }
 
@@ -43,6 +43,16 @@ public class ServicioAuditoria : IServicioAuditoria
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para consultar el log de auditoría");
         }
+    }
+
+    private DateTime InicioDelDia(DateTime fecha)
+    {
+        return fecha.Date;
+    }
+
+    private DateTime FinDelDia(DateTime fecha)
+    {
+        return fecha.Date.AddDays(1).AddTicks(-1);
     }
 
     private List<RegistroAuditoria> DelMasRecienteAlMasAntiguo(IReadOnlyList<RegistroAuditoria> registros)
