@@ -13,10 +13,12 @@ public class RepositorioTiposUsuarioBaseDeDatos : IRepositorioTiposUsuario
 
     public IReadOnlyList<TipoUsuario> ObtenerTodos()
     {
-        return new List<TipoUsuario>();
+        return contexto.TiposUsuario.ToList();
     }
 
     public void Actualizar(TipoUsuario tipo)
     {
+        contexto.TiposUsuario.Update(tipo);
+        contexto.SaveChanges();
     }
 }
