@@ -253,7 +253,6 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasDiscriminator().HasValue("Supervisor");
                 });
-
             modelBuilder.Entity("UCD.Dominio.Equipamiento.TipoEquipamiento", b =>
                 {
                     b.HasOne("UCD.Dominio.Equipamiento.Catalogo", "Catalogo")
@@ -284,7 +283,6 @@ namespace UCD.Persistencia.Migrations
 
                     b.Navigation("Tipo");
                 });
-
             modelBuilder.Entity("UCD.Dominio.Equipamiento.Catalogo", b =>
                 {
                     b.Navigation("TiposEquipamiento");

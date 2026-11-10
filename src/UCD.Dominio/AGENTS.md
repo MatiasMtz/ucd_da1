@@ -18,6 +18,9 @@ Entidades, reglas de negocio, excepciones de dominio e interfaces de repositorio
   topes.
 - Las interfaces de repositorio se nombran `IRepositorio<Concepto>` y viven en la
   carpeta del concepto.
+- Las reglas del foro van en el dominio aunque la interfaz ya las impida. Por ejemplo:
+  un préstamo no mezcla catálogos, los topes son acumulados por catálogo y los
+  estados de `Prestamo` son Solicitado, Rechazado, Activo y Devuelto (no hay Aprobado).
 
 ## Pruebas
 
