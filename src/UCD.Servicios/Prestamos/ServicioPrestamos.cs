@@ -91,15 +91,20 @@ public class ServicioPrestamos : IServicioPrestamos
 
     public int ContarPrestamosVigentes(Usuario solicitante)
     {
-        return repositorio.ObtenerTodos()
-            .Count(prestamo => prestamo.Solicitante == solicitante && prestamo.EstaVigente());
+        return VigentesDe(solicitante).Count();
     }
 
     public int ContarUnidadesVigentes(Usuario solicitante, Catalogo? catalogo)
     {
-        return repositorio.ObtenerTodos()
-            .Where(prestamo => prestamo.Solicitante == solicitante && prestamo.Catalogo == catalogo && prestamo.EstaVigente())
+        return VigentesDe(solicitante)
+            .Where(prestamo => prestamo.Catalogo == catalogo)
             .Sum(prestamo => prestamo.Cantidad);
+    }
+
+    private IEnumerable<Prestamo> VigentesDe(Usuario solicitante)
+    {
+        return repositorio.ObtenerTodos()
+            .Where(prestamo => prestamo.Solicitante == solicitante && prestamo.EstaVigente());
     }
 
     private List<Prestamo> ListarEn(EstadoPrestamo estado)
@@ -155,8 +160,7 @@ public class ServicioPrestamos : IServicioPrestamos
 
     private void ValidarLimitePrestamos(Usuario solicitante)
     {
-        int prestamosVigentes = repositorio.ObtenerTodos()
-            .Count(prestamo => prestamo.Solicitante == solicitante && prestamo.EstaVigente());
+        int prestamosVigentes = ContarPrestamosVigentes(solicitante);
 
         if (!solicitante.PuedeTenerOtroPrestamo(prestamosVigentes))
         {
@@ -176,14 +180,9 @@ public class ServicioPrestamos : IServicioPrestamos
 
     private int UnidadesVigentesEnElCatalogo(Prestamo prestamo)
     {
-        return repositorio.ObtenerTodos()
-            .Where(otro => otro != prestamo && EsDelMismoSolicitanteYCatalogo(otro, prestamo) && otro.EstaVigente())
+        return VigentesDe(prestamo.Solicitante)
+            .Where(otro => otro != prestamo && otro.Catalogo == prestamo.Catalogo)
             .Sum(otro => otro.Cantidad);
-    }
-
-    private bool EsDelMismoSolicitanteYCatalogo(Prestamo otro, Prestamo prestamo)
-    {
-        return otro.Solicitante == prestamo.Solicitante && otro.Catalogo == prestamo.Catalogo;
     }
 
     private void ValidarPrestamoNoNulo(Prestamo prestamo)
