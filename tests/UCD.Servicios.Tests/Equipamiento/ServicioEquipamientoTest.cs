@@ -330,8 +330,8 @@ public class ServicioEquipamientoTest
         var unidad = RegistrarUnidadComoFuncionario(tipo, OtraIdentificacion, null);
 
         Assert.ThrowsExactly<NumeroSerieDuplicadoExcepcion>(() => servicioEquipamiento.ModificarUnidad(
-            CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), unidad, UbicacionValida, NumeroSerieValido,
-            null));
+            CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), catalogo, unidad, UbicacionValida,
+            NumeroSerieValido, null));
     }
 
     [TestMethod]
@@ -446,7 +446,7 @@ public class ServicioEquipamientoTest
         var tipo = RegistrarTipoComoSupervisor(NombreTipo);
         var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
 
-        servicioEquipamiento.ModificarUnidad(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), unidad,
+        servicioEquipamiento.ModificarUnidad(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), catalogo, unidad,
             OtraUbicacion, null, null);
 
         Assert.AreEqual(OtraUbicacion, unidad.Ubicacion);
@@ -460,7 +460,44 @@ public class ServicioEquipamientoTest
         var docente = CrearUsuarioDeTipo(new Docente());
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
-            () => servicioEquipamiento.ModificarUnidad(docente, unidad, OtraUbicacion, null, null));
+            () => servicioEquipamiento.ModificarUnidad(docente, catalogo, unidad, OtraUbicacion, null, null));
+    }
+
+    [TestMethod]
+    public void ModificarUnidad_NumeroSerieUsadoEnOtroCatalogo_LanzaNumeroSerieDuplicadoExcepcion()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
+        AgregarOtroCatalogoConUnidad(OtraIdentificacion, NumeroSerieValido);
+
+        Assert.ThrowsExactly<NumeroSerieDuplicadoExcepcion>(() => servicioEquipamiento.ModificarUnidad(
+            CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), catalogo, unidad, UbicacionValida,
+            NumeroSerieValido, null));
+    }
+
+    [TestMethod]
+    public void ModificarUnidad_ConservaSuNumeroSerie_ActualizaLaUbicacion()
+    {
+        var tipo = RegistrarTipoComoSupervisor(NombreTipo);
+        var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, NumeroSerieValido);
+
+        servicioEquipamiento.ModificarUnidad(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), catalogo, unidad,
+            OtraUbicacion, NumeroSerieValido, null);
+
+        Assert.AreEqual(OtraUbicacion, unidad.Ubicacion);
+    }
+
+    [TestMethod]
+    public void ModificarUnidad_DatosValidos_GuardaElCatalogo()
+    {
+        var tipo = AgregarTipoAlCatalogo(NombreTipo);
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, null);
+        tipo.AgregarUnidadFisica(unidad);
+
+        servicioEquipamiento.ModificarUnidad(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), catalogo, unidad,
+            OtraUbicacion, null, null);
+
+        Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
     }
 
     [TestMethod]

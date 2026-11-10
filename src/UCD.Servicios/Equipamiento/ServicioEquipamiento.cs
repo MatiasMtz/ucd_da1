@@ -163,6 +163,12 @@ public class ServicioEquipamiento : IServicioEquipamiento
         unidad.ActualizarObservaciones(observaciones);
     }
 
+    public void ModificarUnidad(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad, string ubicacion,
+        string? numeroSerie, string? observaciones)
+    {
+        throw new NotImplementedException();
+    }
+
     public void EnviarAMantenimiento(Usuario solicitante, UnidadFisica unidad)
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
