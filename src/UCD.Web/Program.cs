@@ -2,16 +2,19 @@ using Microsoft.EntityFrameworkCore;
 using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Historial;
+using UCD.Dominio.Notificaciones;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Prestamos;
 using UCD.Persistencia;
 using UCD.Persistencia.Devoluciones;
 using UCD.Persistencia.Equipamiento;
 using UCD.Persistencia.Historial;
+using UCD.Persistencia.Notificaciones;
 using UCD.Persistencia.Prestamos;
 using UCD.Servicios.Devoluciones;
 using UCD.Servicios.Equipamiento;
 using UCD.Servicios.Historial;
+using UCD.Servicios.Notificaciones;
 using UCD.Servicios.Prestamos;
 using UCD.Servicios.Tiempo;
 using UCD.Servicios.Usuarios;
@@ -52,6 +55,8 @@ builder.Services.AddSingleton<IRepositorioDevoluciones, RepositorioDevolucionesE
 builder.Services.AddScoped<IServicioDevoluciones, ServicioDevoluciones>();
 builder.Services.AddSingleton<IRepositorioMovimientos, RepositorioMovimientosEnMemoria>();
 builder.Services.AddScoped<IServicioHistorial, ServicioHistorial>();
+builder.Services.AddSingleton<IRepositorioNotificaciones, RepositorioNotificacionesEnMemoria>();
+builder.Services.AddScoped<IServicioNotificaciones, ServicioNotificaciones>();
 builder.Services.AddScoped<EstadoSesion>();
 
 var app = builder.Build();

@@ -47,6 +47,8 @@ else
         </div>
     </div>
 
+    <ListaDeNotificaciones />
+
     @if (!Sesion.Puede(Permiso.ConsultarCatalogo) && !Sesion.Puede(Permiso.GestionarUsuarios))
     {
         <div class="vacio">Tu cuenta todavía no tiene permisos. Un administrador tiene que asignarte un tipo de usuario.</div>
