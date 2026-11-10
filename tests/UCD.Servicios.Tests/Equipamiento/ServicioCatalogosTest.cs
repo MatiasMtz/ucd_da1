@@ -54,4 +54,20 @@ public class ServicioCatalogosTest
 
         Assert.HasCount(CantidadCatalogosAgregados, catalogos);
     }
+
+    [TestMethod]
+    public void Listar_UsuarioSinPermisos_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var usuarioSinPermisos = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContrasenaValida);
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioCatalogos.Listar(usuarioSinPermisos));
+    }
+
+    [TestMethod]
+    public void Listar_SolicitanteNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario solicitanteNulo = null!;
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioCatalogos.Listar(solicitanteNulo));
+    }
 }
