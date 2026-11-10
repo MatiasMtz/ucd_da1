@@ -6,7 +6,7 @@ using UCD.Servicios.Tiempo;
 
 namespace UCD.Servicios.Auditoria;
 
-public class ServicioAuditoria : IServicioAuditoria
+public class ServicioAuditoria : IServicioAuditoria, IServicioConsultaAuditoria
 {
     private readonly IRepositorioAuditoria repositorio;
     private readonly IReloj reloj;
