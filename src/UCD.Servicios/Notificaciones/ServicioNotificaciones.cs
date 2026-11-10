@@ -21,10 +21,18 @@ public class ServicioNotificaciones : IServicioNotificaciones
 
     public void GenerarVencimientos(Usuario usuario)
     {
+        IReadOnlyList<Notificacion> noLeidas = repositorio.ObtenerNoLeidasDe(usuario);
+
         foreach (Prestamo prestamo in repositorioPrestamos.ObtenerTodos()
-                     .Where(prestamo => prestamo.Solicitante == usuario && prestamo.EstaVencido(reloj.Ahora)))
+                     .Where(prestamo => prestamo.Solicitante == usuario && prestamo.EstaVencido(reloj.Ahora))
+                     .Where(prestamo => !TieneVencimientoSinLeer(noLeidas, prestamo)))
         {
             repositorio.Agregar(new NotificacionVencimiento(reloj.Ahora, prestamo));
         }
+    }
+
+    private bool TieneVencimientoSinLeer(IReadOnlyList<Notificacion> noLeidas, Prestamo prestamo)
+    {
+        return noLeidas.OfType<NotificacionVencimiento>().Any(notificacion => notificacion.Prestamo == prestamo);
     }
 }
