@@ -102,13 +102,13 @@ public class ServicioConsultaCatalogoTest
     {
         var repositorioFake = new RepositorioCatalogoFake();
         repositorioFake.Guardar(catalogo);
-        var servicioConsultaCatalogo = new ServicioConsultaCatalogo(repositorioFake);
+        var servicioConsultaCatalogo = new ServicioConsultaCatalogo();
         return servicioConsultaCatalogo;
     }
 
     private static ServicioConsultaCatalogo CrearServicio()
     {
-        return new ServicioConsultaCatalogo(new RepositorioCatalogoFake());
+        return new ServicioConsultaCatalogo();
     }
 
     private static UnidadFisica CrearUnidadFisicaValida(string identificacion)
@@ -136,12 +136,6 @@ public class ServicioConsultaCatalogoTest
         }
 
         return tipoEquipamiento;
-    }
-
-    [TestMethod]
-    public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
-    {
-        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioConsultaCatalogo(null!));
     }
 
     [TestMethod]

@@ -4,7 +4,6 @@ using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Equipamiento;
 using UCD.Servicios.Excepciones;
-using UCD.Servicios.Tests.Fakes;
 
 namespace UCD.Servicios.Tests.Equipamiento;
 
@@ -131,7 +130,7 @@ public class ServicioConsultaInventarioTest
 
     private static ServicioConsultaInventario CrearServicio()
     {
-        return new ServicioConsultaInventario(new RepositorioCatalogoFake());
+        return new ServicioConsultaInventario();
     }
 
     private Catalogo CrearCatalogoConTiposDeVariasCategorias()
@@ -185,12 +184,6 @@ public class ServicioConsultaInventarioTest
         catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoLlamado(NombreKit));
 
         return catalogo;
-    }
-
-    [TestMethod]
-    public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
-    {
-        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioConsultaInventario(null!));
     }
 
     [TestMethod]

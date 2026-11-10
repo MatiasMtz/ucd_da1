@@ -8,15 +8,6 @@ namespace UCD.Servicios.Equipamiento;
 
 public class ServicioConsultaInventario : IServicioConsultaInventario
 {
-    private readonly IRepositorioCatalogo repositorio;
-
-    public ServicioConsultaInventario(IRepositorioCatalogo repositorio)
-    {
-        ValidarRepositorioNoNulo(repositorio);
-
-        this.repositorio = repositorio;
-    }
-
     public InventarioDeEquipamiento ConsultarPorTipo(Usuario usuario, TipoEquipamiento tipoEquipamiento)
     {
         ValidarUsuarioNoNulo(usuario);
@@ -26,14 +17,6 @@ public class ServicioConsultaInventario : IServicioConsultaInventario
         return new InventarioDeEquipamiento(tipoEquipamiento);
     }
 
-    public IReadOnlyList<InventarioDeEquipamiento> ConsultarPorCategoria(Usuario usuario, Categoria categoria)
-    {
-        ValidarUsuarioNoNulo(usuario);
-        ValidarPermisoDeInventario(usuario);
-
-        return InventariosDe(categoria);
-    }
-
     public IReadOnlyList<InventarioDeEquipamiento> ConsultarPorCategoria(Usuario usuario, Catalogo catalogo,
         Categoria categoria)
     {
@@ -41,16 +24,11 @@ public class ServicioConsultaInventario : IServicioConsultaInventario
         ValidarCatalogoNoNulo(catalogo);
         ValidarPermisoDeInventario(usuario);
 
-        return catalogo.TiposEquipamiento
-            .Where(tipoEquipamiento => tipoEquipamiento.Categoria == categoria)
-            .OrderBy(tipoEquipamiento => tipoEquipamiento.Nombre)
-            .Select(tipoEquipamiento => new InventarioDeEquipamiento(tipoEquipamiento))
-            .ToList();
+        return InventariosDe(catalogo, categoria);
     }
 
-    private IReadOnlyList<InventarioDeEquipamiento> InventariosDe(Categoria categoria)
+    private IReadOnlyList<InventarioDeEquipamiento> InventariosDe(Catalogo catalogo, Categoria categoria)
     {
-        Catalogo catalogo = repositorio.Obtener();
         return catalogo.TiposEquipamiento
             .Where(tipoEquipamiento => tipoEquipamiento.Categoria == categoria)
             .OrderBy(tipoEquipamiento => tipoEquipamiento.Nombre)
@@ -71,14 +49,6 @@ public class ServicioConsultaInventario : IServicioConsultaInventario
         if (usuario is null)
         {
             throw new UsuarioNuloExcepcion("El usuario es obligatorio");
-        }
-    }
-
-    private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
-    {
-        if (repositorio is null)
-        {
-            throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
         }
     }
 

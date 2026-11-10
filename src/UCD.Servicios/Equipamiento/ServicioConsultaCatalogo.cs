@@ -8,28 +8,6 @@ namespace UCD.Servicios.Equipamiento;
 
 public class ServicioConsultaCatalogo : IServicioConsultaCatalogo
 {
-    private readonly IRepositorioCatalogo repositorio;
-
-    public ServicioConsultaCatalogo(IRepositorioCatalogo repositorio)
-    {
-        ValidarRepositorioNoNulo(repositorio);
-
-        this.repositorio = repositorio;
-    }
-
-    public IReadOnlyList<TipoEquipamiento> Consultar(Usuario usuario, FiltroCatalogo filtro)
-    {
-        ValidarUsuarioNoNulo(usuario);
-        ValidarFiltroNoNulo(filtro);
-        ValidarPermiso(usuario, Permiso.ConsultarCatalogo);
-
-        Catalogo catalogo = repositorio.Obtener();
-        return catalogo.TiposEquipamiento
-            .Where(tipoEquipamiento => filtro.Cumple(tipoEquipamiento))
-            .Where(tipoEquipamiento => EsVisiblePara(usuario, tipoEquipamiento))
-            .ToList();
-    }
-
     public IReadOnlyList<TipoEquipamiento> Consultar(Usuario usuario, Catalogo catalogo, FiltroCatalogo filtro)
     {
         ValidarCatalogoNoNulo(catalogo);
