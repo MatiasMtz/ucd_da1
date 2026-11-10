@@ -21,7 +21,7 @@ public class ServicioNotificaciones : IServicioNotificaciones
 
     public void GenerarVencimientos(Usuario usuario)
     {
-        foreach (Prestamo prestamo in repositorioPrestamos.ObtenerTodos())
+        foreach (Prestamo prestamo in repositorioPrestamos.ObtenerTodos().Where(prestamo => prestamo.EstaVencido(reloj.Ahora)))
         {
             repositorio.Agregar(new NotificacionVencimiento(reloj.Ahora, prestamo));
         }
