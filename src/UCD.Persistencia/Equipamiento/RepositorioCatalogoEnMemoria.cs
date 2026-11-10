@@ -45,17 +45,19 @@ public class RepositorioCatalogoEnMemoria : IRepositorioCatalogo
 
     public bool ExisteIdentificacion(string identificacion)
     {
-        return catalogos
-            .SelectMany(catalogo => catalogo.TiposEquipamiento)
-            .SelectMany(tipo => tipo.UnidadesFisicas)
-            .Any(unidad => unidad.Identificacion == identificacion);
+        return TodasLasUnidades().Any(unidad => unidad.Identificacion == identificacion);
     }
 
     public bool ExisteNumeroSerie(string numeroSerie)
     {
+        return TodasLasUnidades()
+            .Any(unidad => string.Equals(unidad.NumeroSerie, numeroSerie, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private IEnumerable<UnidadFisica> TodasLasUnidades()
+    {
         return catalogos
             .SelectMany(catalogo => catalogo.TiposEquipamiento)
-            .SelectMany(tipo => tipo.UnidadesFisicas)
-            .Any(unidad => string.Equals(unidad.NumeroSerie, numeroSerie, StringComparison.OrdinalIgnoreCase));
+            .SelectMany(tipo => tipo.UnidadesFisicas);
     }
 }
