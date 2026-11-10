@@ -114,3 +114,7 @@ Están en `.claude/skills/`:
 - `respuestas-foro`: aclaraciones oficiales del docente sobre la letra, organizadas
   por requerimiento.
 - `revision-pre-pr`: checklist antes de abrir o mergear una pull request.
+- `cohesion-acoplamiento`: analiza la cohesión y el acoplamiento de una clase, carpeta o
+  rama y reporta los hallazgos con su principio. Por defecto solo reporta. Usala antes de
+  cada `REFACTOR:` y antes de abrir una pull request que toque dominio, servicios o
+  persistencia, y pegá el resumen del reporte en la descripción de la pull request.
