@@ -26,6 +26,7 @@ public class ServicioUsuarios : IServicioUsuarios
     {
         ValidarPuedeModificar(solicitante, usuario);
         usuario.ActualizarApellido(apellido);
+        repositorio.Actualizar(usuario);
     }
 
     public void ActualizarEmail(Usuario solicitante, Usuario usuario, string email)
@@ -33,6 +34,7 @@ public class ServicioUsuarios : IServicioUsuarios
         ValidarPuedeModificar(solicitante, usuario);
         ValidarEmailNoUsadoPorOtro(usuario, email);
         usuario.ActualizarEmail(email);
+        repositorio.Actualizar(usuario);
     }
 
     public void CambiarTipo(Usuario solicitante, Usuario usuario, TipoUsuario tipo)
