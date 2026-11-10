@@ -7,4 +7,5 @@ public interface IRepositorioUsuarios
     bool ExisteDni(string dni);
     Usuario? ObtenerPorEmail(string email);
     IReadOnlyList<Usuario> ObtenerTodos();
+    void Actualizar(Usuario usuario);
 }

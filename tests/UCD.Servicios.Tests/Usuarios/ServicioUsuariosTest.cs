@@ -140,6 +140,17 @@ public class ServicioUsuariosTest
     }
 
     [TestMethod]
+    public void CambiarTipo_AdministradorCambiaElTipoDeOtro_GuardaElCambioEnElRepositorio()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+
+        servicioUsuarios.CambiarTipo(administrador, otroUsuario, new Docente());
+
+        Assert.Contains(otroUsuario, repositorioUsuarios.Actualizados);
+    }
+
+    [TestMethod]
     public void CambiarTipo_AdministradorCambiaSuPropioTipo_LanzaOperacionNoPermitidaExcepcion()
     {
         var administrador = CrearAdministrador();
@@ -179,6 +190,17 @@ public class ServicioUsuariosTest
         servicioUsuarios.Desactivar(administrador, otroUsuario);
 
         Assert.IsFalse(otroUsuario.Activo);
+    }
+
+    [TestMethod]
+    public void Desactivar_AdministradorDesactivaAOtro_GuardaElCambioEnElRepositorio()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+
+        servicioUsuarios.Desactivar(administrador, otroUsuario);
+
+        Assert.Contains(otroUsuario, repositorioUsuarios.Actualizados);
     }
 
     [TestMethod]
