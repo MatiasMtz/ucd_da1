@@ -176,7 +176,7 @@ git diff --name-only origin/develop...HEAD -- 'src/UCD.Persistencia/Migrations/'
 
 ## 10. Descripción del PR
 
-Formato del `AGENTS.md` raíz: "Qué hace", "Por qué" (tarea del plan, regla del foro y decisiones a documentar) y "Cohesión y acoplamiento". Sin atribución al agente (ni `Co-Authored-By` ni firmas) en la descripción ni en los commits.
+Formato del `AGENTS.md` raíz: "Qué hace", "Por qué" (tarea del plan, regla del foro y decisiones a documentar) y "Cohesión y acoplamiento", como en `.github/pull_request_template.md`. El check "Descripción de la PR" de GitHub Actions valida que las secciones existan y no estén vacías; esta revisión mira además que el contenido tenga sentido. Sin atribución al agente (ni `Co-Authored-By` ni firmas) en la descripción ni en los commits.
 - Falta "Por qué" o el bloque de cohesión cuando aplica → **importante**.
 - Hay atribución al agente → **importante**.
 

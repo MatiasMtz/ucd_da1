@@ -96,7 +96,7 @@ No escribas código de producción sin un test que falle antes. La interfaz Blaz
 - Ni `git commit -a` ni `git add .`: agregá cada archivo con su ruta. No uses `git stash` sin nombre.
 - Sin atribución al agente en commits ni PRs (ni `Co-Authored-By` ni firmas). El uso de IA se documenta en el PDF.
 - Cada PR la revisa otro integrante. Antes de abrirla, corré `revision-pre-pr`.
-- Descripción de la PR:
+- Descripción de la PR, con la plantilla `.github/pull_request_template.md`. El check "Descripción de la PR" falla si falta "Qué hace" o "Por qué", o si falta "Cohesión y acoplamiento" cuando la PR toca Dominio, Servicios o Persistencia. Con `gh pr create --body` la plantilla no se carga: escribí las secciones igual.
 
   ```
   ## Qué hace
