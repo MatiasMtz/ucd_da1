@@ -57,6 +57,19 @@ public class RepositorioAuditoriaBaseDeDatosTest
         Assert.HasCount(1, registros);
     }
 
+    [TestMethod]
+    public void Consultar_RegistroFueraDelRango_NoLoDevuelve()
+    {
+        var ejecutor = GuardarUsuario(DniEjecutor, "ana@ucd.edu.uy");
+        repositorio.Agregar(new RegistroAuditoria(ahora, ejecutor, AccionValida));
+        repositorio.Agregar(new RegistroAuditoria(ahora.AddDays(-5), ejecutor, AccionValida));
+        contexto.ChangeTracker.Clear();
+
+        var registros = repositorio.Consultar(ahora.AddDays(-1), ahora.AddDays(1), null);
+
+        Assert.HasCount(1, registros);
+    }
+
     private Usuario GuardarUsuario(string dni, string email)
     {
         var docente = new Docente();
