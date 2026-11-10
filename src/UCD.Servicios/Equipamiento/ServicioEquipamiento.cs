@@ -85,6 +85,12 @@ public class ServicioEquipamiento : IServicioEquipamiento
         tipo.Categoria = categoria;
     }
 
+    public void ModificarTipo(Usuario solicitante, Catalogo catalogo, TipoEquipamiento tipo, string nombre,
+        string? descripcion, int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria)
+    {
+        throw new NotImplementedException();
+    }
+
     public void Discontinuar(Usuario solicitante, TipoEquipamiento tipo)
     {
         ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);

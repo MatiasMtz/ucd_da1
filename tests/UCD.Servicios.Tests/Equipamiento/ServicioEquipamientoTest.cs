@@ -63,6 +63,19 @@ public class ServicioEquipamientoTest
             identificacion, UbicacionValida, numeroSerie);
     }
 
+    private TipoEquipamiento AgregarTipoAlCatalogo(string nombre)
+    {
+        var tipo = new TipoEquipamiento
+        {
+            Nombre = nombre,
+            Descripcion = DescripcionTipo,
+            DuracionMaximaDias = DuracionValida,
+            Categoria = Categoria.Computacion
+        };
+        catalogo.AgregarTipoEquipamiento(tipo);
+        return tipo;
+    }
+
     [TestMethod]
     public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
     {
@@ -152,21 +165,32 @@ public class ServicioEquipamientoTest
     {
         var tipo = RegistrarTipoComoSupervisor(NombreTipo);
 
-        servicioEquipamiento.ModificarTipo(CrearUsuarioDeTipo(new Supervisor()), tipo, NombreTipo, DescripcionTipo,
-            DuracionValida, true, Categoria.Audiovisual);
+        servicioEquipamiento.ModificarTipo(CrearUsuarioDeTipo(new Supervisor()), catalogo, tipo, NombreTipo,
+            DescripcionTipo, DuracionValida, true, Categoria.Audiovisual);
 
         Assert.AreEqual(Categoria.Audiovisual, tipo.Categoria);
     }
 
     [TestMethod]
-    public void ModificarTipo_NombreDeOtroTipo_LanzaNombreTipoDuplicadoExcepcion()
+    public void ModificarTipo_Supervisor_GuardaElCatalogo()
+    {
+        var tipo = AgregarTipoAlCatalogo(NombreTipo);
+
+        servicioEquipamiento.ModificarTipo(CrearUsuarioDeTipo(new Supervisor()), catalogo, tipo, NombreTipo,
+            DescripcionTipo, DuracionValida, true, Categoria.Audiovisual);
+
+        Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
+    }
+
+    [TestMethod]
+    public void ModificarTipo_NombreDeOtroTipo_LanzaDatosInvalidosExcepcion()
     {
         RegistrarTipoComoSupervisor(OtroNombreTipo);
         var tipo = RegistrarTipoComoSupervisor(NombreTipo);
 
-        Assert.ThrowsExactly<NombreTipoDuplicadoExcepcion>(() => servicioEquipamiento.ModificarTipo(
-            CrearUsuarioDeTipo(new Supervisor()), tipo, OtroNombreTipo, DescripcionTipo, DuracionValida, false,
-            Categoria.Computacion));
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => servicioEquipamiento.ModificarTipo(
+            CrearUsuarioDeTipo(new Supervisor()), catalogo, tipo, OtroNombreTipo, DescripcionTipo, DuracionValida,
+            false, Categoria.Computacion));
     }
 
     [TestMethod]
@@ -324,8 +348,8 @@ public class ServicioEquipamientoTest
         var tipo = RegistrarTipoComoSupervisor(NombreTipo);
         var docente = CrearUsuarioDeTipo(new Docente());
 
-        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.ModificarTipo(docente, tipo,
-            NombreTipo, DescripcionTipo, DuracionValida, false, Categoria.Computacion));
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.ModificarTipo(docente,
+            catalogo, tipo, NombreTipo, DescripcionTipo, DuracionValida, false, Categoria.Computacion));
     }
 
     [TestMethod]
