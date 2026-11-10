@@ -8,22 +8,28 @@ public class UsuariosIniciales
 {
     private const string ApellidoDemo = "Demo";
     private const string ContrasenaInicial = "Inicial1234";
+    private const int PosicionAdministrador = 0;
+    private const int PosicionSupervisor = 1;
+    private const int PosicionFuncionario = 2;
+    private const int PosicionDocente = 3;
+    private const int PosicionEstudiante = 4;
 
-    public IRepositorioUsuarios CrearRepositorio()
+    public IRepositorioUsuarios CrearRepositorio(IRepositorioTiposUsuario repositorioTipos)
     {
+        var tipos = repositorioTipos.ObtenerTodos();
         var repositorio = new RepositorioUsuariosEnMemoria();
-        repositorio.Agregar(CrearRoot());
-        repositorio.Agregar(CrearDemo("45678905", "Docente", "docente@ucd.edu.uy", new Docente()));
-        repositorio.Agregar(CrearDemo("30000004", "Estudiante", "estudiante@ucd.edu.uy", new Estudiante()));
-        repositorio.Agregar(CrearDemo("12345672", "Funcionario", "funcionario@ucd.edu.uy", new FuncionarioCentroEquipamiento()));
-        repositorio.Agregar(CrearDemo("40000002", "Supervisor", "supervisor@ucd.edu.uy", new Supervisor()));
+        repositorio.Agregar(CrearRoot(tipos[PosicionAdministrador]));
+        repositorio.Agregar(CrearDemo("45678905", "Docente", "docente@ucd.edu.uy", tipos[PosicionDocente]));
+        repositorio.Agregar(CrearDemo("30000004", "Estudiante", "estudiante@ucd.edu.uy", tipos[PosicionEstudiante]));
+        repositorio.Agregar(CrearDemo("12345672", "Funcionario", "funcionario@ucd.edu.uy", tipos[PosicionFuncionario]));
+        repositorio.Agregar(CrearDemo("40000002", "Supervisor", "supervisor@ucd.edu.uy", tipos[PosicionSupervisor]));
         return repositorio;
     }
 
-    private Usuario CrearRoot()
+    private Usuario CrearRoot(TipoUsuario administrador)
     {
         var root = new Usuario("11111111", "Root", "Sistema", "root@ucd.edu.uy", "Root1234");
-        root.CambiarTipo(new Administrador());
+        root.CambiarTipo(administrador);
         return root;
     }
 

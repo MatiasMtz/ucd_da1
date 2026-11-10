@@ -1,6 +1,6 @@
 ---
 name: revision-pre-pr
-description: Checklist de verificación antes de abrir, actualizar o mergear un pull request a develop en el proyecto UCD (Obligatorio DA1) — nombre de rama GitFlow (feature/, fix/, refactor/, chore/), commits RED/GREEN/REFACTOR, dotnet build y dotnet test, archivos que no deberían versionarse, código comentado y TODOs, tests FIRST/AAA y cobertura de lo agregado. Termina con un veredicto listo/no listo. Usar SIEMPRE antes de hacer git push de una rama o gh pr create en este repo, y cuando el usuario diga "pusheá", "abrí la PR", "mergeá", "¿está lista la rama?", "revisá la rama" o similar, o al terminar una funcionalidad o un RF en una feature branch.
+description: Checklist de verificación antes de abrir, actualizar o mergear un pull request a develop en el proyecto UCD (Obligatorio DA1) — nombre de rama GitFlow (feature/, fix/, refactor/, chore/), commits RED/GREEN/REFACTOR, dotnet build y dotnet test, archivos que no deberían versionarse, código comentado y TODOs, tests FIRST/AAA, cobertura de lo agregado, reglas del foro y la letra del Obligatorio 2, persistencia EF (sin HasData, sin filtrar en memoria, migraciones), tarea del plan y formato de la descripción. Termina con un veredicto listo/no listo. Usar SIEMPRE antes de hacer git push de una rama o gh pr create en este repo, y cuando el usuario diga "pusheá", "abrí la PR", "mergeá", "¿está lista la rama?", "revisá la rama" o similar, o al terminar una funcionalidad o un RF en una feature branch.
 ---
 
 # Revisión pre-PR — UCD
@@ -137,9 +137,52 @@ Método: listar los `throw` y métodos públicos agregados (`git diff origin/dev
 
 Comportamiento nuevo sin test → **importante**; validación de regla del obligatorio sin test → **bloqueante**.
 
+## 8. Revisión de cohesión y acoplamiento
+
+Si la rama toca `src/UCD.Dominio`, `src/UCD.Servicios` o `src/UCD.Persistencia`:
+
+- Correr la skill `cohesion-acoplamiento` sobre la rama.
+- La descripción del PR tiene que incluir el resumen del reporte (sección "Evidencia de uso en cada pull request" de esa skill). Si falta → **importante**: la letra pide usar la skill sistemáticamente y ese resumen es la evidencia.
+- Un hallazgo **alto** sin resolver ni justificar en la descripción → **importante**.
+
+## 9. Letra, foro y plan del Obligatorio 2
+
+Fuentes: skill `respuestas-foro` (`obligatorio-2.md` primero), `agentes/obligatorio-2.md` y `agentes/flujo-de-trabajo.md`.
+
+**Reglas de negocio.** Para cada regla que agrega o cambia la rama (validaciones, estados, permisos, topes, qué se notifica, se registra o se exporta), buscar la respuesta del foro que la cubre y comparar.
+- Contradice el foro (por ejemplo, un estado Aprobado, un paso de entrega, topes por préstamo en vez de acumulados por catálogo o un rechazo automático atribuido al Supervisor) → **bloqueante**.
+- La regla solo está en la interfaz y no en el dominio o el servicio (por ejemplo, no mezclar catálogos) → **importante**.
+- Implementa una decisión "a documentar" y la descripción del PR no la menciona en "Por qué" → **importante**.
+
+**Persistencia** (si toca `src/UCD.Persistencia`, `Program.cs` o `Datos/`):
+
+```bash
+git diff origin/develop...HEAD -- 'src/*.cs' | grep -nE '^\+.*(HasData|new ContextoUCD|EnsureCreated|\.ToList\(\)|AsEnumerable\(\)|ObtenerTod[oa]s\(\))'
+git diff --name-only origin/develop...HEAD -- 'src/UCD.Persistencia/Migrations/'
+```
+
+- `HasData` o datos de prueba en C# (fuera de root) → **bloqueante**: el foro lo prohíbe.
+- Una consulta que trae la tabla a memoria antes de filtrar → **importante** (la rúbrica lo penaliza; ver `cohesion-acoplamiento` §7).
+- Una migración de `develop` modificada o borrada → **bloqueante**. Un cambio de mapeo sin su migración → **importante**.
+- Un repositorio EF nuevo sin tests con `ContextoEnMemoria` → **importante**.
+- Algo único según el foro (id institucional, número de serie, nombre de catálogo) sin índice único ni validación → **importante**.
+
+**Plan.**
+- Identificar en `agentes/flujo-de-trabajo.md` la tarea que implementa la rama. Si el título o la descripción del PR no la nombra → **menor**.
+- La rama toca código de una tarea de otro integrante con una PR abierta → **importante**: riesgo de pisarse. Mencionar la PR.
+- Depende de una tarea que todavía no está en `develop` → informarlo como riesgo, sin prioridad.
+
+**Interfaz** (si toca `.razor`): mensajes de error en español, confirmación visible de cada acción, límites de cada campo en su etiqueta, catálogo visible al consultar y al solicitar. Una pantalla que decide un permiso o una regla → **importante**; detalles de usabilidad → **menor**.
+
+## 10. Descripción del PR
+
+Formato del `AGENTS.md` raíz: "Qué hace", "Por qué" (tarea del plan, regla del foro y decisiones a documentar) y "Cohesión y acoplamiento", como en `.github/pull_request_template.md`. El check "Descripción de la PR" de GitHub Actions valida que las secciones existan y no estén vacías; esta revisión mira además que el contenido tenga sentido. Sin atribución al agente (ni `Co-Authored-By` ni firmas) en la descripción ni en los commits.
+- Falta "Por qué" o el bloque de cohesión cuando aplica → **importante**.
+- Hay atribución al agente → **importante**.
+
 ## Prioridad de los hallazgos
 
-- **Bloqueante:** build roto, tests en rojo, conflictos con `develop`, secretos versionados, test no repetible, regla de negocio sin ningún test, PR apuntando a `main`.
+- **Bloqueante:** build roto, tests en rojo, conflictos con `develop`, secretos versionados, test no repetible, regla de negocio sin ningún test, PR apuntando a `main`, regla que contradice el foro, datos de prueba en C#, migración de `develop` modificada.
 - **Importante:** commits fuera de convención o sin secuencia TDD, binarios o archivos locales versionados, código comentado, TODOs, tests que violan AAA/FIRST, comportamiento nuevo sin test.
 - **Menor:** mensajes de commit poco descriptivos, warnings menores, detalles de forma en tests.
 

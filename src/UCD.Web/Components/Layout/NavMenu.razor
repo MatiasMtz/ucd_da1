@@ -65,6 +65,10 @@
         {
             <NavLink class="nav-item" href="usuarios"><Icono Nombre="usuarios" /> Usuarios</NavLink>
         }
+        @if (Sesion.Puede(Permiso.ModificarTiposUsuario))
+        {
+            <NavLink class="nav-item" href="tipos-usuario"><Icono Nombre="usuarios" /> Tipos de usuario</NavLink>
+        }
 
         <div class="nav-pie">
             <NavLink class="nav-item" href="cambiar-contrasena">
@@ -76,7 +80,11 @@
 
             <div class="nav-titulo">Cuenta</div>
             <div class="nav-item">
-                <strong>@Sesion.UsuarioActual!.Nombre @Sesion.UsuarioActual.Apellido</strong>
+                @if (Sesion.UsuarioActual!.Tipo.Imagen is not null)
+                {
+                    <ImagenTipo Base64="@Sesion.UsuarioActual.Tipo.Imagen" Descripcion="@Sesion.UsuarioActual.Tipo.Nombre" />
+                }
+                <strong>@Sesion.UsuarioActual.Nombre @Sesion.UsuarioActual.Apellido</strong>
             </div>
         </div>
     }

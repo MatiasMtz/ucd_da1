@@ -15,6 +15,8 @@ public class Estudiante : TipoUsuario
         Permiso.ConsultarSolicitudesPropias
     ];
 
+    public override string Nombre => "Estudiante";
+
     protected override IReadOnlySet<Permiso> Permisos => PermisosEstudiante;
 
     protected override bool TopesConfigurables => true;
