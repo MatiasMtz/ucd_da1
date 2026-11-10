@@ -22,6 +22,8 @@ public abstract class TipoUsuario
 
     protected virtual bool TopesConfigurables => false;
 
+    public virtual string Nombre => string.Empty;
+
     public int MaxUnidadesPorCatalogo { get; private set; }
 
     public int MaxPrestamosConcurrentes { get; private set; }

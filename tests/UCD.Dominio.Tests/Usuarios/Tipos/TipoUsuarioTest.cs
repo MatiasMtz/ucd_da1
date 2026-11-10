@@ -215,4 +215,22 @@ public class TipoUsuarioTest
 
         Assert.IsFalse(puedeConfigurar);
     }
+
+    [TestMethod]
+    public void Nombre_Docente_EsDocente()
+    {
+        var nombre = docente.Nombre;
+
+        Assert.AreEqual("Docente", nombre);
+    }
+
+    [TestMethod]
+    public void Nombre_SinPermisos_EsSinPermisos()
+    {
+        var sinPermisos = new SinPermisos();
+
+        var nombre = sinPermisos.Nombre;
+
+        Assert.AreEqual("Sin permisos", nombre);
+    }
 }
