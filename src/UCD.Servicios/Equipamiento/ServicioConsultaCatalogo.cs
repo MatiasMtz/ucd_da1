@@ -32,7 +32,15 @@ public class ServicioConsultaCatalogo : IServicioConsultaCatalogo
 
     public IReadOnlyList<TipoEquipamiento> Consultar(Usuario usuario, Catalogo catalogo, FiltroCatalogo filtro)
     {
-        throw new NotImplementedException();
+        ValidarCatalogoNoNulo(catalogo);
+        ValidarUsuarioNoNulo(usuario);
+        ValidarFiltroNoNulo(filtro);
+        ValidarPermiso(usuario, Permiso.ConsultarCatalogo);
+
+        return catalogo.TiposEquipamiento
+            .Where(tipoEquipamiento => filtro.Cumple(tipoEquipamiento))
+            .Where(tipoEquipamiento => EsVisiblePara(usuario, tipoEquipamiento))
+            .ToList();
     }
 
 
@@ -44,6 +52,14 @@ public class ServicioConsultaCatalogo : IServicioConsultaCatalogo
         ValidarPermiso(usuario, Permiso.ConsultarEquipamientoDisponible);
 
         return tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible);
+    }
+
+    private void ValidarCatalogoNoNulo(Catalogo catalogo)
+    {
+        if (catalogo is null)
+        {
+            throw new CatalogoNuloExcepcion("El catalogo es obligatorio");
+        }
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
