@@ -14,5 +14,9 @@ public class UsuarioConfiguracion : IEntityTypeConfiguration<Usuario>
         builder.HasIndex(usuario => usuario.Email).IsUnique();
 
         builder.Property<string>("Contraseña").IsRequired();
+
+        builder.HasOne(usuario => usuario.Tipo)
+            .WithMany()
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
