@@ -87,4 +87,29 @@ public class ServicioNotificacionesTest
 
         Assert.IsEmpty(repositorio.ObtenerNoLeidasDe(solicitante));
     }
+
+    [TestMethod]
+    public void GenerarVencimientos_YaTieneElVencimientoSinLeer_NoLoDuplica()
+    {
+        var prestamo = CrearPrestamoActivo();
+        var servicio = CrearServicioEn(prestamo.FechaEsperadaDevolucion.AddDays(1));
+        servicio.GenerarVencimientos(solicitante);
+
+        servicio.GenerarVencimientos(solicitante);
+
+        Assert.HasCount(1, repositorio.ObtenerNoLeidasDe(solicitante));
+    }
+
+    [TestMethod]
+    public void GenerarVencimientos_VencimientoLeidoYSigueVencido_CreaUnaNueva()
+    {
+        var prestamo = CrearPrestamoActivo();
+        var servicio = CrearServicioEn(prestamo.FechaEsperadaDevolucion.AddDays(1));
+        servicio.GenerarVencimientos(solicitante);
+        repositorio.ObtenerNoLeidasDe(solicitante).Single().MarcarComoLeida();
+
+        servicio.GenerarVencimientos(solicitante);
+
+        Assert.HasCount(1, repositorio.ObtenerNoLeidasDe(solicitante));
+    }
 }
