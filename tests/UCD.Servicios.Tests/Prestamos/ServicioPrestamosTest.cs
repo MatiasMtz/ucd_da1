@@ -209,6 +209,19 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Aprobar_ResolutorAdministrador_QuedaActivo()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+        var administrador = new Usuario("56789016", "Marta", "López", "marta@ucd.edu.uy", "Clave1234");
+        administrador.CambiarTipo(new Administrador());
+
+        servicio.Aprobar(prestamo, administrador);
+
+        Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
+    }
+
+    [TestMethod]
     public void Aprobar_SinUnidadesSuficientes_QuedaRechazado()
     {
         CrearUnidadesDisponibles(CantidadValida - 1);
@@ -435,6 +448,21 @@ public class ServicioPrestamosTest
             () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida));
 
         Assert.HasCount(MaxPrestamosConcurrentesDocente, repositorioMovimientos.ObtenerTodos());
+    }
+
+    [TestMethod]
+    public void Solicitar_UsuarioConMaximoDePrestamosVigentes_NoGuardaElPrestamo()
+    {
+        tipoEquipamiento.AprobacionPrevia = true;
+        for (var i = 0; i < MaxPrestamosConcurrentesDocente; i++)
+        {
+            servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+        }
+
+        Assert.ThrowsExactly<LimitePrestamosAlcanzadoExcepcion>(
+            () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida));
+
+        Assert.HasCount(MaxPrestamosConcurrentesDocente, repositorio.ObtenerTodos());
     }
 
     [TestMethod]
