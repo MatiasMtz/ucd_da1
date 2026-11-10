@@ -33,11 +33,13 @@ public class ServicioNotificaciones : IServicioNotificaciones
 
     public IReadOnlyList<Notificacion> ListarNoLeidas(Usuario usuario)
     {
-        return [];
+        return repositorio.ObtenerNoLeidasDe(usuario);
     }
 
     public void MarcarComoLeida(Usuario usuario, Notificacion notificacion)
     {
+        notificacion.MarcarComoLeida();
+        repositorio.Actualizar(notificacion);
     }
 
     private bool TieneVencimientoSinLeer(IReadOnlyList<Notificacion> noLeidas, Prestamo prestamo)
