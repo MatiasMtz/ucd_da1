@@ -13,6 +13,14 @@
     </div>
 </div>
 
+<SelectorDeCatalogo AlElegir="AlElegirCatalogo" />
+
+@if (!Sesion.HayCatalogoElegido)
+{
+    <div class="vacio">Elegí un catálogo para gestionar sus unidades físicas.</div>
+    return;
+}
+
 @if (error is not null)
 {
     <div class="mensaje-error">@error</div>
@@ -104,6 +112,7 @@
     private string? aviso;
 
     private TipoEquipamiento? TipoElegido => tipos.FirstOrDefault(tipo => tipo.Nombre == nombreTipo);
+    private UCD.Dominio.Equipamiento.Catalogo Catalogo => Sesion.CatalogoElegido!;
 
     protected override void OnInitialized()
     {
@@ -113,20 +122,32 @@
             return;
         }
 
-        Ejecutar(() => tipos = ServicioEquipamiento.ObtenerCatalogo(Sesion.UsuarioActual!).TiposEquipamiento, null);
+        AlElegirCatalogo();
+    }
+
+    private void AlElegirCatalogo()
+    {
+        if (!Sesion.HayCatalogoElegido)
+        {
+            return;
+        }
+
+        tipos = Catalogo.TiposEquipamiento;
+        nombreTipo = "";
+        LimpiarFormulario();
     }
 
     private void Guardar()
     {
         if (unidadEnEdicion is null)
         {
-            Ejecutar(() => ServicioEquipamiento.RegistrarUnidad(Sesion.UsuarioActual!, TipoElegido!, identificacion,
-                ubicacion, numeroSerie), $"Se registró {identificacion}.");
+            Ejecutar(() => ServicioEquipamiento.RegistrarUnidad(Sesion.UsuarioActual!, Catalogo, TipoElegido!,
+                    identificacion, ubicacion, numeroSerie), $"Se registró {identificacion}.");
         }
         else
         {
-            Ejecutar(() => ServicioEquipamiento.ModificarUnidad(Sesion.UsuarioActual!, unidadEnEdicion, ubicacion,
-                numeroSerie, observaciones), $"Se modificó {unidadEnEdicion.Identificacion}.");
+            Ejecutar(() => ServicioEquipamiento.ModificarUnidad(Sesion.UsuarioActual!, Catalogo, unidadEnEdicion,
+                    ubicacion, numeroSerie, observaciones), $"Se modificó {unidadEnEdicion.Identificacion}.");
         }
 
         if (error is null)

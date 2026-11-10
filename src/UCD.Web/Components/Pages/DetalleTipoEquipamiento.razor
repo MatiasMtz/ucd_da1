@@ -155,6 +155,11 @@ else if (tipo is not null)
 
     private void Cargar()
     {
+        if (!Sesion.HayCatalogoElegido)
+        {
+            error = "Elegí un catálogo en la página Catálogo para ver su equipamiento.";
+            return;
+        }
         try
         {
             tipo = BuscarEnElCatalogo();
@@ -187,7 +192,7 @@ else if (tipo is not null)
             var filtro = new FiltroCatalogo { Estado = unEstado };
 
             TipoEquipamiento? encontrado = ServicioCatalogo
-                .Consultar(Sesion.UsuarioActual!, filtro)
+                .Consultar(Sesion.UsuarioActual!, Sesion.CatalogoElegido!, filtro)
                 .FirstOrDefault(unTipo => unTipo.Nombre == Nombre);
 
             if (encontrado is not null)
