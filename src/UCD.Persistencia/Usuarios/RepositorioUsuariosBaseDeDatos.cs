@@ -20,12 +20,12 @@ public class RepositorioUsuariosBaseDeDatos : IRepositorioUsuarios
 
     public bool ExisteEmail(string email)
     {
-        return false;
+        return contexto.Usuarios.Any(usuario => usuario.Email == email);
     }
 
     public bool ExisteDni(string dni)
     {
-        return false;
+        return contexto.Usuarios.Any(usuario => usuario.Dni == dni);
     }
 
     public Usuario? ObtenerPorEmail(string email)
