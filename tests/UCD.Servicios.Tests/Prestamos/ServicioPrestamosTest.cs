@@ -15,6 +15,7 @@ public class ServicioPrestamosTest
 {
     private const int CantidadValida = 2;
     private const int MaxPrestamosConcurrentesDocente = 3;
+    private const int MaxUnidadesPorCatalogoDocente = 40;
     private const string MotivoRechazo = "El equipamiento está reservado para un evento";
 
     private CalculadoraDiasHabiles calculadora = null!;
@@ -187,6 +188,16 @@ public class ServicioPrestamosTest
         Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
 
         Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
+    }
+
+    [TestMethod]
+    public void Solicitar_SuperaUnidadesAcumuladasDelCatalogo_LanzaLimiteUnidadesAlcanzadoExcepcion()
+    {
+        tipoEquipamiento.AprobacionPrevia = true;
+        servicio.Solicitar(solicitante, tipoEquipamiento, MaxUnidadesPorCatalogoDocente - 1);
+
+        Assert.ThrowsExactly<LimiteUnidadesAlcanzadoExcepcion>(
+            () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida));
     }
 
     [TestMethod]
