@@ -181,7 +181,7 @@ public class ServicioPrestamos : IServicioPrestamos
     private int UnidadesVigentesEnElCatalogo(Prestamo prestamo)
     {
         return VigentesDe(prestamo.Solicitante)
-            .Where(otro => otro != prestamo && otro.Catalogo == prestamo.Catalogo)
+            .Where(otro => otro.EstaActivo() && otro.Catalogo == prestamo.Catalogo)
             .Sum(otro => otro.Cantidad);
     }
 
