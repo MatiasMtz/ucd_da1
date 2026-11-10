@@ -9,6 +9,7 @@ public class RepositorioCatalogoEnMemoriaTest
     private const string NombreValido = "Equipamiento UCD";
     private const string OtroNombre = "Catálogo Campus Pocitos";
     private const int IdInexistente = 99;
+    private const string NombreValidoEnMayusculas = "EQUIPAMIENTO UCD";
 
     private Catalogo catalogoInicial = null!;
     private RepositorioCatalogoEnMemoria repositorio = null!;
@@ -109,5 +110,31 @@ public class RepositorioCatalogoEnMemoriaTest
         Catalogo? encontrado = repositorio.ObtenerPorId(catalogoInicial.Id);
 
         Assert.IsNull(encontrado);
+    }
+
+    [TestMethod]
+    public void ExisteNombre_NombreDeUnCatalogo_DevuelveTrue()
+    {
+        Assert.IsTrue(repositorio.ExisteNombre(NombreValido));
+    }
+
+    [TestMethod]
+    public void ExisteNombre_NombreConOtrasMayusculas_DevuelveTrue()
+    {
+        Assert.IsTrue(repositorio.ExisteNombre(NombreValidoEnMayusculas));
+    }
+
+    [TestMethod]
+    public void ExisteNombre_NombreDeUnCatalogoEliminado_DevuelveFalse()
+    {
+        catalogoInicial.Eliminar();
+
+        Assert.IsFalse(repositorio.ExisteNombre(NombreValido));
+    }
+
+    [TestMethod]
+    public void ExisteNombre_NombreSinUsar_DevuelveFalse()
+    {
+        Assert.IsFalse(repositorio.ExisteNombre(OtroNombre));
     }
 }
