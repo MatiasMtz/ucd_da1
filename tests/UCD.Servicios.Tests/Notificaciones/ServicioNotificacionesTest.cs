@@ -75,4 +75,16 @@ public class ServicioNotificacionesTest
 
         Assert.IsEmpty(repositorio.ObtenerNoLeidasDe(solicitante));
     }
+
+    [TestMethod]
+    public void GenerarVencimientos_PrestamoVencidoDeOtroUsuario_NoLeCreaNotificaciones()
+    {
+        var prestamo = CrearPrestamoActivo();
+        var otroUsuario = new Usuario("45678905", "Sofía", "Rodríguez", "sofia@ucd.edu.uy", "Clave1234");
+        var servicio = CrearServicioEn(prestamo.FechaEsperadaDevolucion.AddDays(1));
+
+        servicio.GenerarVencimientos(otroUsuario);
+
+        Assert.IsEmpty(repositorio.ObtenerNoLeidasDe(solicitante));
+    }
 }
