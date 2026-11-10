@@ -34,7 +34,7 @@ public class RepositorioCatalogoEnMemoria : IRepositorioCatalogo
 
     public Catalogo? ObtenerPorId(int id)
     {
-        throw new NotImplementedException();
+        return ObtenerNoEliminados().FirstOrDefault(catalogo => catalogo.Id == id);
     }
 
     public bool ExisteNombre(string nombre)
