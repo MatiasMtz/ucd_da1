@@ -9,6 +9,7 @@ public class RepositorioUsuariosBaseDeDatosTest
 {
     private const string DniValido = "12345672";
     private const string EmailValido = "ana@ort.edu.uy";
+    private const string DescripcionDocente = "Docente de la universidad";
 
     private ContextoUCD contexto = null!;
     private RepositorioUsuariosBaseDeDatos repositorio = null!;
@@ -92,7 +93,9 @@ public class RepositorioUsuariosBaseDeDatosTest
     private Usuario CrearUsuarioDocente()
     {
         var usuario = new Usuario(DniValido, "Ana", "Pérez", EmailValido, "Contraseña1!");
-        usuario.CambiarTipo(new Docente());
+        var docente = new Docente();
+        docente.ActualizarDescripcion(DescripcionDocente);
+        usuario.CambiarTipo(docente);
         return usuario;
     }
 }
