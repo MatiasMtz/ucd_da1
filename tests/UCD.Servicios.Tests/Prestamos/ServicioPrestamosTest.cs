@@ -209,6 +209,19 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Aprobar_ResolutorAdministrador_QuedaActivo()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+        var administrador = new Usuario("56789016", "Marta", "López", "marta@ucd.edu.uy", "Clave1234");
+        administrador.CambiarTipo(new Administrador());
+
+        servicio.Aprobar(prestamo, administrador);
+
+        Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
+    }
+
+    [TestMethod]
     public void Aprobar_SinUnidadesSuficientes_QuedaRechazado()
     {
         CrearUnidadesDisponibles(CantidadValida - 1);
