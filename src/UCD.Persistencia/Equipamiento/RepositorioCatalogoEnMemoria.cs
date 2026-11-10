@@ -1,4 +1,5 @@
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 
 namespace UCD.Persistencia.Equipamiento;
 
@@ -8,8 +9,16 @@ public class RepositorioCatalogoEnMemoria : IRepositorioCatalogo
 
     public RepositorioCatalogoEnMemoria(Catalogo catalogoInicial)
     {
-        ArgumentNullException.ThrowIfNull(catalogoInicial);
+        ValidarCatalogoInicialNoNulo(catalogoInicial);
         catalogos.Add(catalogoInicial);
+    }
+
+    private void ValidarCatalogoInicialNoNulo(Catalogo catalogoInicial)
+    {
+        if (catalogoInicial is null)
+        {
+            throw new DatosInvalidosExcepcion("El catálogo inicial es obligatorio");
+        }
     }
 
     public void Agregar(Catalogo catalogo)
