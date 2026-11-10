@@ -37,7 +37,7 @@ public class RegistroAuditoria
                 return NombreSistema;
             }
 
-            return Ejecutor.NombreCompleto;
+            return Ejecutor.Nombre + " " + Ejecutor.Apellido;
         }
     }
 
