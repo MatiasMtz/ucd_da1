@@ -139,6 +139,12 @@ public class ServicioEquipamiento : IServicioEquipamiento
         return unidad;
     }
 
+    public UnidadFisica RegistrarUnidad(Usuario solicitante, Catalogo catalogo, TipoEquipamiento tipo,
+        string identificacion, string ubicacion, string? numeroSerie)
+    {
+        throw new NotImplementedException();
+    }
+
     public void ModificarUnidad(Usuario solicitante, UnidadFisica unidad, string ubicacion, string? numeroSerie,
         string? observaciones)
     {

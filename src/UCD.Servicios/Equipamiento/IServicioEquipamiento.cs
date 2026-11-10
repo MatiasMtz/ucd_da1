@@ -32,6 +32,9 @@ public interface IServicioEquipamiento
     UnidadFisica RegistrarUnidad(Usuario solicitante, TipoEquipamiento tipo, string identificacion, string ubicacion,
         string? numeroSerie);
 
+    UnidadFisica RegistrarUnidad(Usuario solicitante, Catalogo catalogo, TipoEquipamiento tipo, string identificacion,
+        string ubicacion, string? numeroSerie);
+
     void ModificarUnidad(Usuario solicitante, UnidadFisica unidad, string ubicacion, string? numeroSerie,
         string? observaciones);
 

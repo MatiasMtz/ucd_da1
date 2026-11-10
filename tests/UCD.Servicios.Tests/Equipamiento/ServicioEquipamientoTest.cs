@@ -59,10 +59,23 @@ public class ServicioEquipamientoTest
     private UnidadFisica RegistrarUnidadComoFuncionario(TipoEquipamiento tipo, string identificacion,
         string? numeroSerie)
     {
-        return servicioEquipamiento.RegistrarUnidad(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), tipo,
-            identificacion, UbicacionValida, numeroSerie);
+        return servicioEquipamiento.RegistrarUnidad(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), catalogo,
+            tipo, identificacion, UbicacionValida, numeroSerie);
     }
 
+    private void AgregarOtroCatalogoConUnidad(string identificacion, string? numeroSerie)
+    {
+        var otroCatalogo = new Catalogo { Nombre = NombreCatalogoNuevo };
+        var tipo = new TipoEquipamiento
+        {
+            Nombre = OtroNombreTipo,
+            DuracionMaximaDias = DuracionValida,
+            Categoria = Categoria.Computacion
+        };
+        otroCatalogo.AgregarTipoEquipamiento(tipo);
+        tipo.AgregarUnidadFisica(new UnidadFisica(identificacion, UbicacionValida, numeroSerie));
+        repositorioCatalogo.Agregar(otroCatalogo);
+    }
     private TipoEquipamiento AgregarTipoAlCatalogo(string nombre)
     {
         var tipo = new TipoEquipamiento
@@ -243,8 +256,8 @@ public class ServicioEquipamientoTest
         var tipo = RegistrarTipoComoSupervisor(NombreTipo);
         var docente = CrearUsuarioDeTipo(new Docente());
 
-        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.RegistrarUnidad(docente, tipo,
-            IdentificacionValida, UbicacionValida, null));
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.RegistrarUnidad(docente,
+            catalogo, tipo, IdentificacionValida, UbicacionValida, null));
     }
 
     [TestMethod]
@@ -277,6 +290,36 @@ public class ServicioEquipamientoTest
         RegistrarUnidadComoFuncionario(tipo, OtraIdentificacion, null);
 
         Assert.HasCount(2, tipo.UnidadesFisicas);
+    }
+
+    [TestMethod]
+    public void RegistrarUnidad_Funcionario_GuardaElCatalogo()
+    {
+        var tipo = AgregarTipoAlCatalogo(NombreTipo);
+
+        RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
+
+        Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
+    }
+
+    [TestMethod]
+    public void RegistrarUnidad_IdentificacionUsadaEnOtroCatalogo_LanzaIdentificacionDuplicadaExcepcion()
+    {
+        var tipo = AgregarTipoAlCatalogo(NombreTipo);
+        AgregarOtroCatalogoConUnidad(IdentificacionValida, null);
+
+        Assert.ThrowsExactly<IdentificacionDuplicadaExcepcion>(
+            () => RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null));
+    }
+
+    [TestMethod]
+    public void RegistrarUnidad_NumeroSerieUsadoEnOtroCatalogo_LanzaNumeroSerieDuplicadoExcepcion()
+    {
+        var tipo = AgregarTipoAlCatalogo(NombreTipo);
+        AgregarOtroCatalogoConUnidad(OtraIdentificacion, NumeroSerieValido);
+
+        Assert.ThrowsExactly<NumeroSerieDuplicadoExcepcion>(
+            () => RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, NumeroSerieValido));
     }
 
     [TestMethod]
