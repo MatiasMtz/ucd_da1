@@ -33,6 +33,7 @@ public class ServicioPrestamos : IServicioPrestamos
     {
         var prestamo = new Prestamo(solicitante, tipoEquipamiento, cantidad, reloj.Ahora, calculadora);
         ValidarLimitePrestamos(solicitante);
+        ValidarLimiteUnidades(prestamo);
         repositorioMovimientos.Agregar(new MovimientoSolicitud(prestamo.FechaInicio, prestamo));
 
         if (!tipoEquipamiento.AprobacionPrevia)
@@ -146,6 +147,18 @@ public class ServicioPrestamos : IServicioPrestamos
         if (!solicitante.PuedeTenerOtroPrestamo(prestamosVigentes))
         {
             throw new LimitePrestamosAlcanzadoExcepcion("El usuario alcanzó el máximo de préstamos concurrentes");
+        }
+    }
+
+    private void ValidarLimiteUnidades(Prestamo prestamo)
+    {
+        int unidadesVigentes = repositorio.ObtenerTodos()
+            .Where(otro => otro.Solicitante == prestamo.Solicitante && otro.Catalogo == prestamo.Catalogo && EstaVigente(otro))
+            .Sum(otro => otro.Cantidad);
+
+        if (!prestamo.Solicitante.PuedeSolicitarUnidades(unidadesVigentes + prestamo.Cantidad))
+        {
+            throw new LimiteUnidadesAlcanzadoExcepcion("El usuario superaría el máximo de unidades del catálogo");
         }
     }
 
