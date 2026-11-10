@@ -10,6 +10,7 @@ public abstract class Notificacion
     public Prestamo Prestamo { get; }
     public Usuario Destinatario => Prestamo.Solicitante;
     public bool Leida { get; private set; }
+    public abstract string Mensaje { get; }
 
     protected Notificacion(DateTime fechaHora, Prestamo prestamo)
     {

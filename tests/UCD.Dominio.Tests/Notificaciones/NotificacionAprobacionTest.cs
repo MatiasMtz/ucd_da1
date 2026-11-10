@@ -54,4 +54,12 @@ public class NotificacionAprobacionTest
     {
         Assert.ThrowsExactly<FechaNotificacionInvalidaExcepcion>(() => new NotificacionAprobacion(default, prestamo));
     }
+
+    [TestMethod]
+    public void Mensaje_DatosValidos_IndicaQueLaSolicitudFueAprobada()
+    {
+        var notificacion = new NotificacionAprobacion(fechaHoraValida, prestamo);
+
+        Assert.AreEqual("Tu solicitud de Notebook fue aprobada", notificacion.Mensaje);
+    }
 }
