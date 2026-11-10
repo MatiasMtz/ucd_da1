@@ -30,6 +30,12 @@ public class ServicioConsultaCatalogo : IServicioConsultaCatalogo
             .ToList();
     }
 
+    public IReadOnlyList<TipoEquipamiento> Consultar(Usuario usuario, Catalogo catalogo, FiltroCatalogo filtro)
+    {
+        throw new NotImplementedException();
+    }
+
+
     public IReadOnlyList<UnidadFisica> ConsultarUnidadesDisponibles(Usuario usuario,
         TipoEquipamiento tipoEquipamiento)
     {
