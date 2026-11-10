@@ -144,7 +144,7 @@ public class ServicioEquipamiento : IServicioEquipamiento
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
         ValidarIdentificacionNoRegistrada(identificacion);
-        ValidarNumeroSerieNoRegistrado(numeroSerie);
+        ValidarNumeroSerieNoRegistrado(numeroSerie, null);
 
         var unidad = new UnidadFisica(identificacion, ubicacion, numeroSerie);
         tipo.AgregarUnidadFisica(unidad);
@@ -166,7 +166,13 @@ public class ServicioEquipamiento : IServicioEquipamiento
     public void ModificarUnidad(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad, string ubicacion,
         string? numeroSerie, string? observaciones)
     {
-        throw new NotImplementedException();
+        ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
+        ValidarNumeroSerieNoRegistrado(numeroSerie, unidad);
+
+        unidad.ActualizarUbicacion(ubicacion);
+        unidad.ActualizarNumeroSerie(numeroSerie);
+        unidad.ActualizarObservaciones(observaciones);
+        repositorio.Actualizar(catalogo);
     }
 
     public void EnviarAMantenimiento(Usuario solicitante, UnidadFisica unidad)
@@ -262,12 +268,19 @@ public class ServicioEquipamiento : IServicioEquipamiento
         }
     }
 
-    private void ValidarNumeroSerieNoRegistrado(string? numeroSerie)
+    private void ValidarNumeroSerieNoRegistrado(string? numeroSerie, UnidadFisica? unidadActual)
     {
-        if (!string.IsNullOrWhiteSpace(numeroSerie) && repositorio.ExisteNumeroSerie(numeroSerie))
+        if (!string.IsNullOrWhiteSpace(numeroSerie) && !EsSuNumeroSerie(unidadActual, numeroSerie) &&
+            repositorio.ExisteNumeroSerie(numeroSerie))
         {
             throw new NumeroSerieDuplicadoExcepcion("Ya existe una unidad con ese número de serie");
         }
+    }
+
+    private bool EsSuNumeroSerie(UnidadFisica? unidad, string numeroSerie)
+    {
+        return unidad is not null &&
+               string.Equals(unidad.NumeroSerie, numeroSerie, StringComparison.OrdinalIgnoreCase);
     }
 
     private void ValidarNumeroSerieDisponible(string? numeroSerie, UnidadFisica? unidadActual)
