@@ -496,4 +496,12 @@ public class PrestamoTest
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => prestamo.Devolver());
     }
+
+    [TestMethod]
+    public void EstaVigente_PrestamoSolicitado_RetornaTrue()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+
+        Assert.IsTrue(prestamo.EstaVigente());
+    }
 }
