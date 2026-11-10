@@ -1,5 +1,6 @@
 using UCD.Dominio.Auditoria;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Tiempo;
 
@@ -25,9 +26,23 @@ public class ServicioAuditoria : IServicioAuditoria
 
     public IReadOnlyList<RegistroAuditoria> Consultar(Usuario solicitante, DateTime desde, DateTime hasta, Usuario? usuario)
     {
+        ValidarPuedeConsultarLog(solicitante);
         ValidarRangoDeFechas(desde, hasta);
         var registrosEnOrdenCronologico = repositorio.Consultar(desde, hasta, usuario);
         return DelMasRecienteAlMasAntiguo(registrosEnOrdenCronologico);
+    }
+
+    private void ValidarPuedeConsultarLog(Usuario solicitante)
+    {
+        if (solicitante is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario que realiza la operación es obligatorio");
+        }
+
+        if (!solicitante.TienePermiso(Permiso.ConsultarLogAuditoria))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para consultar el log de auditoría");
+        }
     }
 
     private List<RegistroAuditoria> DelMasRecienteAlMasAntiguo(IReadOnlyList<RegistroAuditoria> registros)
