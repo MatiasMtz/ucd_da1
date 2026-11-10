@@ -562,16 +562,29 @@ public class ServicioPrestamosTest
         {
             Nombre = "Microscopio",
             DuracionMaximaDias = 5,
-            Categoria = Categoria.Laboratorio,
-            AprobacionPrevia = true
+            Categoria = Categoria.Laboratorio
         };
         catalogoBiotecnologia.AgregarTipoEquipamiento(otroTipo);
-        SolicitarConAprobacionPrevia();
-        SolicitarConAprobacionPrevia();
-        servicio.Solicitar(solicitante, otroTipo, CantidadValida);
+        otroTipo.AgregarUnidadFisica(new UnidadFisica("MIC-0001", "Laboratorio", null));
+        CrearUnidadesDisponibles(CantidadValida * 2);
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+        servicio.Solicitar(solicitante, otroTipo, 1);
 
         int unidades = servicio.ContarUnidadesVigentes(solicitante, catalogoElectronica);
 
         Assert.AreEqual(CantidadValida * 2, unidades);
+    }
+
+    [TestMethod]
+    public void ContarUnidadesVigentes_UnActivoYUnSolicitado_SumaSoloElActivo()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+        SolicitarConAprobacionPrevia();
+
+        int unidades = servicio.ContarUnidadesVigentes(solicitante, tipoEquipamiento.Catalogo);
+
+        Assert.AreEqual(CantidadValida, unidades);
     }
 }
