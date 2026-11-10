@@ -1,0 +1,27 @@
+<img src="data:@TipoMime();base64,@Base64" alt="@Descripcion" width="@Tamaño" height="@Tamaño"
+     style="border-radius:50%;object-fit:cover" />
+
+@code {
+    private const string InicioJpegEnBase64 = "/9j/";
+    private const string MimeJpeg = "image/jpeg";
+    private const string MimePng = "image/png";
+
+    [Parameter, EditorRequired]
+    public string Base64 { get; set; } = "";
+
+    [Parameter]
+    public string Descripcion { get; set; } = "";
+
+    [Parameter]
+    public int Tamaño { get; set; } = 28;
+
+    private string TipoMime()
+    {
+        if (Base64.StartsWith(InicioJpegEnBase64))
+        {
+            return MimeJpeg;
+        }
+
+        return MimePng;
+    }
+}

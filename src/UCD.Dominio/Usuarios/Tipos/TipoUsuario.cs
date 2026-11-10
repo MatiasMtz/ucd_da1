@@ -4,7 +4,7 @@ namespace UCD.Dominio.Usuarios.Tipos;
 
 public abstract class TipoUsuario
 {
-    private const int LargoMaximoDescripcion = 100;
+    public const int LargoMaximoDescripcion = 100;
 
     private const int MinimoPermitidoUnidades = 1;
 

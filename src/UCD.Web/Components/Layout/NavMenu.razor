@@ -82,8 +82,7 @@
             <div class="nav-item">
                 @if (Sesion.UsuarioActual!.Tipo.Imagen is not null)
                 {
-                    <img src="data:image;base64,@Sesion.UsuarioActual.Tipo.Imagen" alt="Imagen del tipo de usuario"
-                         width="28" height="28" style="border-radius:50%;object-fit:cover" />
+                    <ImagenTipo Base64="@Sesion.UsuarioActual.Tipo.Imagen" Descripcion="@Sesion.UsuarioActual.Tipo.Nombre" />
                 }
                 <strong>@Sesion.UsuarioActual.Nombre @Sesion.UsuarioActual.Apellido</strong>
             </div>

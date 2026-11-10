@@ -26,10 +26,10 @@
 @if (tipoEnEdicion is not null)
 {
     <div class="card" style="margin-bottom:16px">
-        <h2>Modificar @NombreDe(tipoEnEdicion)</h2>
+        <h2>Modificar @tipoEnEdicion.Nombre</h2>
         <label class="campo">
             <span>Descripción (hasta 100 caracteres)</span>
-            <input @bind="descripcion" />
+            <input @bind="descripcion" maxlength="@TipoUsuario.LargoMaximoDescripcion" />
         </label>
         <div class="acciones">
             <button class="boton primario" @onclick="GuardarDescripcion">Guardar descripción</button>
@@ -84,10 +84,10 @@
                 <td>
                     @if (tipo.Imagen is not null)
                     {
-                        <img src="data:image;base64,@tipo.Imagen" alt="@NombreDe(tipo)" width="48" height="48" />
+                        <ImagenTipo Base64="@tipo.Imagen" Descripcion="@tipo.Nombre" Tamaño="48" />
                     }
                 </td>
-                <td>@NombreDe(tipo)</td>
+                <td>@tipo.Nombre</td>
                 <td>@tipo.Descripcion</td>
                 <td>@MostrarTope(tipo.MaxUnidadesPorCatalogo)</td>
                 <td>@MostrarTope(tipo.MaxPrestamosConcurrentes)</td>
@@ -101,17 +101,7 @@
 </div>
 
 @code {
-    private const long TamañoMaximoDeLectura = 5 * 1024 * 1024;
-
-    private readonly Dictionary<Type, string> nombres = new()
-    {
-        [typeof(Administrador)] = "Administrador",
-        [typeof(Supervisor)] = "Supervisor",
-        [typeof(FuncionarioCentroEquipamiento)] = "Funcionario",
-        [typeof(Docente)] = "Docente",
-        [typeof(Estudiante)] = "Estudiante",
-        [typeof(SinPermisos)] = "Sin permisos"
-    };
+    private const int BytesPorKilobyte = 1024;
 
     private IReadOnlyList<TipoUsuario> tipos = [];
     private string? error;
@@ -151,25 +141,36 @@
     {
         var tipo = tipoEnEdicion!;
         Ejecutar(() => ServicioTiposUsuario.ActualizarDescripcion(Sesion.UsuarioActual!, tipo, descripcion),
-            $"Se actualizó la descripción de {NombreDe(tipo)}.");
+            $"Se actualizó la descripción de {tipo.Nombre}.");
     }
 
     private void GuardarTopes()
     {
         var tipo = tipoEnEdicion!;
         Ejecutar(() => ServicioTiposUsuario.ActualizarTopes(Sesion.UsuarioActual!, tipo, maxUnidades, maxPrestamos),
-            $"Se actualizaron los topes de {NombreDe(tipo)}.");
+            $"Se actualizaron los topes de {tipo.Nombre}.");
     }
 
     private async Task CargarImagen(InputFileChangeEventArgs evento)
     {
         var tipo = tipoEnEdicion!;
+        if (evento.File.Size > ImagenTipoUsuario.PesoMaximoEnBytes)
+        {
+            MostrarError(MensajeImagenMuyPesada());
+            return;
+        }
+
         using var memoria = new MemoryStream();
-        await evento.File.OpenReadStream(TamañoMaximoDeLectura).CopyToAsync(memoria);
+        await evento.File.OpenReadStream(ImagenTipoUsuario.PesoMaximoEnBytes).CopyToAsync(memoria);
         var imagen = Convert.ToBase64String(memoria.ToArray());
         Ejecutar(() => ServicioTiposUsuario.ActualizarImagen(Sesion.UsuarioActual!, tipo, imagen),
-            $"Se actualizó la imagen de {NombreDe(tipo)}.");
+            $"Se actualizó la imagen de {tipo.Nombre}.");
         Sesion.NotificarCambio();
+    }
+
+    private string MensajeImagenMuyPesada()
+    {
+        return $"La imagen puede pesar hasta {ImagenTipoUsuario.PesoMaximoEnBytes / BytesPorKilobyte} KB";
     }
 
     private void Ejecutar(Action operacion, string? mensajeExito)
@@ -194,11 +195,6 @@
     {
         error = mensaje;
         aviso = null;
-    }
-
-    private string NombreDe(TipoUsuario tipo)
-    {
-        return nombres[tipo.GetType()];
     }
 
     private string MostrarTope(int tope)
