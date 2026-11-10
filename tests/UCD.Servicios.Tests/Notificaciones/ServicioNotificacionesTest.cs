@@ -112,4 +112,27 @@ public class ServicioNotificacionesTest
 
         Assert.HasCount(1, repositorio.ObtenerNoLeidasDe(solicitante));
     }
+
+    [TestMethod]
+    public void ListarNoLeidas_NotificacionDelUsuario_LaDevuelve()
+    {
+        var notificacion = new NotificacionAprobacion(fechaInicio, CrearPrestamoActivo());
+        repositorio.Agregar(notificacion);
+
+        var notificaciones = CrearServicioEn(fechaInicio).ListarNoLeidas(solicitante);
+
+        CollectionAssert.AreEqual(new List<Notificacion> { notificacion }, notificaciones.ToList());
+    }
+
+    [TestMethod]
+    public void MarcarComoLeida_NotificacionPropia_QuedaLeidaYSeGuarda()
+    {
+        var notificacion = new NotificacionAprobacion(fechaInicio, CrearPrestamoActivo());
+        repositorio.Agregar(notificacion);
+
+        CrearServicioEn(fechaInicio).MarcarComoLeida(solicitante, notificacion);
+
+        Assert.IsTrue(notificacion.Leida);
+        CollectionAssert.Contains(repositorio.Actualizadas, notificacion);
+    }
 }

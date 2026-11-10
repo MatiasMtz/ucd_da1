@@ -31,6 +31,15 @@ public class ServicioNotificaciones : IServicioNotificaciones
         }
     }
 
+    public IReadOnlyList<Notificacion> ListarNoLeidas(Usuario usuario)
+    {
+        return [];
+    }
+
+    public void MarcarComoLeida(Usuario usuario, Notificacion notificacion)
+    {
+    }
+
     private bool TieneVencimientoSinLeer(IReadOnlyList<Notificacion> noLeidas, Prestamo prestamo)
     {
         return noLeidas.OfType<NotificacionVencimiento>().Any(notificacion => notificacion.Prestamo == prestamo);

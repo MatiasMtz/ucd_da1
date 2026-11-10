@@ -18,4 +18,8 @@ public class RepositorioNotificacionesEnMemoria : IRepositorioNotificaciones
             .Where(notificacion => notificacion.Destinatario == destinatario && !notificacion.Leida)
             .ToList();
     }
+
+    public void Actualizar(Notificacion notificacion)
+    {
+    }
 }
