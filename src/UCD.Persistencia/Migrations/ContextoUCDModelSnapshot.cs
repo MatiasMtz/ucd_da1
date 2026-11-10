@@ -127,6 +127,83 @@ namespace UCD.Persistencia.Migrations
                     b.ToTable("UnidadFisica");
                 });
 
+            modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.TipoUsuario", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Imagen")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MaxPrestamosConcurrentes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxUnidadesPorCatalogo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(34)
+                        .HasColumnType("nvarchar(34)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TiposUsuario");
+
+                    b.HasDiscriminator<string>("Tipo").HasValue("TipoUsuario");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.Administrador", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Usuarios.Tipos.TipoUsuario");
+
+                    b.HasDiscriminator().HasValue("Administrador");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.Docente", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Usuarios.Tipos.TipoUsuario");
+
+                    b.HasDiscriminator().HasValue("Docente");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.Estudiante", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Usuarios.Tipos.TipoUsuario");
+
+                    b.HasDiscriminator().HasValue("Estudiante");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.FuncionarioCentroEquipamiento", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Usuarios.Tipos.TipoUsuario");
+
+                    b.HasDiscriminator().HasValue("FuncionarioCentroEquipamiento");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.SinPermisos", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Usuarios.Tipos.TipoUsuario");
+
+                    b.HasDiscriminator().HasValue("SinPermisos");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.Supervisor", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Usuarios.Tipos.TipoUsuario");
+
+                    b.HasDiscriminator().HasValue("Supervisor");
+                });
+
             modelBuilder.Entity("UCD.Dominio.Equipamiento.TipoEquipamiento", b =>
                 {
                     b.HasOne("UCD.Dominio.Equipamiento.Catalogo", "Catalogo")
