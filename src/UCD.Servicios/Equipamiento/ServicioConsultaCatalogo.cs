@@ -8,27 +8,19 @@ namespace UCD.Servicios.Equipamiento;
 
 public class ServicioConsultaCatalogo : IServicioConsultaCatalogo
 {
-    private readonly IRepositorioCatalogo repositorio;
-
-    public ServicioConsultaCatalogo(IRepositorioCatalogo repositorio)
+    public IReadOnlyList<TipoEquipamiento> Consultar(Usuario usuario, Catalogo catalogo, FiltroCatalogo filtro)
     {
-        ValidarRepositorioNoNulo(repositorio);
-
-        this.repositorio = repositorio;
-    }
-
-    public IReadOnlyList<TipoEquipamiento> Consultar(Usuario usuario, FiltroCatalogo filtro)
-    {
+        ValidarCatalogoNoNulo(catalogo);
         ValidarUsuarioNoNulo(usuario);
         ValidarFiltroNoNulo(filtro);
         ValidarPermiso(usuario, Permiso.ConsultarCatalogo);
 
-        Catalogo catalogo = repositorio.Obtener();
         return catalogo.TiposEquipamiento
             .Where(tipoEquipamiento => filtro.Cumple(tipoEquipamiento))
             .Where(tipoEquipamiento => EsVisiblePara(usuario, tipoEquipamiento))
             .ToList();
     }
+
 
     public IReadOnlyList<UnidadFisica> ConsultarUnidadesDisponibles(Usuario usuario,
         TipoEquipamiento tipoEquipamiento)
@@ -38,6 +30,14 @@ public class ServicioConsultaCatalogo : IServicioConsultaCatalogo
         ValidarPermiso(usuario, Permiso.ConsultarEquipamientoDisponible);
 
         return tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible);
+    }
+
+    private void ValidarCatalogoNoNulo(Catalogo catalogo)
+    {
+        if (catalogo is null)
+        {
+            throw new CatalogoNuloExcepcion("El catalogo es obligatorio");
+        }
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)

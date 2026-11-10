@@ -13,6 +13,14 @@
     </div>
 </div>
 
+<SelectorDeCatalogo AlElegir="AlElegirCatalogo" />
+
+@if (!Sesion.HayCatalogoElegido)
+{
+    <div class="vacio">Elegí un catálogo para gestionar sus tipos de equipamiento.</div>
+    return;
+}
+
 @if (error is not null)
 {
     <div class="mensaje-error">@error</div>
@@ -121,6 +129,8 @@
     private string? error;
     private string? aviso;
 
+    private UCD.Dominio.Equipamiento.Catalogo Catalogo => Sesion.CatalogoElegido!;
+
     protected override void OnInitialized()
     {
         if (!Sesion.HaySesionIniciada)
@@ -129,17 +139,30 @@
             return;
         }
 
+        AlElegirCatalogo();
+    }
+
+    private void AlElegirCatalogo()
+    {
+        if (!Sesion.HayCatalogoElegido)
+        {
+            return;
+        }
+
+        nombreCatalogo = Catalogo.Nombre;
+        LimpiarFormulario();
         Buscar();
     }
 
     private void Buscar()
     {
-        Ejecutar(() => tipos = ServicioEquipamiento.BuscarTipos(Sesion.UsuarioActual!, texto, categoriaBuscada), null);
+        Ejecutar(() => tipos = ServicioEquipamiento.BuscarTipos(Sesion.UsuarioActual!, Catalogo, texto,
+            categoriaBuscada), null);
     }
 
     private void CambiarNombreCatalogo()
     {
-        Ejecutar(() => ServicioEquipamiento.CambiarNombreCatalogo(Sesion.UsuarioActual!, nombreCatalogo),
+        Ejecutar(() => ServicioEquipamiento.CambiarNombreCatalogo(Sesion.UsuarioActual!, Catalogo, nombreCatalogo),
             "Se cambió el nombre del catálogo.");
     }
 
@@ -147,13 +170,13 @@
     {
         if (tipoEnEdicion is null)
         {
-            Ejecutar(() => ServicioEquipamiento.RegistrarTipo(Sesion.UsuarioActual!, nombre, descripcion, duracion,
-                aprobacionPrevia, categoria), $"Se registró {nombre}.");
+            Ejecutar(() => ServicioEquipamiento.RegistrarTipo(Sesion.UsuarioActual!, Catalogo, nombre,
+                    descripcion, duracion, aprobacionPrevia, categoria), $"Se registró {nombre}.");
         }
         else
         {
-            Ejecutar(() => ServicioEquipamiento.ModificarTipo(Sesion.UsuarioActual!, tipoEnEdicion, nombre, descripcion,
-                duracion, aprobacionPrevia, categoria), $"Se modificó {nombre}.");
+            Ejecutar(() => ServicioEquipamiento.ModificarTipo(Sesion.UsuarioActual!, Catalogo, tipoEnEdicion,
+                    nombre, descripcion, duracion, aprobacionPrevia, categoria), $"Se modificó {nombre}.");
         }
 
         if (error is null)

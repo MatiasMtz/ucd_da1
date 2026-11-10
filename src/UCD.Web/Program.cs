@@ -34,6 +34,7 @@ builder.Services.AddSingleton<IRepositorioCatalogo>(
 var repositorioTiposUsuario = new RepositorioTiposUsuarioEnMemoria();
 builder.Services.AddSingleton<IRepositorioTiposUsuario>(repositorioTiposUsuario);
 builder.Services.AddSingleton<IRepositorioUsuarios>(new UsuariosIniciales().CrearRepositorio(repositorioTiposUsuario));
+builder.Services.AddScoped<IServicioCatalogos, ServicioCatalogos>();
 builder.Services.AddScoped<IServicioConsultaCatalogo, ServicioConsultaCatalogo>();
 builder.Services.AddScoped<IServicioConsultaInventario, ServicioConsultaInventario>();
 builder.Services.AddScoped<IServicioEquipamiento, ServicioEquipamiento>();
