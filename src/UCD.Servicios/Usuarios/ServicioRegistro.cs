@@ -1,4 +1,5 @@
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Usuarios;
@@ -7,7 +8,7 @@ public class ServicioRegistro : IServicioRegistro
 {
     private readonly IRepositorioUsuarios repositorio;
 
-    public ServicioRegistro(IRepositorioUsuarios repositorio)
+    public ServicioRegistro(IRepositorioUsuarios repositorio, IRepositorioTiposUsuario repositorioTipos)
     {
         ValidarRepositorioNoNulo(repositorio);
 
