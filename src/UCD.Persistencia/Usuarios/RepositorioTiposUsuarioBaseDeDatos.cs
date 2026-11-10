@@ -21,4 +21,9 @@ public class RepositorioTiposUsuarioBaseDeDatos : IRepositorioTiposUsuario
         contexto.TiposUsuario.Update(tipo);
         contexto.SaveChanges();
     }
+
+    public TipoUsuario ObtenerSinPermisos()
+    {
+        return null!;
+    }
 }

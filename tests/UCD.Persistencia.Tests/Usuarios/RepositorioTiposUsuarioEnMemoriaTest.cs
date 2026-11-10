@@ -27,6 +27,14 @@ public class RepositorioTiposUsuarioEnMemoriaTest
     }
 
     [TestMethod]
+    public void ObtenerSinPermisos_RepositorioNuevo_DevuelveElTipoSinPermisos()
+    {
+        var tipo = repositorio.ObtenerSinPermisos();
+
+        Assert.IsInstanceOfType<SinPermisos>(tipo);
+    }
+
+    [TestMethod]
     public void Actualizar_TipoModificado_SeObtieneConLaDescripcionNueva()
     {
         var tipo = repositorio.ObtenerTodos()[PosicionPrimerTipo];

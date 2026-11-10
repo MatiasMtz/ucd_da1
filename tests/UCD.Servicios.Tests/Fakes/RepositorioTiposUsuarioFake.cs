@@ -25,4 +25,9 @@ internal class RepositorioTiposUsuarioFake : IRepositorioTiposUsuario
     {
         Actualizados.Add(tipo);
     }
+
+    public TipoUsuario ObtenerSinPermisos()
+    {
+        return tipos.OfType<SinPermisos>().First();
+    }
 }
