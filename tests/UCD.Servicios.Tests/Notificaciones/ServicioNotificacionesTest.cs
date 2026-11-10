@@ -1,0 +1,67 @@
+using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Notificaciones;
+using UCD.Dominio.Prestamos;
+using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Notificaciones;
+using UCD.Servicios.Tests.Fakes;
+
+namespace UCD.Servicios.Tests.Notificaciones;
+
+[TestClass]
+public class ServicioNotificacionesTest
+{
+    private const int CantidadValida = 1;
+    private const int DuracionMaximaDias = 5;
+
+    private readonly DateTime fechaInicio = new(2026, 10, 5, 10, 0, 0);
+
+    private RepositorioNotificacionesFake repositorio = null!;
+    private RepositorioPrestamosFake repositorioPrestamos = null!;
+    private Usuario solicitante = null!;
+    private TipoEquipamiento tipoEquipamiento = null!;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        repositorio = new RepositorioNotificacionesFake();
+        repositorioPrestamos = new RepositorioPrestamosFake();
+
+        solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
+        solicitante.CambiarTipo(new Docente());
+
+        tipoEquipamiento = new TipoEquipamiento
+        {
+            Nombre = "Notebook",
+            DuracionMaximaDias = DuracionMaximaDias,
+            Categoria = Categoria.Computacion
+        };
+        tipoEquipamiento.AgregarUnidadFisica(new UnidadFisica("EQP-0001", "Depósito central", null));
+    }
+
+    private ServicioNotificaciones CrearServicioEn(DateTime ahora)
+    {
+        return new ServicioNotificaciones(repositorio, repositorioPrestamos, new RelojFake(ahora));
+    }
+
+    private Prestamo CrearPrestamoActivo()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio,
+            new CalculadoraDiasHabiles([]));
+        prestamo.AsignarUnidades(tipoEquipamiento.UnidadesFisicasEn(EstadoUnidadFisica.Disponible).ToList());
+        repositorioPrestamos.Agregar(prestamo);
+        return prestamo;
+    }
+
+    [TestMethod]
+    public void GenerarVencimientos_PrestamoVencido_CreaUnaNotificacionDeVencimiento()
+    {
+        var prestamo = CrearPrestamoActivo();
+        var servicio = CrearServicioEn(prestamo.FechaEsperadaDevolucion.AddDays(1));
+
+        servicio.GenerarVencimientos(solicitante);
+
+        var notificacion = (NotificacionVencimiento)repositorio.ObtenerNoLeidasDe(solicitante).Single();
+        Assert.AreSame(prestamo, notificacion.Prestamo);
+    }
+}
