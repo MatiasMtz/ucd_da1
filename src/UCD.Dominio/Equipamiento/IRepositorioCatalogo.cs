@@ -2,8 +2,6 @@ namespace UCD.Dominio.Equipamiento;
 
 public interface IRepositorioCatalogo
 {
-    void Guardar(Catalogo catalogo);
-    Catalogo Obtener();
     void Agregar(Catalogo catalogo);
     void Actualizar(Catalogo catalogo);
     IReadOnlyList<Catalogo> ObtenerNoEliminados();

@@ -4,23 +4,10 @@ namespace UCD.Servicios.Tests.Fakes;
 
 internal class RepositorioCatalogoFake : IRepositorioCatalogo
 {
-    private const string NombreCatalogo = "Equipamiento UCD";
-
     private readonly List<Catalogo> catalogos = [];
     private readonly List<Catalogo> catalogosActualizados = [];
-    private Catalogo catalogo = new() { Nombre = NombreCatalogo };
 
     public IReadOnlyList<Catalogo> CatalogosActualizados => catalogosActualizados;
-
-    public void Guardar(Catalogo catalogo)
-    {
-        this.catalogo = catalogo;
-    }
-
-    public Catalogo Obtener()
-    {
-        return catalogo;
-    }
 
     public void Agregar(Catalogo catalogo)
     {

@@ -4,13 +4,11 @@ namespace UCD.Persistencia.Equipamiento;
 
 public class RepositorioCatalogoEnMemoria : IRepositorioCatalogo
 {
-    private Catalogo catalogo;
     private readonly List<Catalogo> catalogos = [];
 
     public RepositorioCatalogoEnMemoria(Catalogo catalogoInicial)
     {
         ArgumentNullException.ThrowIfNull(catalogoInicial);
-        catalogo = catalogoInicial;
         catalogos.Add(catalogoInicial);
     }
 
@@ -23,10 +21,6 @@ public class RepositorioCatalogoEnMemoria : IRepositorioCatalogo
     {
         return catalogos.Where(catalogo => !catalogo.EstaEliminado).ToList();
     }
-
-    public void Guardar(Catalogo catalogo) => this.catalogo = catalogo;
-
-    public Catalogo Obtener() => this.catalogo;
 
     public void Actualizar(Catalogo catalogo)
     {
