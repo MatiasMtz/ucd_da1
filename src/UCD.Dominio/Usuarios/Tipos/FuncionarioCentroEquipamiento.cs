@@ -6,7 +6,6 @@ public class FuncionarioCentroEquipamiento : TipoUsuario
     [
         Permiso.GestionarUnidadesFisicas,
         Permiso.ConsultarCatalogo,
-        Permiso.RealizarPrestamo,
         Permiso.RegistrarDevolucion,
         Permiso.ConsultarInventario
     ];
