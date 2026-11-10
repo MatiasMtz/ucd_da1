@@ -40,6 +40,10 @@ else if (tipo is not null)
                 <span>Cantidad de unidades</span>
                 <input type="number" min="1" @bind="cantidad" />
             </label>
+            <p class="nota">
+                Unidades en este catálogo: @unidadesVigentes / @Tope(Sesion.UsuarioActual!.Tipo.MaxUnidadesPorCatalogo) ·
+                Préstamos vigentes en todos los catálogos: @prestamosVigentes / @Tope(Sesion.UsuarioActual!.Tipo.MaxPrestamosConcurrentes)
+            </p>
             <div class="acciones">
                 <button class="boton primario" @onclick="Solicitar">Solicitar préstamo →</button>
             </div>
@@ -138,6 +142,8 @@ else if (tipo is not null)
     private int cantidad = 1;
     private Prestamo? resultadoSolicitud;
     private string? errorSolicitud;
+    private int unidadesVigentes;
+    private int prestamosVigentes;
     private bool PuedeSolicitar => Sesion.Puede(Permiso.SolicitarPrestamo);
 
     private bool PuedeVerDisponibilidad => Sesion.Puede(Permiso.ConsultarEquipamientoDisponible);
@@ -169,6 +175,12 @@ else if (tipo is not null)
             {
                 disponibles = ServicioCatalogo.ConsultarUnidadesDisponibles(Sesion.UsuarioActual!, tipo);
             }
+            if (PuedeSolicitar)
+            {
+                unidadesVigentes = ServicioPrestamos.ContarUnidadesVigentes(Sesion.UsuarioActual!, tipo.Catalogo);
+                prestamosVigentes = ServicioPrestamos.ContarPrestamosVigentes(Sesion.UsuarioActual!);
+            }
+
             inventario = Sesion.Puede(Permiso.ConsultarInventario)
                 ? ServicioInventario.ConsultarPorTipo(Sesion.UsuarioActual!, tipo)
                 : null;
@@ -197,6 +209,11 @@ else if (tipo is not null)
         }
 
         return null;
+    }
+
+    private string Tope(int tope)
+    {
+        return tope == int.MaxValue ? "sin límite" : tope.ToString();
     }
 
     private void Solicitar()
