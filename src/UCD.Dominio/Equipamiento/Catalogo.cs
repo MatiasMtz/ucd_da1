@@ -35,6 +35,11 @@ public class Catalogo
         tiposEquipamiento.Add(tipoEquipamiento);
     }
 
+    public void RenombrarTipoEquipamiento(TipoEquipamiento tipoEquipamiento, string nombre)
+    {
+        throw new NotImplementedException();
+    }
+
     public void Eliminar()
     {
         EstaEliminado = true;

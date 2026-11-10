@@ -7,6 +7,7 @@ namespace UCD.Dominio.Tests.Equipamiento;
 public class CatalogoTest
 {
     private const string NombreValido = "Equipamiento UCD";
+    private const string OtroNombreTipo = "Proyector Epson PowerLite";
 
     private static Catalogo CrearCatalogoValido()
     {
@@ -180,5 +181,44 @@ public class CatalogoTest
         catalogo.Eliminar();
 
         Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoValido()));
+    }
+
+    [TestMethod]
+    public void RenombrarTipoEquipamiento_NombreLibre_CambiaElNombre()
+    {
+        var catalogo = CrearCatalogoValido();
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        catalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+
+        catalogo.RenombrarTipoEquipamiento(tipoEquipamiento, OtroNombreTipo);
+
+        Assert.AreEqual(OtroNombreTipo, tipoEquipamiento.Nombre);
+    }
+
+    [TestMethod]
+    public void RenombrarTipoEquipamiento_NombreDeOtroTipo_LanzaDatosInvalidosExcepcion()
+    {
+        var catalogo = CrearCatalogoValido();
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        var otroTipo = CrearTipoEquipamientoValido();
+        otroTipo.Nombre = OtroNombreTipo;
+        catalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+        catalogo.AgregarTipoEquipamiento(otroTipo);
+
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(
+            () => catalogo.RenombrarTipoEquipamiento(tipoEquipamiento, OtroNombreTipo));
+    }
+
+    [TestMethod]
+    public void RenombrarTipoEquipamiento_SuMismoNombreConOtrasMayusculas_CambiaElNombre()
+    {
+        var catalogo = CrearCatalogoValido();
+        var tipoEquipamiento = CrearTipoEquipamientoValido();
+        catalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+        var mismoNombreEnMayusculas = tipoEquipamiento.Nombre.ToUpperInvariant();
+
+        catalogo.RenombrarTipoEquipamiento(tipoEquipamiento, mismoNombreEnMayusculas);
+
+        Assert.AreEqual(mismoNombreEnMayusculas, tipoEquipamiento.Nombre);
     }
 }
