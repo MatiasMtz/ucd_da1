@@ -153,15 +153,24 @@ public class ServicioPrestamos : IServicioPrestamos
 
     private void ValidarLimiteUnidades(Prestamo prestamo)
     {
-        int unidadesVigentes = repositorio.ObtenerTodos()
-            .Where(otro => otro != prestamo && otro.Solicitante == prestamo.Solicitante
-                           && otro.Catalogo == prestamo.Catalogo && EstaVigente(otro))
-            .Sum(otro => otro.Cantidad);
+        int unidadesAcumuladas = UnidadesVigentesEnElCatalogo(prestamo) + prestamo.Cantidad;
 
-        if (!prestamo.Solicitante.PuedeSolicitarUnidades(unidadesVigentes + prestamo.Cantidad))
+        if (!prestamo.Solicitante.PuedeSolicitarUnidades(unidadesAcumuladas))
         {
             throw new LimiteUnidadesAlcanzadoExcepcion("El usuario superaría el máximo de unidades del catálogo");
         }
+    }
+
+    private int UnidadesVigentesEnElCatalogo(Prestamo prestamo)
+    {
+        return repositorio.ObtenerTodos()
+            .Where(otro => otro != prestamo && EsDelMismoSolicitanteYCatalogo(otro, prestamo) && EstaVigente(otro))
+            .Sum(otro => otro.Cantidad);
+    }
+
+    private bool EsDelMismoSolicitanteYCatalogo(Prestamo otro, Prestamo prestamo)
+    {
+        return otro.Solicitante == prestamo.Solicitante && otro.Catalogo == prestamo.Catalogo;
     }
 
     private bool EstaVigente(Prestamo prestamo)
