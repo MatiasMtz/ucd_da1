@@ -9,6 +9,10 @@ public class RegistroAuditoria
 
     private const string NombreSistema = "Sistema";
 
+    private RegistroAuditoria()
+    {
+    }
+
     public RegistroAuditoria(DateTime fechaHora, Usuario? ejecutor, string accion)
     {
         ValidarFechaHora(fechaHora);
@@ -17,6 +21,8 @@ public class RegistroAuditoria
         Ejecutor = ejecutor;
         Accion = accion;
     }
+
+    public int Id { get; private set; }
 
     public DateTime FechaHora { get; private set; }
 
