@@ -12,6 +12,7 @@ public class RepositorioPrestamosBaseDeDatosTest
     private const int CantidadValida = 1;
     private const int DuracionMaximaDias = 5;
     private const string DescripcionDocente = "Docente de la universidad";
+    private const string DescripcionSupervisor = "Supervisor del centro de equipamiento";
     private const string IdentificacionUnidad = "EQP-0001";
     private const string NombreCatalogo = "Electrónica";
     private const string MotivoRechazo = "El equipamiento está reservado para un evento";
@@ -78,10 +79,22 @@ public class RepositorioPrestamosBaseDeDatosTest
 
     private Usuario CrearOtroUsuario()
     {
-        var otroUsuario = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
         var docente = new Docente();
         docente.ActualizarDescripcion(DescripcionDocente);
-        otroUsuario.CambiarTipo(docente);
+        return CrearOtroUsuarioDeTipo(docente);
+    }
+
+    private Usuario CrearSupervisor()
+    {
+        var supervisor = new Supervisor();
+        supervisor.ActualizarDescripcion(DescripcionSupervisor);
+        return CrearOtroUsuarioDeTipo(supervisor);
+    }
+
+    private Usuario CrearOtroUsuarioDeTipo(TipoUsuario tipo)
+    {
+        var otroUsuario = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
+        otroUsuario.CambiarTipo(tipo);
         return otroUsuario;
     }
 
@@ -205,5 +218,41 @@ public class RepositorioPrestamosBaseDeDatosTest
         Prestamo prestamo = repositorio.ObtenerEnEstado(EstadoPrestamo.Solicitado).Single();
 
         Assert.HasCount(1, prestamo.TipoEquipamiento.UnidadesFisicas);
+    }
+
+    [TestMethod]
+    public void ObtenerDeSolicitante_PrestamoRechazado_LoDevuelve()
+    {
+        repositorio.Agregar(CrearPrestamoRechazado());
+        contexto.ChangeTracker.Clear();
+
+        IReadOnlyList<Prestamo> prestamos = repositorio.ObtenerDeSolicitante(solicitante);
+
+        Assert.HasCount(1, prestamos);
+    }
+
+    [TestMethod]
+    public void ObtenerDeSolicitante_PrestamoDeOtroUsuario_NoLoDevuelve()
+    {
+        repositorio.Agregar(CrearPrestamoDe(CrearOtroUsuario()));
+        contexto.ChangeTracker.Clear();
+
+        IReadOnlyList<Prestamo> prestamos = repositorio.ObtenerDeSolicitante(solicitante);
+
+        Assert.IsEmpty(prestamos);
+    }
+
+    [TestMethod]
+    public void ObtenerDeSolicitante_PrestamoRechazadoPorUnResolutor_SeRecuperaConSuResolutor()
+    {
+        Usuario resolutor = CrearSupervisor();
+        Prestamo prestamo = CrearPrestamo();
+        prestamo.Rechazar(resolutor, MotivoRechazo);
+        repositorio.Agregar(prestamo);
+        contexto.ChangeTracker.Clear();
+
+        Prestamo recuperado = repositorio.ObtenerDeSolicitante(solicitante).Single();
+
+        Assert.AreEqual(resolutor.Dni, recuperado.Resolutor?.Dni);
     }
 }
