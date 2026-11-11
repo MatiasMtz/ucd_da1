@@ -118,6 +118,21 @@ public class RepositorioCatalogoBaseDeDatosTest
         Assert.AreEqual(IdentificacionValida, primeraUnidad?.Identificacion);
     }
 
+    [TestMethod]
+    public void Actualizar_CatalogoEliminadoNoTrackeado_QuedaEliminadoEnLaBase()
+    {
+        var catalogo = new Catalogo { Nombre = NombreCatalogo };
+        repositorio.Agregar(catalogo);
+        contexto.ChangeTracker.Clear();
+        catalogo.Eliminar();
+
+        repositorio.Actualizar(catalogo);
+
+        contexto.ChangeTracker.Clear();
+        var catalogoGuardado = contexto.Catalogos.FirstOrDefault(catalogoEnBase => catalogoEnBase.Id == catalogo.Id);
+        Assert.IsTrue(catalogoGuardado?.EstaEliminado);
+    }
+
     private static Catalogo CrearCatalogoConTipoYUnidad()
     {
         var catalogo = new Catalogo { Nombre = NombreCatalogo };
