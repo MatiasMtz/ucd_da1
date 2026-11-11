@@ -6,7 +6,7 @@ public class ImagenTipoUsuario
 {
     private const int BytesPorKilobyte = 1024;
 
-    private const int PesoMaximoEnBytes = 200 * BytesPorKilobyte;
+    public const int PesoMaximoEnBytes = 200 * BytesPorKilobyte;
 
     private byte[] FirmaPng => new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
 

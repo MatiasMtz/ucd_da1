@@ -8,15 +8,6 @@ namespace UCD.Servicios.Equipamiento;
 
 public class ServicioConsultaInventario : IServicioConsultaInventario
 {
-    private readonly IRepositorioCatalogo repositorio;
-
-    public ServicioConsultaInventario(IRepositorioCatalogo repositorio)
-    {
-        ValidarRepositorioNoNulo(repositorio);
-
-        this.repositorio = repositorio;
-    }
-
     public InventarioDeEquipamiento ConsultarPorTipo(Usuario usuario, TipoEquipamiento tipoEquipamiento)
     {
         ValidarUsuarioNoNulo(usuario);
@@ -26,17 +17,18 @@ public class ServicioConsultaInventario : IServicioConsultaInventario
         return new InventarioDeEquipamiento(tipoEquipamiento);
     }
 
-    public IReadOnlyList<InventarioDeEquipamiento> ConsultarPorCategoria(Usuario usuario, Categoria categoria)
+    public IReadOnlyList<InventarioDeEquipamiento> ConsultarPorCategoria(Usuario usuario, Catalogo catalogo,
+        Categoria categoria)
     {
         ValidarUsuarioNoNulo(usuario);
+        ValidarCatalogoNoNulo(catalogo);
         ValidarPermisoDeInventario(usuario);
 
-        return InventariosDe(categoria);
+        return InventariosDe(catalogo, categoria);
     }
 
-    private IReadOnlyList<InventarioDeEquipamiento> InventariosDe(Categoria categoria)
+    private IReadOnlyList<InventarioDeEquipamiento> InventariosDe(Catalogo catalogo, Categoria categoria)
     {
-        Catalogo catalogo = repositorio.Obtener();
         return catalogo.TiposEquipamiento
             .Where(tipoEquipamiento => tipoEquipamiento.Categoria == categoria)
             .OrderBy(tipoEquipamiento => tipoEquipamiento.Nombre)
@@ -60,19 +52,19 @@ public class ServicioConsultaInventario : IServicioConsultaInventario
         }
     }
 
-    private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
-    {
-        if (repositorio is null)
-        {
-            throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
-        }
-    }
-
     private void ValidarPermisoDeInventario(Usuario usuario)
     {
         if (!usuario.TienePermiso(Permiso.ConsultarInventario))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para consultar el inventario");
+        }
+    }
+
+    private void ValidarCatalogoNoNulo(Catalogo catalogo)
+    {
+        if (catalogo is null)
+        {
+            throw new CatalogoNuloExcepcion("El catálogo es obligatorio");
         }
     }
 }

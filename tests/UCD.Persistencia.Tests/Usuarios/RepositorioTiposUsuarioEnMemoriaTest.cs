@@ -1,0 +1,37 @@
+using UCD.Dominio.Usuarios.Tipos;
+using UCD.Persistencia.Usuarios;
+
+namespace UCD.Persistencia.Tests.Usuarios;
+
+[TestClass]
+public class RepositorioTiposUsuarioEnMemoriaTest
+{
+    private const int CantidadDeTipos = 6;
+    private const int PosicionPrimerTipo = 0;
+
+    private RepositorioTiposUsuarioEnMemoria repositorio = null!;
+
+    [TestInitialize]
+    public void Inicializar()
+    {
+        repositorio = new RepositorioTiposUsuarioEnMemoria();
+    }
+
+    [TestMethod]
+    public void ObtenerTodos_RepositorioNuevo_DevuelveLosSeisTipos()
+    {
+        var tipos = repositorio.ObtenerTodos();
+
+        Assert.HasCount(CantidadDeTipos, tipos);
+    }
+
+    [TestMethod]
+    public void ObtenerTodos_DosVeces_DevuelveLaMismaInstanciaDeCadaTipo()
+    {
+        var primeraConsulta = repositorio.ObtenerTodos();
+
+        var segundaConsulta = repositorio.ObtenerTodos();
+
+        Assert.AreSame(primeraConsulta[PosicionPrimerTipo], segundaConsulta[PosicionPrimerTipo]);
+    }
+}

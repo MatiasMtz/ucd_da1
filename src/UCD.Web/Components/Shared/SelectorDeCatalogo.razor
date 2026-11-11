@@ -1,0 +1,67 @@
+@inject IServicioCatalogos ServicioCatalogos
+@inject EstadoSesion Sesion
+
+<div class="filtros">
+    <label class="campo" style="margin:0">
+        <span>Catálogo</span>
+        <select value="@(Sesion.CatalogoElegido?.Nombre ?? "")" @onchange="Elegir">
+            <option value="">Elegir catálogo…</option>
+            @foreach (var catalogo in catalogos)
+            {
+                <option value="@catalogo.Nombre">@catalogo.Nombre</option>
+            }
+        </select>
+    </label>
+</div>
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+
+@code {
+    private IReadOnlyList<Catalogo> catalogos = [];
+    private string? error;
+
+    [Parameter]
+    public EventCallback AlElegir { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            return;
+        }
+
+        try
+        {
+            catalogos = ServicioCatalogos.Listar(Sesion.UsuarioActual!);
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+            return;
+        }
+
+        if (!Sesion.HayCatalogoElegido && catalogos.Count == 1)
+        {
+            await ElegirCatalogo(catalogos[0]);
+        }
+    }
+
+    private async Task Elegir(ChangeEventArgs evento)
+    {
+        Catalogo? elegido = catalogos.FirstOrDefault(catalogo => catalogo.Nombre == evento.Value?.ToString());
+
+        if (elegido is not null)
+        {
+            await ElegirCatalogo(elegido);
+        }
+    }
+
+    private async Task ElegirCatalogo(Catalogo catalogo)
+    {
+        Sesion.ElegirCatalogo(catalogo);
+        await AlElegir.InvokeAsync();
+    }
+}

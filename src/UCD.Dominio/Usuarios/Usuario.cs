@@ -16,6 +16,7 @@ public class Usuario
     private const char Arroba = '@';
     private const char Punto = '.';
 
+    public int Id { get; private set; }
     public string Dni { get; private set; }
     public string Nombre { get; private set; }
     public string Apellido { get; private set; }
@@ -25,6 +26,16 @@ public class Usuario
     public bool DebeCambiarContraseña { get; private set; }
     private string Contraseña { get; set; }
     private int[] CoeficientesDigitoVerificador => [2, 9, 8, 7, 6, 3, 4];
+
+    private Usuario()
+    {
+        Dni = null!;
+        Nombre = null!;
+        Apellido = null!;
+        Email = null!;
+        Tipo = null!;
+        Contraseña = null!;
+    }
 
     public Usuario(string dni, string nombre, string apellido, string email, string contraseña)
     {

@@ -1,16 +1,21 @@
 using Microsoft.EntityFrameworkCore;
+using UCD.Dominio.Auditoria;
 using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Notificaciones;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Dominio.Prestamos;
 using UCD.Persistencia;
+using UCD.Persistencia.Auditoria;
 using UCD.Persistencia.Devoluciones;
 using UCD.Persistencia.Equipamiento;
 using UCD.Persistencia.Historial;
 using UCD.Persistencia.Notificaciones;
 using UCD.Persistencia.Prestamos;
+using UCD.Persistencia.Usuarios;
+using UCD.Servicios.Auditoria;
 using UCD.Servicios.Devoluciones;
 using UCD.Servicios.Equipamiento;
 using UCD.Servicios.Historial;
@@ -32,13 +37,17 @@ builder.Services.AddDbContext<ContextoUCD>(opciones =>
 
 builder.Services.AddSingleton<IRepositorioCatalogo>(
     new RepositorioCatalogoEnMemoria(new DatosIniciales().CrearCatalogo()));
-builder.Services.AddSingleton<IRepositorioUsuarios>(new UsuariosIniciales().CrearRepositorio());
+var repositorioTiposUsuario = new RepositorioTiposUsuarioEnMemoria();
+builder.Services.AddSingleton<IRepositorioTiposUsuario>(repositorioTiposUsuario);
+builder.Services.AddSingleton<IRepositorioUsuarios>(new UsuariosIniciales().CrearRepositorio(repositorioTiposUsuario));
+builder.Services.AddScoped<IServicioCatalogos, ServicioCatalogos>();
 builder.Services.AddScoped<IServicioConsultaCatalogo, ServicioConsultaCatalogo>();
 builder.Services.AddScoped<IServicioConsultaInventario, ServicioConsultaInventario>();
 builder.Services.AddScoped<IServicioEquipamiento, ServicioEquipamiento>();
 builder.Services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
 builder.Services.AddScoped<IServicioRegistro, ServicioRegistro>();
 builder.Services.AddScoped<IServicioUsuarios, ServicioUsuarios>();
+builder.Services.AddScoped<IServicioTiposUsuario, ServicioTiposUsuario>();
 builder.Services.AddSingleton<IRepositorioPrestamos, RepositorioPrestamosEnMemoria>();
 builder.Services.AddSingleton(new CalculadoraDiasHabiles(
 [
@@ -57,6 +66,9 @@ builder.Services.AddSingleton<IRepositorioMovimientos, RepositorioMovimientosEnM
 builder.Services.AddScoped<IServicioHistorial, ServicioHistorial>();
 builder.Services.AddSingleton<IRepositorioNotificaciones, RepositorioNotificacionesEnMemoria>();
 builder.Services.AddScoped<IServicioNotificaciones, ServicioNotificaciones>();
+builder.Services.AddSingleton<IRepositorioAuditoria, RepositorioAuditoriaEnMemoria>();
+builder.Services.AddScoped<IServicioAuditoria, ServicioAuditoria>();
+builder.Services.AddScoped<IServicioConsultaAuditoria, ServicioAuditoria>();
 builder.Services.AddScoped<EstadoSesion>();
 
 var app = builder.Build();
