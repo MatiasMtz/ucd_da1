@@ -51,7 +51,7 @@ public class Catalogo
     {
         if (EstaEliminado)
         {
-            throw new DatosInvalidosExcepcion("No se puede modificar un catálogo eliminado");
+            throw new CatalogoEliminadoExcepcion("No se puede modificar un catálogo eliminado");
         }
 
     }

@@ -100,7 +100,7 @@ public class TipoEquipamiento
     {
         if (EstaEnCatalogoEliminado())
         {
-            throw new DatosInvalidosExcepcion("No se pueden agregar unidades a un tipo de un catálogo eliminado");
+            throw new CatalogoEliminadoExcepcion("No se pueden agregar unidades a un tipo de un catálogo eliminado");
         }
     }
 
