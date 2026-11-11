@@ -15,6 +15,7 @@ public class ServicioPrestamosTest
 {
     private const int CantidadValida = 2;
     private const int MaxPrestamosConcurrentesDocente = 3;
+    private const int MaxUnidadesPorCatalogoDocente = 40;
     private const string MotivoRechazo = "El equipamiento está reservado para un evento";
 
     private CalculadoraDiasHabiles calculadora = null!;
@@ -61,6 +62,17 @@ public class ServicioPrestamosTest
     {
         Prestamo prestamo = SolicitarConAprobacionPrevia();
         servicio.Aprobar(prestamo, supervisor);
+        return prestamo;
+    }
+
+    private Prestamo SolicitarPorEncimaDelTopeBajado()
+    {
+        const int MitadDelTope = MaxUnidadesPorCatalogoDocente / 2;
+        CrearUnidadesDisponibles(MaxUnidadesPorCatalogoDocente);
+        servicio.Solicitar(solicitante, tipoEquipamiento, MitadDelTope);
+        tipoEquipamiento.AprobacionPrevia = true;
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, MitadDelTope);
+        solicitante.Tipo.ActualizarTopes(MitadDelTope + 1, MaxPrestamosConcurrentesDocente);
         return prestamo;
     }
 
@@ -187,6 +199,92 @@ public class ServicioPrestamosTest
         Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
 
         Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
+    }
+
+    [TestMethod]
+    public void Solicitar_SuperaUnidadesAcumuladasDelCatalogo_LanzaLimiteUnidadesAlcanzadoExcepcion()
+    {
+        CrearUnidadesDisponibles(MaxUnidadesPorCatalogoDocente - 1);
+        servicio.Solicitar(solicitante, tipoEquipamiento, MaxUnidadesPorCatalogoDocente - 1);
+        tipoEquipamiento.AprobacionPrevia = true;
+
+        Assert.ThrowsExactly<LimiteUnidadesAlcanzadoExcepcion>(
+            () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida));
+    }
+
+    [TestMethod]
+    public void Solicitar_SolicitudPendienteEnElMismoCatalogo_QuedaSolicitado()
+    {
+        tipoEquipamiento.AprobacionPrevia = true;
+        servicio.Solicitar(solicitante, tipoEquipamiento, MaxUnidadesPorCatalogoDocente - 1);
+
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
+    }
+
+    [TestMethod]
+    public void Solicitar_UnidadesAcumuladasEnOtroCatalogo_QuedaSolicitado()
+    {
+        var catalogoElectronica = new Catalogo { Nombre = "Electrónica" };
+        var catalogoBiotecnologia = new Catalogo { Nombre = "Biotecnología" };
+        catalogoElectronica.AgregarTipoEquipamiento(tipoEquipamiento);
+        var otroTipo = new TipoEquipamiento
+        {
+            Nombre = "Microscopio",
+            DuracionMaximaDias = 5,
+            Categoria = Categoria.Laboratorio,
+            AprobacionPrevia = true
+        };
+        catalogoBiotecnologia.AgregarTipoEquipamiento(otroTipo);
+        CrearUnidadesDisponibles(MaxUnidadesPorCatalogoDocente);
+        servicio.Solicitar(solicitante, tipoEquipamiento, MaxUnidadesPorCatalogoDocente);
+
+        Prestamo prestamo = servicio.Solicitar(solicitante, otroTipo, CantidadValida);
+
+        Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
+    }
+
+    [TestMethod]
+    public void Solicitar_UnidadesAcumuladasEnPrestamoRechazado_QuedaSolicitado()
+    {
+        Prestamo rechazado = SolicitarConAprobacionPrevia();
+        servicio.Rechazar(rechazado, supervisor, MotivoRechazo);
+
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, MaxUnidadesPorCatalogoDocente);
+
+        Assert.AreEqual(EstadoPrestamo.Solicitado, prestamo.Estado);
+    }
+
+    [TestMethod]
+    public void Aprobar_TopeDeUnidadesBajadoTrasLaSolicitud_QuedaRechazado()
+    {
+        Prestamo prestamo = SolicitarPorEncimaDelTopeBajado();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        Assert.AreEqual(EstadoPrestamo.Rechazado, prestamo.Estado);
+    }
+
+    [TestMethod]
+    public void Aprobar_TopeDeUnidadesBajadoTrasLaSolicitud_RechazaConElMotivoDelTope()
+    {
+        Prestamo prestamo = SolicitarPorEncimaDelTopeBajado();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        Assert.AreEqual("Solicitud rechazada: se supera el máximo de unidades del catálogo", prestamo.MotivoRechazo);
+    }
+
+    [TestMethod]
+    public void Aprobar_TopeDeUnidadesBajadoTrasLaSolicitud_RegistraElRechazoSinResolutor()
+    {
+        Prestamo prestamo = SolicitarPorEncimaDelTopeBajado();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        var movimiento = repositorioMovimientos.ObtenerTodos().OfType<MovimientoRechazo>().Single();
+        Assert.IsNull(movimiento.Resolutor);
     }
 
     [TestMethod]
@@ -469,5 +567,53 @@ public class ServicioPrestamosTest
     public void ListarDeSolicitante_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
     {
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.ListarDeSolicitante(supervisor));
+    }
+
+    [TestMethod]
+    public void ContarPrestamosVigentes_UnSolicitadoYUnRechazado_RetornaUno()
+    {
+        SolicitarConAprobacionPrevia();
+        Prestamo rechazado = SolicitarConAprobacionPrevia();
+        servicio.Rechazar(rechazado, supervisor, MotivoRechazo);
+
+        int vigentes = servicio.ContarPrestamosVigentes(solicitante);
+
+        Assert.AreEqual(1, vigentes);
+    }
+
+    [TestMethod]
+    public void ContarUnidadesActivas_PrestamosEnDosCatalogos_SumaSoloLasDelCatalogo()
+    {
+        var catalogoElectronica = new Catalogo { Nombre = "Electrónica" };
+        var catalogoBiotecnologia = new Catalogo { Nombre = "Biotecnología" };
+        catalogoElectronica.AgregarTipoEquipamiento(tipoEquipamiento);
+        var otroTipo = new TipoEquipamiento
+        {
+            Nombre = "Microscopio",
+            DuracionMaximaDias = 5,
+            Categoria = Categoria.Laboratorio
+        };
+        catalogoBiotecnologia.AgregarTipoEquipamiento(otroTipo);
+        otroTipo.AgregarUnidadFisica(new UnidadFisica("MIC-0001", "Laboratorio", null));
+        CrearUnidadesDisponibles(CantidadValida * 2);
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+        servicio.Solicitar(solicitante, otroTipo, 1);
+
+        int unidades = servicio.ContarUnidadesActivas(solicitante, catalogoElectronica);
+
+        Assert.AreEqual(CantidadValida * 2, unidades);
+    }
+
+    [TestMethod]
+    public void ContarUnidadesActivas_UnActivoYUnSolicitado_SumaSoloElActivo()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+        SolicitarConAprobacionPrevia();
+
+        int unidades = servicio.ContarUnidadesActivas(solicitante, tipoEquipamiento.Catalogo);
+
+        Assert.AreEqual(CantidadValida, unidades);
     }
 }

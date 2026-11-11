@@ -15,4 +15,8 @@ public interface IServicioPrestamos
     IReadOnlyList<Prestamo> ListarPendientesDeAprobacion(Usuario resolutor);
 
     IReadOnlyList<Prestamo> ListarDeSolicitante(Usuario solicitante);
+
+    int ContarPrestamosVigentes(Usuario solicitante);
+
+    int ContarUnidadesActivas(Usuario solicitante, Catalogo? catalogo);
 }

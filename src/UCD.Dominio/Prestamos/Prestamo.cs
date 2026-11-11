@@ -84,6 +84,16 @@ public class Prestamo
         Estado = EstadoPrestamo.Devuelto;
     }
 
+    public bool EstaVigente()
+    {
+        return Estado != EstadoPrestamo.Rechazado && Estado != EstadoPrestamo.Devuelto;
+    }
+
+    public bool EstaActivo()
+    {
+        return Estado == EstadoPrestamo.Activo;
+    }
+
     private void ValidarSolicitante(Usuario solicitante)
     {
         if (solicitante is null)
