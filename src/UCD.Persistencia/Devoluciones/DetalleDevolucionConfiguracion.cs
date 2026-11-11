@@ -12,5 +12,8 @@ public class DetalleDevolucionConfiguracion : IEntityTypeConfiguration<DetalleDe
     {
         builder.Property<int>(ColumnaId);
         builder.HasKey(ColumnaId);
+        builder.HasOne(detalle => detalle.Unidad)
+            .WithMany()
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

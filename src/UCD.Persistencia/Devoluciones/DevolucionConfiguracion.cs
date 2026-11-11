@@ -12,5 +12,11 @@ public class DevolucionConfiguracion : IEntityTypeConfiguration<Devolucion>
     {
         builder.Property<int>(ColumnaId);
         builder.HasKey(ColumnaId);
+        builder.HasOne(devolucion => devolucion.Prestamo)
+            .WithMany()
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(devolucion => devolucion.Registrador)
+            .WithMany()
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
