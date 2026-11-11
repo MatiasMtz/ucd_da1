@@ -34,7 +34,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasIndex("UnidadesAsignadasId");
 
-                    b.ToTable("PrestamoUnidadFisica");
+                    b.ToTable("PrestamoUnidadFisica", (string)null);
                 });
 
             modelBuilder.Entity("UCD.Dominio.Auditoria.RegistroAuditoria", b =>
@@ -59,7 +59,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasIndex("EjecutorId");
 
-                    b.ToTable("RegistrosAuditoria");
+                    b.ToTable("RegistrosAuditoria", (string)null);
                 });
 
             modelBuilder.Entity("UCD.Dominio.Equipamiento.Catalogo", b =>
@@ -80,7 +80,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Catalogo");
+                    b.ToTable("Catalogos", (string)null);
                 });
 
             modelBuilder.Entity("UCD.Dominio.Equipamiento.TipoEquipamiento", b =>
@@ -119,7 +119,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasIndex("CatalogoId");
 
-                    b.ToTable("TipoEquipamiento");
+                    b.ToTable("TipoEquipamiento", (string)null);
                 });
 
             modelBuilder.Entity("UCD.Dominio.Equipamiento.UnidadFisica", b =>
@@ -165,7 +165,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasIndex("TipoEquipamientoId");
 
-                    b.ToTable("UnidadFisica");
+                    b.ToTable("UnidadFisica", (string)null);
                 });
 
             modelBuilder.Entity("UCD.Dominio.Prestamos.Prestamo", b =>
@@ -210,7 +210,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasIndex("TipoEquipamientoId");
 
-                    b.ToTable("Prestamos");
+                    b.ToTable("Prestamos", (string)null);
                 });
 
             modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.TipoUsuario", b =>
@@ -242,7 +242,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TiposUsuario");
+                    b.ToTable("TiposUsuario", (string)null);
 
                     b.HasDiscriminator<string>("Tipo").HasValue("TipoUsuario");
 
@@ -296,7 +296,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasIndex("TipoId");
 
-                    b.ToTable("Usuarios");
+                    b.ToTable("Usuarios", (string)null);
                 });
 
             modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.Administrador", b =>

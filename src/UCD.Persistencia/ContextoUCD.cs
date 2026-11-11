@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using UCD.Dominio.Auditoria;
 using UCD.Dominio.Prestamos;
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 
@@ -15,6 +16,9 @@ public class ContextoUCD : DbContext
     public DbSet<Prestamo> Prestamos { get; set; }
 
     public DbSet<RegistroAuditoria> RegistrosAuditoria { get; set; }
+
+    public DbSet<Catalogo> Catalogos { get; set; }
+
 
     public ContextoUCD(DbContextOptions<ContextoUCD> opciones) : base(opciones)
     {
