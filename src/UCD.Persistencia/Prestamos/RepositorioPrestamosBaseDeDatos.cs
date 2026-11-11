@@ -19,6 +19,11 @@ public class RepositorioPrestamosBaseDeDatos
         contexto.SaveChanges();
     }
 
+    public void Actualizar(Prestamo prestamo)
+    {
+        contexto.SaveChanges();
+    }
+
     public IReadOnlyList<Prestamo> ObtenerVigentesDe(Usuario usuario)
     {
         return PrestamosConSusRelaciones()
