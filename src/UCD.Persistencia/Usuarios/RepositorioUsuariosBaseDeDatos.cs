@@ -20,7 +20,7 @@ public class RepositorioUsuariosBaseDeDatos : IRepositorioUsuarios
 
     public bool ExisteEmail(string email)
     {
-        return contexto.Usuarios.Any(usuario => usuario.Email == email);
+        return contexto.Usuarios.Any(usuario => usuario.Email.ToLower() == email.ToLower());
     }
 
     public bool ExisteDni(string dni)
@@ -32,7 +32,7 @@ public class RepositorioUsuariosBaseDeDatos : IRepositorioUsuarios
     {
         return contexto.Usuarios
             .Include(usuario => usuario.Tipo)
-            .FirstOrDefault(usuario => usuario.Email == email);
+            .FirstOrDefault(usuario => usuario.Email.ToLower() == email.ToLower());
     }
 
     public IReadOnlyList<Usuario> ObtenerTodos()
