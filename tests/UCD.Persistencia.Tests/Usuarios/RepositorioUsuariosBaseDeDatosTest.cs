@@ -70,6 +70,46 @@ public class RepositorioUsuariosBaseDeDatosTest
     }
 
     [TestMethod]
+    public void ExisteEmail_MismoEmailEnMayusculas_DevuelveTrue()
+    {
+        repositorio.Agregar(CrearUsuarioDocente());
+
+        var existe = repositorio.ExisteEmail(EmailValido.ToUpper());
+
+        Assert.IsTrue(existe);
+    }
+
+    [TestMethod]
+    public void ObtenerPorEmail_MismoEmailEnMayusculas_DevuelveElUsuario()
+    {
+        repositorio.Agregar(CrearUsuarioDocente());
+
+        var usuarioRecuperado = repositorio.ObtenerPorEmail(EmailValido.ToUpper());
+
+        Assert.IsNotNull(usuarioRecuperado);
+    }
+
+    [TestMethod]
+    public void ExisteEmail_EmailNoRegistrado_DevuelveFalse()
+    {
+        repositorio.Agregar(CrearUsuarioDocente());
+
+        var existe = repositorio.ExisteEmail("otro@ort.edu.uy");
+
+        Assert.IsFalse(existe);
+    }
+
+    [TestMethod]
+    public void ExisteDni_DniNoRegistrado_DevuelveFalse()
+    {
+        repositorio.Agregar(CrearUsuarioDocente());
+
+        var existe = repositorio.ExisteDni("45678905");
+
+        Assert.IsFalse(existe);
+    }
+
+    [TestMethod]
     public void ObtenerTodos_UsuarioDocente_SeRecuperaConTipoDocente()
     {
         repositorio.Agregar(CrearUsuarioDocente());

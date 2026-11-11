@@ -12,7 +12,13 @@
     </div>
 </div>
 
-@if (error is not null)
+<SelectorDeCatalogo AlElegir="Buscar" />
+
+@if (!Sesion.HayCatalogoElegido)
+{
+    <div class="vacio">Elegí un catálogo para ver su inventario.</div>
+}
+else if (error is not null)
 {
     <div class="vacio">@error</div>
 }
@@ -137,11 +143,17 @@ else
 
     private void Buscar()
     {
+        if (!Sesion.HayCatalogoElegido)
+        {
+            return;
+        }
+
         try
         {
             inventarios = categoria is null
                 ? TodasLasCategorias()
-                : ServicioInventario.ConsultarPorCategoria(Sesion.UsuarioActual!, categoria.Value);
+                : ServicioInventario.ConsultarPorCategoria(Sesion.UsuarioActual!, Sesion.CatalogoElegido!,
+                    categoria.Value);
             error = null;
         }
         catch (UsuarioNoAutorizadoExcepcion)
@@ -154,7 +166,8 @@ else
     private IReadOnlyList<InventarioDeEquipamiento> TodasLasCategorias()
     {
         return Enum.GetValues<Categoria>()
-            .SelectMany(unaCategoria => ServicioInventario.ConsultarPorCategoria(Sesion.UsuarioActual!, unaCategoria))
+            .SelectMany(unaCategoria =>
+                ServicioInventario.ConsultarPorCategoria(Sesion.UsuarioActual!, Sesion.CatalogoElegido!, unaCategoria))
             .ToList();
     }
 }
