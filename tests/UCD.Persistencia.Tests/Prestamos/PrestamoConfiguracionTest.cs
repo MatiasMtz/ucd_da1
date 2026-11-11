@@ -13,4 +13,13 @@ public class PrestamoConfiguracionTest
 
         Assert.AreEqual(nameof(Prestamo.Id), entidad.FindPrimaryKey()!.Properties.Single().Name);
     }
+
+    [TestMethod]
+    public void UnidadesAsignadas_EnElModelo_SonMuchosAMuchos()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+        var entidad = contexto.Model.FindEntityType(typeof(Prestamo))!;
+
+        Assert.IsNotNull(entidad.FindSkipNavigation(nameof(Prestamo.UnidadesAsignadas)));
+    }
 }
