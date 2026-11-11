@@ -19,12 +19,14 @@ public class ServicioUsuarios : IServicioUsuarios
     {
         ValidarPuedeModificar(solicitante, usuario);
         usuario.ActualizarNombre(nombre);
+        repositorio.Actualizar(usuario);
     }
 
     public void ActualizarApellido(Usuario solicitante, Usuario usuario, string apellido)
     {
         ValidarPuedeModificar(solicitante, usuario);
         usuario.ActualizarApellido(apellido);
+        repositorio.Actualizar(usuario);
     }
 
     public void ActualizarEmail(Usuario solicitante, Usuario usuario, string email)
@@ -32,6 +34,7 @@ public class ServicioUsuarios : IServicioUsuarios
         ValidarPuedeModificar(solicitante, usuario);
         ValidarEmailNoUsadoPorOtro(usuario, email);
         usuario.ActualizarEmail(email);
+        repositorio.Actualizar(usuario);
     }
 
     public void CambiarTipo(Usuario solicitante, Usuario usuario, TipoUsuario tipo)
@@ -39,6 +42,7 @@ public class ServicioUsuarios : IServicioUsuarios
         ValidarGestionaUsuarios(solicitante);
         ValidarNoEsElMismoUsuario(solicitante, usuario);
         usuario.CambiarTipo(tipo);
+        repositorio.Actualizar(usuario);
     }
 
     public IReadOnlyList<Usuario> ListarUsuarios(Usuario solicitante)
@@ -52,12 +56,14 @@ public class ServicioUsuarios : IServicioUsuarios
         ValidarGestionaUsuarios(solicitante);
         ValidarNoEsElMismoUsuario(solicitante, usuario);
         usuario.Desactivar();
+        repositorio.Actualizar(usuario);
     }
 
     public void Reactivar(Usuario solicitante, Usuario usuario)
     {
         ValidarGestionaUsuarios(solicitante);
         usuario.Activar();
+        repositorio.Actualizar(usuario);
     }
 
     public Usuario DarDeAlta(

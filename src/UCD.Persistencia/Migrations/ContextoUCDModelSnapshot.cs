@@ -37,6 +37,31 @@ namespace UCD.Persistencia.Migrations
                     b.ToTable("PrestamoUnidadFisica");
                 });
 
+            modelBuilder.Entity("UCD.Dominio.Auditoria.RegistroAuditoria", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Accion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("EjecutorId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaHora")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EjecutorId");
+
+                    b.ToTable("RegistrosAuditoria");
+                });
+
             modelBuilder.Entity("UCD.Dominio.Equipamiento.Catalogo", b =>
                 {
                     b.Property<int>("Id")
@@ -329,6 +354,16 @@ namespace UCD.Persistencia.Migrations
                         .HasForeignKey("UnidadesAsignadasId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Auditoria.RegistroAuditoria", b =>
+                {
+                    b.HasOne("UCD.Dominio.Usuarios.Usuario", "Ejecutor")
+                        .WithMany()
+                        .HasForeignKey("EjecutorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Ejecutor");
                 });
 
             modelBuilder.Entity("UCD.Dominio.Equipamiento.TipoEquipamiento", b =>

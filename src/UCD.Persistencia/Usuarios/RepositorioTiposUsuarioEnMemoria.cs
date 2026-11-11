@@ -22,4 +22,9 @@ public class RepositorioTiposUsuarioEnMemoria : IRepositorioTiposUsuario
     public void Actualizar(TipoUsuario tipo)
     {
     }
+
+    public TipoUsuario ObtenerSinPermisos()
+    {
+        return tipos.OfType<SinPermisos>().First();
+    }
 }
