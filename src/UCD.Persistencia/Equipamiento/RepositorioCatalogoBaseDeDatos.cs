@@ -25,18 +25,12 @@ public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
 
     public IReadOnlyList<Catalogo> ObtenerNoEliminados()
     {
-        return contexto.Catalogos
-            .Include(catalogo => catalogo.TiposEquipamiento)
-            .ThenInclude(tipo => tipo.UnidadesFisicas)
-            .Where(catalogo => !catalogo.EstaEliminado).ToList();
+        return CatalogosNoEliminados().ToList();
     }
 
     public Catalogo? ObtenerPorId(int id)
     {
-        return contexto.Catalogos
-            .Include(catalogo => catalogo.TiposEquipamiento)
-            .ThenInclude(tipo => tipo.UnidadesFisicas)
-            .FirstOrDefault(catalogo => catalogo.Id == id && !catalogo.EstaEliminado);
+        return CatalogosNoEliminados().FirstOrDefault(catalogo => catalogo.Id == id);
     }
 
     public bool ExisteNombre(string nombre)
@@ -52,5 +46,13 @@ public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
     public bool ExisteNumeroSerie(string numeroSerie)
     {
         throw new NotImplementedException();
+    }
+
+    private IQueryable<Catalogo> CatalogosNoEliminados()
+    {
+        return contexto.Catalogos
+            .Include(catalogo => catalogo.TiposEquipamiento)
+            .ThenInclude(tipo => tipo.UnidadesFisicas)
+            .Where(catalogo => !catalogo.EstaEliminado);
     }
 }
