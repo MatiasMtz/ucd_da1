@@ -70,6 +70,11 @@ public class TipoEquipamiento
         return Estado == EstadoTipoEquipamiento.Activo;
     }
 
+    public bool EstaEnCatalogoEliminado()
+    {
+        return Catalogo?.EstaEliminado == true;
+    }
+
     public void AgregarUnidadFisica(UnidadFisica unidad)
     {
         ValidarUnidadNoNula(unidad);
