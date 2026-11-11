@@ -11,6 +11,7 @@ public class Prestamo
 
     private readonly List<UnidadFisica> unidadesAsignadas = new();
 
+    public int Id { get; private set; }
     public Usuario Solicitante { get; private set; }
     public TipoEquipamiento TipoEquipamiento { get; private set; }
     public Catalogo? Catalogo => TipoEquipamiento.Catalogo;
@@ -21,6 +22,12 @@ public class Prestamo
     public Usuario? Resolutor { get; private set; }
     public string? MotivoRechazo { get; private set; }
     public IReadOnlyList<UnidadFisica> UnidadesAsignadas => unidadesAsignadas;
+
+    private Prestamo()
+    {
+        Solicitante = null!;
+        TipoEquipamiento = null!;
+    }
 
     public Prestamo(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio, CalculadoraDiasHabiles calculadora)
     {
@@ -83,6 +90,11 @@ public class Prestamo
         ValidarQueEsteActivo();
 
         Estado = EstadoPrestamo.Devuelto;
+    }
+
+    public bool EstaVencido(DateTime ahora)
+    {
+        return EstaActivo() && ahora.Date > FechaEsperadaDevolucion.Date;
     }
 
     public bool EstaVigente()

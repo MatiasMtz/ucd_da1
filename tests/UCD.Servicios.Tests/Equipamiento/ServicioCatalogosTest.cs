@@ -16,6 +16,7 @@ public class ServicioCatalogosTest
     private const string EmailValido = "juan@ucd.edu.uy";
     private const string ContrasenaValida = "Clave1234";
     private const string NombreCatalogo = "Equipamiento UCD";
+    private const string NombreCatalogoEnMayusculas = "EQUIPAMIENTO UCD";
     private const string OtroNombreCatalogo = "Catálogo Campus Pocitos";
     private const int CantidadCatalogosAgregados = 2;
 
@@ -34,6 +35,13 @@ public class ServicioCatalogosTest
         var usuario = new Usuario(DniValido, NombreValido, ApellidoValido, EmailValido, ContrasenaValida);
         usuario.CambiarTipo(tipo);
         return usuario;
+    }
+
+    private Catalogo AgregarCatalogo(string nombre)
+    {
+        var catalogo = new Catalogo { Nombre = nombre };
+        repositorioCatalogo.Agregar(catalogo);
+        return catalogo;
     }
 
     [TestMethod]
@@ -69,5 +77,91 @@ public class ServicioCatalogosTest
         Usuario solicitanteNulo = null!;
 
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioCatalogos.Listar(solicitanteNulo));
+    }
+
+    [TestMethod]
+    public void CambiarNombre_Supervisor_CambiaElNombre()
+    {
+        var catalogo = AgregarCatalogo(NombreCatalogo);
+
+        servicioCatalogos.CambiarNombre(CrearUsuarioDeTipo(new Supervisor()), catalogo, OtroNombreCatalogo);
+
+        Assert.AreEqual(OtroNombreCatalogo, catalogo.Nombre);
+    }
+
+    [TestMethod]
+    public void CambiarNombre_Supervisor_GuardaElCatalogo()
+    {
+        var catalogo = AgregarCatalogo(NombreCatalogo);
+
+        servicioCatalogos.CambiarNombre(CrearUsuarioDeTipo(new Supervisor()), catalogo, OtroNombreCatalogo);
+
+        Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
+    }
+
+    [TestMethod]
+    public void CambiarNombre_Docente_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var catalogo = AgregarCatalogo(NombreCatalogo);
+        var docente = CrearUsuarioDeTipo(new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioCatalogos.CambiarNombre(docente, catalogo, OtroNombreCatalogo));
+    }
+
+    [TestMethod]
+    public void CambiarNombre_NombreDeOtroCatalogo_LanzaNombreCatalogoDuplicadoExcepcion()
+    {
+        var catalogo = AgregarCatalogo(NombreCatalogo);
+        AgregarCatalogo(OtroNombreCatalogo);
+        var supervisor = CrearUsuarioDeTipo(new Supervisor());
+
+        Assert.ThrowsExactly<NombreCatalogoDuplicadoExcepcion>(
+            () => servicioCatalogos.CambiarNombre(supervisor, catalogo, OtroNombreCatalogo));
+    }
+
+    [TestMethod]
+    public void CambiarNombre_MismoNombreConOtrasMayusculas_CambiaElNombre()
+    {
+        var catalogo = AgregarCatalogo(NombreCatalogo);
+
+        servicioCatalogos.CambiarNombre(CrearUsuarioDeTipo(new Supervisor()), catalogo, NombreCatalogoEnMayusculas);
+
+        Assert.AreEqual(NombreCatalogoEnMayusculas, catalogo.Nombre);
+    }
+
+    [TestMethod]
+    public void CambiarNombre_SolicitanteNulo_LanzaUsuarioNuloExcepcion()
+    {
+        var catalogo = AgregarCatalogo(NombreCatalogo);
+        Usuario solicitanteNulo = null!;
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(
+            () => servicioCatalogos.CambiarNombre(solicitanteNulo, catalogo, OtroNombreCatalogo));
+    }
+
+    [TestMethod]
+    public void Crear_Docente_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var docente = CrearUsuarioDeTipo(new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioCatalogos.Crear(docente, NombreCatalogo));
+    }
+
+    [TestMethod]
+    public void Crear_Supervisor_AgregaElCatalogoAlRepositorio()
+    {
+        servicioCatalogos.Crear(CrearUsuarioDeTipo(new Supervisor()), NombreCatalogo);
+
+        Assert.IsTrue(repositorioCatalogo.ExisteNombre(NombreCatalogo));
+    }
+
+    [TestMethod]
+    public void Crear_NombreDeOtroCatalogo_LanzaNombreCatalogoDuplicadoExcepcion()
+    {
+        AgregarCatalogo(NombreCatalogo);
+        var supervisor = CrearUsuarioDeTipo(new Supervisor());
+
+        Assert.ThrowsExactly<NombreCatalogoDuplicadoExcepcion>(() => servicioCatalogos.Crear(supervisor, NombreCatalogo));
     }
 }

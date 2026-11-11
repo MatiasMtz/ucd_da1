@@ -364,6 +364,40 @@ public class PrestamoTest
     }
 
     [TestMethod]
+    public void EstaVencido_ActivoDespuesDeLaFechaEsperada_DevuelveVerdadero()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
+        prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
+
+        var vencido = prestamo.EstaVencido(prestamo.FechaEsperadaDevolucion.AddDays(1));
+
+        Assert.IsTrue(vencido);
+    }
+
+    [TestMethod]
+    public void EstaVencido_ActivoAlFinalDelDiaDeLaFechaEsperada_DevuelveFalso()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
+        prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
+
+        var vencido = prestamo.EstaVencido(prestamo.FechaEsperadaDevolucion.AddHours(23));
+
+        Assert.IsFalse(vencido);
+    }
+
+    [TestMethod]
+    public void EstaVencido_DevueltoDespuesDeLaFechaEsperada_DevuelveFalso()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
+        prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
+        prestamo.Devolver();
+
+        var vencido = prestamo.EstaVencido(prestamo.FechaEsperadaDevolucion.AddDays(1));
+
+        Assert.IsFalse(vencido);
+    }
+
+    [TestMethod]
     public void Rechazar_PrestamoSolicitado_EstadoEsRechazado()
     {
         var prestamo = CrearPrestamoConAprobacionPrevia();

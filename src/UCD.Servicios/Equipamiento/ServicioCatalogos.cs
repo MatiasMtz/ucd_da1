@@ -22,6 +22,22 @@ public class ServicioCatalogos : IServicioCatalogos
         return repositorio.ObtenerNoEliminados();
     }
 
+    public void Crear(Usuario solicitante, string nombre)
+    {
+        ValidarPermiso(solicitante, Permiso.GestionarCatalogos);
+        ValidarNombreDisponible(nombre);
+        var catalogo = new Catalogo { Nombre = nombre };
+        repositorio.Agregar(catalogo);
+    }
+
+    public void CambiarNombre(Usuario solicitante, Catalogo catalogo, string nombre)
+    {
+        ValidarPermiso(solicitante, Permiso.GestionarCatalogos);
+        ValidarNuevoNombreDisponible(catalogo, nombre);
+        catalogo.Nombre = nombre;
+        repositorio.Actualizar(catalogo);
+    }
+
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
     {
         if (repositorio is null)
@@ -41,5 +57,26 @@ public class ServicioCatalogos : IServicioCatalogos
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para esta operación");
         }
+    }
+
+    private void ValidarNombreDisponible(string nombre)
+    {
+        if (repositorio.ExisteNombre(nombre))
+        {
+            throw new NombreCatalogoDuplicadoExcepcion("Ya existe un catálogo con ese nombre");
+        }
+    }
+
+    private void ValidarNuevoNombreDisponible(Catalogo catalogo, string nombre)
+    {
+        if (!EsSuNombre(catalogo, nombre))
+        {
+            ValidarNombreDisponible(nombre);
+        }
+    }
+
+    private bool EsSuNombre(Catalogo catalogo, string nombre)
+    {
+        return string.Equals(catalogo.Nombre, nombre, StringComparison.OrdinalIgnoreCase);
     }
 }

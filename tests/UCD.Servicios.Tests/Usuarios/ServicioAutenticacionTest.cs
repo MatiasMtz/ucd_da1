@@ -79,6 +79,14 @@ public class ServicioAutenticacionTest
     }
 
     [TestMethod]
+    public void CambiarContrasena_ContrasenaActualCorrecta_GuardaElCambioEnElRepositorio()
+    {
+        servicioAutenticacion.CambiarContrasena(usuario, ContrasenaValida, ContrasenaNueva);
+
+        Assert.Contains(usuario, repositorioUsuarios.Actualizados);
+    }
+
+    [TestMethod]
     public void CambiarContrasena_ContrasenaActualIncorrecta_LanzaContraseñaIncorrectaExcepcion()
     {
         Assert.ThrowsExactly<ContraseñaIncorrectaExcepcion>(

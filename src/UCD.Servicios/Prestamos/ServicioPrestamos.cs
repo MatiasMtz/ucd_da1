@@ -5,6 +5,7 @@ using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
+using UCD.Servicios.Notificaciones;
 using UCD.Servicios.Tiempo;
 
 namespace UCD.Servicios.Prestamos;
@@ -15,18 +16,21 @@ public class ServicioPrestamos : IServicioPrestamos
 
     private readonly IRepositorioPrestamos repositorio;
     private readonly IRepositorioMovimientos repositorioMovimientos;
+    private readonly IServicioNotificaciones servicioNotificaciones;
     private readonly CalculadoraDiasHabiles calculadora;
     private readonly IReloj reloj;
 
     public ServicioPrestamos(IRepositorioPrestamos repositorio, IRepositorioMovimientos repositorioMovimientos,
-        CalculadoraDiasHabiles calculadora, IReloj reloj)
+        IServicioNotificaciones servicioNotificaciones, CalculadoraDiasHabiles calculadora, IReloj reloj)
     {
         ValidarRepositorioNoNulo(repositorio);
         ValidarRepositorioMovimientosNoNulo(repositorioMovimientos);
+        ValidarServicioNotificacionesNoNulo(servicioNotificaciones);
         ValidarCalculadoraNoNula(calculadora);
         ValidarRelojNoNulo(reloj);
         this.repositorio = repositorio;
         this.repositorioMovimientos = repositorioMovimientos;
+        this.servicioNotificaciones = servicioNotificaciones;
         this.calculadora = calculadora;
         this.reloj = reloj;
     }
@@ -53,21 +57,8 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarResolutorNoNulo(resolutor);
         ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
 
-        if (SuperaElTopeDeUnidades(prestamo))
-        {
-            RechazarAutomaticamente(prestamo, MotivoTopeDeUnidades);
-            return;
-        }
-
-        if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
-        {
-            RechazarAutomaticamente(prestamo, MotivoSinUnidades(prestamo.TipoEquipamiento, prestamo.Cantidad));
-            return;
-        }
-
-        prestamo.Aprobar(resolutor, SeleccionarUnidadesDisponibles(prestamo.TipoEquipamiento, prestamo.Cantidad));
-        repositorioMovimientos.Agregar(new MovimientoAprobacion(reloj.Ahora, prestamo, resolutor));
-        RegistrarMovimientosDePrestamo(prestamo, resolutor);
+        AprobarORechazarAutomaticamente(prestamo, resolutor);
+        repositorio.Actualizar(prestamo);
     }
 
     public void Rechazar(Prestamo prestamo, Usuario resolutor, string motivo)
@@ -75,7 +66,9 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarPrestamoNoNulo(prestamo);
         ValidarResolutorNoNulo(resolutor);
         prestamo.Rechazar(resolutor, motivo);
+        repositorio.Actualizar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, resolutor));
+        servicioNotificaciones.NotificarRechazo(prestamo);
     }
 
     public IReadOnlyList<Prestamo> ListarPendientesDeAprobacion(Usuario resolutor)
@@ -83,7 +76,7 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarResolutorNoNulo(resolutor);
         ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
 
-        return ListarEn(EstadoPrestamo.Solicitado);
+        return repositorio.ObtenerEnEstado(EstadoPrestamo.Solicitado);
     }
 
     public IReadOnlyList<Prestamo> ListarDeSolicitante(Usuario solicitante)
@@ -91,9 +84,7 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarSolicitanteNoNulo(solicitante);
         ValidarPermiso(solicitante, Permiso.ConsultarSolicitudesPropias);
 
-        return repositorio.ObtenerTodos()
-            .Where(prestamo => prestamo.Solicitante == solicitante)
-            .ToList();
+        return repositorio.ObtenerDeSolicitante(solicitante);
     }
 
     public int ContarPrestamosVigentes(Usuario solicitante)
@@ -110,15 +101,27 @@ public class ServicioPrestamos : IServicioPrestamos
 
     private IEnumerable<Prestamo> VigentesDe(Usuario solicitante)
     {
-        return repositorio.ObtenerTodos()
-            .Where(prestamo => prestamo.Solicitante == solicitante && prestamo.EstaVigente());
+        return repositorio.ObtenerVigentesDe(solicitante);
     }
 
-    private List<Prestamo> ListarEn(EstadoPrestamo estado)
+    private void AprobarORechazarAutomaticamente(Prestamo prestamo, Usuario resolutor)
     {
-        return repositorio.ObtenerTodos()
-            .Where(prestamo => prestamo.Estado == estado)
-            .ToList();
+        if (SuperaElTopeDeUnidades(prestamo))
+        {
+            RechazarAutomaticamente(prestamo, MotivoTopeDeUnidades);
+            return;
+        }
+
+        if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
+        {
+            RechazarAutomaticamente(prestamo, MotivoSinUnidades(prestamo.TipoEquipamiento, prestamo.Cantidad));
+            return;
+        }
+
+        prestamo.Aprobar(resolutor, SeleccionarUnidadesDisponibles(prestamo.TipoEquipamiento, prestamo.Cantidad));
+        repositorioMovimientos.Agregar(new MovimientoAprobacion(reloj.Ahora, prestamo, resolutor));
+        servicioNotificaciones.NotificarAprobacion(prestamo);
+        RegistrarMovimientosDePrestamo(prestamo, resolutor);
     }
 
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
@@ -137,6 +140,7 @@ public class ServicioPrestamos : IServicioPrestamos
     {
         prestamo.Rechazar(null, motivo);
         repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, null));
+        servicioNotificaciones.NotificarRechazo(prestamo);
     }
 
     private void RegistrarMovimientosDePrestamo(Prestamo prestamo, Usuario? resolutor)
@@ -186,6 +190,14 @@ public class ServicioPrestamos : IServicioPrestamos
         if (SuperaElTopeDeUnidades(prestamo))
         {
             throw new LimiteUnidadesAlcanzadoExcepcion("El usuario superaría el máximo de unidades del catálogo");
+        }
+    }
+
+    private void ValidarServicioNotificacionesNoNulo(IServicioNotificaciones servicioNotificaciones)
+    {
+        if (servicioNotificaciones is null)
+        {
+            throw new ServicioNuloExcepcion("El servicio de notificaciones no puede ser nulo");
         }
     }
 

@@ -17,6 +17,7 @@ public class Catalogo
         get => nombre;
         set
         {
+            ValidarNoEliminado();
             ValidarNombre(value);
             nombre = value;
         }
