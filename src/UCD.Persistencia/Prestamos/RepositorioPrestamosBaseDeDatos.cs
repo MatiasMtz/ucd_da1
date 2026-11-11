@@ -27,6 +27,13 @@ public class RepositorioPrestamosBaseDeDatos
             .ToList();
     }
 
+    public IReadOnlyList<Prestamo> ObtenerDeSolicitante(Usuario usuario)
+    {
+        return PrestamosConSusRelaciones()
+            .Where(prestamo => prestamo.Solicitante.Id == usuario.Id)
+            .ToList();
+    }
+
     public IReadOnlyList<Prestamo> ObtenerEnEstado(EstadoPrestamo estado)
     {
         return PrestamosConSusRelaciones()
@@ -39,6 +46,7 @@ public class RepositorioPrestamosBaseDeDatos
         return contexto.Prestamos
             .Include(prestamo => prestamo.Solicitante)
                 .ThenInclude(solicitante => solicitante.Tipo)
+            .Include(prestamo => prestamo.Resolutor)
             .Include(prestamo => prestamo.TipoEquipamiento)
                 .ThenInclude(tipo => tipo.Catalogo)
             .Include(prestamo => prestamo.TipoEquipamiento)
