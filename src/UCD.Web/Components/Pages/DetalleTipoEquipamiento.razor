@@ -41,7 +41,7 @@ else if (tipo is not null)
                 <input type="number" min="1" @bind="cantidad" />
             </label>
             <p class="nota">
-                Unidades en este catálogo: @unidadesVigentes / @Tope(Sesion.UsuarioActual!.Tipo.MaxUnidadesPorCatalogo) ·
+                Unidades en este catálogo: @unidadesActivas / @Tope(Sesion.UsuarioActual!.Tipo.MaxUnidadesPorCatalogo) ·
                 Préstamos vigentes en todos los catálogos: @prestamosVigentes / @Tope(Sesion.UsuarioActual!.Tipo.MaxPrestamosConcurrentes)
             </p>
             <div class="acciones">
@@ -142,7 +142,7 @@ else if (tipo is not null)
     private int cantidad = 1;
     private Prestamo? resultadoSolicitud;
     private string? errorSolicitud;
-    private int unidadesVigentes;
+    private int unidadesActivas;
     private int prestamosVigentes;
     private bool PuedeSolicitar => Sesion.Puede(Permiso.SolicitarPrestamo);
 
@@ -177,7 +177,7 @@ else if (tipo is not null)
             }
             if (PuedeSolicitar)
             {
-                unidadesVigentes = ServicioPrestamos.ContarUnidadesVigentes(Sesion.UsuarioActual!, tipo.Catalogo);
+                unidadesActivas = ServicioPrestamos.ContarUnidadesActivas(Sesion.UsuarioActual!, tipo.Catalogo);
                 prestamosVigentes = ServicioPrestamos.ContarPrestamosVigentes(Sesion.UsuarioActual!);
             }
 

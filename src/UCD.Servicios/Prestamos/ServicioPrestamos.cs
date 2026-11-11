@@ -94,7 +94,7 @@ public class ServicioPrestamos : IServicioPrestamos
         return VigentesDe(solicitante).Count();
     }
 
-    public int ContarUnidadesVigentes(Usuario solicitante, Catalogo? catalogo)
+    public int ContarUnidadesActivas(Usuario solicitante, Catalogo? catalogo)
     {
         return VigentesDe(solicitante)
             .Where(prestamo => prestamo.EstaActivo() && prestamo.Catalogo == catalogo)
@@ -170,19 +170,12 @@ public class ServicioPrestamos : IServicioPrestamos
 
     private void ValidarLimiteUnidades(Prestamo prestamo)
     {
-        int unidadesAcumuladas = UnidadesVigentesEnElCatalogo(prestamo) + prestamo.Cantidad;
+        int unidadesAcumuladas = ContarUnidadesActivas(prestamo.Solicitante, prestamo.Catalogo) + prestamo.Cantidad;
 
         if (!prestamo.Solicitante.PuedeSolicitarUnidades(unidadesAcumuladas))
         {
             throw new LimiteUnidadesAlcanzadoExcepcion("El usuario superaría el máximo de unidades del catálogo");
         }
-    }
-
-    private int UnidadesVigentesEnElCatalogo(Prestamo prestamo)
-    {
-        return VigentesDe(prestamo.Solicitante)
-            .Where(otro => otro.EstaActivo() && otro.Catalogo == prestamo.Catalogo)
-            .Sum(otro => otro.Cantidad);
     }
 
     private void ValidarPrestamoNoNulo(Prestamo prestamo)

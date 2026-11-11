@@ -18,5 +18,5 @@ public interface IServicioPrestamos
 
     int ContarPrestamosVigentes(Usuario solicitante);
 
-    int ContarUnidadesVigentes(Usuario solicitante, Catalogo? catalogo);
+    int ContarUnidadesActivas(Usuario solicitante, Catalogo? catalogo);
 }

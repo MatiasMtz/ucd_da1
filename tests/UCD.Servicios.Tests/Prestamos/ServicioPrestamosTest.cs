@@ -553,7 +553,7 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
-    public void ContarUnidadesVigentes_PrestamosEnDosCatalogos_SumaSoloLasDelCatalogo()
+    public void ContarUnidadesActivas_PrestamosEnDosCatalogos_SumaSoloLasDelCatalogo()
     {
         var catalogoElectronica = new Catalogo { Nombre = "Electrónica" };
         var catalogoBiotecnologia = new Catalogo { Nombre = "Biotecnología" };
@@ -571,19 +571,19 @@ public class ServicioPrestamosTest
         servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
         servicio.Solicitar(solicitante, otroTipo, 1);
 
-        int unidades = servicio.ContarUnidadesVigentes(solicitante, catalogoElectronica);
+        int unidades = servicio.ContarUnidadesActivas(solicitante, catalogoElectronica);
 
         Assert.AreEqual(CantidadValida * 2, unidades);
     }
 
     [TestMethod]
-    public void ContarUnidadesVigentes_UnActivoYUnSolicitado_SumaSoloElActivo()
+    public void ContarUnidadesActivas_UnActivoYUnSolicitado_SumaSoloElActivo()
     {
         CrearUnidadesDisponibles(CantidadValida);
         servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
         SolicitarConAprobacionPrevia();
 
-        int unidades = servicio.ContarUnidadesVigentes(solicitante, tipoEquipamiento.Catalogo);
+        int unidades = servicio.ContarUnidadesActivas(solicitante, tipoEquipamiento.Catalogo);
 
         Assert.AreEqual(CantidadValida, unidades);
     }
