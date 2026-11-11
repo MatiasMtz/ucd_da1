@@ -9,6 +9,13 @@ public class RepositorioCatalogoBaseDeDatosTest
     private const string NombreCatalogo = "Nuevo Catalogo UCD";
     private const string NombreOtroCatalogo = "Otro Catalogo UCD";
 
+    private const string NombreTipoEquipamiento = "Tipo Equipamiento UCD";
+    private const Categoria CategoriaTipoEquipamiento = Categoria.Computacion;
+    private const int DuracionMaximaDiasTipoEquipamiento = 5;
+
+    private const string IdentificacionValida = "EQP-0042";
+    private const string UbicacionValida = "Depósito Central";
+    private const string NumeroSerieValido = "SN-123456";
 
     private ContextoUCD contexto = null!;
     private RepositorioCatalogoBaseDeDatos repositorio = null!;
@@ -51,5 +58,28 @@ public class RepositorioCatalogoBaseDeDatosTest
         var catalogoBuscado = repositorio.ObtenerPorId(otroCatalogo.Id);
 
         Assert.AreEqual(NombreOtroCatalogo, catalogoBuscado?.Nombre);
+    }
+
+    [TestMethod]
+    public void ObtenerPorId_IdDeCatalogoExistente_DevuelveTiposYUnidades()
+    {
+        var catalogo = new Catalogo { Nombre = NombreCatalogo };
+        var tipoEquipamiento = new TipoEquipamiento()
+        {
+            Nombre = NombreTipoEquipamiento,
+            Categoria = CategoriaTipoEquipamiento,
+            DuracionMaximaDias = DuracionMaximaDiasTipoEquipamiento
+        };
+        tipoEquipamiento.AgregarUnidadFisica(new UnidadFisica(
+            IdentificacionValida, UbicacionValida, NumeroSerieValido));
+        catalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+        repositorio.Agregar(catalogo);
+        contexto.ChangeTracker.Clear();
+
+        var catalogoObtenido = repositorio.ObtenerPorId(catalogo.Id);
+
+        var primerTipo = catalogoObtenido?.TiposEquipamiento.FirstOrDefault();
+        var primeraUnidad = primerTipo?.UnidadesFisicas.FirstOrDefault();
+        Assert.AreEqual(IdentificacionValida, primeraUnidad?.Identificacion);
     }
 }
