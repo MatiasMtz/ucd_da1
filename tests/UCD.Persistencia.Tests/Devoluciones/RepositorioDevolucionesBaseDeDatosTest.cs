@@ -109,4 +109,18 @@ public class RepositorioDevolucionesBaseDeDatosTest
 
         Assert.IsInstanceOfType<CondicionConFallas>(detalle.Condicion);
     }
+
+    [TestMethod]
+    public void Agregar_PrestamoGuardadoNoTrackeado_NoLoDuplica()
+    {
+        contexto.Add(funcionario);
+        contexto.Prestamos.Add(prestamo);
+        contexto.SaveChanges();
+        contexto.ChangeTracker.Clear();
+
+        repositorio.Agregar(CrearDevolucion(new CondicionSinObservaciones()));
+        contexto.ChangeTracker.Clear();
+
+        Assert.AreEqual(EstadoPrestamo.Devuelto, contexto.Prestamos.Single().Estado);
+    }
 }
