@@ -140,9 +140,21 @@ public class RepositorioCatalogoBaseDeDatosTest
         repositorio.Agregar(catalogo);
         contexto.ChangeTracker.Clear();
 
-        var existeCatalogoConNombreCatalogo = repositorio.ExisteNombre(NombreCatalogo);
+        var existe = repositorio.ExisteNombre(NombreCatalogo);
 
-        Assert.IsTrue(existeCatalogoConNombreCatalogo);
+        Assert.IsTrue(existe);
+    }
+
+    [TestMethod]
+    public void ExisteNombre_NombreConOtrasMayusculas_DevuelveTrue()
+    {
+        var catalogo = new Catalogo { Nombre = NombreCatalogo };
+        repositorio.Agregar(catalogo);
+        contexto.ChangeTracker.Clear();
+
+        var existe = repositorio.ExisteNombre(NombreCatalogo.ToUpper());
+
+        Assert.IsTrue(existe);
     }
 
     private static Catalogo CrearCatalogoConTipoYUnidad()
