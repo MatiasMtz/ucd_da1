@@ -70,6 +70,11 @@ public class TipoEquipamiento
         return Estado == EstadoTipoEquipamiento.Activo;
     }
 
+    public bool EstaEnCatalogoEliminado()
+    {
+        return Catalogo?.EstaEliminado == true;
+    }
+
     public void AgregarUnidadFisica(UnidadFisica unidad)
     {
         ValidarUnidadNoNula(unidad);
@@ -93,9 +98,9 @@ public class TipoEquipamiento
 
     private void ValidarCatalogoNoEliminado()
     {
-        if (Catalogo?.EstaEliminado == true)
+        if (EstaEnCatalogoEliminado())
         {
-            throw new DatosInvalidosExcepcion("No se pueden agregar unidades a un tipo de un catálogo eliminado");
+            throw new CatalogoEliminadoExcepcion("No se pueden agregar unidades a un tipo de un catálogo eliminado");
         }
     }
 

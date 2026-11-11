@@ -132,12 +132,12 @@ public class CatalogoTest
     }
 
     [TestMethod]
-    public void Nombre_CatalogoEliminado_LanzaDatosInvalidosExcepcion()
+    public void Nombre_CatalogoEliminado_LanzaCatalogoEliminadoExcepcion()
     {
         var catalogo = CrearCatalogoValido();
         catalogo.Eliminar();
 
-        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => catalogo.Nombre = OtroNombreCatalogo);
+        Assert.ThrowsExactly<CatalogoEliminadoExcepcion>(() => catalogo.Nombre = OtroNombreCatalogo);
     }
 
     [TestMethod]
@@ -185,12 +185,12 @@ public class CatalogoTest
     }
 
     [TestMethod]
-    public void AgregarTipoEquipamiento_CatalogoEliminado_LanzaDatosInvalidosExcepcion()
+    public void AgregarTipoEquipamiento_CatalogoEliminado_LanzaCatalogoEliminadoExcepcion()
     {
         var catalogo = CrearCatalogoValido();
         catalogo.Eliminar();
 
-        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoValido()));
+        Assert.ThrowsExactly<CatalogoEliminadoExcepcion>(() => catalogo.AgregarTipoEquipamiento(CrearTipoEquipamientoValido()));
     }
 
     [TestMethod]

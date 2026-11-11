@@ -35,6 +35,7 @@ public class Prestamo
         ValidarTipoEquipamiento(tipoEquipamiento);
         ValidarSolicitanteHabilitado(solicitante);
         ValidarTipoEquipamientoActivo(tipoEquipamiento);
+        ValidarCatalogoNoEliminado(tipoEquipamiento);
         ValidarCantidad(cantidad, solicitante);
         ValidarFechaInicio(fechaInicio);
         ValidarCalculadora(calculadora);
@@ -135,6 +136,14 @@ public class Prestamo
         if (!tipoEquipamiento.EstaActivo())
         {
             throw new TipoEquipamientoDiscontinuadoExcepcion("No se pueden solicitar préstamos de un tipo de equipamiento discontinuado");
+        }
+    }
+
+    private void ValidarCatalogoNoEliminado(TipoEquipamiento tipoEquipamiento)
+    {
+        if (tipoEquipamiento.EstaEnCatalogoEliminado())
+        {
+            throw new CatalogoEliminadoExcepcion("No se pueden solicitar préstamos de un catálogo eliminado");
         }
     }
 

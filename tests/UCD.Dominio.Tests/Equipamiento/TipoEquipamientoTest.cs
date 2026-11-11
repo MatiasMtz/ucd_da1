@@ -356,7 +356,7 @@ public class TipoEquipamientoTest
     }
 
     [TestMethod]
-    public void AgregarUnidadFisica_CatalogoEliminado_LanzaDatosInvalidosExcepcion()
+    public void AgregarUnidadFisica_CatalogoEliminado_LanzaCatalogoEliminadoExcepcion()
     {
         var catalogo = new Catalogo { Nombre = "Informática" };
         var tipoEquipamiento = CrearTipoEquipamientoValido();
@@ -364,6 +364,6 @@ public class TipoEquipamientoTest
         catalogo.Eliminar();
         var unidad = CrearUnidadFisicaValida("EQP-0042");
 
-        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => tipoEquipamiento.AgregarUnidadFisica(unidad));
+        Assert.ThrowsExactly<CatalogoEliminadoExcepcion>(() => tipoEquipamiento.AgregarUnidadFisica(unidad));
     }
 }
