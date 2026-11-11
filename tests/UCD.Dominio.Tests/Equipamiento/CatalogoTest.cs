@@ -7,6 +7,7 @@ namespace UCD.Dominio.Tests.Equipamiento;
 public class CatalogoTest
 {
     private const string NombreValido = "Equipamiento UCD";
+    private const string OtroNombreCatalogo = "Catálogo Campus Pocitos";
     private const string OtroNombreTipo = "Proyector Epson PowerLite";
 
     private static Catalogo CrearCatalogoValido()
@@ -128,6 +129,15 @@ public class CatalogoTest
         nuevoCatalogo.Eliminar();
 
         Assert.IsTrue(nuevoCatalogo.EstaEliminado);
+    }
+
+    [TestMethod]
+    public void Nombre_CatalogoEliminado_LanzaDatosInvalidosExcepcion()
+    {
+        var catalogo = CrearCatalogoValido();
+        catalogo.Eliminar();
+
+        Assert.ThrowsExactly<DatosInvalidosExcepcion>(() => catalogo.Nombre = OtroNombreCatalogo);
     }
 
     [TestMethod]
