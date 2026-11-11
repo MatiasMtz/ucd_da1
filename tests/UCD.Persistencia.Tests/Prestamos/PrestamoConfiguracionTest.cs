@@ -1,0 +1,16 @@
+using UCD.Dominio.Prestamos;
+
+namespace UCD.Persistencia.Tests.Prestamos;
+
+[TestClass]
+public class PrestamoConfiguracionTest
+{
+    [TestMethod]
+    public void Clave_EnElModelo_EsElId()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+        var entidad = contexto.Model.FindEntityType(typeof(Prestamo))!;
+
+        Assert.AreEqual(nameof(Prestamo.Id), entidad.FindPrimaryKey()!.Properties.Single().Name);
+    }
+}
