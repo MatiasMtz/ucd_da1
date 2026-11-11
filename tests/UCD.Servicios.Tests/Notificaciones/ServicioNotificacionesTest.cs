@@ -164,6 +164,39 @@ public class ServicioNotificacionesTest
     }
 
     [TestMethod]
+    public void NotificarAprobacion_PrestamoAprobado_CreaUnaNotificacionDeAprobacionParaElSolicitante()
+    {
+        var prestamo = CrearPrestamoActivo();
+
+        CrearServicioEn(fechaInicio).NotificarAprobacion(prestamo);
+
+        var notificacion = (NotificacionAprobacion)repositorio.ObtenerNoLeidasDe(solicitante).Single();
+        Assert.AreSame(prestamo, notificacion.Prestamo);
+    }
+
+    [TestMethod]
+    public void NotificarAprobacion_PrestamoAprobado_UsaLaFechaDelReloj()
+    {
+        var prestamo = CrearPrestamoActivo();
+        var ahora = fechaInicio.AddHours(2);
+
+        CrearServicioEn(ahora).NotificarAprobacion(prestamo);
+
+        Assert.AreEqual(ahora, repositorio.ObtenerNoLeidasDe(solicitante).Single().FechaHora);
+    }
+
+    [TestMethod]
+    public void NotificarRechazo_PrestamoRechazado_CreaUnaNotificacionDeRechazoParaElSolicitante()
+    {
+        var prestamo = CrearPrestamoActivo();
+
+        CrearServicioEn(fechaInicio).NotificarRechazo(prestamo);
+
+        var notificacion = (NotificacionRechazo)repositorio.ObtenerNoLeidasDe(solicitante).Single();
+        Assert.AreSame(prestamo, notificacion.Prestamo);
+    }
+
+    [TestMethod]
     public void ListarNoLeidas_UsuarioNulo_LanzaUsuarioNuloExcepcion()
     {
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => CrearServicioEn(fechaInicio).ListarNoLeidas(null!));
