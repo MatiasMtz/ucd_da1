@@ -60,16 +60,19 @@ public class ServicioPrestamos : IServicioPrestamos
         if (SuperaElTopeDeUnidades(prestamo))
         {
             RechazarAutomaticamente(prestamo, MotivoTopeDeUnidades);
+            repositorio.Actualizar(prestamo);
             return;
         }
 
         if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
         {
             RechazarAutomaticamente(prestamo, MotivoSinUnidades(prestamo.TipoEquipamiento, prestamo.Cantidad));
+            repositorio.Actualizar(prestamo);
             return;
         }
 
         prestamo.Aprobar(resolutor, SeleccionarUnidadesDisponibles(prestamo.TipoEquipamiento, prestamo.Cantidad));
+        repositorio.Actualizar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoAprobacion(reloj.Ahora, prestamo, resolutor));
         servicioNotificaciones.NotificarAprobacion(prestamo);
         RegistrarMovimientosDePrestamo(prestamo, resolutor);
@@ -80,6 +83,7 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarPrestamoNoNulo(prestamo);
         ValidarResolutorNoNulo(resolutor);
         prestamo.Rechazar(resolutor, motivo);
+        repositorio.Actualizar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, resolutor));
         servicioNotificaciones.NotificarRechazo(prestamo);
     }

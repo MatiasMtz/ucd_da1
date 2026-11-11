@@ -12,6 +12,10 @@ public class RepositorioPrestamosEnMemoria : IRepositorioPrestamos
         prestamos.Add(prestamo);
     }
 
+    public void Actualizar(Prestamo prestamo)
+    {
+    }
+
     public IReadOnlyList<Prestamo> ObtenerVigentesDe(Usuario usuario)
     {
         return DeSolicitante(usuario)

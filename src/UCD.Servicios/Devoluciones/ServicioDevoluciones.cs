@@ -30,6 +30,7 @@ public class ServicioDevoluciones : IServicioDevoluciones
     {
         var devolucion = new Devolucion(prestamo, registrador, fechaHora, detalles);
         repositorio.Agregar(devolucion);
+        repositorioPrestamos.Actualizar(prestamo);
         RegistrarMovimientos(devolucion);
         return devolucion;
     }

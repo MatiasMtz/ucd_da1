@@ -5,6 +5,7 @@ namespace UCD.Dominio.Prestamos;
 public interface IRepositorioPrestamos
 {
     void Agregar(Prestamo prestamo);
+    void Actualizar(Prestamo prestamo);
     IReadOnlyList<Prestamo> ObtenerVigentesDe(Usuario usuario);
     IReadOnlyList<Prestamo> ObtenerDeSolicitante(Usuario usuario);
     IReadOnlyList<Prestamo> ObtenerEnEstado(EstadoPrestamo estado);
