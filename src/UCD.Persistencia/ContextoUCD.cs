@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 
@@ -9,6 +10,9 @@ public class ContextoUCD : DbContext
     public DbSet<TipoUsuario> TiposUsuario { get; set; }
 
     public DbSet<Usuario> Usuarios { get; set; }
+
+    public DbSet<Catalogo> Catalogos { get; set; }
+
 
     public ContextoUCD(DbContextOptions<ContextoUCD> opciones) : base(opciones)
     {
