@@ -27,10 +27,9 @@ public class ServicioNotificaciones : IServicioNotificaciones
     public void GenerarVencimientos(Usuario usuario)
     {
         ValidarUsuarioNoNulo(usuario);
-        IReadOnlyList<Notificacion> noLeidas = repositorio.ObtenerNoLeidasDe(usuario);
 
         foreach (Prestamo prestamo in repositorioPrestamos.ObtenerActivosVencidosDe(usuario, reloj.Ahora)
-                     .Where(prestamo => !TieneVencimientoSinLeer(noLeidas, prestamo)))
+                     .Where(prestamo => !repositorio.ExisteVencimientoSinLeer(prestamo)))
         {
             repositorio.Agregar(new NotificacionVencimiento(reloj.Ahora, prestamo));
         }
@@ -61,11 +60,6 @@ public class ServicioNotificaciones : IServicioNotificaciones
 
         notificacion.MarcarComoLeida();
         repositorio.Actualizar(notificacion);
-    }
-
-    private bool TieneVencimientoSinLeer(IReadOnlyList<Notificacion> noLeidas, Prestamo prestamo)
-    {
-        return noLeidas.OfType<NotificacionVencimiento>().Any(notificacion => notificacion.Prestamo == prestamo);
     }
 
     private void ValidarUsuarioNoNulo(Usuario usuario)
