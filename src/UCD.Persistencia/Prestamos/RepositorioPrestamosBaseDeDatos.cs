@@ -41,6 +41,15 @@ public class RepositorioPrestamosBaseDeDatos
             .ToList();
     }
 
+    public IReadOnlyList<Prestamo> ObtenerActivosVencidosDe(Usuario usuario, DateTime ahora)
+    {
+        return PrestamosConSusRelaciones()
+            .Where(prestamo => prestamo.Solicitante.Id == usuario.Id)
+            .Where(prestamo => prestamo.Estado == EstadoPrestamo.Activo)
+            .Where(prestamo => prestamo.FechaEsperadaDevolucion.Date < ahora.Date)
+            .ToList();
+    }
+
     private IQueryable<Prestamo> PrestamosConSusRelaciones()
     {
         return contexto.Prestamos
