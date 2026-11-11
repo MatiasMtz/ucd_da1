@@ -136,6 +136,20 @@ public class RepositorioCatalogoBaseDeDatosTest
     }
 
     [TestMethod]
+    public void Actualizar_CatalogoEliminadoTrackeado_QuedaEliminadoEnLaBase()
+    {
+        var catalogo = new Catalogo { Nombre = NombreCatalogo };
+        repositorio.Agregar(catalogo);
+        catalogo.Eliminar();
+
+        repositorio.Actualizar(catalogo);
+
+        contexto.ChangeTracker.Clear();
+        var catalogoGuardado = contexto.Catalogos.FirstOrDefault(catalogoEnBase => catalogoEnBase.Id == catalogo.Id);
+        Assert.IsTrue(catalogoGuardado?.EstaEliminado);
+    }
+
+    [TestMethod]
     public void ExisteNombre_NombreDeUnCatalogo_DevuelveTrue()
     {
         var catalogo = new Catalogo { Nombre = NombreCatalogo };
