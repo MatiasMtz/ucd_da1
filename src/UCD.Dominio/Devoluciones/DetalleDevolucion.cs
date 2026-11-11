@@ -5,7 +5,7 @@ namespace UCD.Dominio.Devoluciones;
 
 public class DetalleDevolucion
 {
-    private const int LargoMaximoObservaciones = 300;
+    public const int LargoMaximoObservaciones = 300;
 
     public UnidadFisica Unidad { get; private set; }
     public CondicionDevolucion Condicion { get; private set; }
