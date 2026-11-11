@@ -36,7 +36,7 @@ public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
 
     public bool ExisteNombre(string nombre)
     {
-        throw new NotImplementedException();
+        return contexto.Catalogos.Any(catalogo => catalogo.Nombre == nombre);
     }
 
     public bool ExisteIdentificacion(string identificacion)
