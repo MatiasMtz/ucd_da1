@@ -25,6 +25,7 @@ public class ServicioCatalogos : IServicioCatalogos
     public void Crear(Usuario solicitante, string nombre)
     {
         ValidarPermiso(solicitante, Permiso.GestionarCatalogos);
+        ValidarNombreDisponible(nombre);
         var catalogo = new Catalogo { Nombre = nombre };
         repositorio.Agregar(catalogo);
     }
@@ -62,6 +63,14 @@ public class ServicioCatalogos : IServicioCatalogos
     {
         if (!string.Equals(catalogo.Nombre, nombre, StringComparison.OrdinalIgnoreCase) &&
             repositorio.ExisteNombre(nombre))
+        {
+            throw new NombreCatalogoDuplicadoExcepcion("Ya existe un catálogo con ese nombre");
+        }
+    }
+
+    private void ValidarNombreDisponible(string nombre)
+    {
+        if (repositorio.ExisteNombre(nombre))
         {
             throw new NombreCatalogoDuplicadoExcepcion("Ya existe un catálogo con ese nombre");
         }
