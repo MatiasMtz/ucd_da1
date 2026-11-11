@@ -30,6 +30,7 @@ public class ServicioDevoluciones : IServicioDevoluciones
     {
         var devolucion = new Devolucion(prestamo, registrador, fechaHora, detalles);
         repositorio.Agregar(devolucion);
+        repositorioPrestamos.Actualizar(prestamo);
         RegistrarMovimientos(devolucion);
         return devolucion;
     }
@@ -39,9 +40,7 @@ public class ServicioDevoluciones : IServicioDevoluciones
         ValidarUsuarioNoNulo(usuario);
         ValidarPermisoDeDevolucion(usuario);
 
-        return repositorioPrestamos.ObtenerTodos()
-            .Where(prestamo => prestamo.Estado == EstadoPrestamo.Activo)
-            .ToList();
+        return repositorioPrestamos.ObtenerEnEstado(EstadoPrestamo.Activo);
     }
 
     private void RegistrarMovimientos(Devolucion devolucion)

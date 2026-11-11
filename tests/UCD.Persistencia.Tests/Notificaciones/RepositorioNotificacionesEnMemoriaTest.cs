@@ -50,4 +50,38 @@ public class RepositorioNotificacionesEnMemoriaTest
 
         Assert.IsEmpty(repositorio.ObtenerNoLeidasDe(prestamo.Solicitante));
     }
+
+    [TestMethod]
+    public void ExisteVencimientoSinLeer_VencimientoNoLeidoDelPrestamo_DevuelveTrue()
+    {
+        repositorio.Agregar(new NotificacionVencimiento(fechaHoraValida, prestamo));
+
+        Assert.IsTrue(repositorio.ExisteVencimientoSinLeer(prestamo));
+    }
+
+    [TestMethod]
+    public void ExisteVencimientoSinLeer_VencimientoLeido_DevuelveFalse()
+    {
+        var notificacion = new NotificacionVencimiento(fechaHoraValida, prestamo);
+        notificacion.MarcarComoLeida();
+        repositorio.Agregar(notificacion);
+
+        Assert.IsFalse(repositorio.ExisteVencimientoSinLeer(prestamo));
+    }
+
+    [TestMethod]
+    public void ExisteVencimientoSinLeer_AprobacionNoLeida_DevuelveFalse()
+    {
+        repositorio.Agregar(new NotificacionAprobacion(fechaHoraValida, prestamo));
+
+        Assert.IsFalse(repositorio.ExisteVencimientoSinLeer(prestamo));
+    }
+
+    [TestMethod]
+    public void ExisteVencimientoSinLeer_VencimientoDeOtroPrestamo_DevuelveFalse()
+    {
+        repositorio.Agregar(new NotificacionVencimiento(fechaHoraValida, new PrestamoDePrueba().Crear()));
+
+        Assert.IsFalse(repositorio.ExisteVencimientoSinLeer(prestamo));
+    }
 }

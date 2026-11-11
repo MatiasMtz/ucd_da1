@@ -130,6 +130,20 @@ public class RepositorioUsuariosBaseDeDatosTest
         Assert.HasCount(1, usuarios);
     }
 
+    [TestMethod]
+    public void Actualizar_UsuarioDesactivado_SeRecuperaDesactivado()
+    {
+        var usuario = CrearUsuarioDocente();
+        repositorio.Agregar(usuario);
+        usuario.Desactivar();
+
+        repositorio.Actualizar(usuario);
+        contexto.ChangeTracker.Clear();
+        var usuarioRecuperado = repositorio.ObtenerPorEmail(EmailValido);
+
+        Assert.IsFalse(usuarioRecuperado?.Activo);
+    }
+
     private Usuario CrearUsuarioDocente()
     {
         var usuario = new Usuario(DniValido, "Ana", "Pérez", EmailValido, "Contraseña1!");

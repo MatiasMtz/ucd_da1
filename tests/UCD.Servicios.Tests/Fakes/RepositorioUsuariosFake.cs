@@ -6,6 +6,8 @@ internal class RepositorioUsuariosFake : IRepositorioUsuarios
 {
     private readonly List<Usuario> usuarios = [];
 
+    public List<Usuario> Actualizados { get; } = [];
+
     public void Agregar(Usuario usuario)
     {
         usuarios.Add(usuario);
@@ -29,5 +31,10 @@ internal class RepositorioUsuariosFake : IRepositorioUsuarios
     public IReadOnlyList<Usuario> ObtenerTodos()
     {
         return usuarios;
+    }
+
+    public void Actualizar(Usuario usuario)
+    {
+        Actualizados.Add(usuario);
     }
 }

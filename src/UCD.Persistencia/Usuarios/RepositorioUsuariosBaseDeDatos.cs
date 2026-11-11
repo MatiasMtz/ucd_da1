@@ -41,4 +41,9 @@ public class RepositorioUsuariosBaseDeDatos : IRepositorioUsuarios
             .Include(usuario => usuario.Tipo)
             .ToList();
     }
+
+    public void Actualizar(Usuario usuario)
+    {
+        contexto.SaveChanges();
+    }
 }
