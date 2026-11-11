@@ -353,4 +353,37 @@ public class RepositorioPrestamosBaseDeDatosTest
 
         Assert.AreEqual(EstadoUnidadFisica.Prestada, contexto.Set<UnidadFisica>().Single().Estado);
     }
+
+    [TestMethod]
+    public void Actualizar_PrestamoRechazadoNoTrackeado_GuardaElNuevoEstado()
+    {
+        Prestamo prestamo = CrearPrestamo();
+        repositorio.Agregar(prestamo);
+        contexto.ChangeTracker.Clear();
+        prestamo.Rechazar(null, MotivoRechazo);
+
+        repositorio.Actualizar(prestamo);
+        contexto.ChangeTracker.Clear();
+
+        Assert.AreEqual(EstadoPrestamo.Rechazado, contexto.Prestamos.Single().Estado);
+    }
+
+    [TestMethod]
+    public void Actualizar_PrestamoAprobadoNoTrackeado_GuardaLasUnidadesComoPrestadas()
+    {
+        var unidad = new UnidadFisica(IdentificacionUnidad, "Depósito central", null);
+        tipoEquipamiento.AgregarUnidadFisica(unidad);
+        tipoEquipamiento.AprobacionPrevia = true;
+        Usuario supervisor = CrearSupervisor();
+        contexto.Add(supervisor);
+        Prestamo prestamo = CrearPrestamo();
+        repositorio.Agregar(prestamo);
+        contexto.ChangeTracker.Clear();
+        prestamo.Aprobar(supervisor, [unidad]);
+
+        repositorio.Actualizar(prestamo);
+        contexto.ChangeTracker.Clear();
+
+        Assert.AreEqual(EstadoUnidadFisica.Prestada, contexto.Set<UnidadFisica>().Single().Estado);
+    }
 }
