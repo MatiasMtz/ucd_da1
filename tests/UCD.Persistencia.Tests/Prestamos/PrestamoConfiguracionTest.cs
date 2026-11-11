@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using UCD.Dominio.Prestamos;
 
 namespace UCD.Persistencia.Tests.Prestamos;
@@ -21,5 +22,14 @@ public class PrestamoConfiguracionTest
         var entidad = contexto.Model.FindEntityType(typeof(Prestamo))!;
 
         Assert.IsNotNull(entidad.FindSkipNavigation(nameof(Prestamo.UnidadesAsignadas)));
+    }
+
+    [TestMethod]
+    public void Relaciones_EnElModelo_NoBorranEnCascada()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+        var entidad = contexto.Model.FindEntityType(typeof(Prestamo))!;
+
+        Assert.IsTrue(entidad.GetForeignKeys().All(clave => clave.DeleteBehavior == DeleteBehavior.Restrict));
     }
 }
