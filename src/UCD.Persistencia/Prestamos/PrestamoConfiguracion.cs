@@ -6,10 +6,15 @@ namespace UCD.Persistencia.Prestamos;
 
 public class PrestamoConfiguracion : IEntityTypeConfiguration<Prestamo>
 {
+    private const int LargoMaximoEstado = 20;
+
     public void Configure(EntityTypeBuilder<Prestamo> builder)
     {
         builder.HasKey(prestamo => prestamo.Id);
         builder.Ignore(prestamo => prestamo.Catalogo);
+        builder.Property(prestamo => prestamo.Estado)
+            .HasConversion<string>()
+            .HasMaxLength(LargoMaximoEstado);
         builder.HasOne(prestamo => prestamo.Solicitante)
             .WithMany()
             .OnDelete(DeleteBehavior.Restrict);
