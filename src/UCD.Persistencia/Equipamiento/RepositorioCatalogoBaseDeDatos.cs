@@ -41,12 +41,18 @@ public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
 
     public bool ExisteIdentificacion(string identificacion)
     {
-        return contexto.Set<UnidadFisica>().Any(unidad => unidad.Identificacion == identificacion);
+        return TodasLasUnidades().Any(unidad => unidad.Identificacion == identificacion);
     }
 
     public bool ExisteNumeroSerie(string numeroSerie)
     {
-        return contexto.Set<UnidadFisica>().Any(unidad => unidad.NumeroSerie != null && unidad.NumeroSerie.ToLower() == numeroSerie.ToLower());
+        return TodasLasUnidades().Any(unidad => unidad.NumeroSerie != null &&
+                                                unidad.NumeroSerie.ToLower() == numeroSerie.ToLower());
+    }
+
+    private IQueryable<UnidadFisica> TodasLasUnidades()
+    {
+        return contexto.Set<UnidadFisica>();
     }
 
     private IQueryable<Catalogo> CatalogosNoEliminados()
