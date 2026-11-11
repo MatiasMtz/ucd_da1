@@ -11,6 +11,8 @@ namespace UCD.Servicios.Prestamos;
 
 public class ServicioPrestamos : IServicioPrestamos
 {
+    private const string MotivoTopeDeUnidades = "Solicitud rechazada: se supera el máximo de unidades del catálogo";
+
     private readonly IRepositorioPrestamos repositorio;
     private readonly IRepositorioMovimientos repositorioMovimientos;
     private readonly CalculadoraDiasHabiles calculadora;
@@ -53,14 +55,13 @@ public class ServicioPrestamos : IServicioPrestamos
 
         if (SuperaElTopeDeUnidades(prestamo))
         {
-            prestamo.Rechazar(null, "Solicitud rechazada: se supera el máximo de unidades del catálogo");
-            repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, null));
+            RechazarAutomaticamente(prestamo, MotivoTopeDeUnidades);
             return;
         }
 
         if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
         {
-            RechazarPorFaltaDeUnidades(prestamo, prestamo.TipoEquipamiento, prestamo.Cantidad);
+            RechazarAutomaticamente(prestamo, MotivoSinUnidades(prestamo.TipoEquipamiento, prestamo.Cantidad));
             return;
         }
 
@@ -124,7 +125,7 @@ public class ServicioPrestamos : IServicioPrestamos
     {
         if (!HayUnidadesSuficientes(tipoEquipamiento, cantidad))
         {
-            RechazarPorFaltaDeUnidades(prestamo, tipoEquipamiento, cantidad);
+            RechazarAutomaticamente(prestamo, MotivoSinUnidades(tipoEquipamiento, cantidad));
             return;
         }
 
@@ -132,9 +133,9 @@ public class ServicioPrestamos : IServicioPrestamos
         RegistrarMovimientosDePrestamo(prestamo, null);
     }
 
-    private void RechazarPorFaltaDeUnidades(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
+    private void RechazarAutomaticamente(Prestamo prestamo, string motivo)
     {
-        prestamo.Rechazar(null, MotivoSinUnidades(tipoEquipamiento, cantidad));
+        prestamo.Rechazar(null, motivo);
         repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, null));
     }
 
@@ -182,9 +183,7 @@ public class ServicioPrestamos : IServicioPrestamos
 
     private void ValidarLimiteUnidades(Prestamo prestamo)
     {
-        int unidadesAcumuladas = ContarUnidadesActivas(prestamo.Solicitante, prestamo.Catalogo) + prestamo.Cantidad;
-
-        if (!prestamo.Solicitante.PuedeSolicitarUnidades(unidadesAcumuladas))
+        if (SuperaElTopeDeUnidades(prestamo))
         {
             throw new LimiteUnidadesAlcanzadoExcepcion("El usuario superaría el máximo de unidades del catálogo");
         }
