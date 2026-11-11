@@ -33,7 +33,7 @@ public class ServicioCatalogos : IServicioCatalogos
     public void CambiarNombre(Usuario solicitante, Catalogo catalogo, string nombre)
     {
         ValidarPermiso(solicitante, Permiso.GestionarCatalogos);
-        ValidarNombreCatalogoDisponible(catalogo, nombre);
+        ValidarNuevoNombreDisponible(catalogo, nombre);
         catalogo.Nombre = nombre;
         repositorio.Actualizar(catalogo);
     }
@@ -59,20 +59,24 @@ public class ServicioCatalogos : IServicioCatalogos
         }
     }
 
-    private void ValidarNombreCatalogoDisponible(Catalogo catalogo, string nombre)
-    {
-        if (!string.Equals(catalogo.Nombre, nombre, StringComparison.OrdinalIgnoreCase) &&
-            repositorio.ExisteNombre(nombre))
-        {
-            throw new NombreCatalogoDuplicadoExcepcion("Ya existe un catálogo con ese nombre");
-        }
-    }
-
     private void ValidarNombreDisponible(string nombre)
     {
         if (repositorio.ExisteNombre(nombre))
         {
             throw new NombreCatalogoDuplicadoExcepcion("Ya existe un catálogo con ese nombre");
         }
+    }
+
+    private void ValidarNuevoNombreDisponible(Catalogo catalogo, string nombre)
+    {
+        if (!EsSuNombre(catalogo, nombre))
+        {
+            ValidarNombreDisponible(nombre);
+        }
+    }
+
+    private bool EsSuNombre(Catalogo catalogo, string nombre)
+    {
+        return string.Equals(catalogo.Nombre, nombre, StringComparison.OrdinalIgnoreCase);
     }
 }
