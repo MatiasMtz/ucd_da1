@@ -50,6 +50,13 @@ public class RepositorioPrestamosBaseDeDatos
             .ToList();
     }
 
+    public IReadOnlyList<Prestamo> ObtenerTodosPorFechaDescendente()
+    {
+        return PrestamosConSusRelaciones()
+            .OrderByDescending(prestamo => prestamo.FechaInicio)
+            .ToList();
+    }
+
     private IQueryable<Prestamo> PrestamosConSusRelaciones()
     {
         return contexto.Prestamos
