@@ -57,25 +57,8 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarResolutorNoNulo(resolutor);
         ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
 
-        if (SuperaElTopeDeUnidades(prestamo))
-        {
-            RechazarAutomaticamente(prestamo, MotivoTopeDeUnidades);
-            repositorio.Actualizar(prestamo);
-            return;
-        }
-
-        if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
-        {
-            RechazarAutomaticamente(prestamo, MotivoSinUnidades(prestamo.TipoEquipamiento, prestamo.Cantidad));
-            repositorio.Actualizar(prestamo);
-            return;
-        }
-
-        prestamo.Aprobar(resolutor, SeleccionarUnidadesDisponibles(prestamo.TipoEquipamiento, prestamo.Cantidad));
+        AprobarORechazarAutomaticamente(prestamo, resolutor);
         repositorio.Actualizar(prestamo);
-        repositorioMovimientos.Agregar(new MovimientoAprobacion(reloj.Ahora, prestamo, resolutor));
-        servicioNotificaciones.NotificarAprobacion(prestamo);
-        RegistrarMovimientosDePrestamo(prestamo, resolutor);
     }
 
     public void Rechazar(Prestamo prestamo, Usuario resolutor, string motivo)
@@ -119,6 +102,26 @@ public class ServicioPrestamos : IServicioPrestamos
     private IEnumerable<Prestamo> VigentesDe(Usuario solicitante)
     {
         return repositorio.ObtenerVigentesDe(solicitante);
+    }
+
+    private void AprobarORechazarAutomaticamente(Prestamo prestamo, Usuario resolutor)
+    {
+        if (SuperaElTopeDeUnidades(prestamo))
+        {
+            RechazarAutomaticamente(prestamo, MotivoTopeDeUnidades);
+            return;
+        }
+
+        if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
+        {
+            RechazarAutomaticamente(prestamo, MotivoSinUnidades(prestamo.TipoEquipamiento, prestamo.Cantidad));
+            return;
+        }
+
+        prestamo.Aprobar(resolutor, SeleccionarUnidadesDisponibles(prestamo.TipoEquipamiento, prestamo.Cantidad));
+        repositorioMovimientos.Agregar(new MovimientoAprobacion(reloj.Ahora, prestamo, resolutor));
+        servicioNotificaciones.NotificarAprobacion(prestamo);
+        RegistrarMovimientosDePrestamo(prestamo, resolutor);
     }
 
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
