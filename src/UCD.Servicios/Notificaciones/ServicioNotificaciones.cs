@@ -37,6 +37,16 @@ public class ServicioNotificaciones : IServicioNotificaciones
         }
     }
 
+    public void NotificarAprobacion(Prestamo prestamo)
+    {
+        repositorio.Agregar(new NotificacionAprobacion(reloj.Ahora, prestamo));
+    }
+
+    public void NotificarRechazo(Prestamo prestamo)
+    {
+        repositorio.Agregar(new NotificacionRechazo(reloj.Ahora, prestamo));
+    }
+
     public IReadOnlyList<Notificacion> ListarNoLeidas(Usuario usuario)
     {
         ValidarUsuarioNoNulo(usuario);
