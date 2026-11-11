@@ -29,7 +29,7 @@ public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
 
     public Catalogo? ObtenerPorId(int id)
     {
-        throw new NotImplementedException();
+        return contexto.Catalogos.FirstOrDefault(catalogo => catalogo.Id == id);
     }
 
     public bool ExisteNombre(string nombre)
