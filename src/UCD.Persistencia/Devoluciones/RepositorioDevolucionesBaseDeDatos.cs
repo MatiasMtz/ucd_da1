@@ -14,7 +14,13 @@ public class RepositorioDevolucionesBaseDeDatos : IRepositorioDevoluciones
 
     public void Agregar(Devolucion devolucion)
     {
-        contexto.Devoluciones.Add(devolucion);
+        List<object> modificadasYaGuardadas = ModificadasYaGuardadas(devolucion);
+        contexto.Devoluciones.Attach(devolucion);
+        foreach (object entidad in modificadasYaGuardadas)
+        {
+            contexto.Entry(entidad).State = EntityState.Modified;
+        }
+
         contexto.SaveChanges();
     }
 
@@ -28,5 +34,13 @@ public class RepositorioDevolucionesBaseDeDatos : IRepositorioDevoluciones
             .Include(devolucion => devolucion.Detalles)
             .ThenInclude(detalle => detalle.Condicion)
             .ToList();
+    }
+
+    private List<object> ModificadasYaGuardadas(Devolucion devolucion)
+    {
+        IEnumerable<object> modificadas = devolucion.Detalles
+            .Select(detalle => (object)detalle.Unidad)
+            .Prepend(devolucion.Prestamo);
+        return modificadas.Where(entidad => contexto.Entry(entidad).IsKeySet).ToList();
     }
 }
