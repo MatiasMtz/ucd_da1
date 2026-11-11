@@ -33,7 +33,7 @@ public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
         return contexto.Catalogos
             .Include(catalogo => catalogo.TiposEquipamiento)
             .ThenInclude(tipo => tipo.UnidadesFisicas)
-            .FirstOrDefault(catalogo => catalogo.Id == id);
+            .FirstOrDefault(catalogo => catalogo.Id == id && !catalogo.EstaEliminado);
     }
 
     public bool ExisteNombre(string nombre)
