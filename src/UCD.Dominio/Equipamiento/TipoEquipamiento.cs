@@ -98,7 +98,7 @@ public class TipoEquipamiento
 
     private void ValidarCatalogoNoEliminado()
     {
-        if (Catalogo?.EstaEliminado == true)
+        if (EstaEnCatalogoEliminado())
         {
             throw new DatosInvalidosExcepcion("No se pueden agregar unidades a un tipo de un catálogo eliminado");
         }
