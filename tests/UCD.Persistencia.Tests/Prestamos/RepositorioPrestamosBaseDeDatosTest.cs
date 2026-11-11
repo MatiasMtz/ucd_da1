@@ -310,4 +310,18 @@ public class RepositorioPrestamosBaseDeDatosTest
 
         Assert.IsEmpty(vencidos);
     }
+
+    [TestMethod]
+    public void ObtenerTodosPorFechaDescendente_DosPrestamos_DevuelveElMasRecientePrimero()
+    {
+        repositorio.Agregar(CrearPrestamo());
+        Prestamo masReciente = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio.AddDays(1),
+            new CalculadoraDiasHabiles([]));
+        repositorio.Agregar(masReciente);
+        contexto.ChangeTracker.Clear();
+
+        IReadOnlyList<Prestamo> prestamos = repositorio.ObtenerTodosPorFechaDescendente();
+
+        Assert.AreEqual(fechaInicio.AddDays(1), prestamos.First().FechaInicio);
+    }
 }
