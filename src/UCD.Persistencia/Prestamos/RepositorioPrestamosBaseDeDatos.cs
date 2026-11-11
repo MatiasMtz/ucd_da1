@@ -21,6 +21,7 @@ public class RepositorioPrestamosBaseDeDatos : IRepositorioPrestamos
 
     public void Actualizar(Prestamo prestamo)
     {
+        contexto.Prestamos.Update(prestamo);
         contexto.SaveChanges();
     }
 
