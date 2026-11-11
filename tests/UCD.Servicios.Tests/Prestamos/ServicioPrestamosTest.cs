@@ -1,10 +1,12 @@
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Historial;
+using UCD.Dominio.Notificaciones;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
+using UCD.Servicios.Notificaciones;
 using UCD.Servicios.Prestamos;
 using UCD.Servicios.Tests.Fakes;
 
@@ -22,6 +24,8 @@ public class ServicioPrestamosTest
     private RelojFake reloj = null!;
     private RepositorioPrestamosFake repositorio = null!;
     private RepositorioMovimientosFake repositorioMovimientos = null!;
+    private RepositorioNotificacionesFake repositorioNotificaciones = null!;
+    private ServicioNotificaciones servicioNotificaciones = null!;
     private ServicioPrestamos servicio = null!;
     private Usuario solicitante = null!;
     private Usuario supervisor = null!;
@@ -36,7 +40,9 @@ public class ServicioPrestamosTest
         reloj = new RelojFake(fechaInicio);
         repositorio = new RepositorioPrestamosFake();
         repositorioMovimientos = new RepositorioMovimientosFake();
-        servicio = new ServicioPrestamos(repositorio, repositorioMovimientos, calculadora, reloj);
+        repositorioNotificaciones = new RepositorioNotificacionesFake();
+        servicioNotificaciones = new ServicioNotificaciones(repositorioNotificaciones, repositorio, reloj);
+        servicio = new ServicioPrestamos(repositorio, repositorioMovimientos, servicioNotificaciones, calculadora, reloj);
 
         solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         solicitante.CambiarTipo(new Docente());
@@ -93,19 +99,19 @@ public class ServicioPrestamosTest
     [TestMethod]
     public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
     {
-        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioPrestamos(null!, repositorioMovimientos, calculadora, reloj));
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioPrestamos(null!, repositorioMovimientos, servicioNotificaciones, calculadora, reloj));
     }
 
     [TestMethod]
     public void Constructor_CalculadoraNula_LanzaCalculadoraDiasHabilesNulaExcepcion()
     {
-        Assert.ThrowsExactly<CalculadoraDiasHabilesNulaExcepcion>(() => new ServicioPrestamos(repositorio, repositorioMovimientos, null!, reloj));
+        Assert.ThrowsExactly<CalculadoraDiasHabilesNulaExcepcion>(() => new ServicioPrestamos(repositorio, repositorioMovimientos, servicioNotificaciones, null!, reloj));
     }
 
     [TestMethod]
     public void Constructor_RelojNulo_LanzaRelojNuloExcepcion()
     {
-        Assert.ThrowsExactly<RelojNuloExcepcion>(() => new ServicioPrestamos(repositorio, repositorioMovimientos, calculadora, null!));
+        Assert.ThrowsExactly<RelojNuloExcepcion>(() => new ServicioPrestamos(repositorio, repositorioMovimientos, servicioNotificaciones, calculadora, null!));
     }
 
     [TestMethod]
@@ -449,7 +455,7 @@ public class ServicioPrestamosTest
     public void Constructor_RepositorioMovimientosNulo_LanzaRepositorioNuloExcepcion()
     {
         Assert.ThrowsExactly<RepositorioNuloExcepcion>(
-            () => new ServicioPrestamos(repositorio, null!, calculadora, reloj));
+            () => new ServicioPrestamos(repositorio, null!, servicioNotificaciones, calculadora, reloj));
     }
 
     [TestMethod]
@@ -615,5 +621,74 @@ public class ServicioPrestamosTest
         int unidades = servicio.ContarUnidadesActivas(solicitante, tipoEquipamiento.Catalogo);
 
         Assert.AreEqual(CantidadValida, unidades);
+    }
+
+    [TestMethod]
+    public void Constructor_ServicioNotificacionesNulo_LanzaServicioNuloExcepcion()
+    {
+        Assert.ThrowsExactly<ServicioNuloExcepcion>(
+            () => new ServicioPrestamos(repositorio, repositorioMovimientos, null!, calculadora, reloj));
+    }
+
+    [TestMethod]
+    public void Aprobar_ConUnidadesDisponibles_NotificaLaAprobacionAlSolicitante()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        var notificacion = (NotificacionAprobacion)repositorioNotificaciones.ObtenerNoLeidasDe(solicitante).Single();
+        Assert.AreSame(prestamo, notificacion.Prestamo);
+    }
+
+    [TestMethod]
+    public void Rechazar_DatosValidos_NotificaElRechazoAlSolicitante()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Rechazar(prestamo, supervisor, MotivoRechazo);
+
+        var notificacion = (NotificacionRechazo)repositorioNotificaciones.ObtenerNoLeidasDe(solicitante).Single();
+        Assert.AreSame(prestamo, notificacion.Prestamo);
+    }
+
+    [TestMethod]
+    public void Aprobar_SinUnidadesSuficientes_NotificaElRechazoAlSolicitante()
+    {
+        CrearUnidadesDisponibles(CantidadValida - 1);
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        Assert.IsInstanceOfType<NotificacionRechazo>(repositorioNotificaciones.ObtenerNoLeidasDe(solicitante).Single());
+    }
+
+    [TestMethod]
+    public void Aprobar_TopeDeUnidadesBajadoTrasLaSolicitud_NotificaElRechazoAlSolicitante()
+    {
+        Prestamo prestamo = SolicitarPorEncimaDelTopeBajado();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        Assert.IsInstanceOfType<NotificacionRechazo>(repositorioNotificaciones.ObtenerNoLeidasDe(solicitante).Single());
+    }
+
+    [TestMethod]
+    public void Solicitar_TipoSinAprobacionSinUnidadesSuficientes_NotificaElRechazoAlSolicitante()
+    {
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        Assert.IsInstanceOfType<NotificacionRechazo>(repositorioNotificaciones.ObtenerNoLeidasDe(solicitante).Single());
+    }
+
+    [TestMethod]
+    public void Solicitar_TipoSinAprobacionConUnidadesDisponibles_NoNotifica()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        Assert.IsEmpty(repositorioNotificaciones.ObtenerNoLeidasDe(solicitante));
     }
 }
