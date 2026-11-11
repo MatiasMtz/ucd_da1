@@ -147,4 +147,12 @@ public class ServicioCatalogosTest
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioCatalogos.Crear(docente, NombreCatalogo));
     }
+
+    [TestMethod]
+    public void Crear_Supervisor_AgregaElCatalogoAlRepositorio()
+    {
+        servicioCatalogos.Crear(CrearUsuarioDeTipo(new Supervisor()), NombreCatalogo);
+
+        Assert.IsTrue(repositorioCatalogo.ExisteNombre(NombreCatalogo));
+    }
 }
