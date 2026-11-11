@@ -65,6 +65,17 @@ public class ServicioPrestamosTest
         return prestamo;
     }
 
+    private Prestamo SolicitarPorEncimaDelTopeBajado()
+    {
+        const int MitadDelTope = MaxUnidadesPorCatalogoDocente / 2;
+        CrearUnidadesDisponibles(MaxUnidadesPorCatalogoDocente);
+        servicio.Solicitar(solicitante, tipoEquipamiento, MitadDelTope);
+        tipoEquipamiento.AprobacionPrevia = true;
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, MitadDelTope);
+        solicitante.Tipo.ActualizarTopes(MitadDelTope + 1, MaxPrestamosConcurrentesDocente);
+        return prestamo;
+    }
+
     private List<UnidadFisica> CrearUnidadesDisponibles(int cantidad)
     {
         var unidades = Enumerable.Range(1, cantidad)
@@ -246,16 +257,34 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
-    public void Aprobar_TopeDeUnidadesBajadoTrasLaSolicitud_LanzaLimiteUnidadesAlcanzadoExcepcion()
+    public void Aprobar_TopeDeUnidadesBajadoTrasLaSolicitud_QuedaRechazado()
     {
-        const int MitadDelTope = MaxUnidadesPorCatalogoDocente / 2;
-        CrearUnidadesDisponibles(MaxUnidadesPorCatalogoDocente);
-        servicio.Solicitar(solicitante, tipoEquipamiento, MitadDelTope);
-        tipoEquipamiento.AprobacionPrevia = true;
-        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, MitadDelTope);
-        solicitante.Tipo.ActualizarTopes(MitadDelTope + 1, MaxPrestamosConcurrentesDocente);
+        Prestamo prestamo = SolicitarPorEncimaDelTopeBajado();
 
-        Assert.ThrowsExactly<LimiteUnidadesAlcanzadoExcepcion>(() => servicio.Aprobar(prestamo, supervisor));
+        servicio.Aprobar(prestamo, supervisor);
+
+        Assert.AreEqual(EstadoPrestamo.Rechazado, prestamo.Estado);
+    }
+
+    [TestMethod]
+    public void Aprobar_TopeDeUnidadesBajadoTrasLaSolicitud_RechazaConElMotivoDelTope()
+    {
+        Prestamo prestamo = SolicitarPorEncimaDelTopeBajado();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        Assert.AreEqual("Solicitud rechazada: se supera el máximo de unidades del catálogo", prestamo.MotivoRechazo);
+    }
+
+    [TestMethod]
+    public void Aprobar_TopeDeUnidadesBajadoTrasLaSolicitud_RegistraElRechazoSinResolutor()
+    {
+        Prestamo prestamo = SolicitarPorEncimaDelTopeBajado();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        var movimiento = repositorioMovimientos.ObtenerTodos().OfType<MovimientoRechazo>().Single();
+        Assert.IsNull(movimiento.Resolutor);
     }
 
     [TestMethod]
