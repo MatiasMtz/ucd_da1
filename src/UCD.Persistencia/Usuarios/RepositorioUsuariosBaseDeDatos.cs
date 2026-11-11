@@ -44,7 +44,6 @@ public class RepositorioUsuariosBaseDeDatos : IRepositorioUsuarios
 
     public void Actualizar(Usuario usuario)
     {
-        contexto.Usuarios.Update(usuario);
         contexto.SaveChanges();
     }
 }
