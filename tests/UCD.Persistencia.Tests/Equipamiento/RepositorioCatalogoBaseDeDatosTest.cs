@@ -95,4 +95,20 @@ public class RepositorioCatalogoBaseDeDatosTest
 
         Assert.IsNull(catalogoObtenido);
     }
+
+    [TestMethod]
+    public void ObtenerNoEliminados_CatalogoEliminado_NoLoIncluye()
+    {
+        var catalogo = new Catalogo { Nombre = NombreCatalogo };
+        var otroCatalogo = new Catalogo { Nombre = NombreOtroCatalogo };
+        otroCatalogo.Eliminar();
+        repositorio.Agregar(catalogo);
+        repositorio.Agregar(otroCatalogo);
+        contexto.ChangeTracker.Clear();
+
+        var catalogosObtenidos = repositorio.ObtenerNoEliminados();
+
+        var resultadoEsperado = new List<string>{ NombreCatalogo };
+        CollectionAssert.AreEqual(resultadoEsperado, catalogosObtenidos.Select(catalogoEnBase => catalogoEnBase.Nombre).ToList());
+    }
 }
