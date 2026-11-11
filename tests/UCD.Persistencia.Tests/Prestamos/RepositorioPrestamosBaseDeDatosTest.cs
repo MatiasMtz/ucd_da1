@@ -12,6 +12,9 @@ public class RepositorioPrestamosBaseDeDatosTest
     private const int CantidadValida = 1;
     private const int DuracionMaximaDias = 5;
     private const string DescripcionDocente = "Docente de la universidad";
+    private const string IdentificacionUnidad = "EQP-0001";
+    private const string NombreCatalogo = "Electrónica";
+    private const string MotivoRechazo = "El equipamiento está reservado para un evento";
 
     private readonly DateTime fechaInicio = new(2026, 10, 5, 10, 0, 0);
 
@@ -31,7 +34,7 @@ public class RepositorioPrestamosBaseDeDatosTest
         docente.ActualizarDescripcion(DescripcionDocente);
         solicitante.CambiarTipo(docente);
 
-        var catalogo = new Catalogo { Nombre = "Electrónica" };
+        var catalogo = new Catalogo { Nombre = NombreCatalogo };
         tipoEquipamiento = new TipoEquipamiento
         {
             Nombre = "Notebook",
@@ -49,7 +52,37 @@ public class RepositorioPrestamosBaseDeDatosTest
 
     private Prestamo CrearPrestamo()
     {
-        return new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, new CalculadoraDiasHabiles([]));
+        return CrearPrestamoDe(solicitante);
+    }
+
+    private Prestamo CrearPrestamoDe(Usuario usuario)
+    {
+        return new Prestamo(usuario, tipoEquipamiento, CantidadValida, fechaInicio, new CalculadoraDiasHabiles([]));
+    }
+
+    private Prestamo CrearPrestamoActivo()
+    {
+        var unidad = new UnidadFisica(IdentificacionUnidad, "Depósito central", null);
+        tipoEquipamiento.AgregarUnidadFisica(unidad);
+        Prestamo prestamo = CrearPrestamo();
+        prestamo.AsignarUnidades([unidad]);
+        return prestamo;
+    }
+
+    private Prestamo CrearPrestamoRechazado()
+    {
+        Prestamo prestamo = CrearPrestamo();
+        prestamo.Rechazar(null, MotivoRechazo);
+        return prestamo;
+    }
+
+    private Usuario CrearOtroUsuario()
+    {
+        var otroUsuario = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
+        var docente = new Docente();
+        docente.ActualizarDescripcion(DescripcionDocente);
+        otroUsuario.CambiarTipo(docente);
+        return otroUsuario;
     }
 
     [TestMethod]
@@ -59,5 +92,73 @@ public class RepositorioPrestamosBaseDeDatosTest
         contexto.ChangeTracker.Clear();
 
         Assert.AreEqual(CantidadValida, contexto.Prestamos.Single().Cantidad);
+    }
+
+    [TestMethod]
+    public void ObtenerVigentesDe_PrestamoSolicitado_LoDevuelve()
+    {
+        repositorio.Agregar(CrearPrestamo());
+        contexto.ChangeTracker.Clear();
+
+        IReadOnlyList<Prestamo> vigentes = repositorio.ObtenerVigentesDe(solicitante);
+
+        Assert.HasCount(1, vigentes);
+    }
+
+    [TestMethod]
+    public void ObtenerVigentesDe_PrestamoRechazado_NoLoDevuelve()
+    {
+        repositorio.Agregar(CrearPrestamoRechazado());
+        contexto.ChangeTracker.Clear();
+
+        IReadOnlyList<Prestamo> vigentes = repositorio.ObtenerVigentesDe(solicitante);
+
+        Assert.IsEmpty(vigentes);
+    }
+
+    [TestMethod]
+    public void ObtenerVigentesDe_PrestamoDevuelto_NoLoDevuelve()
+    {
+        Prestamo prestamo = CrearPrestamoActivo();
+        prestamo.Devolver();
+        repositorio.Agregar(prestamo);
+        contexto.ChangeTracker.Clear();
+
+        IReadOnlyList<Prestamo> vigentes = repositorio.ObtenerVigentesDe(solicitante);
+
+        Assert.IsEmpty(vigentes);
+    }
+
+    [TestMethod]
+    public void ObtenerVigentesDe_PrestamoDeOtroUsuario_NoLoDevuelve()
+    {
+        repositorio.Agregar(CrearPrestamoDe(CrearOtroUsuario()));
+        contexto.ChangeTracker.Clear();
+
+        IReadOnlyList<Prestamo> vigentes = repositorio.ObtenerVigentesDe(solicitante);
+
+        Assert.IsEmpty(vigentes);
+    }
+
+    [TestMethod]
+    public void ObtenerVigentesDe_PrestamoActivo_SeRecuperaConSusUnidades()
+    {
+        repositorio.Agregar(CrearPrestamoActivo());
+        contexto.ChangeTracker.Clear();
+
+        Prestamo prestamo = repositorio.ObtenerVigentesDe(solicitante).Single();
+
+        Assert.AreEqual(IdentificacionUnidad, prestamo.UnidadesAsignadas.Single().Identificacion);
+    }
+
+    [TestMethod]
+    public void ObtenerVigentesDe_PrestamoSolicitado_SeRecuperaConSuCatalogo()
+    {
+        repositorio.Agregar(CrearPrestamo());
+        contexto.ChangeTracker.Clear();
+
+        Prestamo prestamo = repositorio.ObtenerVigentesDe(solicitante).Single();
+
+        Assert.AreEqual(NombreCatalogo, prestamo.Catalogo?.Nombre);
     }
 }
