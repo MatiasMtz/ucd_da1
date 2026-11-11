@@ -41,7 +41,7 @@ public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
 
     public bool ExisteIdentificacion(string identificacion)
     {
-        return TodasLasUnidades().Any(unidad => unidad.Identificacion == identificacion);
+        return TodasLasUnidades().Any(unidad => unidad.Identificacion.ToLower() == identificacion.ToLower());
     }
 
     public bool ExisteNumeroSerie(string numeroSerie)
