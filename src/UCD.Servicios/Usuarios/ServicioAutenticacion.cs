@@ -24,6 +24,7 @@ public class ServicioAutenticacion : IServicioAutenticacion
     public void CambiarContrasena(Usuario usuario, string contrasenaActual, string nuevaContrasena)
     {
         usuario.CambiarContraseña(contrasenaActual, nuevaContrasena);
+        repositorio.Actualizar(usuario);
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioUsuarios repositorio)

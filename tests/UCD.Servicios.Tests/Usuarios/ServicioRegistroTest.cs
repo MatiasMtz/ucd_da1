@@ -21,13 +21,15 @@ public class ServicioRegistroTest
 
     private ServicioRegistro servicioRegistro = null!;
     private RepositorioUsuariosFake repositorioUsuarios = null!;
+    private RepositorioTiposUsuarioFake repositorioTiposUsuario = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
         repositorioUsuarios = new RepositorioUsuariosFake();
+        repositorioTiposUsuario = new RepositorioTiposUsuarioFake();
 
-        servicioRegistro = new ServicioRegistro(repositorioUsuarios);
+        servicioRegistro = new ServicioRegistro(repositorioUsuarios, repositorioTiposUsuario);
     }
 
     [TestMethod]
@@ -36,7 +38,16 @@ public class ServicioRegistroTest
         IRepositorioUsuarios repositorioNulo = null!;
 
         Assert.ThrowsExactly<RepositorioNuloExcepcion>(
-            () => new ServicioRegistro(repositorioNulo));
+            () => new ServicioRegistro(repositorioNulo, repositorioTiposUsuario));
+    }
+
+    [TestMethod]
+    public void Constructor_RepositorioDeTiposNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioTiposUsuario repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioRegistro(repositorioUsuarios, repositorioNulo));
     }
 
     [TestMethod]
@@ -63,6 +74,19 @@ public class ServicioRegistroTest
             ContraseñaValida);
 
         Assert.IsInstanceOfType<SinPermisos>(usuario.Tipo);
+    }
+
+    [TestMethod]
+    public void Registrar_DatosValidos_UsuarioQuedaConElTipoSinPermisosDelRepositorio()
+    {
+        var usuario = servicioRegistro.Registrar(
+            DniValido,
+            NombreValido,
+            ApellidoValido,
+            CorreoValido,
+            ContraseñaValida);
+
+        Assert.AreSame(repositorioTiposUsuario.ObtenerSinPermisos(), usuario.Tipo);
     }
 
     [TestMethod]
