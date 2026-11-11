@@ -14,8 +14,10 @@ public class RepositorioCatalogoBaseDeDatosTest
     private const int DuracionMaximaDiasTipoEquipamiento = 5;
 
     private const string IdentificacionValida = "EQP-0042";
+    private const string IdentificacionSinUso = "EQP-0043";
     private const string UbicacionValida = "Depósito Central";
     private const string NumeroSerieValido = "SN-123456";
+    private const string NumeroSerieSinUso = "SN-654321";
 
     private ContextoUCD contexto = null!;
     private RepositorioCatalogoBaseDeDatos repositorio = null!;
@@ -205,6 +207,18 @@ public class RepositorioCatalogoBaseDeDatosTest
         var existe = repositorio.ExisteIdentificacion(IdentificacionValida.ToLower());
 
         Assert.IsTrue(existe);
+    }
+
+    [TestMethod]
+    public void ExisteIdentificacion_IdentificacionSinUsar_DevuelveFalse()
+    {
+        var catalogo = CrearCatalogoConTipoYUnidad();
+        repositorio.Agregar(catalogo);
+        contexto.ChangeTracker.Clear();
+
+        var existe = repositorio.ExisteIdentificacion(IdentificacionSinUso);
+
+        Assert.IsFalse(existe);
     }
 
     [TestMethod]
