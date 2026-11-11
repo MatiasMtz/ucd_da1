@@ -162,6 +162,7 @@ namespace UCD.Persistencia.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Descripcion")
+                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -320,7 +321,6 @@ namespace UCD.Persistencia.Migrations
 
                     b.Navigation("Tipo");
                 });
-
             modelBuilder.Entity("UCD.Dominio.Equipamiento.Catalogo", b =>
                 {
                     b.Navigation("TiposEquipamiento");

@@ -12,7 +12,13 @@
     </div>
 </div>
 
-@if (error is not null)
+<SelectorDeCatalogo AlElegir="Buscar" />
+
+@if (!Sesion.HayCatalogoElegido)
+{
+    <div class="vacio">Elegí un catálogo para ver su equipamiento.</div>
+}
+else if (error is not null)
 {
     <div class="vacio">@error</div>
 }
@@ -135,6 +141,11 @@ else
 
     private void Buscar()
     {
+        if (!Sesion.HayCatalogoElegido)
+        {
+            return;
+        }
+
         var filtro = new FiltroCatalogo
         {
             Categoria = categoria,
@@ -144,7 +155,7 @@ else
 
         try
         {
-            tipos = ServicioCatalogo.Consultar(Sesion.UsuarioActual!, filtro);
+            tipos = ServicioCatalogo.Consultar(Sesion.UsuarioActual!, Sesion.CatalogoElegido!, filtro);
             error = null;
         }
         catch (UsuarioNoAutorizadoExcepcion)

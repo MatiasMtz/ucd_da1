@@ -11,7 +11,7 @@ public class TipoUsuarioConfiguracion : IEntityTypeConfiguration<TipoUsuario>
     public void Configure(EntityTypeBuilder<TipoUsuario> builder)
     {
         builder.HasKey(tipo => tipo.Id);
-        builder.Property(tipo => tipo.Descripcion).HasMaxLength(TipoUsuario.LargoMaximoDescripcion);
+        builder.Property(tipo => tipo.Descripcion).HasMaxLength(TipoUsuario.LargoMaximoDescripcion).IsRequired();
         builder.HasDiscriminator<string>(ColumnaDiscriminador)
             .HasValue<Administrador>(nameof(Administrador))
             .HasValue<Supervisor>(nameof(Supervisor))

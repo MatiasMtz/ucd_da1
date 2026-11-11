@@ -1,4 +1,4 @@
-<img src="data:@TipoMime();base64,@Base64" alt="@Descripcion" width="@Tamaño" height="@Tamaño"
+<img src="data:@TipoMime();base64,@Base64" alt="@Descripcion" width="@Lado" height="@Lado"
      style="border-radius:50%;object-fit:cover" />
 
 @code {
@@ -13,7 +13,7 @@
     public string Descripcion { get; set; } = "";
 
     [Parameter]
-    public int Tamaño { get; set; } = 28;
+    public int Lado { get; set; } = 28;
 
     private string TipoMime()
     {

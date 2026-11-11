@@ -8,7 +8,6 @@ public class RepositorioTiposUsuarioEnMemoriaTest
 {
     private const int CantidadDeTipos = 6;
     private const int PosicionPrimerTipo = 0;
-    private const string DescripcionNueva = "Personal docente que solicita equipamiento para sus clases";
 
     private RepositorioTiposUsuarioEnMemoria repositorio = null!;
 
@@ -27,13 +26,12 @@ public class RepositorioTiposUsuarioEnMemoriaTest
     }
 
     [TestMethod]
-    public void Actualizar_TipoModificado_SeObtieneConLaDescripcionNueva()
+    public void ObtenerTodos_DosVeces_DevuelveLaMismaInstanciaDeCadaTipo()
     {
-        var tipo = repositorio.ObtenerTodos()[PosicionPrimerTipo];
-        tipo.ActualizarDescripcion(DescripcionNueva);
+        var primeraConsulta = repositorio.ObtenerTodos();
 
-        repositorio.Actualizar(tipo);
+        var segundaConsulta = repositorio.ObtenerTodos();
 
-        Assert.AreEqual(DescripcionNueva, repositorio.ObtenerTodos()[PosicionPrimerTipo].Descripcion);
+        Assert.AreSame(primeraConsulta[PosicionPrimerTipo], segundaConsulta[PosicionPrimerTipo]);
     }
 }

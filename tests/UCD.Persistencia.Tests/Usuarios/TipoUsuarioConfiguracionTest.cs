@@ -27,4 +27,14 @@ public class TipoUsuarioConfiguracionTest
 
         Assert.AreEqual(DiscriminadorDocente, docente?.GetDiscriminatorValue());
     }
+
+    [TestMethod]
+    public void Descripcion_EnElModelo_EsRequerida()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+
+        var descripcion = contexto.Model.FindEntityType(typeof(TipoUsuario))?.FindProperty(nameof(TipoUsuario.Descripcion));
+
+        Assert.IsTrue(descripcion is not null && !descripcion.IsNullable);
+    }
 }
