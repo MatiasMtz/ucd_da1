@@ -32,4 +32,13 @@ public class PrestamoConfiguracionTest
 
         Assert.IsTrue(entidad.GetForeignKeys().All(clave => clave.DeleteBehavior == DeleteBehavior.Restrict));
     }
+
+    [TestMethod]
+    public void Estado_EnElModelo_SeGuardaComoTexto()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+        var entidad = contexto.Model.FindEntityType(typeof(Prestamo))!;
+
+        Assert.AreEqual(typeof(string), entidad.FindProperty(nameof(Prestamo.Estado))!.GetProviderClrType());
+    }
 }
