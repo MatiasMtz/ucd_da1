@@ -79,7 +79,7 @@ public class ServicioCatalogosTest
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioCatalogos.Listar(solicitanteNulo));
     }
 
-      [TestMethod]
+    [TestMethod]
     public void CambiarNombre_Supervisor_CambiaElNombre()
     {
         var catalogo = AgregarCatalogo(NombreCatalogo);
