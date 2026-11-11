@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using UCD.Dominio.Equipamiento;
 
 namespace UCD.Persistencia.Equipamiento;
@@ -29,7 +30,10 @@ public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
 
     public Catalogo? ObtenerPorId(int id)
     {
-        return contexto.Catalogos.FirstOrDefault(catalogo => catalogo.Id == id);
+        return contexto.Catalogos
+            .Include(catalogo => catalogo.TiposEquipamiento)
+            .ThenInclude(tipo => tipo.UnidadesFisicas)
+            .FirstOrDefault(catalogo => catalogo.Id == id);
     }
 
     public bool ExisteNombre(string nombre)
