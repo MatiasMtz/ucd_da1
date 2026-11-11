@@ -27,11 +27,22 @@ public class RepositorioPrestamosBaseDeDatos
             .ToList();
     }
 
+    public IReadOnlyList<Prestamo> ObtenerEnEstado(EstadoPrestamo estado)
+    {
+        return PrestamosConSusRelaciones()
+            .Where(prestamo => prestamo.Estado == estado)
+            .ToList();
+    }
+
     private IQueryable<Prestamo> PrestamosConSusRelaciones()
     {
         return contexto.Prestamos
+            .Include(prestamo => prestamo.Solicitante)
+                .ThenInclude(solicitante => solicitante.Tipo)
             .Include(prestamo => prestamo.TipoEquipamiento)
                 .ThenInclude(tipo => tipo.Catalogo)
+            .Include(prestamo => prestamo.TipoEquipamiento)
+                .ThenInclude(tipo => tipo.UnidadesFisicas)
             .Include(prestamo => prestamo.UnidadesAsignadas);
     }
 }
