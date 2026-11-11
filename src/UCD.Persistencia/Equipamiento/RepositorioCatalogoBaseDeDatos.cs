@@ -20,7 +20,8 @@ public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
 
     public void Actualizar(Catalogo catalogo)
     {
-        throw new NotImplementedException();
+        contexto.Catalogos.Update(catalogo);
+        contexto.SaveChanges();
     }
 
     public IReadOnlyList<Catalogo> ObtenerNoEliminados()
