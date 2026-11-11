@@ -41,4 +41,13 @@ public class PrestamoConfiguracionTest
 
         Assert.AreEqual(typeof(string), entidad.FindProperty(nameof(Prestamo.Estado))!.GetProviderClrType());
     }
+
+    [TestMethod]
+    public void UnidadesAsignadas_EnElModelo_NoBorranEnCascada()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+        var tablaIntermedia = contexto.Model.FindEntityType("PrestamoUnidadFisica")!;
+
+        Assert.IsTrue(tablaIntermedia.GetForeignKeys().All(clave => clave.DeleteBehavior == DeleteBehavior.Restrict));
+    }
 }
