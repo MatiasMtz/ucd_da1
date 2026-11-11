@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using UCD.Dominio.Auditoria;
 using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Historial;
@@ -6,11 +7,13 @@ using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Dominio.Prestamos;
 using UCD.Persistencia;
+using UCD.Persistencia.Auditoria;
 using UCD.Persistencia.Devoluciones;
 using UCD.Persistencia.Equipamiento;
 using UCD.Persistencia.Historial;
 using UCD.Persistencia.Prestamos;
 using UCD.Persistencia.Usuarios;
+using UCD.Servicios.Auditoria;
 using UCD.Servicios.Devoluciones;
 using UCD.Servicios.Equipamiento;
 using UCD.Servicios.Historial;
@@ -58,6 +61,9 @@ builder.Services.AddSingleton<IRepositorioDevoluciones, RepositorioDevolucionesE
 builder.Services.AddScoped<IServicioDevoluciones, ServicioDevoluciones>();
 builder.Services.AddSingleton<IRepositorioMovimientos, RepositorioMovimientosEnMemoria>();
 builder.Services.AddScoped<IServicioHistorial, ServicioHistorial>();
+builder.Services.AddSingleton<IRepositorioAuditoria, RepositorioAuditoriaEnMemoria>();
+builder.Services.AddScoped<IServicioAuditoria, ServicioAuditoria>();
+builder.Services.AddScoped<IServicioConsultaAuditoria, ServicioAuditoria>();
 builder.Services.AddScoped<EstadoSesion>();
 
 var app = builder.Build();
