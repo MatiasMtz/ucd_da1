@@ -184,6 +184,18 @@ public class RepositorioCatalogoBaseDeDatosTest
     }
 
     [TestMethod]
+    public void ExisteIdentificacion_IdentificacionConOtrasMayusculas_DevuelveTrue()
+    {
+        var catalogo = CrearCatalogoConTipoYUnidad();
+        repositorio.Agregar(catalogo);
+        contexto.ChangeTracker.Clear();
+
+        var existe = repositorio.ExisteIdentificacion(IdentificacionValida.ToLower());
+
+        Assert.IsTrue(existe);
+    }
+
+    [TestMethod]
     public void ExisteNumeroSerie_UnidadDeUnCatalogoEliminado_DevuelveTrue()
     {
         var catalogo = CrearCatalogoConTipoYUnidad();
