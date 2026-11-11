@@ -196,6 +196,18 @@ public class RepositorioCatalogoBaseDeDatosTest
         Assert.IsTrue(existe);
     }
 
+    [TestMethod]
+    public void ExisteNumeroSerie_NumeroSerieConOtrasMayusculas_DevuelveTrue()
+    {
+        var catalogo = CrearCatalogoConTipoYUnidad();
+        repositorio.Agregar(catalogo);
+        contexto.ChangeTracker.Clear();
+
+        var existe = repositorio.ExisteNumeroSerie(NumeroSerieValido.ToLower());
+
+        Assert.IsTrue(existe);
+    }
+
     private static Catalogo CrearCatalogoConTipoYUnidad()
     {
         var catalogo = new Catalogo { Nombre = NombreCatalogo };
