@@ -155,4 +155,13 @@ public class ServicioCatalogosTest
 
         Assert.IsTrue(repositorioCatalogo.ExisteNombre(NombreCatalogo));
     }
+
+    [TestMethod]
+    public void Crear_NombreDeOtroCatalogo_LanzaNombreCatalogoDuplicadoExcepcion()
+    {
+        AgregarCatalogo(NombreCatalogo);
+        var supervisor = CrearUsuarioDeTipo(new Supervisor());
+
+        Assert.ThrowsExactly<NombreCatalogoDuplicadoExcepcion>(() => servicioCatalogos.Crear(supervisor, NombreCatalogo));
+    }
 }
