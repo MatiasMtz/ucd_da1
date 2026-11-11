@@ -161,4 +161,49 @@ public class RepositorioPrestamosBaseDeDatosTest
 
         Assert.AreEqual(NombreCatalogo, prestamo.Catalogo?.Nombre);
     }
+
+    [TestMethod]
+    public void ObtenerEnEstado_PrestamoEnEseEstado_LoDevuelve()
+    {
+        repositorio.Agregar(CrearPrestamo());
+        contexto.ChangeTracker.Clear();
+
+        IReadOnlyList<Prestamo> solicitados = repositorio.ObtenerEnEstado(EstadoPrestamo.Solicitado);
+
+        Assert.HasCount(1, solicitados);
+    }
+
+    [TestMethod]
+    public void ObtenerEnEstado_PrestamoEnOtroEstado_NoLoDevuelve()
+    {
+        repositorio.Agregar(CrearPrestamoRechazado());
+        contexto.ChangeTracker.Clear();
+
+        IReadOnlyList<Prestamo> solicitados = repositorio.ObtenerEnEstado(EstadoPrestamo.Solicitado);
+
+        Assert.IsEmpty(solicitados);
+    }
+
+    [TestMethod]
+    public void ObtenerEnEstado_PrestamoSolicitado_SeRecuperaConElTipoDelSolicitante()
+    {
+        repositorio.Agregar(CrearPrestamo());
+        contexto.ChangeTracker.Clear();
+
+        Prestamo prestamo = repositorio.ObtenerEnEstado(EstadoPrestamo.Solicitado).Single();
+
+        Assert.IsInstanceOfType<Docente>(prestamo.Solicitante.Tipo);
+    }
+
+    [TestMethod]
+    public void ObtenerEnEstado_PrestamoSolicitado_SeRecuperaConLasUnidadesDelTipo()
+    {
+        tipoEquipamiento.AgregarUnidadFisica(new UnidadFisica(IdentificacionUnidad, "Depósito central", null));
+        repositorio.Agregar(CrearPrestamo());
+        contexto.ChangeTracker.Clear();
+
+        Prestamo prestamo = repositorio.ObtenerEnEstado(EstadoPrestamo.Solicitado).Single();
+
+        Assert.HasCount(1, prestamo.TipoEquipamiento.UnidadesFisicas);
+    }
 }
