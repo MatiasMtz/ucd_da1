@@ -111,4 +111,28 @@ public class RepositorioCatalogoBaseDeDatosTest
         var resultadoEsperado = new List<string>{ NombreCatalogo };
         CollectionAssert.AreEqual(resultadoEsperado, catalogosObtenidos.Select(catalogoEnBase => catalogoEnBase.Nombre).ToList());
     }
+
+    [TestMethod]
+    public void ObtenerNoEliminados_CatalogoExistente_DevuelveTiposYUnidades()
+    {
+        var catalogo = new Catalogo { Nombre = NombreCatalogo };
+        var tipoEquipamiento = new TipoEquipamiento()
+        {
+            Nombre = NombreTipoEquipamiento,
+            Categoria = CategoriaTipoEquipamiento,
+            DuracionMaximaDias = DuracionMaximaDiasTipoEquipamiento
+        };
+        tipoEquipamiento.AgregarUnidadFisica(new UnidadFisica(
+            IdentificacionValida, UbicacionValida, NumeroSerieValido));
+        catalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+        repositorio.Agregar(catalogo);
+        contexto.ChangeTracker.Clear();
+
+        var catalogosObtenidos = repositorio.ObtenerNoEliminados();
+
+        var primerCatalogo = catalogosObtenidos.FirstOrDefault();
+        var primerTipo = primerCatalogo?.TiposEquipamiento.FirstOrDefault();
+        var primeraUnidad = primerTipo?.UnidadesFisicas.FirstOrDefault();
+        Assert.AreEqual(IdentificacionValida, primeraUnidad?.Identificacion);
+    }
 }
