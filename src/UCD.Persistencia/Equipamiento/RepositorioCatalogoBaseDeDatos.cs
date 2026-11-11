@@ -4,13 +4,17 @@ namespace UCD.Persistencia.Equipamiento;
 
 public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
 {
+    private readonly ContextoUCD contexto;
+
     public RepositorioCatalogoBaseDeDatos(ContextoUCD contexto)
     {
+        this.contexto = contexto;
     }
 
     public void Agregar(Catalogo catalogo)
     {
-        throw new NotImplementedException();
+        contexto.Catalogos.Add(catalogo);
+        contexto.SaveChanges();
     }
 
     public void Actualizar(Catalogo catalogo)
