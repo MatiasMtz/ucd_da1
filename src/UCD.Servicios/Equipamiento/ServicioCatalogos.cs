@@ -25,6 +25,8 @@ public class ServicioCatalogos : IServicioCatalogos
     public void Crear(Usuario solicitante, string nombre)
     {
         ValidarPermiso(solicitante, Permiso.GestionarCatalogos);
+        var catalogo = new Catalogo { Nombre = nombre };
+        repositorio.Agregar(catalogo);
     }
 
     public void CambiarNombre(Usuario solicitante, Catalogo catalogo, string nombre)
