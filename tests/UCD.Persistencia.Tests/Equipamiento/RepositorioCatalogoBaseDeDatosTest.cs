@@ -82,4 +82,17 @@ public class RepositorioCatalogoBaseDeDatosTest
         var primeraUnidad = primerTipo?.UnidadesFisicas.FirstOrDefault();
         Assert.AreEqual(IdentificacionValida, primeraUnidad?.Identificacion);
     }
+
+    [TestMethod]
+    public void ObtenerPorId_IdDeCatalogoEliminado_DevuelveNull()
+    {
+        var catalogo = new Catalogo { Nombre = NombreCatalogo };
+        catalogo.Eliminar();
+        repositorio.Agregar(catalogo);
+        contexto.ChangeTracker.Clear();
+
+        var catalogoObtenido = repositorio.ObtenerPorId(catalogo.Id);
+
+        Assert.IsNull(catalogoObtenido);
+    }
 }
