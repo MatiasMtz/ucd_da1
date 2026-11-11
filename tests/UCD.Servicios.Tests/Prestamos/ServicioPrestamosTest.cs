@@ -691,4 +691,35 @@ public class ServicioPrestamosTest
 
         Assert.IsEmpty(repositorioNotificaciones.ObtenerNoLeidasDe(solicitante));
     }
+
+    [TestMethod]
+    public void Aprobar_ConUnidadesDisponibles_GuardaLosCambiosDelPrestamo()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        Assert.Contains(prestamo, repositorio.Actualizados);
+    }
+
+    [TestMethod]
+    public void Aprobar_SinUnidadesSuficientes_GuardaLosCambiosDelPrestamo()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        Assert.Contains(prestamo, repositorio.Actualizados);
+    }
+
+    [TestMethod]
+    public void Rechazar_DatosValidos_GuardaLosCambiosDelPrestamo()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Rechazar(prestamo, supervisor, MotivoRechazo);
+
+        Assert.Contains(prestamo, repositorio.Actualizados);
+    }
 }

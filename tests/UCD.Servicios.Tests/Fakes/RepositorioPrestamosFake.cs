@@ -6,10 +6,18 @@ namespace UCD.Servicios.Tests.Fakes;
 internal class RepositorioPrestamosFake : IRepositorioPrestamos
 {
     private readonly List<Prestamo> prestamos = new();
+    private readonly List<Prestamo> actualizados = new();
+
+    public IReadOnlyList<Prestamo> Actualizados => actualizados;
 
     public void Agregar(Prestamo prestamo)
     {
         prestamos.Add(prestamo);
+    }
+
+    public void Actualizar(Prestamo prestamo)
+    {
+        actualizados.Add(prestamo);
     }
 
     public IReadOnlyList<Prestamo> ObtenerVigentesDe(Usuario usuario)

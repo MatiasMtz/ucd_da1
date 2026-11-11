@@ -79,6 +79,14 @@ public class ServicioDevolucionesTest
     }
 
     [TestMethod]
+    public void Registrar_DatosValidos_GuardaLosCambiosDelPrestamo()
+    {
+        servicioDevoluciones.Registrar(funcionario, prestamo, fechaInicio.AddDays(2), DetallesSinObservaciones());
+
+        Assert.Contains(prestamo, repositorioPrestamos.Actualizados);
+    }
+
+    [TestMethod]
     public void Registrar_DatosValidos_GuardaLaDevolucion()
     {
         Devolucion devolucion = servicioDevoluciones.Registrar(funcionario, prestamo, fechaInicio.AddDays(2),
