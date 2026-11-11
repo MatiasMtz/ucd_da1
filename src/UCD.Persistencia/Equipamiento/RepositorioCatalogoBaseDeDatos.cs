@@ -41,7 +41,7 @@ public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
 
     public bool ExisteIdentificacion(string identificacion)
     {
-        throw new NotImplementedException();
+        return contexto.Set<UnidadFisica>().Any(unidad => unidad.Identificacion == identificacion);
     }
 
     public bool ExisteNumeroSerie(string numeroSerie)
