@@ -46,7 +46,7 @@ public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
 
     public bool ExisteNumeroSerie(string numeroSerie)
     {
-        throw new NotImplementedException();
+        return contexto.Set<UnidadFisica>().Any(unidad => unidad.NumeroSerie == numeroSerie);
     }
 
     private IQueryable<Catalogo> CatalogosNoEliminados()
