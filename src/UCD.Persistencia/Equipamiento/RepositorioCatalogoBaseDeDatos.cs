@@ -20,7 +20,10 @@ public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
 
     public void Actualizar(Catalogo catalogo)
     {
-        contexto.Catalogos.Update(catalogo);
+        if (contexto.Entry(catalogo).State == EntityState.Detached)
+        {
+            contexto.Catalogos.Update(catalogo);
+        }
         contexto.SaveChanges();
     }
 
