@@ -2,7 +2,6 @@
 @using UCD.Dominio.Excepciones
 @inject EstadoSesion Sesion
 @inject IServicioEquipamiento ServicioEquipamiento
-@inject IServicioCatalogos ServicioCatalogos
 @inject NavigationManager Navegacion
 
 <PageTitle>Tipos de equipo · UCD</PageTitle>
@@ -30,14 +29,6 @@
 {
     <div class="mensaje-ok">@aviso</div>
 }
-
-<div class="card" style="margin-bottom:16px">
-    <label class="campo">
-        <span>Nombre del catálogo</span>
-        <input @bind="nombreCatalogo" />
-    </label>
-    <button class="boton secundario" @onclick="CambiarNombreCatalogo">Guardar nombre</button>
-</div>
 
 <div class="card" style="margin-bottom:16px">
     <h2>@(tipoEnEdicion is null ? "Registrar tipo" : $"Modificar {tipoEnEdicion.Nombre}")</h2>
@@ -119,7 +110,6 @@
 @code {
     private IReadOnlyList<TipoEquipamiento> tipos = [];
     private TipoEquipamiento? tipoEnEdicion;
-    private string nombreCatalogo = "";
     private string nombre = "";
     private string? descripcion;
     private int duracion = 1;
@@ -150,7 +140,6 @@
             return;
         }
 
-        nombreCatalogo = Catalogo.Nombre;
         LimpiarFormulario();
         Buscar();
     }
@@ -159,12 +148,6 @@
     {
         Ejecutar(() => tipos = ServicioEquipamiento.BuscarTipos(Sesion.UsuarioActual!, Catalogo, texto,
             categoriaBuscada), null);
-    }
-
-    private void CambiarNombreCatalogo()
-    {
-        Ejecutar(() => ServicioCatalogos.CambiarNombre(Sesion.UsuarioActual!, Catalogo, nombreCatalogo),
-            "Se cambió el nombre del catálogo.");
     }
 
     private void Guardar()

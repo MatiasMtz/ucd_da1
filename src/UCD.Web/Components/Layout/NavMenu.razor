@@ -25,6 +25,10 @@
         {
             <NavLink class="nav-item" href="catalogo"><Icono Nombre="catalogo" /> Catálogo</NavLink>
         }
+        @if (Sesion.Puede(Permiso.GestionarCatalogos))
+        {
+            <NavLink class="nav-item" href="gestion-catalogos"><Icono Nombre="catalogo" /> Gestionar catálogos</NavLink>
+        }
         @if (Sesion.Puede(Permiso.ConsultarSolicitudesPropias))
         {
             <NavLink class="nav-item" href="mis-solicitudes"><Icono Nombre="solicitudes" /> Mis solicitudes</NavLink>
