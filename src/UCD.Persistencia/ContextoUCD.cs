@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using UCD.Dominio.Auditoria;
+using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 
@@ -10,6 +11,8 @@ public class ContextoUCD : DbContext
     public DbSet<TipoUsuario> TiposUsuario { get; set; }
 
     public DbSet<Usuario> Usuarios { get; set; }
+
+    public DbSet<Prestamo> Prestamos { get; set; }
 
     public DbSet<RegistroAuditoria> RegistrosAuditoria { get; set; }
 

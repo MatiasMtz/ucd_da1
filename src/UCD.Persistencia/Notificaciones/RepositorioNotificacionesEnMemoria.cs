@@ -1,4 +1,5 @@
 using UCD.Dominio.Notificaciones;
+using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 
 namespace UCD.Persistencia.Notificaciones;
@@ -17,6 +18,13 @@ public class RepositorioNotificacionesEnMemoria : IRepositorioNotificaciones
         return notificaciones
             .Where(notificacion => notificacion.Destinatario == destinatario && !notificacion.Leida)
             .ToList();
+    }
+
+    public bool ExisteVencimientoSinLeer(Prestamo prestamo)
+    {
+        return notificaciones
+            .OfType<NotificacionVencimiento>()
+            .Any(notificacion => notificacion.Prestamo == prestamo && !notificacion.Leida);
     }
 
     public void Actualizar(Notificacion notificacion)

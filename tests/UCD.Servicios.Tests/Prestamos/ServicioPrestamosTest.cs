@@ -141,7 +141,7 @@ public class ServicioPrestamosTest
 
         Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
 
-        CollectionAssert.Contains(repositorio.ObtenerTodos().ToList(), prestamo);
+        CollectionAssert.Contains(repositorio.ObtenerDeSolicitante(solicitante).ToList(), prestamo);
     }
 
     [TestMethod]
@@ -566,7 +566,7 @@ public class ServicioPrestamosTest
         Assert.ThrowsExactly<LimitePrestamosAlcanzadoExcepcion>(
             () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida));
 
-        Assert.HasCount(MaxPrestamosConcurrentesDocente, repositorio.ObtenerTodos());
+        Assert.HasCount(MaxPrestamosConcurrentesDocente, repositorio.ObtenerDeSolicitante(solicitante));
     }
 
     [TestMethod]
@@ -690,5 +690,36 @@ public class ServicioPrestamosTest
         servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
 
         Assert.IsEmpty(repositorioNotificaciones.ObtenerNoLeidasDe(solicitante));
+    }
+
+    [TestMethod]
+    public void Aprobar_ConUnidadesDisponibles_GuardaLosCambiosDelPrestamo()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        Assert.Contains(prestamo, repositorio.Actualizados);
+    }
+
+    [TestMethod]
+    public void Aprobar_SinUnidadesSuficientes_GuardaLosCambiosDelPrestamo()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        Assert.Contains(prestamo, repositorio.Actualizados);
+    }
+
+    [TestMethod]
+    public void Rechazar_DatosValidos_GuardaLosCambiosDelPrestamo()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Rechazar(prestamo, supervisor, MotivoRechazo);
+
+        Assert.Contains(prestamo, repositorio.Actualizados);
     }
 }

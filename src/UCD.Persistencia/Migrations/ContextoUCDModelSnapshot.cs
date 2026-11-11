@@ -22,6 +22,21 @@ namespace UCD.Persistencia.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("PrestamoUnidadFisica", b =>
+                {
+                    b.Property<int>("PrestamoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UnidadesAsignadasId")
+                        .HasColumnType("int");
+
+                    b.HasKey("PrestamoId", "UnidadesAsignadasId");
+
+                    b.HasIndex("UnidadesAsignadasId");
+
+                    b.ToTable("PrestamoUnidadFisica");
+                });
+
             modelBuilder.Entity("UCD.Dominio.Auditoria.RegistroAuditoria", b =>
                 {
                     b.Property<int>("Id")
@@ -153,6 +168,51 @@ namespace UCD.Persistencia.Migrations
                     b.ToTable("UnidadFisica");
                 });
 
+            modelBuilder.Entity("UCD.Dominio.Prestamos.Prestamo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("FechaEsperadaDevolucion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaInicio")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MotivoRechazo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ResolutorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SolicitanteId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TipoEquipamientoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResolutorId");
+
+                    b.HasIndex("SolicitanteId");
+
+                    b.HasIndex("TipoEquipamientoId");
+
+                    b.ToTable("Prestamos");
+                });
+
             modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.TipoUsuario", b =>
                 {
                     b.Property<int>("Id")
@@ -281,6 +341,21 @@ namespace UCD.Persistencia.Migrations
                     b.HasDiscriminator().HasValue("Supervisor");
                 });
 
+            modelBuilder.Entity("PrestamoUnidadFisica", b =>
+                {
+                    b.HasOne("UCD.Dominio.Prestamos.Prestamo", null)
+                        .WithMany()
+                        .HasForeignKey("PrestamoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("UCD.Dominio.Equipamiento.UnidadFisica", null)
+                        .WithMany()
+                        .HasForeignKey("UnidadesAsignadasId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("UCD.Dominio.Auditoria.RegistroAuditoria", b =>
                 {
                     b.HasOne("UCD.Dominio.Usuarios.Usuario", "Ejecutor")
@@ -311,6 +386,32 @@ namespace UCD.Persistencia.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("UCD.Dominio.Prestamos.Prestamo", b =>
+                {
+                    b.HasOne("UCD.Dominio.Usuarios.Usuario", "Resolutor")
+                        .WithMany()
+                        .HasForeignKey("ResolutorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("UCD.Dominio.Usuarios.Usuario", "Solicitante")
+                        .WithMany()
+                        .HasForeignKey("SolicitanteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("UCD.Dominio.Equipamiento.TipoEquipamiento", "TipoEquipamiento")
+                        .WithMany()
+                        .HasForeignKey("TipoEquipamientoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Resolutor");
+
+                    b.Navigation("Solicitante");
+
+                    b.Navigation("TipoEquipamiento");
+                });
+
             modelBuilder.Entity("UCD.Dominio.Usuarios.Usuario", b =>
                 {
                     b.HasOne("UCD.Dominio.Usuarios.Tipos.TipoUsuario", "Tipo")
@@ -321,6 +422,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.Navigation("Tipo");
                 });
+
             modelBuilder.Entity("UCD.Dominio.Equipamiento.Catalogo", b =>
                 {
                     b.Navigation("TiposEquipamiento");
