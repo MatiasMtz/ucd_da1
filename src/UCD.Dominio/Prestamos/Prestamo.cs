@@ -84,6 +84,11 @@ public class Prestamo
         Estado = EstadoPrestamo.Devuelto;
     }
 
+    public bool EstaVencido(DateTime ahora)
+    {
+        return EstaActivo() && ahora.Date > FechaEsperadaDevolucion.Date;
+    }
+
     public bool EstaVigente()
     {
         return Estado != EstadoPrestamo.Rechazado && Estado != EstadoPrestamo.Devuelto;
