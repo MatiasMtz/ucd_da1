@@ -24,7 +24,7 @@ public class ServicioCatalogos : IServicioCatalogos
 
     public void Crear(Usuario solicitante, string nombre)
     {
-        throw new NotImplementedException();
+        ValidarPermiso(solicitante, Permiso.GestionarCatalogos);
     }
 
     public void CambiarNombre(Usuario solicitante, Catalogo catalogo, string nombre)
