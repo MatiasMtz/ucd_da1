@@ -15,6 +15,13 @@ public class Devolucion
     public DateTime FechaHora { get; private set; }
     public IReadOnlyList<DetalleDevolucion> Detalles => detalles;
 
+    private Devolucion()
+    {
+        Prestamo = null!;
+        Registrador = null!;
+        detalles = [];
+    }
+
     public Devolucion(Prestamo prestamo, Usuario registrador, DateTime fechaHora,
         IReadOnlyList<DetalleDevolucion> detalles)
     {

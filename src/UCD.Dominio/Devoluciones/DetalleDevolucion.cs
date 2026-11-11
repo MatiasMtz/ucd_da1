@@ -11,6 +11,12 @@ public class DetalleDevolucion
     public CondicionDevolucion Condicion { get; private set; }
     public string? Observaciones { get; private set; }
 
+    private DetalleDevolucion()
+    {
+        Unidad = null!;
+        Condicion = null!;
+    }
+
     public DetalleDevolucion(UnidadFisica unidad, CondicionDevolucion condicion, string? observaciones)
     {
         ValidarUnidad(unidad);
