@@ -25,7 +25,10 @@ public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
 
     public IReadOnlyList<Catalogo> ObtenerNoEliminados()
     {
-        return contexto.Catalogos.Where(catalogo => !catalogo.EstaEliminado).ToList();
+        return contexto.Catalogos
+            .Include(catalogo => catalogo.TiposEquipamiento)
+            .ThenInclude(tipo => tipo.UnidadesFisicas)
+            .Where(catalogo => !catalogo.EstaEliminado).ToList();
     }
 
     public Catalogo? ObtenerPorId(int id)
