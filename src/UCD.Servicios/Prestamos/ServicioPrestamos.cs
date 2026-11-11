@@ -89,7 +89,7 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarResolutorNoNulo(resolutor);
         ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
 
-        return ListarEn(EstadoPrestamo.Solicitado);
+        return repositorio.ObtenerEnEstado(EstadoPrestamo.Solicitado);
     }
 
     public IReadOnlyList<Prestamo> ListarDeSolicitante(Usuario solicitante)
@@ -97,9 +97,7 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarSolicitanteNoNulo(solicitante);
         ValidarPermiso(solicitante, Permiso.ConsultarSolicitudesPropias);
 
-        return repositorio.ObtenerTodos()
-            .Where(prestamo => prestamo.Solicitante == solicitante)
-            .ToList();
+        return repositorio.ObtenerDeSolicitante(solicitante);
     }
 
     public int ContarPrestamosVigentes(Usuario solicitante)
@@ -116,15 +114,7 @@ public class ServicioPrestamos : IServicioPrestamos
 
     private IEnumerable<Prestamo> VigentesDe(Usuario solicitante)
     {
-        return repositorio.ObtenerTodos()
-            .Where(prestamo => prestamo.Solicitante == solicitante && prestamo.EstaVigente());
-    }
-
-    private List<Prestamo> ListarEn(EstadoPrestamo estado)
-    {
-        return repositorio.ObtenerTodos()
-            .Where(prestamo => prestamo.Estado == estado)
-            .ToList();
+        return repositorio.ObtenerVigentesDe(solicitante);
     }
 
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)

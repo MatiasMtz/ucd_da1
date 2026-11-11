@@ -31,19 +31,19 @@ public class RepositorioPrestamosEnMemoriaTest
     }
 
     [TestMethod]
-    public void ObtenerTodos_RepositorioVacio_DevuelveListaVacia()
+    public void ObtenerTodosPorFechaDescendente_RepositorioVacio_DevuelveListaVacia()
     {
-        Assert.IsEmpty(repositorio.ObtenerTodos());
+        Assert.IsEmpty(repositorio.ObtenerTodosPorFechaDescendente());
     }
 
     [TestMethod]
-    public void ObtenerTodos_PrestamoAgregado_LoIncluye()
+    public void ObtenerTodosPorFechaDescendente_PrestamoAgregado_LoIncluye()
     {
         Prestamo prestamo = CrearPrestamoValido();
 
         repositorio.Agregar(prestamo);
 
-        Assert.Contains(prestamo, repositorio.ObtenerTodos());
+        Assert.Contains(prestamo, repositorio.ObtenerTodosPorFechaDescendente());
     }
 
     [TestMethod]

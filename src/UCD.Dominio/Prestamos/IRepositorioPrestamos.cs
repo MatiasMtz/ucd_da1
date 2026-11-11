@@ -1,7 +1,13 @@
+using UCD.Dominio.Usuarios;
+
 namespace UCD.Dominio.Prestamos;
 
 public interface IRepositorioPrestamos
 {
     void Agregar(Prestamo prestamo);
-    IReadOnlyList<Prestamo> ObtenerTodos();
+    IReadOnlyList<Prestamo> ObtenerVigentesDe(Usuario usuario);
+    IReadOnlyList<Prestamo> ObtenerDeSolicitante(Usuario usuario);
+    IReadOnlyList<Prestamo> ObtenerEnEstado(EstadoPrestamo estado);
+    IReadOnlyList<Prestamo> ObtenerActivosVencidosDe(Usuario usuario, DateTime ahora);
+    IReadOnlyList<Prestamo> ObtenerTodosPorFechaDescendente();
 }

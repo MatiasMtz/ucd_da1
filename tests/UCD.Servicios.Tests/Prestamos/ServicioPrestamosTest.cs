@@ -141,7 +141,7 @@ public class ServicioPrestamosTest
 
         Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
 
-        CollectionAssert.Contains(repositorio.ObtenerTodos().ToList(), prestamo);
+        CollectionAssert.Contains(repositorio.ObtenerDeSolicitante(solicitante).ToList(), prestamo);
     }
 
     [TestMethod]
@@ -566,7 +566,7 @@ public class ServicioPrestamosTest
         Assert.ThrowsExactly<LimitePrestamosAlcanzadoExcepcion>(
             () => servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida));
 
-        Assert.HasCount(MaxPrestamosConcurrentesDocente, repositorio.ObtenerTodos());
+        Assert.HasCount(MaxPrestamosConcurrentesDocente, repositorio.ObtenerDeSolicitante(solicitante));
     }
 
     [TestMethod]

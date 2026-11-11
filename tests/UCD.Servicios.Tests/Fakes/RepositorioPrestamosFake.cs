@@ -1,4 +1,5 @@
 using UCD.Dominio.Prestamos;
+using UCD.Dominio.Usuarios;
 
 namespace UCD.Servicios.Tests.Fakes;
 
@@ -11,8 +12,41 @@ internal class RepositorioPrestamosFake : IRepositorioPrestamos
         prestamos.Add(prestamo);
     }
 
-    public IReadOnlyList<Prestamo> ObtenerTodos()
+    public IReadOnlyList<Prestamo> ObtenerVigentesDe(Usuario usuario)
     {
-        return prestamos;
+        return DeSolicitante(usuario)
+            .Where(prestamo => prestamo.EstaVigente())
+            .ToList();
+    }
+
+    public IReadOnlyList<Prestamo> ObtenerDeSolicitante(Usuario usuario)
+    {
+        return DeSolicitante(usuario).ToList();
+    }
+
+    public IReadOnlyList<Prestamo> ObtenerEnEstado(EstadoPrestamo estado)
+    {
+        return prestamos
+            .Where(prestamo => prestamo.Estado == estado)
+            .ToList();
+    }
+
+    public IReadOnlyList<Prestamo> ObtenerActivosVencidosDe(Usuario usuario, DateTime ahora)
+    {
+        return DeSolicitante(usuario)
+            .Where(prestamo => prestamo.EstaVencido(ahora))
+            .ToList();
+    }
+
+    public IReadOnlyList<Prestamo> ObtenerTodosPorFechaDescendente()
+    {
+        return prestamos
+            .OrderByDescending(prestamo => prestamo.FechaInicio)
+            .ToList();
+    }
+
+    private IEnumerable<Prestamo> DeSolicitante(Usuario usuario)
+    {
+        return prestamos.Where(prestamo => prestamo.Solicitante == usuario);
     }
 }

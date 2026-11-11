@@ -39,9 +39,7 @@ public class ServicioDevoluciones : IServicioDevoluciones
         ValidarUsuarioNoNulo(usuario);
         ValidarPermisoDeDevolucion(usuario);
 
-        return repositorioPrestamos.ObtenerTodos()
-            .Where(prestamo => prestamo.Estado == EstadoPrestamo.Activo)
-            .ToList();
+        return repositorioPrestamos.ObtenerEnEstado(EstadoPrestamo.Activo);
     }
 
     private void RegistrarMovimientos(Devolucion devolucion)

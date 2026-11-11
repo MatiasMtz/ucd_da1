@@ -29,8 +29,7 @@ public class ServicioNotificaciones : IServicioNotificaciones
         ValidarUsuarioNoNulo(usuario);
         IReadOnlyList<Notificacion> noLeidas = repositorio.ObtenerNoLeidasDe(usuario);
 
-        foreach (Prestamo prestamo in repositorioPrestamos.ObtenerTodos()
-                     .Where(prestamo => prestamo.Solicitante == usuario && prestamo.EstaVencido(reloj.Ahora))
+        foreach (Prestamo prestamo in repositorioPrestamos.ObtenerActivosVencidosDe(usuario, reloj.Ahora)
                      .Where(prestamo => !TieneVencimientoSinLeer(noLeidas, prestamo)))
         {
             repositorio.Agregar(new NotificacionVencimiento(reloj.Ahora, prestamo));

@@ -4,7 +4,7 @@ using UCD.Dominio.Usuarios;
 
 namespace UCD.Persistencia.Prestamos;
 
-public class RepositorioPrestamosBaseDeDatos
+public class RepositorioPrestamosBaseDeDatos : IRepositorioPrestamos
 {
     private readonly ContextoUCD contexto;
 
