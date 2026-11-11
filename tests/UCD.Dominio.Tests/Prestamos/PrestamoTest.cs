@@ -161,6 +161,17 @@ public class PrestamoTest
     }
 
     [TestMethod]
+    public void Constructor_TipoDeUnCatalogoEliminado_LanzaCatalogoEliminadoExcepcion()
+    {
+        var catalogo = new Catalogo { Nombre = "Audiovisuales" };
+        catalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+        catalogo.Eliminar();
+
+        Assert.ThrowsExactly<CatalogoEliminadoExcepcion>(
+            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora));
+    }
+
+    [TestMethod]
     public void Constructor_CantidadCero_LanzaCantidadInvalidaExcepcion()
     {
         Assert.ThrowsExactly<CantidadInvalidaExcepcion>(
