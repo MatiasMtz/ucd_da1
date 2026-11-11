@@ -86,7 +86,7 @@ public class Prestamo
 
     public bool EstaVencido(DateTime ahora)
     {
-        return Estado == EstadoPrestamo.Activo && ahora.Date > FechaEsperadaDevolucion.Date;
+        return EstaActivo() && ahora.Date > FechaEsperadaDevolucion.Date;
     }
 
     public bool EstaVigente()
