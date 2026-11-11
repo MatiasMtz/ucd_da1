@@ -163,6 +163,56 @@ namespace UCD.Persistencia.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("UCD.Dominio.Usuarios.Usuario", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Apellido")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Contraseña")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("DebeCambiarContraseña")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Dni")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TipoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Dni")
+                        .IsUnique();
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("TipoId");
+
+                    b.ToTable("Usuarios");
+                });
+
             modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.Administrador", b =>
                 {
                     b.HasBaseType("UCD.Dominio.Usuarios.Tipos.TipoUsuario");
@@ -204,7 +254,6 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasDiscriminator().HasValue("Supervisor");
                 });
-
             modelBuilder.Entity("UCD.Dominio.Equipamiento.TipoEquipamiento", b =>
                 {
                     b.HasOne("UCD.Dominio.Equipamiento.Catalogo", "Catalogo")
@@ -225,6 +274,16 @@ namespace UCD.Persistencia.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("UCD.Dominio.Usuarios.Usuario", b =>
+                {
+                    b.HasOne("UCD.Dominio.Usuarios.Tipos.TipoUsuario", "Tipo")
+                        .WithMany()
+                        .HasForeignKey("TipoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Tipo");
+                });
             modelBuilder.Entity("UCD.Dominio.Equipamiento.Catalogo", b =>
                 {
                     b.Navigation("TiposEquipamiento");
