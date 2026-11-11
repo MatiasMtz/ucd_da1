@@ -324,4 +324,33 @@ public class RepositorioPrestamosBaseDeDatosTest
 
         Assert.AreEqual(fechaInicio.AddDays(1), prestamos.First().FechaInicio);
     }
+
+    [TestMethod]
+    public void Actualizar_PrestamoRechazadoDespuesDeAgregarlo_GuardaElNuevoEstado()
+    {
+        Prestamo prestamo = CrearPrestamo();
+        repositorio.Agregar(prestamo);
+        prestamo.Rechazar(null, MotivoRechazo);
+
+        repositorio.Actualizar(prestamo);
+        contexto.ChangeTracker.Clear();
+
+        Assert.AreEqual(EstadoPrestamo.Rechazado, contexto.Prestamos.Single().Estado);
+    }
+
+    [TestMethod]
+    public void Actualizar_PrestamoAprobado_GuardaLasUnidadesComoPrestadas()
+    {
+        var unidad = new UnidadFisica(IdentificacionUnidad, "Depósito central", null);
+        tipoEquipamiento.AgregarUnidadFisica(unidad);
+        tipoEquipamiento.AprobacionPrevia = true;
+        Prestamo prestamo = CrearPrestamo();
+        repositorio.Agregar(prestamo);
+        prestamo.Aprobar(CrearSupervisor(), [unidad]);
+
+        repositorio.Actualizar(prestamo);
+        contexto.ChangeTracker.Clear();
+
+        Assert.AreEqual(EstadoUnidadFisica.Prestada, contexto.Set<UnidadFisica>().Single().Estado);
+    }
 }
