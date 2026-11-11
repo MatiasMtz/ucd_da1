@@ -255,4 +255,59 @@ public class RepositorioPrestamosBaseDeDatosTest
 
         Assert.AreEqual(resolutor.Dni, recuperado.Resolutor?.Dni);
     }
+
+    [TestMethod]
+    public void ObtenerActivosVencidosDe_PrestamoActivoPasadaLaFechaEsperada_LoDevuelve()
+    {
+        Prestamo prestamo = CrearPrestamoActivo();
+        repositorio.Agregar(prestamo);
+        DateTime diaSiguiente = prestamo.FechaEsperadaDevolucion.AddDays(1);
+        contexto.ChangeTracker.Clear();
+
+        IReadOnlyList<Prestamo> vencidos = repositorio.ObtenerActivosVencidosDe(solicitante, diaSiguiente);
+
+        Assert.HasCount(1, vencidos);
+    }
+
+    [TestMethod]
+    public void ObtenerActivosVencidosDe_PrestamoActivoElDiaDeLaFechaEsperada_NoLoDevuelve()
+    {
+        Prestamo prestamo = CrearPrestamoActivo();
+        repositorio.Agregar(prestamo);
+        DateTime finDelDiaEsperado = prestamo.FechaEsperadaDevolucion.Date.AddHours(23);
+        contexto.ChangeTracker.Clear();
+
+        IReadOnlyList<Prestamo> vencidos = repositorio.ObtenerActivosVencidosDe(solicitante, finDelDiaEsperado);
+
+        Assert.IsEmpty(vencidos);
+    }
+
+    [TestMethod]
+    public void ObtenerActivosVencidosDe_PrestamoDevueltoPasadaLaFechaEsperada_NoLoDevuelve()
+    {
+        Prestamo prestamo = CrearPrestamoActivo();
+        prestamo.Devolver();
+        repositorio.Agregar(prestamo);
+        DateTime diaSiguiente = prestamo.FechaEsperadaDevolucion.AddDays(1);
+        contexto.ChangeTracker.Clear();
+
+        IReadOnlyList<Prestamo> vencidos = repositorio.ObtenerActivosVencidosDe(solicitante, diaSiguiente);
+
+        Assert.IsEmpty(vencidos);
+    }
+
+    [TestMethod]
+    public void ObtenerActivosVencidosDe_PrestamoVencidoDeOtroUsuario_NoLoDevuelve()
+    {
+        Prestamo prestamo = CrearPrestamoDe(CrearOtroUsuario());
+        tipoEquipamiento.AgregarUnidadFisica(new UnidadFisica(IdentificacionUnidad, "Depósito central", null));
+        prestamo.AsignarUnidades(tipoEquipamiento.UnidadesFisicas.ToList());
+        repositorio.Agregar(prestamo);
+        DateTime diaSiguiente = prestamo.FechaEsperadaDevolucion.AddDays(1);
+        contexto.ChangeTracker.Clear();
+
+        IReadOnlyList<Prestamo> vencidos = repositorio.ObtenerActivosVencidosDe(solicitante, diaSiguiente);
+
+        Assert.IsEmpty(vencidos);
+    }
 }
