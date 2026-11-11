@@ -16,14 +16,6 @@ public class ServicioEquipamiento : IServicioEquipamiento
         this.repositorio = repositorio;
     }
 
-    public void CambiarNombreCatalogo(Usuario solicitante, Catalogo catalogo, string nombre)
-    {
-        ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
-        ValidarNombreCatalogoDisponible(catalogo, nombre);
-        catalogo.Nombre = nombre;
-        repositorio.Actualizar(catalogo);
-    }
-
     public TipoEquipamiento RegistrarTipo(Usuario solicitante, Catalogo catalogo, string nombre, string? descripcion,
         int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria)
     {
@@ -139,15 +131,6 @@ public class ServicioEquipamiento : IServicioEquipamiento
         if (!solicitante.TienePermiso(permiso))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para esta operación");
-        }
-    }
-
-    private void ValidarNombreCatalogoDisponible(Catalogo catalogo, string nombre)
-    {
-        if (!string.Equals(catalogo.Nombre, nombre, StringComparison.OrdinalIgnoreCase) &&
-            repositorio.ExisteNombre(nombre))
-        {
-            throw new NombreCatalogoDuplicadoExcepcion("Ya existe un catálogo con ese nombre");
         }
     }
 

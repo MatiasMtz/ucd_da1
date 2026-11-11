@@ -2,6 +2,7 @@
 @using UCD.Dominio.Excepciones
 @inject EstadoSesion Sesion
 @inject IServicioEquipamiento ServicioEquipamiento
+@inject IServicioCatalogos ServicioCatalogos
 @inject NavigationManager Navegacion
 
 <PageTitle>Tipos de equipo · UCD</PageTitle>
@@ -162,7 +163,7 @@
 
     private void CambiarNombreCatalogo()
     {
-        Ejecutar(() => ServicioEquipamiento.CambiarNombreCatalogo(Sesion.UsuarioActual!, Catalogo, nombreCatalogo),
+        Ejecutar(() => ServicioCatalogos.CambiarNombre(Sesion.UsuarioActual!, Catalogo, nombreCatalogo),
             "Se cambió el nombre del catálogo.");
     }
 

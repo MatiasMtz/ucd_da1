@@ -22,6 +22,14 @@ public class ServicioCatalogos : IServicioCatalogos
         return repositorio.ObtenerNoEliminados();
     }
 
+    public void CambiarNombre(Usuario solicitante, Catalogo catalogo, string nombre)
+    {
+        ValidarPermiso(solicitante, Permiso.GestionarCatalogos);
+        ValidarNombreCatalogoDisponible(catalogo, nombre);
+        catalogo.Nombre = nombre;
+        repositorio.Actualizar(catalogo);
+    }
+
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
     {
         if (repositorio is null)
@@ -40,6 +48,15 @@ public class ServicioCatalogos : IServicioCatalogos
         if (!solicitante.TienePermiso(permiso))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para esta operación");
+        }
+    }
+
+    private void ValidarNombreCatalogoDisponible(Catalogo catalogo, string nombre)
+    {
+        if (!string.Equals(catalogo.Nombre, nombre, StringComparison.OrdinalIgnoreCase) &&
+            repositorio.ExisteNombre(nombre))
+        {
+            throw new NombreCatalogoDuplicadoExcepcion("Ya existe un catálogo con ese nombre");
         }
     }
 }
