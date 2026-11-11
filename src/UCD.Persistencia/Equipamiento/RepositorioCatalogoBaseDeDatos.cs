@@ -36,7 +36,7 @@ public class RepositorioCatalogoBaseDeDatos : IRepositorioCatalogo
 
     public bool ExisteNombre(string nombre)
     {
-        return contexto.Catalogos.Any(catalogo => catalogo.Nombre.ToLower() == nombre.ToLower());
+        return CatalogosNoEliminados().Any(catalogo => catalogo.Nombre.ToLower() == nombre.ToLower());
     }
 
     public bool ExisteIdentificacion(string identificacion)
