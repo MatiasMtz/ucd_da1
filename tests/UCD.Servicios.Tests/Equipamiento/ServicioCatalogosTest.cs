@@ -139,4 +139,12 @@ public class ServicioCatalogosTest
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(
             () => servicioCatalogos.CambiarNombre(solicitanteNulo, catalogo, OtroNombreCatalogo));
     }
+
+    [TestMethod]
+    public void Crear_Docente_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var docente = CrearUsuarioDeTipo(new Docente());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioCatalogos.Crear(docente, NombreCatalogo));
+    }
 }

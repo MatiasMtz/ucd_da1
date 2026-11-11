@@ -22,6 +22,11 @@ public class ServicioCatalogos : IServicioCatalogos
         return repositorio.ObtenerNoEliminados();
     }
 
+    public void Crear(Usuario solicitante, string nombre)
+    {
+        throw new NotImplementedException();
+    }
+
     public void CambiarNombre(Usuario solicitante, Catalogo catalogo, string nombre)
     {
         ValidarPermiso(solicitante, Permiso.GestionarCatalogos);
