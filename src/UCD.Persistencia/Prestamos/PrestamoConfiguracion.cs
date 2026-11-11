@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Prestamos;
 
 namespace UCD.Persistencia.Prestamos;
@@ -26,6 +27,9 @@ public class PrestamoConfiguracion : IEntityTypeConfiguration<Prestamo>
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasMany(prestamo => prestamo.UnidadesAsignadas)
             .WithMany()
-            .UsingEntity("PrestamoUnidadFisica");
+            .UsingEntity(
+                "PrestamoUnidadFisica",
+                unidad => unidad.HasOne(typeof(UnidadFisica)).WithMany().OnDelete(DeleteBehavior.Restrict),
+                prestamo => prestamo.HasOne(typeof(Prestamo)).WithMany().OnDelete(DeleteBehavior.Restrict));
     }
 }
