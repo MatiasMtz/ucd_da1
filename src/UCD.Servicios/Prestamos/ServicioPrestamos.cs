@@ -50,7 +50,13 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarPrestamoNoNulo(prestamo);
         ValidarResolutorNoNulo(resolutor);
         ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
-        ValidarLimiteUnidades(prestamo);
+
+        if (SuperaElTopeDeUnidades(prestamo))
+        {
+            prestamo.Rechazar(null, "Solicitud rechazada: se supera el máximo de unidades del catálogo");
+            repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, null));
+            return;
+        }
 
         if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
         {
@@ -166,6 +172,12 @@ public class ServicioPrestamos : IServicioPrestamos
         {
             throw new LimitePrestamosAlcanzadoExcepcion("El usuario alcanzó el máximo de préstamos concurrentes");
         }
+    }
+
+    private bool SuperaElTopeDeUnidades(Prestamo prestamo)
+    {
+        int unidadesAcumuladas = ContarUnidadesActivas(prestamo.Solicitante, prestamo.Catalogo) + prestamo.Cantidad;
+        return !prestamo.Solicitante.PuedeSolicitarUnidades(unidadesAcumuladas);
     }
 
     private void ValidarLimiteUnidades(Prestamo prestamo)
