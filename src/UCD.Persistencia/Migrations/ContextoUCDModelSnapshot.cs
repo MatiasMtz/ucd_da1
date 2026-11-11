@@ -321,13 +321,13 @@ namespace UCD.Persistencia.Migrations
                     b.HasOne("UCD.Dominio.Prestamos.Prestamo", null)
                         .WithMany()
                         .HasForeignKey("PrestamoId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("UCD.Dominio.Equipamiento.UnidadFisica", null)
                         .WithMany()
                         .HasForeignKey("UnidadesAsignadasId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
