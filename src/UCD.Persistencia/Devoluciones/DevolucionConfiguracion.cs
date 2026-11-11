@@ -18,5 +18,9 @@ public class DevolucionConfiguracion : IEntityTypeConfiguration<Devolucion>
         builder.HasOne(devolucion => devolucion.Registrador)
             .WithMany()
             .OnDelete(DeleteBehavior.Restrict);
+        builder.HasMany(devolucion => devolucion.Detalles)
+            .WithOne()
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

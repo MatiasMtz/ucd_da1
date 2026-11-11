@@ -7,6 +7,7 @@ namespace UCD.Persistencia.Devoluciones;
 public class DetalleDevolucionConfiguracion : IEntityTypeConfiguration<DetalleDevolucion>
 {
     private const string ColumnaId = "Id";
+    private const string ColumnaDetalleId = "DetalleDevolucionId";
 
     public void Configure(EntityTypeBuilder<DetalleDevolucion> builder)
     {
@@ -15,5 +16,11 @@ public class DetalleDevolucionConfiguracion : IEntityTypeConfiguration<DetalleDe
         builder.HasOne(detalle => detalle.Unidad)
             .WithMany()
             .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(detalle => detalle.Condicion)
+            .WithOne()
+            .HasForeignKey<CondicionDevolucion>(ColumnaDetalleId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Property(detalle => detalle.Observaciones)
+            .HasMaxLength(DetalleDevolucion.LargoMaximoObservaciones);
     }
 }
