@@ -10,6 +10,15 @@ public class PrestamoConfiguracion : IEntityTypeConfiguration<Prestamo>
     {
         builder.HasKey(prestamo => prestamo.Id);
         builder.Ignore(prestamo => prestamo.Catalogo);
+        builder.HasOne(prestamo => prestamo.Solicitante)
+            .WithMany()
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(prestamo => prestamo.Resolutor)
+            .WithMany()
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(prestamo => prestamo.TipoEquipamiento)
+            .WithMany()
+            .OnDelete(DeleteBehavior.Restrict);
         builder.HasMany(prestamo => prestamo.UnidadesAsignadas)
             .WithMany()
             .UsingEntity("PrestamoUnidadFisica");
