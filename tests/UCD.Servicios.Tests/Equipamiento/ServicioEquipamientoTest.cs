@@ -295,7 +295,7 @@ public class ServicioEquipamientoTest
         var tipo = RegistrarTipoComoSupervisor(NombreTipo);
         var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
 
-        servicioEquipamiento.EnviarAMantenimiento(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), unidad);
+        servicioEquipamiento.EnviarAMantenimiento(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), catalogo, unidad);
 
         Assert.AreEqual(EstadoUnidadFisica.EnMantenimiento, unidad.Estado);
     }
@@ -306,7 +306,7 @@ public class ServicioEquipamientoTest
         var tipo = RegistrarTipoComoSupervisor(NombreTipo);
         var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
 
-        servicioEquipamiento.DarDeBaja(CrearUsuarioDeTipo(new Supervisor()), unidad);
+        servicioEquipamiento.DarDeBaja(CrearUsuarioDeTipo(new Supervisor()), catalogo, unidad);
 
         Assert.AreEqual(EstadoUnidadFisica.DadaDeBaja, unidad.Estado);
     }
@@ -317,9 +317,9 @@ public class ServicioEquipamientoTest
         var funcionario = CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento());
         var tipo = RegistrarTipoComoSupervisor(NombreTipo);
         var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
-        servicioEquipamiento.EnviarAMantenimiento(funcionario, unidad);
+        servicioEquipamiento.EnviarAMantenimiento(funcionario, catalogo, unidad);
 
-        servicioEquipamiento.MarcarDisponible(funcionario, unidad);
+        servicioEquipamiento.MarcarDisponible(funcionario, catalogo, unidad);
 
         Assert.AreEqual(EstadoUnidadFisica.Disponible, unidad.Estado);
     }
@@ -447,7 +447,7 @@ public class ServicioEquipamientoTest
         var docente = CrearUsuarioDeTipo(new Docente());
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
-            () => servicioEquipamiento.EnviarAMantenimiento(docente, unidad));
+            () => servicioEquipamiento.EnviarAMantenimiento(docente, catalogo, unidad));
     }
 
     [TestMethod]
@@ -457,7 +457,7 @@ public class ServicioEquipamientoTest
         var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
         var docente = CrearUsuarioDeTipo(new Docente());
 
-        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.MarcarDisponible(docente, unidad));
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.MarcarDisponible(docente, catalogo, unidad));
     }
 
     [TestMethod]
@@ -467,7 +467,7 @@ public class ServicioEquipamientoTest
         var unidad = RegistrarUnidadComoFuncionario(tipo, IdentificacionValida, null);
         var docente = CrearUsuarioDeTipo(new Docente());
 
-        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.DarDeBaja(docente, unidad));
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioEquipamiento.DarDeBaja(docente, catalogo, unidad));
     }
 
     [TestMethod]
@@ -478,7 +478,7 @@ public class ServicioEquipamientoTest
         unidad.Prestar();
 
         Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(() => servicioEquipamiento.EnviarAMantenimiento(
-            CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), unidad));
+            CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), catalogo, unidad));
     }
 
     [TestMethod]
@@ -489,7 +489,7 @@ public class ServicioEquipamientoTest
         unidad.Prestar();
 
         Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(() => servicioEquipamiento.MarcarDisponible(
-            CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), unidad));
+            CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), catalogo, unidad));
     }
 
     [TestMethod]

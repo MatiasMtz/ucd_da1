@@ -24,9 +24,9 @@ public interface IServicioEquipamiento
     void ModificarUnidad(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad, string ubicacion,
         string? numeroSerie, string? observaciones);
 
-    void EnviarAMantenimiento(Usuario solicitante, UnidadFisica unidad);
+    void EnviarAMantenimiento(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad);
 
-    void MarcarDisponible(Usuario solicitante, UnidadFisica unidad);
+    void MarcarDisponible(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad);
 
-    void DarDeBaja(Usuario solicitante, UnidadFisica unidad);
+    void DarDeBaja(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad);
 }

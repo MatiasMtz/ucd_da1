@@ -95,21 +95,21 @@ public class ServicioEquipamiento : IServicioEquipamiento
         repositorio.Actualizar(catalogo);
     }
 
-    public void EnviarAMantenimiento(Usuario solicitante, UnidadFisica unidad)
+    public void EnviarAMantenimiento(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad)
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
         ValidarQueNoEstePrestada(unidad);
         unidad.EnviarAMantenimiento();
     }
 
-    public void MarcarDisponible(Usuario solicitante, UnidadFisica unidad)
+    public void MarcarDisponible(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad)
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
         ValidarQueNoEstePrestada(unidad);
         unidad.MarcarDisponible();
     }
 
-    public void DarDeBaja(Usuario solicitante, UnidadFisica unidad)
+    public void DarDeBaja(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad)
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
         unidad.DarDeBaja();
