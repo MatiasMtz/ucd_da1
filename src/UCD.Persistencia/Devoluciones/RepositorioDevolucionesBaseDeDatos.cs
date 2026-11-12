@@ -36,4 +36,9 @@ public class RepositorioDevolucionesBaseDeDatos : IRepositorioDevoluciones
             .ThenInclude(detalle => detalle.Condicion)
             .ToList();
     }
+
+    public IReadOnlyList<Devolucion> ObtenerEntre(DateTime desde, DateTime hasta)
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -28,4 +28,11 @@ internal class RepositorioDevolucionesFake : IRepositorioDevoluciones
     {
         return devoluciones;
     }
+
+    public IReadOnlyList<Devolucion> ObtenerEntre(DateTime desde, DateTime hasta)
+    {
+        return devoluciones
+            .Where(devolucion => devolucion.FechaHora.Date >= desde.Date && devolucion.FechaHora.Date <= hasta.Date)
+            .ToList();
+    }
 }
