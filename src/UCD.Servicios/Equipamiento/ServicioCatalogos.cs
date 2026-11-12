@@ -41,6 +41,8 @@ public class ServicioCatalogos : IServicioCatalogos
 
     public void Eliminar(Usuario solicitante, Catalogo catalogo)
     {
+        catalogo.Eliminar();
+        repositorio.Actualizar(catalogo);
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
