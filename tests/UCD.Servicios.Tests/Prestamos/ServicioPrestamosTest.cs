@@ -480,6 +480,24 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Solicitar_TipoSinAprobacionConUnidadesDisponibles_GuardaLasUnidadesAsignadas()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        Assert.Contains(prestamo, repositorio.Actualizados);
+    }
+
+    [TestMethod]
+    public void Solicitar_TipoSinAprobacionSinUnidadesSuficientes_GuardaElRechazo()
+    {
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        Assert.Contains(prestamo, repositorio.Actualizados);
+    }
+
+    [TestMethod]
     public void Solicitar_TipoSinAprobacionConUnidadesDisponibles_RegistraUnMovimientoDePrestamoPorUnidad()
     {
         List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
