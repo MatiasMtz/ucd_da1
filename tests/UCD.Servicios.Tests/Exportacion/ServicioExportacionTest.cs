@@ -17,6 +17,7 @@ public class ServicioExportacionTest
     private GeneradorArchivosFake generadorCsv = null!;
     private GeneradorArchivosFake generadorXlsx = null!;
     private ServicioExportacion servicio = null!;
+    private Usuario supervisor = null!;
 
     [TestInitialize]
     public void Inicializar()
@@ -26,6 +27,8 @@ public class ServicioExportacionTest
         generadorCsv = new GeneradorArchivosFake("Préstamos.csv");
         generadorXlsx = new GeneradorArchivosFake("Histórico.xlsx");
         servicio = new ServicioExportacion(repositorioMovimientos, repositorioDevoluciones, [generadorCsv, generadorXlsx]);
+        supervisor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
+        supervisor.CambiarTipo(new Supervisor());
     }
 
     [TestMethod]
@@ -43,5 +46,11 @@ public class ServicioExportacionTest
         Usuario solicitanteNulo = null!;
 
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicio.Exportar(solicitanteNulo, desde, hasta));
+    }
+
+    [TestMethod]
+    public void Exportar_HastaAnteriorADesde_LanzaRangoDeFechasInvalidoExcepcion()
+    {
+        Assert.ThrowsExactly<RangoDeFechasInvalidoExcepcion>(() => servicio.Exportar(supervisor, hasta, desde));
     }
 }
