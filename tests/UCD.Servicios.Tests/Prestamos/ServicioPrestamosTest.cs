@@ -70,6 +70,11 @@ public class ServicioPrestamosTest
         return servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
     }
 
+    private RegistroAuditoria RegistroDe(string accion)
+    {
+        return repositorioAuditoria.Registros.Single(registro => registro.Accion == accion);
+    }
+
     private Prestamo SolicitarYAprobar()
     {
         Prestamo prestamo = SolicitarConAprobacionPrevia();
@@ -507,6 +512,28 @@ public class ServicioPrestamosTest
 
         RegistroAuditoria registro = repositorioAuditoria.Registros.Last();
         Assert.AreEqual((AccionesAuditoria.RechazoPrestamo, true), (registro.Accion, registro.EsDelSistema));
+    }
+
+    [TestMethod]
+    public void Aprobar_ConUnidadesDisponibles_RegistraLaAprobacionDelSupervisorEnElLog()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+
+        SolicitarYAprobar();
+
+        RegistroAuditoria registro = RegistroDe(AccionesAuditoria.AprobacionPrestamo);
+        Assert.AreSame(supervisor, registro.Ejecutor);
+    }
+
+    [TestMethod]
+    public void Aprobar_ConUnidadesDisponibles_RegistraLaActivacionDelSupervisorEnElLog()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+
+        SolicitarYAprobar();
+
+        RegistroAuditoria registro = RegistroDe(AccionesAuditoria.ActivacionPrestamo);
+        Assert.AreSame(supervisor, registro.Ejecutor);
     }
 
     [TestMethod]
