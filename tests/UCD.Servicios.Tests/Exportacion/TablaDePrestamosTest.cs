@@ -1,3 +1,8 @@
+using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Historial;
+using UCD.Dominio.Prestamos;
+using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Exportacion;
 
 namespace UCD.Servicios.Tests.Exportacion;
@@ -5,12 +10,26 @@ namespace UCD.Servicios.Tests.Exportacion;
 [TestClass]
 public class TablaDePrestamosTest
 {
+    private readonly DateTime fechaSolicitud = new(2026, 10, 5, 10, 30, 0);
+    private readonly DateTime fechaInicio = new(2026, 10, 6);
+
     private TablaDePrestamos tablaDePrestamos = null!;
+    private Prestamo prestamo = null!;
+    private UnidadFisica unidad = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
         tablaDePrestamos = new TablaDePrestamos();
+
+        var solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
+        solicitante.CambiarTipo(new Docente());
+        var catalogo = new Catalogo { Nombre = "Electrónica" };
+        var tipo = new TipoEquipamiento { Nombre = "Notebook", DuracionMaximaDias = 5, Categoria = Categoria.Computacion };
+        catalogo.AgregarTipoEquipamiento(tipo);
+        unidad = new UnidadFisica("EQP-0001", "Depósito central", null);
+        tipo.AgregarUnidadFisica(unidad);
+        prestamo = new Prestamo(solicitante, tipo, 1, fechaInicio, new CalculadoraDiasHabiles([]));
     }
 
     [TestMethod]
@@ -26,5 +45,20 @@ public class TablaDePrestamosTest
         };
         Assert.AreEqual("Préstamos", tabla.Nombre);
         CollectionAssert.AreEqual(encabezadosEsperados, tabla.Encabezados.ToList());
+    }
+
+    [TestMethod]
+    public void Crear_PrestamoActivo_ArmaUnaFilaConSusDatos()
+    {
+        prestamo.AsignarUnidades([unidad]);
+
+        var tabla = tablaDePrestamos.Crear([new MovimientoSolicitud(fechaSolicitud, prestamo)]);
+
+        var filaEsperada = new List<string>
+        {
+            "0", "Electrónica", "2026-10-05 10:30", "Juan Pérez", "juan@ucd.edu.uy", "Notebook", "1",
+            "2026-10-06", "2026-10-13", "Activo", "", "", "EQP-0001"
+        };
+        CollectionAssert.AreEqual(filaEsperada, tabla.Filas.Single().ToList());
     }
 }
