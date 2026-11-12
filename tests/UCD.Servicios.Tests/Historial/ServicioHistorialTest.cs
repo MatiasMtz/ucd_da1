@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Prestamos;
@@ -137,5 +138,14 @@ public class ServicioHistorialTest
 
         Assert.ThrowsExactly<CatalogoNuloExcepcion>(
             () => servicioHistorial.ConsultarDelCatalogo(CrearUsuarioDeTipo(new Supervisor()), catalogoNulo));
+    }
+
+    [TestMethod]
+    public void ConsultarDelCatalogo_CatalogoEliminado_LanzaCatalogoEliminadoExcepcion()
+    {
+        catalogo.Eliminar();
+
+        Assert.ThrowsExactly<CatalogoEliminadoExcepcion>(
+            () => servicioHistorial.ConsultarDelCatalogo(CrearUsuarioDeTipo(new Supervisor()), catalogo));
     }
 }
