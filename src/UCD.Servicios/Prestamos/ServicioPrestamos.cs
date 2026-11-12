@@ -1,3 +1,4 @@
+using UCD.Dominio.Auditoria;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Historial;
@@ -18,6 +19,7 @@ public class ServicioPrestamos : IServicioPrestamos
     private readonly IRepositorioPrestamos repositorio;
     private readonly IRepositorioMovimientos repositorioMovimientos;
     private readonly IServicioNotificaciones servicioNotificaciones;
+    private readonly IServicioAuditoria servicioAuditoria;
     private readonly CalculadoraDiasHabiles calculadora;
     private readonly IReloj reloj;
 
@@ -33,6 +35,7 @@ public class ServicioPrestamos : IServicioPrestamos
         this.repositorio = repositorio;
         this.repositorioMovimientos = repositorioMovimientos;
         this.servicioNotificaciones = servicioNotificaciones;
+        this.servicioAuditoria = servicioAuditoria;
         this.calculadora = calculadora;
         this.reloj = reloj;
     }
@@ -44,6 +47,7 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarLimiteUnidades(prestamo);
         repositorio.Agregar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoSolicitud(prestamo.FechaInicio, prestamo));
+        servicioAuditoria.Registrar(solicitante, AccionesAuditoria.SolicitudPrestamo);
 
         if (!tipoEquipamiento.AprobacionPrevia)
         {
