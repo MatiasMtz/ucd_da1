@@ -5,6 +5,12 @@ namespace UCD.Servicios.Usuarios;
 
 public class ServicioUsuarioRoot : IServicioUsuarioRoot
 {
+    private const string DniRoot = "11111111";
+    private const string NombreRoot = "Root";
+    private const string ApellidoRoot = "Sistema";
+    private const string EmailRoot = "root@ucd.edu.uy";
+    private const string ContrasenaRoot = "Root1234";
+
     private readonly IRepositorioUsuarios repositorioUsuarios;
 
     public ServicioUsuarioRoot(IRepositorioUsuarios repositorioUsuarios, IRepositorioTiposUsuario repositorioTipos)
@@ -14,6 +20,6 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
 
     public void CrearSiFalta()
     {
-        repositorioUsuarios.Agregar(new Usuario("11111111", "Root", "Sistema", "root@ucd.edu.uy", "Root1234"));
+        repositorioUsuarios.Agregar(new Usuario(DniRoot, NombreRoot, ApellidoRoot, EmailRoot, ContrasenaRoot));
     }
 }
