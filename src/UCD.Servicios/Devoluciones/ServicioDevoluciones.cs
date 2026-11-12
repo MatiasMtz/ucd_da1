@@ -29,8 +29,8 @@ public class ServicioDevoluciones : IServicioDevoluciones
         IReadOnlyList<DetalleDevolucion> detalles)
     {
         var devolucion = new Devolucion(prestamo, registrador, fechaHora, detalles);
-        repositorio.Agregar(devolucion);
         repositorioPrestamos.Actualizar(prestamo);
+        repositorio.Agregar(devolucion);
         RegistrarMovimientos(devolucion);
         return devolucion;
     }

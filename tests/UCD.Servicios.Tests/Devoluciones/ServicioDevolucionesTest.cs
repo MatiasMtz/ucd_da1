@@ -87,6 +87,18 @@ public class ServicioDevolucionesTest
     }
 
     [TestMethod]
+    public void Registrar_DatosValidos_GuardaElPrestamoAntesQueLaDevolucion()
+    {
+        var devolucionesQueVenElPrestamo = new RepositorioDevolucionesFake(repositorioPrestamos);
+        var servicio = new ServicioDevoluciones(devolucionesQueVenElPrestamo, repositorioMovimientos,
+            repositorioPrestamos);
+
+        servicio.Registrar(funcionario, prestamo, fechaInicio.AddDays(2), DetallesSinObservaciones());
+
+        Assert.IsTrue(devolucionesQueVenElPrestamo.PrestamoActualizadoAntesDeAgregar);
+    }
+
+    [TestMethod]
     public void Registrar_DatosValidos_GuardaLaDevolucion()
     {
         Devolucion devolucion = servicioDevoluciones.Registrar(funcionario, prestamo, fechaInicio.AddDays(2),
