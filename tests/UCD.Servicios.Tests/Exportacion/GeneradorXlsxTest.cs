@@ -27,4 +27,15 @@ public class GeneradorXlsxTest
         Assert.AreEqual("Histórico.xlsx", archivo.Nombre);
         CollectionAssert.AreEqual(hojasEsperadas, libro.Worksheets.Select(hoja => hoja.Name).ToList());
     }
+
+    [TestMethod]
+    public void Generar_Tabla_LaHojaTieneLosEncabezadosYLasFilas()
+    {
+        var archivo = generador.Generar([prestamos]).Single();
+
+        using var libro = new XLWorkbook(new MemoryStream(archivo.Contenido));
+        var hoja = libro.Worksheet(1);
+        Assert.AreEqual("Estado", hoja.Cell(1, 2).GetString());
+        Assert.AreEqual("Activo", hoja.Cell(2, 2).GetString());
+    }
 }
