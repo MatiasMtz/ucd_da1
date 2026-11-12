@@ -52,6 +52,8 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
             .ThenInclude(tipo => tipo.Catalogo)
             .Include(solicitud => solicitud.Prestamo)
             .ThenInclude(prestamo => prestamo.Resolutor)
+            .Include(solicitud => solicitud.Prestamo)
+            .ThenInclude(prestamo => prestamo.UnidadesAsignadas)
             .Where(solicitud => solicitud.FechaHora.Date >= desde.Date && solicitud.FechaHora.Date <= hasta.Date)
             .ToList();
     }
