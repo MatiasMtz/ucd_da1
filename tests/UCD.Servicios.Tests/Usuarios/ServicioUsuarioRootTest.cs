@@ -38,6 +38,15 @@ public class ServicioUsuarioRootTest
     }
 
     [TestMethod]
+    public void Constructor_RepositorioTiposNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioTiposUsuario repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioUsuarioRoot(repositorioUsuarios, repositorioNulo));
+    }
+
+    [TestMethod]
     public void CrearSiFalta_SinRoot_AgregaRoot()
     {
         servicioUsuarioRoot.CrearSiFalta();
