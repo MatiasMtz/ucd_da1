@@ -1,4 +1,5 @@
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Persistencia.Usuarios;
 
 namespace UCD.Persistencia.Tests.Usuarios;
@@ -12,6 +13,8 @@ public class RepositorioUsuariosEnMemoriaTest
     private const string CorreoValido = "federica@email.com";
     private const string CorreoValidoEnMayusculas = "FEDERICA@email.com";
     private const string ContraseñaValida = "Password123";
+    private const string OtroDniValido = "45678905";
+    private const string OtroCorreoValido = "ana@email.com";
 
     private RepositorioUsuariosEnMemoria repositorio = null!;
 
@@ -91,6 +94,39 @@ public class RepositorioUsuariosEnMemoriaTest
         Assert.Contains(usuario, usuarios);
     }
 
+    [TestMethod]
+    public void ContarActivosDelTipo_UsuarioDeOtroTipo_NoLoCuenta()
+    {
+        var administrador = new Administrador();
+        var usuario = CrearUsuarioValido();
+        usuario.CambiarTipo(administrador);
+        repositorio.Agregar(usuario);
+        var otroUsuario = CrearOtroUsuario();
+        otroUsuario.CambiarTipo(new Docente());
+        repositorio.Agregar(otroUsuario);
+
+        var cantidad = repositorio.ContarActivosDelTipo(administrador);
+
+        Assert.AreEqual(1, cantidad);
+    }
+
+    [TestMethod]
+    public void ContarActivosDelTipo_UsuarioDesactivadoDelTipo_NoLoCuenta()
+    {
+        var administrador = new Administrador();
+        var usuario = CrearUsuarioValido();
+        usuario.CambiarTipo(administrador);
+        repositorio.Agregar(usuario);
+        var otroUsuario = CrearOtroUsuario();
+        otroUsuario.CambiarTipo(administrador);
+        otroUsuario.Desactivar();
+        repositorio.Agregar(otroUsuario);
+
+        var cantidad = repositorio.ContarActivosDelTipo(administrador);
+
+        Assert.AreEqual(1, cantidad);
+    }
+
     private Usuario CrearUsuarioValido()
     {
         return new Usuario(
@@ -98,6 +134,16 @@ public class RepositorioUsuariosEnMemoriaTest
             NombreValido,
             ApellidoValido,
             CorreoValido,
+            ContraseñaValida);
+    }
+
+    private Usuario CrearOtroUsuario()
+    {
+        return new Usuario(
+            OtroDniValido,
+            NombreValido,
+            ApellidoValido,
+            OtroCorreoValido,
             ContraseñaValida);
     }
 }
