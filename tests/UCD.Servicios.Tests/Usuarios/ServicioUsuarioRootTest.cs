@@ -1,4 +1,6 @@
+using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Excepciones;
 using UCD.Servicios.Tests.Fakes;
 using UCD.Servicios.Usuarios;
 
@@ -24,6 +26,15 @@ public class ServicioUsuarioRootTest
     private ServicioUsuarioRoot CrearServicioSinAdministradorGuardado()
     {
         return new ServicioUsuarioRoot(repositorioUsuarios, new RepositorioTiposUsuarioFake(new SinPermisos()));
+    }
+
+    [TestMethod]
+    public void Constructor_RepositorioUsuariosNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioUsuarios repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioUsuarioRoot(repositorioNulo, repositorioTiposUsuario));
     }
 
     [TestMethod]
