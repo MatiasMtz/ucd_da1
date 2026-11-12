@@ -25,6 +25,8 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
 
     public IReadOnlyList<Movimiento> ObtenerDelCatalogo(Catalogo catalogo)
     {
-        throw new NotImplementedException();
+        return contexto.Movimientos
+            .Where(movimiento => movimiento.Prestamo.TipoEquipamiento.Catalogo!.Id == catalogo.Id)
+            .ToList();
     }
 }
