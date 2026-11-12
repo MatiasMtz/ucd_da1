@@ -1,5 +1,6 @@
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Usuarios;
 
@@ -18,6 +19,8 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
 
     public ServicioUsuarioRoot(IRepositorioUsuarios repositorioUsuarios, IRepositorioTiposUsuario repositorioTipos)
     {
+        ValidarRepositorioUsuariosNoNulo(repositorioUsuarios);
+
         this.repositorioUsuarios = repositorioUsuarios;
         this.repositorioTipos = repositorioTipos;
     }
@@ -30,6 +33,14 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
         }
 
         repositorioUsuarios.Agregar(CrearRoot());
+    }
+
+    private void ValidarRepositorioUsuariosNoNulo(IRepositorioUsuarios repositorioUsuarios)
+    {
+        if (repositorioUsuarios is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio de usuarios es obligatorio");
+        }
     }
 
     private bool ExisteRoot()
