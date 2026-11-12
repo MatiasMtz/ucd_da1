@@ -83,6 +83,17 @@ public class RepositorioTiposUsuarioBaseDeDatosTest
         Assert.IsInstanceOfType<Administrador>(tipo);
     }
 
+    [TestMethod]
+    public void ObtenerAdministrador_SinAdministradorGuardado_DevuelveNull()
+    {
+        GuardarDocente();
+        contexto.ChangeTracker.Clear();
+
+        var tipo = repositorio.ObtenerAdministrador();
+
+        Assert.IsNull(tipo);
+    }
+
     private void GuardarSinPermisos()
     {
         var sinPermisos = new SinPermisos();
