@@ -2,6 +2,10 @@ namespace UCD.Dominio.Usuarios.Tipos;
 
 public class Docente : TipoUsuario
 {
+    private const int MaxUnidadesInicial = 40;
+
+    private const int MaxPrestamosInicial = 3;
+
     private static readonly HashSet<Permiso> PermisosDocente =
     [
         Permiso.SolicitarPrestamo,
@@ -12,9 +16,13 @@ public class Docente : TipoUsuario
         Permiso.ConsultarHistorico
     ];
 
+    public override string Nombre => "Docente";
+
     protected override IReadOnlySet<Permiso> Permisos => PermisosDocente;
 
-    public override int MaxUnidadesPorPrestamo => 40;
+    protected override bool TopesConfigurables => true;
 
-    public override int MaxPrestamosConcurrentes => 3;
+    public Docente() : base(MaxUnidadesInicial, MaxPrestamosInicial)
+    {
+    }
 }

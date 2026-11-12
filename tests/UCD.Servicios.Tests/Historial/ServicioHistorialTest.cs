@@ -1,4 +1,7 @@
+using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Historial;
+using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
@@ -11,17 +14,16 @@ namespace UCD.Servicios.Tests.Historial;
 public class ServicioHistorialTest
 {
     private readonly DateTime fechaHoraValida = new(2026, 10, 5, 10, 0, 0);
+    private readonly Catalogo catalogo = new() { Nombre = "Electrónica" };
 
     private RepositorioMovimientosFake repositorioMovimientos = null!;
     private ServicioHistorial servicioHistorial = null!;
-    private Usuario solicitante = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
         repositorioMovimientos = new RepositorioMovimientosFake();
         servicioHistorial = new ServicioHistorial(repositorioMovimientos);
-        solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
     }
 
     private Usuario CrearUsuarioDeTipo(TipoUsuario tipo)
@@ -29,6 +31,15 @@ public class ServicioHistorialTest
         var usuario = new Usuario("30000004", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
         usuario.CambiarTipo(tipo);
         return usuario;
+    }
+
+    private static Prestamo CrearPrestamoEn(Catalogo catalogoDelPrestamo)
+    {
+        var tipo = new TipoEquipamiento { Nombre = "Notebook", DuracionMaximaDias = 5, Categoria = Categoria.Computacion };
+        catalogoDelPrestamo.AgregarTipoEquipamiento(tipo);
+        var solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
+        solicitante.CambiarTipo(new Estudiante());
+        return new Prestamo(solicitante, tipo, 1, new DateTime(2026, 10, 1), new CalculadoraDiasHabiles([]));
     }
 
     [TestMethod]
@@ -40,52 +51,49 @@ public class ServicioHistorialTest
     }
 
     [TestMethod]
-    public void Consultar_Supervisor_DevuelveLosMovimientos()
+    public void ConsultarDelCatalogo_MovimientosDeDosCatalogos_DevuelveSoloLosDelElegido()
     {
-        var movimiento = new MovimientoSolicitud(fechaHoraValida, solicitante);
-        repositorioMovimientos.Agregar(movimiento);
+        var otroCatalogo = new Catalogo { Nombre = "Audiovisuales" };
+        var movimientoDelCatalogo = new MovimientoSolicitud(fechaHoraValida, CrearPrestamoEn(catalogo));
+        repositorioMovimientos.Agregar(movimientoDelCatalogo);
+        repositorioMovimientos.Agregar(new MovimientoSolicitud(fechaHoraValida, CrearPrestamoEn(otroCatalogo)));
 
-        IReadOnlyList<Movimiento> movimientos = servicioHistorial.Consultar(CrearUsuarioDeTipo(new Supervisor()));
+        var movimientos = servicioHistorial.ConsultarDelCatalogo(CrearUsuarioDeTipo(new Supervisor()), catalogo);
 
-        Assert.Contains(movimiento, movimientos);
+        CollectionAssert.AreEqual(new List<Movimiento> { movimientoDelCatalogo }, movimientos.ToList());
     }
 
     [TestMethod]
-    public void Consultar_Estudiante_LanzaUsuarioNoAutorizadoExcepcion()
+    public void ConsultarDelCatalogo_Estudiante_LanzaUsuarioNoAutorizadoExcepcion()
     {
         var estudiante = CrearUsuarioDeTipo(new Estudiante());
 
-        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioHistorial.Consultar(estudiante));
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioHistorial.ConsultarDelCatalogo(estudiante, catalogo));
     }
 
     [TestMethod]
-    public void Consultar_UsuarioNulo_LanzaUsuarioNuloExcepcion()
+    public void ConsultarDelCatalogo_UsuarioNulo_LanzaUsuarioNuloExcepcion()
     {
         Usuario usuarioNulo = null!;
 
-        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioHistorial.Consultar(usuarioNulo));
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioHistorial.ConsultarDelCatalogo(usuarioNulo, catalogo));
     }
 
     [TestMethod]
-    public void Consultar_VariosMovimientos_DevuelveDelMasRecienteAlMasAntiguo()
+    public void ConsultarDelCatalogo_CatalogoNulo_LanzaCatalogoNuloExcepcion()
     {
-        var anterior = new MovimientoSolicitud(fechaHoraValida, solicitante);
-        var posterior = new MovimientoSolicitud(fechaHoraValida.AddDays(1), solicitante);
-        repositorioMovimientos.Agregar(anterior);
-        repositorioMovimientos.Agregar(posterior);
+        Catalogo catalogoNulo = null!;
 
-        IReadOnlyList<Movimiento> movimientos = servicioHistorial.Consultar(CrearUsuarioDeTipo(new Supervisor()));
-
-        Assert.AreSame(posterior, movimientos[0]);
+        Assert.ThrowsExactly<CatalogoNuloExcepcion>(
+            () => servicioHistorial.ConsultarDelCatalogo(CrearUsuarioDeTipo(new Supervisor()), catalogoNulo));
     }
 
     [TestMethod]
-    public void Consultar_Administrador_DevuelveLosMovimientos()
+    public void ConsultarDelCatalogo_CatalogoEliminado_LanzaCatalogoEliminadoExcepcion()
     {
-        repositorioMovimientos.Agregar(new MovimientoSolicitud(fechaHoraValida, solicitante));
+        catalogo.Eliminar();
 
-        IReadOnlyList<Movimiento> movimientos = servicioHistorial.Consultar(CrearUsuarioDeTipo(new Administrador()));
-
-        Assert.HasCount(1, movimientos);
+        Assert.ThrowsExactly<CatalogoEliminadoExcepcion>(
+            () => servicioHistorial.ConsultarDelCatalogo(CrearUsuarioDeTipo(new Supervisor()), catalogo));
     }
 }

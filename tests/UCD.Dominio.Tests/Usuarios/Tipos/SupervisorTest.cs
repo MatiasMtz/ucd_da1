@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Dominio.Tests.Usuarios.Tipos;
@@ -5,6 +6,9 @@ namespace UCD.Dominio.Tests.Usuarios.Tipos;
 [TestClass]
 public class SupervisorTest
 {
+    private const int MaxUnidadesValido = 10;
+    private const int MaxPrestamosValido = 5;
+
     private Supervisor supervisor = null!;
 
     [TestInitialize]
@@ -30,9 +34,9 @@ public class SupervisorTest
     }
 
     [TestMethod]
-    public void MaxUnidadesPorPrestamo_Supervisor_Es0()
+    public void MaxUnidadesPorCatalogo_Supervisor_Es0()
     {
-        var maxUnidades = supervisor.MaxUnidadesPorPrestamo;
+        var maxUnidades = supervisor.MaxUnidadesPorCatalogo;
 
         Assert.AreEqual(0, maxUnidades);
     }
@@ -107,5 +111,44 @@ public class SupervisorTest
         var tienePermiso = supervisor.TienePermiso(Permiso.ConsultarCatalogo);
 
         Assert.IsTrue(tienePermiso);
+    }
+
+    [TestMethod]
+    public void ActualizarTopes_Supervisor_LanzaTopesNoConfigurablesExcepcion()
+    {
+        Assert.ThrowsExactly<TopesNoConfigurablesExcepcion>(
+            () => supervisor.ActualizarTopes(MaxUnidadesValido, MaxPrestamosValido));
+    }
+
+    [TestMethod]
+    public void TienePermiso_GestionarCatalogos_DevuelveTrue()
+    {
+        var tienePermiso = supervisor.TienePermiso(Permiso.GestionarCatalogos);
+
+        Assert.IsTrue(tienePermiso);
+    }
+
+    [TestMethod]
+    public void TienePermiso_ExportarHistorico_DevuelveTrue()
+    {
+        var tienePermiso = supervisor.TienePermiso(Permiso.ExportarHistorico);
+
+        Assert.IsTrue(tienePermiso);
+    }
+
+    [TestMethod]
+    public void TienePermiso_ConsultarLogAuditoria_DevuelveFalse()
+    {
+        var tienePermiso = supervisor.TienePermiso(Permiso.ConsultarLogAuditoria);
+
+        Assert.IsFalse(tienePermiso);
+    }
+
+    [TestMethod]
+    public void TienePermiso_ModificarTiposUsuario_DevuelveFalse()
+    {
+        var tienePermiso = supervisor.TienePermiso(Permiso.ModificarTiposUsuario);
+
+        Assert.IsFalse(tienePermiso);
     }
 }

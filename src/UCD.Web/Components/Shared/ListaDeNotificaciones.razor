@@ -1,0 +1,63 @@
+@using UCD.Dominio.Excepciones
+@using UCD.Dominio.Notificaciones
+@using UCD.Servicios.Notificaciones
+@inject EstadoSesion Sesion
+@inject IServicioNotificaciones ServicioNotificaciones
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+@if (notificaciones.Count > 0)
+{
+    <h2>Notificaciones</h2>
+    <div class="card">
+        <table class="tabla">
+            <tbody>
+            @foreach (var notificacion in notificaciones)
+            {
+                <tr>
+                    <td>@notificacion.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@notificacion.Mensaje</td>
+                    <td>
+                        <button class="boton secundario" @onclick="() => MarcarComoLeida(notificacion)">Marcar como leída</button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<Notificacion> notificaciones = [];
+    private string? error;
+
+    protected override void OnInitialized()
+    {
+        Ejecutar(() => ServicioNotificaciones.GenerarVencimientos(Sesion.UsuarioActual!));
+    }
+
+    private void MarcarComoLeida(Notificacion notificacion)
+    {
+        Ejecutar(() => ServicioNotificaciones.MarcarComoLeida(Sesion.UsuarioActual!, notificacion));
+    }
+
+    private void Ejecutar(Action operacion)
+    {
+        try
+        {
+            operacion();
+            notificaciones = ServicioNotificaciones.ListarNoLeidas(Sesion.UsuarioActual!);
+            error = null;
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+    }
+}

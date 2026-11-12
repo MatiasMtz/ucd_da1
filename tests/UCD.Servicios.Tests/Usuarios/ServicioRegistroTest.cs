@@ -1,6 +1,8 @@
+using UCD.Dominio.Auditoria;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Auditoria;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Tests.Fakes;
 using UCD.Servicios.Usuarios;
@@ -19,15 +21,23 @@ public class ServicioRegistroTest
     private const string OtroCorreoValido = "ana@email.com";
     private const string DniInvalido = "12345678";
 
+    private readonly DateTime ahora = new(2026, 11, 11, 10, 30, 0);
+
     private ServicioRegistro servicioRegistro = null!;
     private RepositorioUsuariosFake repositorioUsuarios = null!;
+    private RepositorioTiposUsuarioFake repositorioTiposUsuario = null!;
+    private RepositorioAuditoriaFake repositorioAuditoria = null!;
+    private ServicioAuditoria servicioAuditoria = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
         repositorioUsuarios = new RepositorioUsuariosFake();
+        repositorioTiposUsuario = new RepositorioTiposUsuarioFake();
+        repositorioAuditoria = new RepositorioAuditoriaFake();
+        servicioAuditoria = new ServicioAuditoria(repositorioAuditoria, new RelojFake(ahora));
 
-        servicioRegistro = new ServicioRegistro(repositorioUsuarios);
+        servicioRegistro = new ServicioRegistro(repositorioUsuarios, repositorioTiposUsuario, servicioAuditoria);
     }
 
     [TestMethod]
@@ -36,7 +46,25 @@ public class ServicioRegistroTest
         IRepositorioUsuarios repositorioNulo = null!;
 
         Assert.ThrowsExactly<RepositorioNuloExcepcion>(
-            () => new ServicioRegistro(repositorioNulo));
+            () => new ServicioRegistro(repositorioNulo, repositorioTiposUsuario, servicioAuditoria));
+    }
+
+    [TestMethod]
+    public void Constructor_RepositorioDeTiposNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioTiposUsuario repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioRegistro(repositorioUsuarios, repositorioNulo, servicioAuditoria));
+    }
+
+    [TestMethod]
+    public void Constructor_ServicioAuditoriaNulo_LanzaServicioNuloExcepcion()
+    {
+        IServicioAuditoria servicioAuditoriaNulo = null!;
+
+        Assert.ThrowsExactly<ServicioNuloExcepcion>(
+            () => new ServicioRegistro(repositorioUsuarios, repositorioTiposUsuario, servicioAuditoriaNulo));
     }
 
     [TestMethod]
@@ -66,6 +94,19 @@ public class ServicioRegistroTest
     }
 
     [TestMethod]
+    public void Registrar_DatosValidos_UsuarioQuedaConElTipoSinPermisosDelRepositorio()
+    {
+        var usuario = servicioRegistro.Registrar(
+            DniValido,
+            NombreValido,
+            ApellidoValido,
+            CorreoValido,
+            ContraseñaValida);
+
+        Assert.AreSame(repositorioTiposUsuario.ObtenerSinPermisos(), usuario.Tipo);
+    }
+
+    [TestMethod]
     public void Registrar_DatosValidos_UsuarioSeGuardaEnElRepositorio()
     {
         servicioRegistro.Registrar(
@@ -76,6 +117,32 @@ public class ServicioRegistroTest
             ContraseñaValida);
 
         Assert.IsTrue(repositorioUsuarios.ExisteEmail(CorreoValido));
+    }
+
+    [TestMethod]
+    public void Registrar_DatosValidos_RegistraElAutorregistroEnElLog()
+    {
+        servicioRegistro.Registrar(
+            DniValido,
+            NombreValido,
+            ApellidoValido,
+            CorreoValido,
+            ContraseñaValida);
+
+        Assert.AreEqual(AccionesAuditoria.Autorregistro, repositorioAuditoria.Registros.Single().Accion);
+    }
+
+    [TestMethod]
+    public void Registrar_DatosValidos_RegistraAlUsuarioRegistradoComoEjecutor()
+    {
+        var usuario = servicioRegistro.Registrar(
+            DniValido,
+            NombreValido,
+            ApellidoValido,
+            CorreoValido,
+            ContraseñaValida);
+
+        Assert.AreSame(usuario, repositorioAuditoria.Registros.Single().Ejecutor);
     }
 
     [TestMethod]

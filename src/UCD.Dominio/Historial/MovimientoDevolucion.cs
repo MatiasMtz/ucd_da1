@@ -1,12 +1,16 @@
 using UCD.Dominio.Equipamiento;
-using UCD.Dominio.Usuarios;
+using UCD.Dominio.Prestamos;
 
 namespace UCD.Dominio.Historial;
 
 public class MovimientoDevolucion : MovimientoDeUnidad
 {
-    public MovimientoDevolucion(DateTime fechaHora, Usuario solicitante, UnidadFisica unidad)
-        : base(fechaHora, TipoMovimiento.Devolucion, solicitante, null, unidad)
+    private MovimientoDevolucion()
+    {
+    }
+
+    public MovimientoDevolucion(DateTime fechaHora, Prestamo prestamo, UnidadFisica unidad)
+        : base(fechaHora, TipoMovimiento.Devolucion, prestamo, null, unidad)
     {
     }
 }

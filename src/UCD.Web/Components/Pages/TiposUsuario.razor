@@ -1,0 +1,204 @@
+@page "/tipos-usuario"
+@using UCD.Dominio.Excepciones
+@using UCD.Servicios.Usuarios
+@inject EstadoSesion Sesion
+@inject IServicioTiposUsuario ServicioTiposUsuario
+@inject NavigationManager Navegacion
+
+<PageTitle>Tipos de usuario · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Administración</div>
+        <h1>Tipos de usuario</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+@if (aviso is not null)
+{
+    <div class="mensaje-ok">@aviso</div>
+}
+
+@if (tipoEnEdicion is not null)
+{
+    <div class="card" style="margin-bottom:16px">
+        <h2>Modificar @tipoEnEdicion.Nombre</h2>
+        <label class="campo">
+            <span>Descripción (hasta 100 caracteres)</span>
+            <input @bind="descripcion" maxlength="@TipoUsuario.LargoMaximoDescripcion" />
+        </label>
+        <div class="acciones">
+            <button class="boton primario" @onclick="GuardarDescripcion">Guardar descripción</button>
+        </div>
+
+        <label class="campo">
+            <span>Imagen (PNG o JPEG, hasta 200 KB)</span>
+            <InputFile OnChange="CargarImagen" accept="image/png,image/jpeg" />
+        </label>
+
+        @if (tipoEnEdicion.PuedeConfigurarTopes())
+        {
+            <label class="campo">
+                <span>Máximo de unidades por catálogo (1 a 100)</span>
+                <input type="number" @bind="maxUnidades" />
+            </label>
+            <label class="campo">
+                <span>Máximo de préstamos concurrentes (1 a 20)</span>
+                <input type="number" @bind="maxPrestamos" />
+            </label>
+        }
+        else
+        {
+            <p>Los topes de este tipo de usuario no se configuran.</p>
+        }
+        <div class="acciones">
+            @if (tipoEnEdicion.PuedeConfigurarTopes())
+            {
+                <button class="boton primario" @onclick="GuardarTopes">Guardar topes</button>
+            }
+            <button class="boton secundario" @onclick="CancelarEdicion">Cerrar</button>
+        </div>
+    </div>
+}
+
+<div class="card">
+    <table class="tabla">
+        <thead>
+        <tr>
+            <th>Imagen</th>
+            <th>Tipo</th>
+            <th>Descripción</th>
+            <th>Máx. unidades por catálogo</th>
+            <th>Máx. préstamos concurrentes</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var tipo in tipos)
+        {
+            <tr>
+                <td>
+                    @if (tipo.Imagen is not null)
+                    {
+                        <ImagenTipo Base64="@tipo.Imagen" Descripcion="@tipo.Nombre" Lado="48" />
+                    }
+                </td>
+                <td>@tipo.Nombre</td>
+                <td>@tipo.Descripcion</td>
+                <td>@MostrarTope(tipo.MaxUnidadesPorCatalogo)</td>
+                <td>@MostrarTope(tipo.MaxPrestamosConcurrentes)</td>
+                <td>
+                    <button class="boton secundario" @onclick="() => Editar(tipo)">Modificar</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private const int BytesPorKilobyte = 1024;
+
+    private IReadOnlyList<TipoUsuario> tipos = [];
+    private string? error;
+    private string? aviso;
+    private TipoUsuario? tipoEnEdicion;
+    private string descripcion = "";
+    private int maxUnidades;
+    private int maxPrestamos;
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        Ejecutar(() => tipos = ServicioTiposUsuario.ObtenerTipos(Sesion.UsuarioActual!), null);
+    }
+
+    private void Editar(TipoUsuario tipo)
+    {
+        tipoEnEdicion = tipo;
+        descripcion = tipo.Descripcion ?? "";
+        maxUnidades = tipo.MaxUnidadesPorCatalogo;
+        maxPrestamos = tipo.MaxPrestamosConcurrentes;
+        error = null;
+        aviso = null;
+    }
+
+    private void CancelarEdicion()
+    {
+        tipoEnEdicion = null;
+    }
+
+    private void GuardarDescripcion()
+    {
+        var tipo = tipoEnEdicion!;
+        Ejecutar(() => ServicioTiposUsuario.ActualizarDescripcion(Sesion.UsuarioActual!, tipo, descripcion),
+            $"Se actualizó la descripción de {tipo.Nombre}.");
+    }
+
+    private void GuardarTopes()
+    {
+        var tipo = tipoEnEdicion!;
+        Ejecutar(() => ServicioTiposUsuario.ActualizarTopes(Sesion.UsuarioActual!, tipo, maxUnidades, maxPrestamos),
+            $"Se actualizaron los topes de {tipo.Nombre}.");
+    }
+
+    private async Task CargarImagen(InputFileChangeEventArgs evento)
+    {
+        var tipo = tipoEnEdicion!;
+        if (evento.File.Size > ImagenTipoUsuario.PesoMaximoEnBytes)
+        {
+            MostrarError(MensajeImagenMuyPesada());
+            return;
+        }
+
+        using var memoria = new MemoryStream();
+        await evento.File.OpenReadStream(ImagenTipoUsuario.PesoMaximoEnBytes).CopyToAsync(memoria);
+        var imagen = Convert.ToBase64String(memoria.ToArray());
+        Ejecutar(() => ServicioTiposUsuario.ActualizarImagen(Sesion.UsuarioActual!, tipo, imagen),
+            $"Se actualizó la imagen de {tipo.Nombre}.");
+        Sesion.NotificarCambio();
+    }
+
+    private string MensajeImagenMuyPesada()
+    {
+        return $"La imagen puede pesar hasta {ImagenTipoUsuario.PesoMaximoEnBytes / BytesPorKilobyte} KB";
+    }
+
+    private void Ejecutar(Action operacion, string? mensajeExito)
+    {
+        try
+        {
+            operacion();
+            error = null;
+            aviso = mensajeExito;
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+    }
+
+    private void MostrarError(string mensaje)
+    {
+        error = mensaje;
+        aviso = null;
+    }
+
+    private string MostrarTope(int tope)
+    {
+        return tope == int.MaxValue ? "Sin límite" : tope.ToString();
+    }
+}

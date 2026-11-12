@@ -13,6 +13,14 @@
     </div>
 </div>
 
+<SelectorDeCatalogo AlElegir="AlElegirCatalogo" />
+
+@if (!Sesion.HayCatalogoElegido)
+{
+    <div class="vacio">Elegí un catálogo para gestionar sus tipos de equipamiento.</div>
+    return;
+}
+
 @if (error is not null)
 {
     <div class="mensaje-error">@error</div>
@@ -21,14 +29,6 @@
 {
     <div class="mensaje-ok">@aviso</div>
 }
-
-<div class="card" style="margin-bottom:16px">
-    <label class="campo">
-        <span>Nombre del catálogo</span>
-        <input @bind="nombreCatalogo" />
-    </label>
-    <button class="boton secundario" @onclick="CambiarNombreCatalogo">Guardar nombre</button>
-</div>
 
 <div class="card" style="margin-bottom:16px">
     <h2>@(tipoEnEdicion is null ? "Registrar tipo" : $"Modificar {tipoEnEdicion.Nombre}")</h2>
@@ -110,7 +110,6 @@
 @code {
     private IReadOnlyList<TipoEquipamiento> tipos = [];
     private TipoEquipamiento? tipoEnEdicion;
-    private string nombreCatalogo = "";
     private string nombre = "";
     private string? descripcion;
     private int duracion = 1;
@@ -121,6 +120,8 @@
     private string? error;
     private string? aviso;
 
+    private UCD.Dominio.Equipamiento.Catalogo Catalogo => Sesion.CatalogoElegido!;
+
     protected override void OnInitialized()
     {
         if (!Sesion.HaySesionIniciada)
@@ -129,31 +130,37 @@
             return;
         }
 
+        AlElegirCatalogo();
+    }
+
+    private void AlElegirCatalogo()
+    {
+        if (!Sesion.HayCatalogoElegido)
+        {
+            return;
+        }
+
+        LimpiarFormulario();
         Buscar();
     }
 
     private void Buscar()
     {
-        Ejecutar(() => tipos = ServicioEquipamiento.BuscarTipos(Sesion.UsuarioActual!, texto, categoriaBuscada), null);
-    }
-
-    private void CambiarNombreCatalogo()
-    {
-        Ejecutar(() => ServicioEquipamiento.CambiarNombreCatalogo(Sesion.UsuarioActual!, nombreCatalogo),
-            "Se cambió el nombre del catálogo.");
+        Ejecutar(() => tipos = ServicioEquipamiento.BuscarTipos(Sesion.UsuarioActual!, Catalogo, texto,
+            categoriaBuscada), null);
     }
 
     private void Guardar()
     {
         if (tipoEnEdicion is null)
         {
-            Ejecutar(() => ServicioEquipamiento.RegistrarTipo(Sesion.UsuarioActual!, nombre, descripcion, duracion,
-                aprobacionPrevia, categoria), $"Se registró {nombre}.");
+            Ejecutar(() => ServicioEquipamiento.RegistrarTipo(Sesion.UsuarioActual!, Catalogo, nombre,
+                    descripcion, duracion, aprobacionPrevia, categoria), $"Se registró {nombre}.");
         }
         else
         {
-            Ejecutar(() => ServicioEquipamiento.ModificarTipo(Sesion.UsuarioActual!, tipoEnEdicion, nombre, descripcion,
-                duracion, aprobacionPrevia, categoria), $"Se modificó {nombre}.");
+            Ejecutar(() => ServicioEquipamiento.ModificarTipo(Sesion.UsuarioActual!, Catalogo, tipoEnEdicion,
+                    nombre, descripcion, duracion, aprobacionPrevia, categoria), $"Se modificó {nombre}.");
         }
 
         if (error is null)

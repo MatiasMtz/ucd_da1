@@ -11,8 +11,10 @@ public class Prestamo
 
     private readonly List<UnidadFisica> unidadesAsignadas = new();
 
+    public int Id { get; private set; }
     public Usuario Solicitante { get; private set; }
     public TipoEquipamiento TipoEquipamiento { get; private set; }
+    public Catalogo? Catalogo => TipoEquipamiento.Catalogo;
     public int Cantidad { get; private set; }
     public DateTime FechaInicio { get; private set; }
     public DateTime FechaEsperadaDevolucion { get; private set; }
@@ -21,12 +23,19 @@ public class Prestamo
     public string? MotivoRechazo { get; private set; }
     public IReadOnlyList<UnidadFisica> UnidadesAsignadas => unidadesAsignadas;
 
+    private Prestamo()
+    {
+        Solicitante = null!;
+        TipoEquipamiento = null!;
+    }
+
     public Prestamo(Usuario solicitante, TipoEquipamiento tipoEquipamiento, int cantidad, DateTime fechaInicio, CalculadoraDiasHabiles calculadora)
     {
         ValidarSolicitante(solicitante);
         ValidarTipoEquipamiento(tipoEquipamiento);
         ValidarSolicitanteHabilitado(solicitante);
         ValidarTipoEquipamientoActivo(tipoEquipamiento);
+        ValidarCatalogoNoEliminado(tipoEquipamiento);
         ValidarCantidad(cantidad, solicitante);
         ValidarFechaInicio(fechaInicio);
         ValidarCalculadora(calculadora);
@@ -38,15 +47,17 @@ public class Prestamo
         Estado = EstadoPrestamo.Solicitado;
     }
 
-    public void Aprobar(Usuario resolutor)
+    public void Aprobar(Usuario resolutor, IReadOnlyList<UnidadFisica> unidades)
     {
         ValidarQueEsteSolicitado();
         ValidarQueRequieraAprobacion();
         ValidarResolutor(resolutor);
         ValidarSolicitanteHabilitado(Solicitante);
+        ValidarUnidades(unidades);
 
         Resolutor = resolutor;
-        Estado = EstadoPrestamo.Aprobado;
+        PrestarUnidades(unidades);
+        Estado = EstadoPrestamo.Activo;
     }
 
     public void Rechazar(Usuario? resolutor, string motivo)
@@ -74,20 +85,26 @@ public class Prestamo
         Estado = EstadoPrestamo.Activo;
     }
 
-    public void Entregar(IReadOnlyList<UnidadFisica> unidades)
-    {
-        ValidarQueEsteAprobado();
-        ValidarUnidades(unidades);
-
-        PrestarUnidades(unidades);
-        Estado = EstadoPrestamo.Activo;
-    }
-
     public void Devolver()
     {
         ValidarQueEsteActivo();
 
         Estado = EstadoPrestamo.Devuelto;
+    }
+
+    public bool EstaVencido(DateTime ahora)
+    {
+        return EstaActivo() && ahora.Date > FechaEsperadaDevolucion.Date;
+    }
+
+    public bool EstaVigente()
+    {
+        return Estado != EstadoPrestamo.Rechazado && Estado != EstadoPrestamo.Devuelto;
+    }
+
+    public bool EstaActivo()
+    {
+        return Estado == EstadoPrestamo.Activo;
     }
 
     private void ValidarSolicitante(Usuario solicitante)
@@ -119,6 +136,14 @@ public class Prestamo
         if (!tipoEquipamiento.EstaActivo())
         {
             throw new TipoEquipamientoDiscontinuadoExcepcion("No se pueden solicitar préstamos de un tipo de equipamiento discontinuado");
+        }
+    }
+
+    private void ValidarCatalogoNoEliminado(TipoEquipamiento tipoEquipamiento)
+    {
+        if (tipoEquipamiento.EstaEnCatalogoEliminado())
+        {
+            throw new CatalogoEliminadoExcepcion("No se pueden solicitar préstamos de un catálogo eliminado");
         }
     }
 
@@ -183,14 +208,6 @@ public class Prestamo
         if (Estado != EstadoPrestamo.Solicitado)
         {
             throw new CambioDeEstadoInvalidoExcepcion("La operación solo es válida para un préstamo solicitado");
-        }
-    }
-
-    private void ValidarQueEsteAprobado()
-    {
-        if (Estado != EstadoPrestamo.Aprobado)
-        {
-            throw new CambioDeEstadoInvalidoExcepcion("Solo se puede entregar un préstamo aprobado");
         }
     }
 

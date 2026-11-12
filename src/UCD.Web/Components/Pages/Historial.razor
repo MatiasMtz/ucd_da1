@@ -15,43 +15,52 @@
     </div>
 </div>
 
+<SelectorDeCatalogo AlElegir="Buscar" />
+
 @if (error is not null)
 {
     <div class="mensaje-error">@error</div>
 }
 
-<div class="card">
-    @if (movimientos.Count == 0)
-    {
-        <p>Todavía no hay movimientos registrados.</p>
-    }
-    else
-    {
-        <table class="tabla">
-            <thead>
-            <tr>
-                <th>Fecha y hora</th>
-                <th>Tipo de movimiento</th>
-                <th>Solicitante</th>
-                <th>Aprobó o rechazó</th>
-                <th>Unidad</th>
-            </tr>
-            </thead>
-            <tbody>
-            @foreach (var movimiento in movimientos)
-            {
+@if (!Sesion.HayCatalogoElegido)
+{
+    <div class="vacio">Elegí un catálogo para ver su historial.</div>
+}
+else
+{
+    <div class="card">
+        @if (movimientos.Count == 0)
+        {
+            <p>Todavía no hay movimientos registrados en este catálogo.</p>
+        }
+        else
+        {
+            <table class="tabla">
+                <thead>
                 <tr>
-                    <td class="num">@movimiento.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
-                    <td><span class="pill @colores[movimiento.Tipo]">@nombres[movimiento.Tipo]</span></td>
-                    <td>@movimiento.Solicitante.Nombre @movimiento.Solicitante.Apellido</td>
-                    <td>@(movimiento.Resolutor is null ? "—" : $"{movimiento.Resolutor.Nombre} {movimiento.Resolutor.Apellido}")</td>
-                    <td>@(movimiento is MovimientoDeUnidad deUnidad ? deUnidad.Unidad.Identificacion : "—")</td>
+                    <th>Fecha y hora</th>
+                    <th>Tipo de movimiento</th>
+                    <th>Solicitante</th>
+                    <th>Aprobó o rechazó</th>
+                    <th>Unidad</th>
                 </tr>
-            }
-            </tbody>
-        </table>
-    }
-</div>
+                </thead>
+                <tbody>
+                @foreach (var movimiento in movimientos)
+                {
+                    <tr>
+                        <td class="num">@movimiento.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td><span class="pill @colores[movimiento.Tipo]">@nombres[movimiento.Tipo]</span></td>
+                        <td>@movimiento.Solicitante.Nombre @movimiento.Solicitante.Apellido</td>
+                        <td>@(movimiento.Resolutor is null ? "—" : $"{movimiento.Resolutor.Nombre} {movimiento.Resolutor.Apellido}")</td>
+                        <td>@(movimiento is MovimientoDeUnidad deUnidad ? deUnidad.Unidad.Identificacion : "—")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+}
 
 @code {
     private readonly Dictionary<TipoMovimiento, string> nombres = new()
@@ -83,16 +92,29 @@
             return;
         }
 
+        Buscar();
+    }
+
+    private void Buscar()
+    {
+        if (!Sesion.HayCatalogoElegido)
+        {
+            return;
+        }
+
+        error = null;
         try
         {
-            movimientos = ServicioHistorial.Consultar(Sesion.UsuarioActual!);
+            movimientos = ServicioHistorial.ConsultarDelCatalogo(Sesion.UsuarioActual!, Sesion.CatalogoElegido!);
         }
         catch (ServicioExcepcion excepcion)
         {
+            movimientos = [];
             error = excepcion.Message;
         }
         catch (DominioExcepcion excepcion)
         {
+            movimientos = [];
             error = excepcion.Message;
         }
     }

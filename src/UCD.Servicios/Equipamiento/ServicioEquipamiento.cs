@@ -16,23 +16,10 @@ public class ServicioEquipamiento : IServicioEquipamiento
         this.repositorio = repositorio;
     }
 
-    public Catalogo ObtenerCatalogo(Usuario solicitante)
-    {
-        ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
-        return repositorio.Obtener();
-    }
-
-    public void CambiarNombreCatalogo(Usuario solicitante, string nombre)
-    {
-        ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
-        repositorio.Obtener().Nombre = nombre;
-    }
-
-    public TipoEquipamiento RegistrarTipo(Usuario solicitante, string nombre, string? descripcion,
+    public TipoEquipamiento RegistrarTipo(Usuario solicitante, Catalogo catalogo, string nombre, string? descripcion,
         int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria)
     {
         ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
-        ValidarNombreTipoDisponible(nombre, null);
 
         var tipo = new TipoEquipamiento
         {
@@ -42,84 +29,93 @@ public class ServicioEquipamiento : IServicioEquipamiento
             AprobacionPrevia = aprobacionPrevia,
             Categoria = categoria
         };
-        repositorio.Obtener().AgregarTipoEquipamiento(tipo);
+        catalogo.AgregarTipoEquipamiento(tipo);
+        repositorio.Actualizar(catalogo);
         return tipo;
     }
 
-    public void ModificarTipo(Usuario solicitante, TipoEquipamiento tipo, string nombre, string? descripcion,
-        int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria)
+    public void ModificarTipo(Usuario solicitante, Catalogo catalogo, TipoEquipamiento tipo, string nombre,
+        string? descripcion, int duracionMaximaDias, bool aprobacionPrevia, Categoria categoria)
     {
         ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
-        ValidarNombreTipoDisponible(nombre, tipo);
 
-        tipo.Nombre = nombre;
+        catalogo.RenombrarTipoEquipamiento(tipo, nombre);
         tipo.Descripcion = descripcion;
         tipo.DuracionMaximaDias = duracionMaximaDias;
         tipo.AprobacionPrevia = aprobacionPrevia;
         tipo.Categoria = categoria;
+        repositorio.Actualizar(catalogo);
     }
 
     public void Discontinuar(Usuario solicitante, TipoEquipamiento tipo)
     {
         ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
         tipo.Discontinuar();
+        GuardarCatalogoDe(tipo);
     }
 
     public void Reactivar(Usuario solicitante, TipoEquipamiento tipo)
     {
         ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
         tipo.Activar();
+        GuardarCatalogoDe(tipo);
     }
 
-    public IReadOnlyList<TipoEquipamiento> BuscarTipos(Usuario solicitante, string? texto, Categoria? categoria)
+    public IReadOnlyList<TipoEquipamiento> BuscarTipos(Usuario solicitante, Catalogo catalogo, string? texto,
+        Categoria? categoria)
     {
         ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
-        return repositorio.Obtener().TiposEquipamiento
+        return catalogo.TiposEquipamiento
             .Where(tipo => CoincideTexto(tipo, texto) && CoincideCategoria(tipo, categoria))
             .ToList();
     }
 
-    public UnidadFisica RegistrarUnidad(Usuario solicitante, TipoEquipamiento tipo, string identificacion,
-        string ubicacion, string? numeroSerie)
+    public UnidadFisica RegistrarUnidad(Usuario solicitante, Catalogo catalogo, TipoEquipamiento tipo,
+        string identificacion, string ubicacion, string? numeroSerie)
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
-        ValidarIdentificacionDisponible(identificacion);
-        ValidarNumeroSerieDisponible(numeroSerie, null);
+        ValidarIdentificacionNoRegistrada(identificacion);
+        ValidarNumeroSerieNoRegistrado(numeroSerie, null);
 
         var unidad = new UnidadFisica(identificacion, ubicacion, numeroSerie);
         tipo.AgregarUnidadFisica(unidad);
+        repositorio.Actualizar(catalogo);
         return unidad;
     }
 
-    public void ModificarUnidad(Usuario solicitante, UnidadFisica unidad, string ubicacion, string? numeroSerie,
-        string? observaciones)
+    public void ModificarUnidad(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad, string ubicacion,
+        string? numeroSerie, string? observaciones)
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
-        ValidarNumeroSerieDisponible(numeroSerie, unidad);
+        ValidarNumeroSerieNoRegistrado(numeroSerie, unidad);
 
         unidad.ActualizarUbicacion(ubicacion);
         unidad.ActualizarNumeroSerie(numeroSerie);
         unidad.ActualizarObservaciones(observaciones);
+        repositorio.Actualizar(catalogo);
     }
 
-    public void EnviarAMantenimiento(Usuario solicitante, UnidadFisica unidad)
+    public void EnviarAMantenimiento(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad)
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
         ValidarQueNoEstePrestada(unidad);
         unidad.EnviarAMantenimiento();
+        repositorio.Actualizar(catalogo);
     }
 
-    public void MarcarDisponible(Usuario solicitante, UnidadFisica unidad)
+    public void MarcarDisponible(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad)
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
         ValidarQueNoEstePrestada(unidad);
         unidad.MarcarDisponible();
+        repositorio.Actualizar(catalogo);
     }
 
-    public void DarDeBaja(Usuario solicitante, UnidadFisica unidad)
+    public void DarDeBaja(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad)
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
         unidad.DarDeBaja();
+        repositorio.Actualizar(catalogo);
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
@@ -151,13 +147,9 @@ public class ServicioEquipamiento : IServicioEquipamiento
         }
     }
 
-    private void ValidarNombreTipoDisponible(string nombre, TipoEquipamiento? tipoActual)
+    private void GuardarCatalogoDe(TipoEquipamiento tipo)
     {
-        if (repositorio.Obtener().TiposEquipamiento.Any(tipo =>
-                tipo != tipoActual && string.Equals(tipo.Nombre, nombre, StringComparison.OrdinalIgnoreCase)))
-        {
-            throw new NombreTipoDuplicadoExcepcion("Ya existe un tipo de equipamiento con ese nombre");
-        }
+        repositorio.Actualizar(tipo.Catalogo!);
     }
 
     private bool CoincideTexto(TipoEquipamiento tipo, string? texto)
@@ -170,25 +162,26 @@ public class ServicioEquipamiento : IServicioEquipamiento
         return categoria is null || tipo.Categoria == categoria;
     }
 
-    private void ValidarIdentificacionDisponible(string identificacion)
+    private void ValidarIdentificacionNoRegistrada(string identificacion)
     {
-        if (TodasLasUnidades().Any(unidad => unidad.Identificacion == identificacion))
+        if (repositorio.ExisteIdentificacion(identificacion))
         {
             throw new IdentificacionDuplicadaExcepcion("Ya existe una unidad con esa identificación institucional");
         }
     }
 
-    private void ValidarNumeroSerieDisponible(string? numeroSerie, UnidadFisica? unidadActual)
+    private void ValidarNumeroSerieNoRegistrado(string? numeroSerie, UnidadFisica? unidadActual)
     {
-        if (!string.IsNullOrWhiteSpace(numeroSerie) &&
-            TodasLasUnidades().Any(unidad => unidad != unidadActual && unidad.NumeroSerie == numeroSerie))
+        if (!string.IsNullOrWhiteSpace(numeroSerie) && !EsSuNumeroSerie(unidadActual, numeroSerie) &&
+            repositorio.ExisteNumeroSerie(numeroSerie))
         {
             throw new NumeroSerieDuplicadoExcepcion("Ya existe una unidad con ese número de serie");
         }
     }
 
-    private IEnumerable<UnidadFisica> TodasLasUnidades()
+    private bool EsSuNumeroSerie(UnidadFisica? unidad, string numeroSerie)
     {
-        return repositorio.Obtener().TiposEquipamiento.SelectMany(tipo => tipo.UnidadesFisicas);
+        return unidad is not null &&
+               string.Equals(unidad.NumeroSerie, numeroSerie, StringComparison.OrdinalIgnoreCase);
     }
 }

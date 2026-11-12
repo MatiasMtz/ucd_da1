@@ -5,6 +5,9 @@ namespace UCD.Dominio.Tests.Usuarios.Tipos;
 [TestClass]
 public class EstudianteTest
 {
+    private const int MaxUnidadesValido = 10;
+    private const int MaxPrestamosValido = 5;
+
     private Estudiante estudiante = null!;
 
     [TestInitialize]
@@ -22,9 +25,9 @@ public class EstudianteTest
     }
 
     [TestMethod]
-    public void MaxUnidadesPorPrestamo_Estudiante_Es2()
+    public void MaxUnidadesPorCatalogo_Estudiante_Es2()
     {
-        var maxUnidades = estudiante.MaxUnidadesPorPrestamo;
+        var maxUnidades = estudiante.MaxUnidadesPorCatalogo;
 
         Assert.AreEqual(2, maxUnidades);
     }
@@ -91,5 +94,13 @@ public class EstudianteTest
         var tienePermiso = estudiante.TienePermiso(Permiso.ConsultarInventario);
 
         Assert.IsFalse(tienePermiso);
+    }
+
+    [TestMethod]
+    public void ActualizarTopes_EstudianteConTopesValidos_GuardaElMaximoDeUnidades()
+    {
+        estudiante.ActualizarTopes(MaxUnidadesValido, MaxPrestamosValido);
+
+        Assert.AreEqual(MaxUnidadesValido, estudiante.MaxUnidadesPorCatalogo);
     }
 }

@@ -1,10 +1,13 @@
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Servicios.Tests.Fakes;
 
 internal class RepositorioUsuariosFake : IRepositorioUsuarios
 {
     private readonly List<Usuario> usuarios = [];
+
+    public List<Usuario> Actualizados { get; } = [];
 
     public void Agregar(Usuario usuario)
     {
@@ -29,5 +32,15 @@ internal class RepositorioUsuariosFake : IRepositorioUsuarios
     public IReadOnlyList<Usuario> ObtenerTodos()
     {
         return usuarios;
+    }
+
+    public void Actualizar(Usuario usuario)
+    {
+        Actualizados.Add(usuario);
+    }
+
+    public int ContarActivosDelTipo(TipoUsuario tipo)
+    {
+        return usuarios.Count(usuario => usuario.Activo && usuario.Tipo == tipo);
     }
 }

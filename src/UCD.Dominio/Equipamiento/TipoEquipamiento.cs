@@ -5,13 +5,15 @@ namespace UCD.Dominio.Equipamiento;
 public class TipoEquipamiento
 {
     private const int LargoMinimoNombre = 3;
-    private const int LargoMaximoNombre = 80;
-    private const int LargoMaximoDescripcion = 300;
-
-    private string nombre = null!;
+    public const int LargoMaximoNombre = 80;
+    public const int LargoMaximoDescripcion = 300;
+    private readonly List<UnidadFisica> unidadesFisicas = new();
     private string? descripcion;
     private int duracionMaximaDias;
-    private readonly List<UnidadFisica> unidadesFisicas = new();
+
+    private string nombre = null!;
+
+    public int Id { get; private set; }
 
     public required string Nombre
     {
@@ -49,6 +51,8 @@ public class TipoEquipamiento
 
     public EstadoTipoEquipamiento Estado { get; private set; } = EstadoTipoEquipamiento.Activo;
 
+    public Catalogo? Catalogo { get; private set; }
+
     public IReadOnlyList<UnidadFisica> UnidadesFisicas => unidadesFisicas;
 
     public void Discontinuar()
@@ -66,27 +70,43 @@ public class TipoEquipamiento
         return Estado == EstadoTipoEquipamiento.Activo;
     }
 
+    public bool EstaEnCatalogoEliminado()
+    {
+        return Catalogo?.EstaEliminado == true;
+    }
+
     public void AgregarUnidadFisica(UnidadFisica unidad)
     {
         ValidarUnidadNoNula(unidad);
         ValidarQueEsteActivo();
+        ValidarCatalogoNoEliminado();
         unidadesFisicas.Add(unidad);
+    }
+
+    internal void AsignarCatalogo(Catalogo catalogo)
+    {
+        ValidarQueNoTengaCatalogo(catalogo);
+        Catalogo = catalogo;
     }
 
     private void ValidarQueEsteActivo()
     {
         if (!EstaActivo())
+            throw new TipoEquipamientoDiscontinuadoExcepcion(
+                "No se pueden agregar unidades a un tipo de equipamiento discontinuado");
+    }
+
+    private void ValidarCatalogoNoEliminado()
+    {
+        if (EstaEnCatalogoEliminado())
         {
-            throw new TipoEquipamientoDiscontinuadoExcepcion("No se pueden agregar unidades a un tipo de equipamiento discontinuado");
+            throw new CatalogoEliminadoExcepcion("No se pueden agregar unidades a un tipo de un catálogo eliminado");
         }
     }
 
-    private static void ValidarUnidadNoNula(UnidadFisica unidad)
+    private void ValidarUnidadNoNula(UnidadFisica unidad)
     {
-        if (unidad is null)
-        {
-            throw new UnidadFisicaNulaExcepcion("La unidad física es obligatoria");
-        }
+        if (unidad is null) throw new UnidadFisicaNulaExcepcion("La unidad física es obligatoria");
     }
 
     public bool TieneUnidadFisica(UnidadFisica unidad)
@@ -107,58 +127,50 @@ public class TipoEquipamiento
             .ToList();
     }
 
-    private static void ValidarNombre(string nombre)
+    private void ValidarNombre(string nombre)
     {
         ValidarNombreNoNulo(nombre);
         ValidarLargoMinimoNombre(nombre);
         ValidarLargoMaximoNombre(nombre);
     }
 
-    private static void ValidarLargoMaximoNombre(string nombre)
+    private void ValidarLargoMaximoNombre(string nombre)
     {
         if (nombre.Length > LargoMaximoNombre)
-        {
             throw new DatosInvalidosExcepcion($"El nombre no puede tener más de {LargoMaximoNombre} caracteres");
-        }
     }
 
-    private static void ValidarLargoMinimoNombre(string nombre)
+    private void ValidarLargoMinimoNombre(string nombre)
     {
         if (nombre.Length < LargoMinimoNombre)
-        {
             throw new DatosInvalidosExcepcion($"El nombre debe tener al menos {LargoMinimoNombre} caracteres");
-        }
     }
 
-    private static void ValidarNombreNoNulo(string nombre)
+    private void ValidarNombreNoNulo(string nombre)
     {
-        if (nombre is null)
-        {
-            throw new DatosInvalidosExcepcion("El nombre es obligatorio");
-        }
+        if (nombre is null) throw new DatosInvalidosExcepcion("El nombre es obligatorio");
     }
 
-    private static void ValidarDescripcion(string? descripcion)
+    private void ValidarDescripcion(string? descripcion)
     {
-        if (descripcion is not null)
-        {
-            ValidarLargoMaximoDescripcion(descripcion);
-        }
+        if (descripcion is not null) ValidarLargoMaximoDescripcion(descripcion);
     }
-    
-    private static void ValidarLargoMaximoDescripcion(string descripcion)
+
+    private void ValidarLargoMaximoDescripcion(string descripcion)
     {
         if (descripcion.Length > LargoMaximoDescripcion)
-        {
-            throw new DatosInvalidosExcepcion($"La descripción no puede tener más de {LargoMaximoDescripcion} caracteres");
-        }
+            throw new DatosInvalidosExcepcion(
+                $"La descripción no puede tener más de {LargoMaximoDescripcion} caracteres");
     }
 
-    private static void ValidarDuracionMaximaDias(int duracionEnDias)
+    private void ValidarDuracionMaximaDias(int duracionEnDias)
     {
-        if (duracionEnDias <= 0)
-        {
-            throw new DatosInvalidosExcepcion("La duración debe ser mayor que cero");
-        }
+        if (duracionEnDias <= 0) throw new DatosInvalidosExcepcion("La duración debe ser mayor que cero");
+    }
+
+    private void ValidarQueNoTengaCatalogo(Catalogo catalogo)
+    {
+        if (Catalogo is not null)
+            throw new DatosInvalidosExcepcion("El tipo de equipamiento ya pertenece a un catálogo");
     }
 }

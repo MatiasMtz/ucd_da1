@@ -1,0 +1,199 @@
+@page "/gestion-catalogos"
+@using UCD.Dominio.Excepciones
+@inject EstadoSesion Sesion
+@inject IServicioCatalogos ServicioCatalogos
+@inject NavigationManager Navegacion
+
+<PageTitle>Catálogos · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Equipamiento</div>
+        <h1>Catálogos</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+@if (aviso is not null)
+{
+    <div class="mensaje-ok">@aviso</div>
+}
+
+@if (catalogoPorEliminar is not null)
+{
+    <div class="card" style="margin-bottom:16px">
+        <h2>¿Eliminar el catálogo @catalogoPorEliminar.Nombre?</h2>
+        <p>
+            Sus tipos de equipamiento y unidades dejan de verse en las consultas. No se puede deshacer.
+            Solo se elimina si no tiene préstamos activos ni solicitudes en espera de autorización.
+        </p>
+        <div class="acciones">
+            <button class="boton primario" @onclick="ConfirmarEliminacion">Sí, eliminar</button>
+            <button class="boton secundario" @onclick="CancelarEliminacion">Cancelar</button>
+        </div>
+    </div>
+}
+
+<div class="card" style="margin-bottom:16px">
+    <h2>@(catalogoEnEdicion is null ? "Crear catálogo" : $"Renombrar {catalogoEnEdicion.Nombre}")</h2>
+    <label class="campo"><span>Nombre (3 a 80 caracteres)</span><input @bind="nombre" /></label>
+    <div class="acciones">
+        <button class="boton primario" @onclick="Guardar">@(catalogoEnEdicion is null ? "Crear" : "Guardar nombre")</button>
+        @if (catalogoEnEdicion is not null)
+        {
+            <button class="boton secundario" @onclick="LimpiarFormulario">Cancelar</button>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <table class="tabla">
+        <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Tipos de equipamiento</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var catalogo in catalogos)
+        {
+            <tr>
+                <td>@catalogo.Nombre</td>
+                <td>@catalogo.TiposEquipamiento.Count</td>
+                <td>
+                    <button class="boton secundario" @onclick="() => Editar(catalogo)">Renombrar</button>
+                    <button class="boton secundario" @onclick="() => PedirConfirmacion(catalogo)">Eliminar</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private IReadOnlyList<UCD.Dominio.Equipamiento.Catalogo> catalogos = [];
+    private UCD.Dominio.Equipamiento.Catalogo? catalogoEnEdicion;
+    private UCD.Dominio.Equipamiento.Catalogo? catalogoPorEliminar;
+    private string nombre = "";
+    private string? error;
+    private string? aviso;
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        Listar();
+    }
+
+    private void Listar()
+    {
+        try
+        {
+            catalogos = ServicioCatalogos.Listar(Sesion.UsuarioActual!);
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+    }
+
+    private void Guardar()
+    {
+        if (catalogoEnEdicion is null)
+        {
+            Ejecutar(() => ServicioCatalogos.Crear(Sesion.UsuarioActual!, nombre), $"Se creó el catálogo {nombre}.");
+        }
+        else
+        {
+            var catalogo = catalogoEnEdicion;
+            Ejecutar(() => ServicioCatalogos.CambiarNombre(Sesion.UsuarioActual!, catalogo, nombre),
+                $"El catálogo ahora se llama {nombre}.");
+        }
+
+        if (error is null)
+        {
+            LimpiarFormulario();
+            Listar();
+            Sesion.NotificarCambio();
+        }
+    }
+
+    private void Editar(UCD.Dominio.Equipamiento.Catalogo catalogo)
+    {
+        catalogoEnEdicion = catalogo;
+        nombre = catalogo.Nombre;
+    }
+
+    private void PedirConfirmacion(UCD.Dominio.Equipamiento.Catalogo catalogo)
+    {
+        catalogoPorEliminar = catalogo;
+        error = null;
+        aviso = null;
+    }
+
+    private void CancelarEliminacion()
+    {
+        catalogoPorEliminar = null;
+    }
+
+    private void ConfirmarEliminacion()
+    {
+        var catalogo = catalogoPorEliminar!;
+        catalogoPorEliminar = null;
+        Ejecutar(() => ServicioCatalogos.Eliminar(Sesion.UsuarioActual!, catalogo),
+            $"Se eliminó el catálogo {catalogo.Nombre}.");
+
+        if (error is null)
+        {
+            OlvidarSiEraElElegido(catalogo);
+            LimpiarFormulario();
+            Listar();
+        }
+    }
+
+    private void OlvidarSiEraElElegido(UCD.Dominio.Equipamiento.Catalogo catalogo)
+    {
+        if (Sesion.CatalogoElegido == catalogo)
+        {
+            Sesion.OlvidarCatalogo();
+        }
+    }
+
+    private void LimpiarFormulario()
+    {
+        catalogoEnEdicion = null;
+        nombre = "";
+    }
+
+    private void Ejecutar(Action operacion, string mensajeExito)
+    {
+        try
+        {
+            operacion();
+            error = null;
+            aviso = mensajeExito;
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            MostrarError(excepcion.Message);
+        }
+    }
+
+    private void MostrarError(string mensaje)
+    {
+        error = mensaje;
+        aviso = null;
+    }
+}

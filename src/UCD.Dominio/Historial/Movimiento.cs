@@ -1,22 +1,32 @@
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Prestamos;
 
 namespace UCD.Dominio.Historial;
 
 public abstract class Movimiento
 {
+    public int Id { get; private set; }
     public DateTime FechaHora { get; }
     public TipoMovimiento Tipo { get; }
-    public Usuario Solicitante { get; }
+    public Usuario Solicitante => Prestamo.Solicitante;
     public Usuario? Resolutor { get; }
+    public Prestamo Prestamo { get; }
+    public Catalogo? Catalogo => Prestamo.Catalogo;
 
-    protected Movimiento(DateTime fechaHora, TipoMovimiento tipo, Usuario solicitante, Usuario? resolutor)
+    protected Movimiento()
+    {
+        Prestamo = null!;
+    }
+
+    protected Movimiento(DateTime fechaHora, TipoMovimiento tipo, Prestamo prestamo, Usuario? resolutor)
     {
         ValidarFechaHora(fechaHora);
-        ValidarSolicitante(solicitante);
+        ValidarPrestamo(prestamo);
         FechaHora = fechaHora;
         Tipo = tipo;
-        Solicitante = solicitante;
+        Prestamo = prestamo;
         Resolutor = resolutor;
     }
 
@@ -28,11 +38,11 @@ public abstract class Movimiento
         }
     }
 
-    private void ValidarSolicitante(Usuario solicitante)
+    private void ValidarPrestamo(Prestamo prestamo)
     {
-        if (solicitante is null)
+        if (prestamo is null)
         {
-            throw new SolicitanteNuloExcepcion("El movimiento debe tener un usuario solicitante");
+            throw new PrestamoNuloExcepcion("El movimiento debe pertenecer a un préstamo");
         }
     }
 }

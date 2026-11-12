@@ -1,3 +1,4 @@
+using UCD.Dominio.Auditoria;
 using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
@@ -5,6 +6,7 @@ using UCD.Dominio.Historial;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Auditoria;
 using UCD.Servicios.Devoluciones;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Tests.Fakes;
@@ -16,9 +18,13 @@ public class ServicioDevolucionesTest
 {
     private const string UbicacionValida = "Depósito Central";
 
+    private readonly DateTime ahora = new(2026, 10, 7, 9, 0, 0);
+
     private RepositorioDevolucionesFake repositorioDevoluciones = null!;
     private RepositorioMovimientosFake repositorioMovimientos = null!;
     private RepositorioPrestamosFake repositorioPrestamos = null!;
+    private RepositorioAuditoriaFake repositorioAuditoria = null!;
+    private ServicioAuditoria servicioAuditoria = null!;
     private ServicioDevoluciones servicioDevoluciones = null!;
     private Usuario funcionario = null!;
     private Prestamo prestamo = null!;
@@ -31,8 +37,10 @@ public class ServicioDevolucionesTest
         repositorioDevoluciones = new RepositorioDevolucionesFake();
         repositorioMovimientos = new RepositorioMovimientosFake();
         repositorioPrestamos = new RepositorioPrestamosFake();
+        repositorioAuditoria = new RepositorioAuditoriaFake();
+        servicioAuditoria = new ServicioAuditoria(repositorioAuditoria, new RelojFake(ahora));
         servicioDevoluciones = new ServicioDevoluciones(repositorioDevoluciones, repositorioMovimientos,
-            repositorioPrestamos);
+            repositorioPrestamos, servicioAuditoria);
 
         var solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         solicitante.CambiarTipo(new Docente());
@@ -66,7 +74,7 @@ public class ServicioDevolucionesTest
         IRepositorioDevoluciones repositorioNulo = null!;
 
         Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioDevoluciones(repositorioNulo, repositorioMovimientos,
-            repositorioPrestamos));
+            repositorioPrestamos, servicioAuditoria));
     }
 
     [TestMethod]
@@ -75,7 +83,47 @@ public class ServicioDevolucionesTest
         IRepositorioMovimientos repositorioNulo = null!;
 
         Assert.ThrowsExactly<RepositorioNuloExcepcion>(
-            () => new ServicioDevoluciones(repositorioDevoluciones, repositorioNulo, repositorioPrestamos));
+            () => new ServicioDevoluciones(repositorioDevoluciones, repositorioNulo, repositorioPrestamos,
+                servicioAuditoria));
+    }
+
+    [TestMethod]
+    public void Constructor_ServicioAuditoriaNulo_LanzaServicioNuloExcepcion()
+    {
+        IServicioAuditoria servicioNulo = null!;
+
+        Assert.ThrowsExactly<ServicioNuloExcepcion>(
+            () => new ServicioDevoluciones(repositorioDevoluciones, repositorioMovimientos, repositorioPrestamos,
+                servicioNulo));
+    }
+
+    [TestMethod]
+    public void Registrar_DatosValidos_RegistraLaDevolucionEnElLogANombreDeQuienLaRegistra()
+    {
+        servicioDevoluciones.Registrar(funcionario, prestamo, fechaInicio.AddDays(2), DetallesSinObservaciones());
+
+        RegistroAuditoria registro = repositorioAuditoria.Registros.Single();
+        Assert.AreEqual((AccionesAuditoria.Devolucion, funcionario), (registro.Accion, registro.Ejecutor));
+    }
+
+    [TestMethod]
+    public void Registrar_DatosValidos_GuardaLosCambiosDelPrestamo()
+    {
+        servicioDevoluciones.Registrar(funcionario, prestamo, fechaInicio.AddDays(2), DetallesSinObservaciones());
+
+        Assert.Contains(prestamo, repositorioPrestamos.Actualizados);
+    }
+
+    [TestMethod]
+    public void Registrar_DatosValidos_GuardaElPrestamoAntesQueLaDevolucion()
+    {
+        var devolucionesQueVenElPrestamo = new RepositorioDevolucionesFake(repositorioPrestamos);
+        var servicio = new ServicioDevoluciones(devolucionesQueVenElPrestamo, repositorioMovimientos,
+            repositorioPrestamos, servicioAuditoria);
+
+        servicio.Registrar(funcionario, prestamo, fechaInicio.AddDays(2), DetallesSinObservaciones());
+
+        Assert.IsTrue(devolucionesQueVenElPrestamo.PrestamoActualizadoAntesDeAgregar);
     }
 
     [TestMethod]
@@ -170,7 +218,8 @@ public class ServicioDevolucionesTest
         IRepositorioPrestamos repositorioNulo = null!;
 
         Assert.ThrowsExactly<RepositorioNuloExcepcion>(
-            () => new ServicioDevoluciones(repositorioDevoluciones, repositorioMovimientos, repositorioNulo));
+            () => new ServicioDevoluciones(repositorioDevoluciones, repositorioMovimientos, repositorioNulo,
+                servicioAuditoria));
     }
 
     [TestMethod]

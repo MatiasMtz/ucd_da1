@@ -41,8 +41,6 @@
             return string.Join(", ", prestamo.UnidadesAsignadas.Select(unidad => unidad.Identificacion));
         }
 
-        return prestamo.Estado == EstadoPrestamo.Aprobado
-            ? "Aprobado, retiralo en el Centro de Equipamiento"
-            : "Esperando aprobación";
+        return "Esperando aprobación";
     }
 }

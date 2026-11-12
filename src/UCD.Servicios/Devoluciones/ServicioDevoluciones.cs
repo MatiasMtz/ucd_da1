@@ -1,8 +1,10 @@
+using UCD.Dominio.Auditoria;
 using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Auditoria;
 using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Devoluciones;
@@ -12,25 +14,30 @@ public class ServicioDevoluciones : IServicioDevoluciones
     private readonly IRepositorioDevoluciones repositorio;
     private readonly IRepositorioMovimientos repositorioMovimientos;
     private readonly IRepositorioPrestamos repositorioPrestamos;
+    private readonly IServicioAuditoria servicioAuditoria;
 
     public ServicioDevoluciones(IRepositorioDevoluciones repositorio, IRepositorioMovimientos repositorioMovimientos,
-        IRepositorioPrestamos repositorioPrestamos)
+        IRepositorioPrestamos repositorioPrestamos, IServicioAuditoria servicioAuditoria)
     {
         ValidarRepositorioNoNulo(repositorio);
         ValidarRepositorioMovimientosNoNulo(repositorioMovimientos);
         ValidarRepositorioPrestamosNoNulo(repositorioPrestamos);
+        ValidarServicioAuditoriaNoNulo(servicioAuditoria);
 
         this.repositorio = repositorio;
         this.repositorioMovimientos = repositorioMovimientos;
         this.repositorioPrestamos = repositorioPrestamos;
+        this.servicioAuditoria = servicioAuditoria;
     }
 
     public Devolucion Registrar(Usuario registrador, Prestamo prestamo, DateTime fechaHora,
         IReadOnlyList<DetalleDevolucion> detalles)
     {
         var devolucion = new Devolucion(prestamo, registrador, fechaHora, detalles);
+        repositorioPrestamos.Actualizar(prestamo);
         repositorio.Agregar(devolucion);
         RegistrarMovimientos(devolucion);
+        servicioAuditoria.Registrar(registrador, AccionesAuditoria.Devolucion);
         return devolucion;
     }
 
@@ -39,9 +46,7 @@ public class ServicioDevoluciones : IServicioDevoluciones
         ValidarUsuarioNoNulo(usuario);
         ValidarPermisoDeDevolucion(usuario);
 
-        return repositorioPrestamos.ObtenerTodos()
-            .Where(prestamo => prestamo.Estado == EstadoPrestamo.Activo)
-            .ToList();
+        return repositorioPrestamos.ObtenerEnEstado(EstadoPrestamo.Activo);
     }
 
     private void RegistrarMovimientos(Devolucion devolucion)
@@ -49,7 +54,15 @@ public class ServicioDevoluciones : IServicioDevoluciones
         foreach (DetalleDevolucion detalle in devolucion.Detalles)
         {
             repositorioMovimientos.Agregar(new MovimientoDevolucion(devolucion.FechaHora,
-                devolucion.Prestamo.Solicitante, detalle.Unidad));
+                devolucion.Prestamo, detalle.Unidad));
+        }
+    }
+
+    private void ValidarServicioAuditoriaNoNulo(IServicioAuditoria servicioAuditoria)
+    {
+        if (servicioAuditoria is null)
+        {
+            throw new ServicioNuloExcepcion("El servicio de auditoría no puede ser nulo");
         }
     }
 

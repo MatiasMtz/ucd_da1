@@ -161,6 +161,17 @@ public class PrestamoTest
     }
 
     [TestMethod]
+    public void Constructor_TipoDeUnCatalogoEliminado_LanzaCatalogoEliminadoExcepcion()
+    {
+        var catalogo = new Catalogo { Nombre = "Audiovisuales" };
+        catalogo.AgregarTipoEquipamiento(tipoEquipamiento);
+        catalogo.Eliminar();
+
+        Assert.ThrowsExactly<CatalogoEliminadoExcepcion>(
+            () => new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora));
+    }
+
+    [TestMethod]
     public void Constructor_CantidadCero_LanzaCantidadInvalidaExcepcion()
     {
         Assert.ThrowsExactly<CantidadInvalidaExcepcion>(
@@ -192,13 +203,13 @@ public class PrestamoTest
     }
 
     [TestMethod]
-    public void Aprobar_PrestamoSolicitado_EstadoEsAprobado()
+    public void Aprobar_PrestamoSolicitado_EstadoEsActivo()
     {
         var prestamo = CrearPrestamoConAprobacionPrevia();
 
-        prestamo.Aprobar(supervisor);
+        prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida));
 
-        Assert.AreEqual(EstadoPrestamo.Aprobado, prestamo.Estado);
+        Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
     }
 
     [TestMethod]
@@ -206,41 +217,29 @@ public class PrestamoTest
     {
         var prestamo = CrearPrestamoConAprobacionPrevia();
 
-        prestamo.Aprobar(supervisor);
+        prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida));
 
         Assert.AreSame(supervisor, prestamo.Resolutor);
     }
 
     [TestMethod]
-    public void Aprobar_PrestamoSolicitado_NoAsignaUnidades()
+    public void Aprobar_PrestamoSolicitado_AsignaUnidades()
     {
         var prestamo = CrearPrestamoConAprobacionPrevia();
-
-        prestamo.Aprobar(supervisor);
-
-        Assert.IsEmpty(prestamo.UnidadesAsignadas);
-    }
-
-    [TestMethod]
-    public void Entregar_PrestamoAprobado_AsignaUnidades()
-    {
-        var prestamo = CrearPrestamoConAprobacionPrevia();
-        prestamo.Aprobar(supervisor);
         var unidades = CrearUnidadesDisponibles(CantidadValida);
 
-        prestamo.Entregar(unidades);
+        prestamo.Aprobar(supervisor, unidades);
 
         CollectionAssert.AreEqual(unidades, prestamo.UnidadesAsignadas.ToList());
     }
 
     [TestMethod]
-    public void Entregar_PrestamoAprobado_UnidadesQuedanPrestadas()
+    public void Aprobar_PrestamoSolicitado_UnidadesQuedanPrestadas()
     {
         var prestamo = CrearPrestamoConAprobacionPrevia();
-        prestamo.Aprobar(supervisor);
         var unidades = CrearUnidadesDisponibles(CantidadValida);
 
-        prestamo.Entregar(unidades);
+        prestamo.Aprobar(supervisor, unidades);
 
         Assert.IsTrue(unidades.All(unidad => unidad.Estado == EstadoUnidadFisica.Prestada));
     }
@@ -252,7 +251,7 @@ public class PrestamoTest
         Usuario resolutorNulo = null!;
 
         Assert.ThrowsExactly<ResolutorNuloExcepcion>(
-            () => prestamo.Aprobar(resolutorNulo));
+            () => prestamo.Aprobar(resolutorNulo, CrearUnidadesDisponibles(CantidadValida)));
     }
 
     [TestMethod]
@@ -261,7 +260,7 @@ public class PrestamoTest
         var prestamo = CrearPrestamoConAprobacionPrevia();
 
         Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(
-            () => prestamo.Aprobar(solicitante));
+            () => prestamo.Aprobar(solicitante, CrearUnidadesDisponibles(CantidadValida)));
     }
 
     [TestMethod]
@@ -271,17 +270,17 @@ public class PrestamoTest
         solicitante.Desactivar();
 
         Assert.ThrowsExactly<UsuarioNoHabilitadoExcepcion>(
-            () => prestamo.Aprobar(supervisor));
+            () => prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida)));
     }
 
     [TestMethod]
-    public void Aprobar_PrestamoYaAprobado_LanzaCambioDeEstadoInvalidoExcepcion()
+    public void Aprobar_PrestamoYaActivo_LanzaCambioDeEstadoInvalidoExcepcion()
     {
         var prestamo = CrearPrestamoConAprobacionPrevia();
-        prestamo.Aprobar(supervisor);
+        prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida));
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(
-            () => prestamo.Aprobar(supervisor));
+            () => prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida)));
     }
 
     [TestMethod]
@@ -290,49 +289,28 @@ public class PrestamoTest
         var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(
-            () => prestamo.Aprobar(supervisor));
+            () => prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida)));
     }
 
     [TestMethod]
-    public void Entregar_CantidadDeUnidadesDistintaALaSolicitada_LanzaCantidadInvalidaExcepcion()
+    public void Aprobar_CantidadDeUnidadesDistintaALaSolicitada_LanzaCantidadInvalidaExcepcion()
     {
         var prestamo = CrearPrestamoConAprobacionPrevia();
-        prestamo.Aprobar(supervisor);
 
         Assert.ThrowsExactly<CantidadInvalidaExcepcion>(
-            () => prestamo.Entregar(CrearUnidadesDisponibles(CantidadValida - 1)));
+            () => prestamo.Aprobar(supervisor, CrearUnidadesDisponibles(CantidadValida - 1)));
     }
 
     [TestMethod]
-    public void Entregar_UnaUnidadNoDisponible_NoPrestaNingunaUnidad()
+    public void Aprobar_UnaUnidadNoDisponible_NoPrestaNingunaUnidad()
     {
         var prestamo = CrearPrestamoConAprobacionPrevia();
-        prestamo.Aprobar(supervisor);
         var unidades = CrearUnidadesDisponibles(CantidadValida);
         unidades[1].EnviarAMantenimiento();
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(
-            () => prestamo.Entregar(unidades));
+            () => prestamo.Aprobar(supervisor, unidades));
         Assert.AreEqual(EstadoUnidadFisica.Disponible, unidades[0].Estado);
-    }
-
-    [TestMethod]
-    public void Entregar_PrestamoAprobado_EstadoEsActivo()
-    {
-        var prestamo = CrearPrestamoConAprobacionPrevia();
-        prestamo.Aprobar(supervisor);
-
-        prestamo.Entregar(CrearUnidadesDisponibles(CantidadValida));
-
-        Assert.AreEqual(EstadoPrestamo.Activo, prestamo.Estado);
-    }
-
-    [TestMethod]
-    public void Entregar_PrestamoSolicitado_LanzaCambioDeEstadoInvalidoExcepcion()
-    {
-        var prestamo = CrearPrestamoConAprobacionPrevia();
-
-        Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => prestamo.Entregar(CrearUnidadesDisponibles(CantidadValida)));
     }
 
     [TestMethod]
@@ -383,6 +361,40 @@ public class PrestamoTest
 
         Assert.ThrowsExactly<CantidadInvalidaExcepcion>(
             () => prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida - 1)));
+    }
+
+    [TestMethod]
+    public void EstaVencido_ActivoDespuesDeLaFechaEsperada_DevuelveVerdadero()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
+        prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
+
+        var vencido = prestamo.EstaVencido(prestamo.FechaEsperadaDevolucion.AddDays(1));
+
+        Assert.IsTrue(vencido);
+    }
+
+    [TestMethod]
+    public void EstaVencido_ActivoAlFinalDelDiaDeLaFechaEsperada_DevuelveFalso()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
+        prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
+
+        var vencido = prestamo.EstaVencido(prestamo.FechaEsperadaDevolucion.AddHours(23));
+
+        Assert.IsFalse(vencido);
+    }
+
+    [TestMethod]
+    public void EstaVencido_DevueltoDespuesDeLaFechaEsperada_DevuelveFalso()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
+        prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
+        prestamo.Devolver();
+
+        var vencido = prestamo.EstaVencido(prestamo.FechaEsperadaDevolucion.AddDays(1));
+
+        Assert.IsFalse(vencido);
     }
 
     [TestMethod]
@@ -523,11 +535,54 @@ public class PrestamoTest
     }
 
     [TestMethod]
-    public void Devolver_PrestamoAprobado_LanzaCambioDeEstadoInvalidoExcepcion()
+    public void Devolver_PrestamoSolicitado_LanzaCambioDeEstadoInvalidoExcepcion()
     {
         var prestamo = CrearPrestamoConAprobacionPrevia();
-        prestamo.Aprobar(supervisor);
 
         Assert.ThrowsExactly<CambioDeEstadoInvalidoExcepcion>(() => prestamo.Devolver());
+    }
+
+    [TestMethod]
+    public void EstaVigente_PrestamoSolicitado_RetornaTrue()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+
+        Assert.IsTrue(prestamo.EstaVigente());
+    }
+
+    [TestMethod]
+    public void EstaVigente_PrestamoRechazado_RetornaFalse()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+        prestamo.Rechazar(supervisor, MotivoValido);
+
+        Assert.IsFalse(prestamo.EstaVigente());
+    }
+
+    [TestMethod]
+    public void EstaVigente_PrestamoDevuelto_RetornaFalse()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
+        prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
+        prestamo.Devolver();
+
+        Assert.IsFalse(prestamo.EstaVigente());
+    }
+
+    [TestMethod]
+    public void EstaActivo_PrestamoActivo_RetornaTrue()
+    {
+        var prestamo = new Prestamo(solicitante, tipoEquipamiento, CantidadValida, fechaInicio, calculadora);
+        prestamo.AsignarUnidades(CrearUnidadesDisponibles(CantidadValida));
+
+        Assert.IsTrue(prestamo.EstaActivo());
+    }
+
+    [TestMethod]
+    public void EstaActivo_PrestamoSolicitado_RetornaFalse()
+    {
+        var prestamo = CrearPrestamoConAprobacionPrevia();
+
+        Assert.IsFalse(prestamo.EstaActivo());
     }
 }
