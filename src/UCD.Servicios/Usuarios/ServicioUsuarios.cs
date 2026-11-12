@@ -89,6 +89,7 @@ public class ServicioUsuarios : IServicioUsuarios
         usuario.CambiarTipo(tipo);
         usuario.ExigirCambioDeContraseña();
         repositorio.Agregar(usuario);
+        servicioAuditoria.Registrar(solicitante, AccionesAuditoria.AltaUsuario);
         return usuario;
     }
 
