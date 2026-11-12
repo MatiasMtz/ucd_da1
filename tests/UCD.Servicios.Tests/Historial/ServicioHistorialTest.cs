@@ -129,4 +129,13 @@ public class ServicioHistorialTest
 
         Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioHistorial.ConsultarDelCatalogo(usuarioNulo, catalogo));
     }
+
+    [TestMethod]
+    public void ConsultarDelCatalogo_CatalogoNulo_LanzaCatalogoNuloExcepcion()
+    {
+        Catalogo catalogoNulo = null!;
+
+        Assert.ThrowsExactly<CatalogoNuloExcepcion>(
+            () => servicioHistorial.ConsultarDelCatalogo(CrearUsuarioDeTipo(new Supervisor()), catalogoNulo));
+    }
 }
