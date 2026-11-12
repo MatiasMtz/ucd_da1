@@ -1,5 +1,5 @@
-using UCD.Dominio.Excepciones;
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
@@ -16,16 +16,6 @@ public class ServicioHistorial : IServicioHistorial
         ValidarRepositorioNoNulo(repositorio);
 
         this.repositorio = repositorio;
-    }
-
-    public IReadOnlyList<Movimiento> Consultar(Usuario usuario)
-    {
-        ValidarUsuarioNoNulo(usuario);
-        ValidarPermisoDeHistorial(usuario);
-
-        return repositorio.ObtenerTodos()
-            .OrderByDescending(movimiento => movimiento.FechaHora)
-            .ToList();
     }
 
     public IReadOnlyList<Movimiento> ConsultarDelCatalogo(Usuario usuario, Catalogo catalogo)
