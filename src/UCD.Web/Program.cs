@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using UCD.Dominio.Auditoria;
 using UCD.Dominio.Devoluciones;
@@ -45,6 +46,7 @@ builder.Services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
 builder.Services.AddScoped<IServicioRegistro, ServicioRegistro>();
 builder.Services.AddScoped<IServicioUsuarios, ServicioUsuarios>();
 builder.Services.AddScoped<IServicioTiposUsuario, ServicioTiposUsuario>();
+builder.Services.AddScoped<IServicioUsuarioRoot, ServicioUsuarioRoot>();
 builder.Services.AddScoped<IRepositorioPrestamos, RepositorioPrestamosBaseDeDatos>();
 builder.Services.AddSingleton(new CalculadoraDiasHabiles(
 [
@@ -70,6 +72,8 @@ builder.Services.AddScoped<EstadoSesion>();
 
 var app = builder.Build();
 
+PrepararBaseDeDatos(app);
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
@@ -84,3 +88,18 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
+static void PrepararBaseDeDatos(WebApplication app)
+{
+    using var alcance = app.Services.CreateScope();
+    try
+    {
+        alcance.ServiceProvider.GetRequiredService<ContextoUCD>().Database.Migrate();
+        alcance.ServiceProvider.GetRequiredService<IServicioUsuarioRoot>().CrearSiFalta();
+    }
+    catch (Exception excepcion) when (excepcion is DbException || excepcion.InnerException is DbException)
+    {
+        app.Logger.LogError(excepcion,
+            "No se pudo preparar la base de datos. Revisá que el contenedor esté levantado (docker compose up -d) y reiniciá la aplicación.");
+    }
+}
