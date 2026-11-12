@@ -8,16 +8,19 @@ namespace UCD.Servicios.Exportacion;
 
 public class ServicioExportacion : IServicioExportacion
 {
+    private readonly IReadOnlyList<IGeneradorArchivos> generadores;
+
     public ServicioExportacion(IRepositorioMovimientos repositorioMovimientos,
         IRepositorioDevoluciones repositorioDevoluciones, IEnumerable<IGeneradorArchivos> generadores)
     {
+        this.generadores = generadores.ToList();
     }
 
     public IReadOnlyList<ArchivoExportado> Exportar(Usuario solicitante, DateTime desde, DateTime hasta)
     {
         ValidarPermiso(solicitante);
         ValidarRango(desde, hasta);
-        return [];
+        return generadores.SelectMany(generador => generador.Generar([])).ToList();
     }
 
     private void ValidarPermiso(Usuario solicitante)
