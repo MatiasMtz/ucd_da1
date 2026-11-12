@@ -121,4 +121,12 @@ public class ServicioHistorialTest
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioHistorial.ConsultarDelCatalogo(estudiante, catalogo));
     }
+
+    [TestMethod]
+    public void ConsultarDelCatalogo_UsuarioNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario usuarioNulo = null!;
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicioHistorial.ConsultarDelCatalogo(usuarioNulo, catalogo));
+    }
 }
