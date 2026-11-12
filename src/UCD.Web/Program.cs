@@ -24,7 +24,6 @@ using UCD.Servicios.Prestamos;
 using UCD.Servicios.Tiempo;
 using UCD.Servicios.Usuarios;
 using UCD.Web.Components;
-using UCD.Web.Datos;
 using UCD.Web.Estado;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,11 +34,9 @@ builder.Services.AddRazorComponents()
 builder.Services.AddDbContext<ContextoUCD>(opciones =>
     opciones.UseSqlServer(builder.Configuration.GetConnectionString("UCD")));
 
-builder.Services.AddSingleton<IRepositorioCatalogo>(
-    new RepositorioCatalogoEnMemoria(new DatosIniciales().CrearCatalogo()));
-var repositorioTiposUsuario = new RepositorioTiposUsuarioEnMemoria();
-builder.Services.AddSingleton<IRepositorioTiposUsuario>(repositorioTiposUsuario);
-builder.Services.AddSingleton<IRepositorioUsuarios>(new UsuariosIniciales().CrearRepositorio(repositorioTiposUsuario));
+builder.Services.AddScoped<IRepositorioCatalogo, RepositorioCatalogoBaseDeDatos>();
+builder.Services.AddScoped<IRepositorioTiposUsuario, RepositorioTiposUsuarioBaseDeDatos>();
+builder.Services.AddScoped<IRepositorioUsuarios, RepositorioUsuariosBaseDeDatos>();
 builder.Services.AddScoped<IServicioCatalogos, ServicioCatalogos>();
 builder.Services.AddScoped<IServicioConsultaCatalogo, ServicioConsultaCatalogo>();
 builder.Services.AddScoped<IServicioConsultaInventario, ServicioConsultaInventario>();
@@ -48,7 +45,7 @@ builder.Services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
 builder.Services.AddScoped<IServicioRegistro, ServicioRegistro>();
 builder.Services.AddScoped<IServicioUsuarios, ServicioUsuarios>();
 builder.Services.AddScoped<IServicioTiposUsuario, ServicioTiposUsuario>();
-builder.Services.AddSingleton<IRepositorioPrestamos, RepositorioPrestamosEnMemoria>();
+builder.Services.AddScoped<IRepositorioPrestamos, RepositorioPrestamosBaseDeDatos>();
 builder.Services.AddSingleton(new CalculadoraDiasHabiles(
 [
     new DateTime(2000, 1, 1),
@@ -60,13 +57,13 @@ builder.Services.AddSingleton(new CalculadoraDiasHabiles(
 builder.Services.AddSingleton<IReloj, RelojSistema>();
 builder.Services.AddScoped<IServicioPrestamos, ServicioPrestamos>();
 builder.Services.AddScoped<IServicioConsultaPrestamos, ServicioConsultaPrestamos>();
-builder.Services.AddSingleton<IRepositorioDevoluciones, RepositorioDevolucionesEnMemoria>();
+builder.Services.AddScoped<IRepositorioDevoluciones, RepositorioDevolucionesBaseDeDatos>();
 builder.Services.AddScoped<IServicioDevoluciones, ServicioDevoluciones>();
-builder.Services.AddSingleton<IRepositorioMovimientos, RepositorioMovimientosEnMemoria>();
+builder.Services.AddScoped<IRepositorioMovimientos, RepositorioMovimientosBaseDeDatos>();
 builder.Services.AddScoped<IServicioHistorial, ServicioHistorial>();
-builder.Services.AddSingleton<IRepositorioNotificaciones, RepositorioNotificacionesEnMemoria>();
+builder.Services.AddScoped<IRepositorioNotificaciones, RepositorioNotificacionesBaseDeDatos>();
 builder.Services.AddScoped<IServicioNotificaciones, ServicioNotificaciones>();
-builder.Services.AddSingleton<IRepositorioAuditoria, RepositorioAuditoriaEnMemoria>();
+builder.Services.AddScoped<IRepositorioAuditoria, RepositorioAuditoriaBaseDeDatos>();
 builder.Services.AddScoped<IServicioAuditoria, ServicioAuditoria>();
 builder.Services.AddScoped<IServicioConsultaAuditoria, ServicioAuditoria>();
 builder.Services.AddScoped<EstadoSesion>();
