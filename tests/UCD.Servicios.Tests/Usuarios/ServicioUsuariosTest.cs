@@ -55,6 +55,14 @@ public class ServicioUsuariosTest
         return administrador;
     }
 
+    private Usuario CrearUnicoAdministradorGuardado()
+    {
+        var unicoAdministrador = CrearOtroUsuario();
+        unicoAdministrador.CambiarTipo(new Administrador());
+        repositorioUsuarios.Agregar(unicoAdministrador);
+        return unicoAdministrador;
+    }
+
     [TestMethod]
     public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
     {
@@ -312,6 +320,28 @@ public class ServicioUsuariosTest
 
         Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(
             () => servicioUsuarios.Desactivar(administrador, administrador));
+    }
+
+    [TestMethod]
+    public void Desactivar_UnicoAdministradorActivo_LanzaUltimoAdministradorExcepcion()
+    {
+        var solicitante = CrearAdministrador();
+        var unicoAdministrador = CrearUnicoAdministradorGuardado();
+
+        Assert.ThrowsExactly<UltimoAdministradorExcepcion>(
+            () => servicioUsuarios.Desactivar(solicitante, unicoAdministrador));
+    }
+
+    [TestMethod]
+    public void Desactivar_UnicoAdministradorActivo_ElUsuarioSigueActivo()
+    {
+        var solicitante = CrearAdministrador();
+        var unicoAdministrador = CrearUnicoAdministradorGuardado();
+
+        Assert.ThrowsExactly<UltimoAdministradorExcepcion>(
+            () => servicioUsuarios.Desactivar(solicitante, unicoAdministrador));
+
+        Assert.IsTrue(unicoAdministrador.Activo);
     }
 
     [TestMethod]
