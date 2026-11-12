@@ -51,6 +51,7 @@ public class ServicioEquipamiento : IServicioEquipamiento
     {
         ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
         tipo.Discontinuar();
+        repositorio.Actualizar(tipo.Catalogo!);
     }
 
     public void Reactivar(Usuario solicitante, TipoEquipamiento tipo)
