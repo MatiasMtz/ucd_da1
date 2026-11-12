@@ -27,6 +27,8 @@ public class RepositorioMovimientosEnMemoria : IRepositorioMovimientos
 
     public IReadOnlyList<Movimiento> ObtenerEntre(DateTime desde, DateTime hasta)
     {
-        throw new NotImplementedException();
+        return movimientos
+            .Where(movimiento => movimiento.FechaHora.Date >= desde.Date && movimiento.FechaHora.Date <= hasta.Date)
+            .ToList();
     }
 }
