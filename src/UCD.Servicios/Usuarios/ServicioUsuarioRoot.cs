@@ -11,11 +11,13 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
     private const string ApellidoRoot = "Sistema";
     private const string EmailRoot = "root@ucd.edu.uy";
     private const string ContrasenaRoot = "Root1234";
+
     private const string DescripcionAdministrador =
         "Acceso completo al sistema: usuarios, tipos de usuario, catálogos y préstamos.";
 
-    private readonly IRepositorioUsuarios repositorioUsuarios;
     private readonly IRepositorioTiposUsuario repositorioTipos;
+
+    private readonly IRepositorioUsuarios repositorioUsuarios;
 
     public ServicioUsuarioRoot(IRepositorioUsuarios repositorioUsuarios, IRepositorioTiposUsuario repositorioTipos)
     {
@@ -28,10 +30,7 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
 
     public void CrearSiFalta()
     {
-        if (ExisteRoot())
-        {
-            return;
-        }
+        if (ExisteRoot()) return;
 
         repositorioUsuarios.Agregar(CrearRoot());
     }
@@ -39,17 +38,13 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
     private void ValidarRepositorioUsuariosNoNulo(IRepositorioUsuarios repositorioUsuarios)
     {
         if (repositorioUsuarios is null)
-        {
             throw new RepositorioNuloExcepcion("El repositorio de usuarios es obligatorio");
-        }
     }
 
     private void ValidarRepositorioTiposNoNulo(IRepositorioTiposUsuario repositorioTipos)
     {
         if (repositorioTipos is null)
-        {
             throw new RepositorioNuloExcepcion("El repositorio de tipos de usuario es obligatorio");
-        }
     }
 
     private bool ExisteRoot()
@@ -60,13 +55,13 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
     private Usuario CrearRoot()
     {
         var root = new Usuario(DniRoot, NombreRoot, ApellidoRoot, EmailRoot, ContrasenaRoot);
-        root.CambiarTipo(ObtenerAdministrador());
+        root.CambiarTipo(ObtenerOCrearAdministrador());
         return root;
     }
 
-    private Administrador ObtenerAdministrador()
+    private Administrador ObtenerOCrearAdministrador()
     {
-        return repositorioTipos.ObtenerTodos().OfType<Administrador>().FirstOrDefault() ?? CrearAdministrador();
+        return repositorioTipos.ObtenerAdministrador() ?? CrearAdministrador();
     }
 
     private Administrador CrearAdministrador()
