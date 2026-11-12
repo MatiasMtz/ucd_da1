@@ -11,4 +11,5 @@ public interface IRepositorioMovimientos
 
     IReadOnlyList<Movimiento> ObtenerEntre(DateTime desde, DateTime hasta);
 
+    IReadOnlyList<MovimientoSolicitud> ObtenerSolicitudesEntre(DateTime desde, DateTime hasta);
 }

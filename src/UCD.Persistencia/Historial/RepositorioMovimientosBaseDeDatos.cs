@@ -41,6 +41,11 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
             .ToList();
     }
 
+    public IReadOnlyList<MovimientoSolicitud> ObtenerSolicitudesEntre(DateTime desde, DateTime hasta)
+    {
+        throw new NotImplementedException();
+    }
+
     private IQueryable<Movimiento> MovimientosConSusRelaciones()
     {
         return contexto.Movimientos
