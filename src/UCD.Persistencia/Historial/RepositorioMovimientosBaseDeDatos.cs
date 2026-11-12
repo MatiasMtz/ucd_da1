@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using UCD.Dominio.Historial;
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Historial;
 
 namespace UCD.Persistencia.Historial;
 
@@ -32,22 +32,22 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
             .ToList();
     }
 
-    private IQueryable<Movimiento> MovimientosConSusRelaciones()
-    {
-        return contexto.Movimientos
-            .Include(movimiento => movimiento.Prestamo)
-                .ThenInclude(prestamo => prestamo.Solicitante)
-            .Include(movimiento => movimiento.Prestamo)
-                .ThenInclude(prestamo => prestamo.TipoEquipamiento)
-                .ThenInclude(tipo => tipo.Catalogo)
-            .Include(movimiento => ((MovimientoDeUnidad)movimiento).Unidad)
-            .Include(movimiento => movimiento.Resolutor);
-    }
-
     public IReadOnlyList<Movimiento> ObtenerEntre(DateTime desde, DateTime hasta)
     {
         return MovimientosConSusRelaciones()
             .Where(movimiento => movimiento.FechaHora.Date >= desde.Date && movimiento.FechaHora.Date <= hasta.Date)
             .ToList();
+    }
+
+    private IQueryable<Movimiento> MovimientosConSusRelaciones()
+    {
+        return contexto.Movimientos
+            .Include(movimiento => movimiento.Prestamo)
+            .ThenInclude(prestamo => prestamo.Solicitante)
+            .Include(movimiento => movimiento.Prestamo)
+            .ThenInclude(prestamo => prestamo.TipoEquipamiento)
+            .ThenInclude(tipo => tipo.Catalogo)
+            .Include(movimiento => ((MovimientoDeUnidad)movimiento).Unidad)
+            .Include(movimiento => movimiento.Resolutor);
     }
 }

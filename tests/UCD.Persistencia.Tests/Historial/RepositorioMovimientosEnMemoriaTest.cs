@@ -11,9 +11,9 @@ namespace UCD.Persistencia.Tests.Historial;
 public class RepositorioMovimientosEnMemoriaTest
 {
     private readonly DateTime fechaHoraValida = new(2026, 10, 5, 10, 0, 0);
+    private Prestamo prestamo = null!;
 
     private RepositorioMovimientosEnMemoria repositorio = null!;
-    private Prestamo prestamo = null!;
 
     [TestInitialize]
     public void Inicializar()
@@ -75,13 +75,13 @@ public class RepositorioMovimientosEnMemoriaTest
     public void ObtenerDelCatalogo_MovimientosDeDosCatalogos_DevuelveLosDelCatalogoDelMasRecienteAlMasAntiguo()
     {
         var catalogo = new Catalogo { Nombre = "Electrónica" };
-        Prestamo prestamoDelCatalogo = CrearPrestamoEn(catalogo);
+        var prestamoDelCatalogo = CrearPrestamoEn(catalogo);
         repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida, prestamoDelCatalogo));
         repositorio.Agregar(new MovimientoRechazo(fechaHoraValida.AddHours(1), prestamoDelCatalogo, null));
         repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida.AddHours(2),
             CrearPrestamoEn(new Catalogo { Nombre = "Audiovisuales" })));
 
-        IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerDelCatalogo(catalogo);
+        var movimientos = repositorio.ObtenerDelCatalogo(catalogo);
 
         var fechasEsperadas = new List<DateTime> { fechaHoraValida.AddHours(1), fechaHoraValida };
         CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());
@@ -95,7 +95,7 @@ public class RepositorioMovimientosEnMemoriaTest
         repositorio.Agregar(new MovimientoSolicitud(ultimoDia.AddHours(18), prestamo));
         repositorio.Agregar(new MovimientoSolicitud(ultimoDia.AddDays(1), prestamo));
 
-        IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerEntre(fechaHoraValida, ultimoDia);
+        var movimientos = repositorio.ObtenerEntre(fechaHoraValida, ultimoDia);
 
         var fechasEsperadas = new List<DateTime> { ultimoDia.AddHours(18) };
         CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());

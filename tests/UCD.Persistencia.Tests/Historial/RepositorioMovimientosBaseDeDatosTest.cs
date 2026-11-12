@@ -1,198 +1,198 @@
-   using UCD.Dominio.Equipamiento;
-   using UCD.Dominio.Historial;
-   using UCD.Dominio.Prestamos;
-   using UCD.Dominio.Usuarios;
-   using UCD.Dominio.Usuarios.Tipos;
-   using UCD.Persistencia.Historial;
+using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Historial;
+using UCD.Dominio.Prestamos;
+using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
+using UCD.Persistencia.Historial;
 
-   namespace UCD.Persistencia.Tests.Historial;
+namespace UCD.Persistencia.Tests.Historial;
 
-   [TestClass]
-   public class RepositorioMovimientosBaseDeDatosTest
-   {
-       private const string DescripcionDocente = "Docente de la universidad";
-       private const string DescripcionSupervisor = "Supervisor del centro de equipamiento";
-       private const string DniSolicitante = "12345672";
-       private const string DniResolutor = "23456783";
-       private const string IdentificacionUnidad = "EQP-0001";
+[TestClass]
+public class RepositorioMovimientosBaseDeDatosTest
+{
+    private const string DescripcionDocente = "Docente de la universidad";
+    private const string DescripcionSupervisor = "Supervisor del centro de equipamiento";
+    private const string DniSolicitante = "12345672";
+    private const string DniResolutor = "23456783";
+    private const string IdentificacionUnidad = "EQP-0001";
 
-       private readonly DateTime fechaHora = new(2026, 10, 5, 10, 0, 0);
+    private readonly DateTime fechaHora = new(2026, 10, 5, 10, 0, 0);
+    private Catalogo catalogo = null!;
 
-       private ContextoUCD contexto = null!;
-       private RepositorioMovimientosBaseDeDatos repositorio = null!;
-       private Usuario solicitante = null!;
-       private Catalogo catalogo = null!;
-       private TipoEquipamiento tipoEquipamiento = null!;
-       private UnidadFisica unidad = null!;
+    private ContextoUCD contexto = null!;
+    private RepositorioMovimientosBaseDeDatos repositorio = null!;
+    private Usuario solicitante = null!;
+    private TipoEquipamiento tipoEquipamiento = null!;
+    private UnidadFisica unidad = null!;
 
-       [TestInitialize]
-       public void Inicializar()
-       {
-           contexto = ContextoEnMemoria.Crear();
-           repositorio = new RepositorioMovimientosBaseDeDatos(contexto);
+    [TestInitialize]
+    public void Inicializar()
+    {
+        contexto = ContextoEnMemoria.Crear();
+        repositorio = new RepositorioMovimientosBaseDeDatos(contexto);
 
-           var docente = new Docente();
-           docente.ActualizarDescripcion(DescripcionDocente);
-           solicitante = new Usuario(DniSolicitante, "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
-           solicitante.CambiarTipo(docente);
+        var docente = new Docente();
+        docente.ActualizarDescripcion(DescripcionDocente);
+        solicitante = new Usuario(DniSolicitante, "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
+        solicitante.CambiarTipo(docente);
 
-           catalogo = new Catalogo { Nombre = "Electrónica" };
-           tipoEquipamiento = CrearTipoEn(catalogo);
-           unidad = new UnidadFisica(IdentificacionUnidad, "Depósito central", null);
-           tipoEquipamiento.AgregarUnidadFisica(unidad);
-       }
+        catalogo = new Catalogo { Nombre = "Electrónica" };
+        tipoEquipamiento = CrearTipoEn(catalogo);
+        unidad = new UnidadFisica(IdentificacionUnidad, "Depósito central", null);
+        tipoEquipamiento.AgregarUnidadFisica(unidad);
+    }
 
-       [TestCleanup]
-       public void Limpiar()
-       {
-           contexto.Dispose();
-       }
+    [TestCleanup]
+    public void Limpiar()
+    {
+        contexto.Dispose();
+    }
 
-       private static TipoEquipamiento CrearTipoEn(Catalogo catalogoDelTipo)
-       {
-           var tipo = new TipoEquipamiento
-           {
-               Nombre = "Notebook",
-               DuracionMaximaDias = 5,
-               Categoria = Categoria.Computacion
-           };
-           catalogoDelTipo.AgregarTipoEquipamiento(tipo);
-           return tipo;
-       }
+    private static TipoEquipamiento CrearTipoEn(Catalogo catalogoDelTipo)
+    {
+        var tipo = new TipoEquipamiento
+        {
+            Nombre = "Notebook",
+            DuracionMaximaDias = 5,
+            Categoria = Categoria.Computacion
+        };
+        catalogoDelTipo.AgregarTipoEquipamiento(tipo);
+        return tipo;
+    }
 
-       private Prestamo CrearPrestamoDe(TipoEquipamiento tipo)
-       {
-           return new Prestamo(solicitante, tipo, 1, fechaHora, new CalculadoraDiasHabiles([]));
-       }
+    private Prestamo CrearPrestamoDe(TipoEquipamiento tipo)
+    {
+        return new Prestamo(solicitante, tipo, 1, fechaHora, new CalculadoraDiasHabiles([]));
+    }
 
-       private Usuario CrearResolutor()
-       {
-           var supervisor = new Supervisor();
-           supervisor.ActualizarDescripcion(DescripcionSupervisor);
-           var resolutor = new Usuario(DniResolutor, "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
-           resolutor.CambiarTipo(supervisor);
-           return resolutor;
-       }
+    private Usuario CrearResolutor()
+    {
+        var supervisor = new Supervisor();
+        supervisor.ActualizarDescripcion(DescripcionSupervisor);
+        var resolutor = new Usuario(DniResolutor, "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
+        resolutor.CambiarTipo(supervisor);
+        return resolutor;
+    }
 
-       [TestMethod]
-       public void Agregar_MovimientoSolicitud_SeGuardaConSuFechaHora()
-       {
-           var movimiento = new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento));
+    [TestMethod]
+    public void Agregar_MovimientoSolicitud_SeGuardaConSuFechaHora()
+    {
+        var movimiento = new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento));
 
-           repositorio.Agregar(movimiento);
-           contexto.ChangeTracker.Clear();
+        repositorio.Agregar(movimiento);
+        contexto.ChangeTracker.Clear();
 
-           Assert.AreEqual(fechaHora, contexto.Movimientos.Single().FechaHora);
-       }
+        Assert.AreEqual(fechaHora, contexto.Movimientos.Single().FechaHora);
+    }
 
-       [TestMethod]
-       public void ObtenerTodos_DosMovimientos_DevuelveAmbos()
-       {
-           Prestamo prestamo = CrearPrestamoDe(tipoEquipamiento);
-           repositorio.Agregar(new MovimientoSolicitud(fechaHora, prestamo));
-           repositorio.Agregar(new MovimientoRechazo(fechaHora.AddHours(1), prestamo, null));
-           contexto.ChangeTracker.Clear();
+    [TestMethod]
+    public void ObtenerTodos_DosMovimientos_DevuelveAmbos()
+    {
+        var prestamo = CrearPrestamoDe(tipoEquipamiento);
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora, prestamo));
+        repositorio.Agregar(new MovimientoRechazo(fechaHora.AddHours(1), prestamo, null));
+        contexto.ChangeTracker.Clear();
 
-           IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerTodos();
+        var movimientos = repositorio.ObtenerTodos();
 
-           Assert.HasCount(2, movimientos);
-       }
+        Assert.HasCount(2, movimientos);
+    }
 
-       [TestMethod]
-       public void ObtenerDelCatalogo_MovimientoDeOtroCatalogo_NoLoDevuelve()
-       {
-           var otroCatalogo = new Catalogo { Nombre = "Audiovisuales" };
-           repositorio.Agregar(new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento)));
-           repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddHours(1), CrearPrestamoDe(CrearTipoEn(otroCatalogo))));
-           contexto.ChangeTracker.Clear();
+    [TestMethod]
+    public void ObtenerDelCatalogo_MovimientoDeOtroCatalogo_NoLoDevuelve()
+    {
+        var otroCatalogo = new Catalogo { Nombre = "Audiovisuales" };
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento)));
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddHours(1), CrearPrestamoDe(CrearTipoEn(otroCatalogo))));
+        contexto.ChangeTracker.Clear();
 
-           IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerDelCatalogo(catalogo);
+        var movimientos = repositorio.ObtenerDelCatalogo(catalogo);
 
-           var fechasEsperadas = new List<DateTime> { fechaHora };
-           CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());
-       }
+        var fechasEsperadas = new List<DateTime> { fechaHora };
+        CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());
+    }
 
-       [TestMethod]
-       public void ObtenerDelCatalogo_Movimiento_SeRecuperaConSuSolicitante()
-       {
-           repositorio.Agregar(new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento)));
-           contexto.ChangeTracker.Clear();
+    [TestMethod]
+    public void ObtenerDelCatalogo_Movimiento_SeRecuperaConSuSolicitante()
+    {
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento)));
+        contexto.ChangeTracker.Clear();
 
-           Movimiento movimiento = repositorio.ObtenerDelCatalogo(catalogo).Single();
+        var movimiento = repositorio.ObtenerDelCatalogo(catalogo).Single();
 
-           Assert.AreEqual(DniSolicitante, movimiento.Solicitante.Dni);
-       }
+        Assert.AreEqual(DniSolicitante, movimiento.Solicitante.Dni);
+    }
 
-       [TestMethod]
-       public void ObtenerDelCatalogo_MovimientoDeUnidad_SeRecuperaConSuUnidad()
-       {
-           repositorio.Agregar(new MovimientoPrestamo(fechaHora, CrearPrestamoDe(tipoEquipamiento), null, unidad));
-           contexto.ChangeTracker.Clear();
+    [TestMethod]
+    public void ObtenerDelCatalogo_MovimientoDeUnidad_SeRecuperaConSuUnidad()
+    {
+        repositorio.Agregar(new MovimientoPrestamo(fechaHora, CrearPrestamoDe(tipoEquipamiento), null, unidad));
+        contexto.ChangeTracker.Clear();
 
-           var movimiento = (MovimientoDeUnidad)repositorio.ObtenerDelCatalogo(catalogo).Single();
+        var movimiento = (MovimientoDeUnidad)repositorio.ObtenerDelCatalogo(catalogo).Single();
 
-           Assert.AreEqual(IdentificacionUnidad, movimiento.Unidad.Identificacion);
-       }
+        Assert.AreEqual(IdentificacionUnidad, movimiento.Unidad.Identificacion);
+    }
 
-       [TestMethod]
-       public void ObtenerDelCatalogo_MovimientoAprobacion_SeRecuperaConSuResolutor()
-       {
-           repositorio.Agregar(new MovimientoAprobacion(fechaHora, CrearPrestamoDe(tipoEquipamiento), CrearResolutor()));
-           contexto.ChangeTracker.Clear();
+    [TestMethod]
+    public void ObtenerDelCatalogo_MovimientoAprobacion_SeRecuperaConSuResolutor()
+    {
+        repositorio.Agregar(new MovimientoAprobacion(fechaHora, CrearPrestamoDe(tipoEquipamiento), CrearResolutor()));
+        contexto.ChangeTracker.Clear();
 
-           Movimiento movimiento = repositorio.ObtenerDelCatalogo(catalogo).Single();
+        var movimiento = repositorio.ObtenerDelCatalogo(catalogo).Single();
 
-           Assert.AreEqual(DniResolutor, movimiento.Resolutor?.Dni);
-       }
+        Assert.AreEqual(DniResolutor, movimiento.Resolutor?.Dni);
+    }
 
-       [TestMethod]
-       public void ObtenerDelCatalogo_DosMovimientos_DevuelveElMasRecientePrimero()
-       {
-           Prestamo prestamo = CrearPrestamoDe(tipoEquipamiento);
-           repositorio.Agregar(new MovimientoSolicitud(fechaHora, prestamo));
-           repositorio.Agregar(new MovimientoRechazo(fechaHora.AddHours(1), prestamo, null));
-           contexto.ChangeTracker.Clear();
+    [TestMethod]
+    public void ObtenerDelCatalogo_DosMovimientos_DevuelveElMasRecientePrimero()
+    {
+        var prestamo = CrearPrestamoDe(tipoEquipamiento);
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora, prestamo));
+        repositorio.Agregar(new MovimientoRechazo(fechaHora.AddHours(1), prestamo, null));
+        contexto.ChangeTracker.Clear();
 
-           IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerDelCatalogo(catalogo);
+        var movimientos = repositorio.ObtenerDelCatalogo(catalogo);
 
-           Assert.AreEqual(fechaHora.AddHours(1), movimientos.First().FechaHora);
-       }
+        Assert.AreEqual(fechaHora.AddHours(1), movimientos.First().FechaHora);
+    }
 
-       [TestMethod]
-       public void ObtenerEntre_MovimientosAntesDentroYDespues_DevuelveSoloElDelRango()
-       {
-           Prestamo prestamo = CrearPrestamoDe(tipoEquipamiento);
-           repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddDays(-1), prestamo));
-           repositorio.Agregar(new MovimientoRechazo(fechaHora, prestamo, null));
-           repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddDays(2), CrearPrestamoDe(tipoEquipamiento)));
-           contexto.ChangeTracker.Clear();
+    [TestMethod]
+    public void ObtenerEntre_MovimientosAntesDentroYDespues_DevuelveSoloElDelRango()
+    {
+        var prestamo = CrearPrestamoDe(tipoEquipamiento);
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddDays(-1), prestamo));
+        repositorio.Agregar(new MovimientoRechazo(fechaHora, prestamo, null));
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddDays(2), CrearPrestamoDe(tipoEquipamiento)));
+        contexto.ChangeTracker.Clear();
 
-           IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerEntre(fechaHora, fechaHora.AddDays(1));
+        var movimientos = repositorio.ObtenerEntre(fechaHora, fechaHora.AddDays(1));
 
-           var fechasEsperadas = new List<DateTime> { fechaHora };
-           CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());
-       }
+        var fechasEsperadas = new List<DateTime> { fechaHora };
+        CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());
+    }
 
-       [TestMethod]
-       public void ObtenerEntre_MovimientoMasTardeElUltimoDia_LoDevuelve()
-       {
-           var ultimoDia = new DateTime(2026, 10, 6);
-           repositorio.Agregar(new MovimientoSolicitud(ultimoDia.AddHours(18), CrearPrestamoDe(tipoEquipamiento)));
-           contexto.ChangeTracker.Clear();
+    [TestMethod]
+    public void ObtenerEntre_MovimientoMasTardeElUltimoDia_LoDevuelve()
+    {
+        var ultimoDia = new DateTime(2026, 10, 6);
+        repositorio.Agregar(new MovimientoSolicitud(ultimoDia.AddHours(18), CrearPrestamoDe(tipoEquipamiento)));
+        contexto.ChangeTracker.Clear();
 
-           IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerEntre(fechaHora, ultimoDia);
+        var movimientos = repositorio.ObtenerEntre(fechaHora, ultimoDia);
 
-           Assert.HasCount(1, movimientos);
-       }
+        Assert.HasCount(1, movimientos);
+    }
 
-       [TestMethod]
-       public void ObtenerEntre_Movimiento_SeRecuperaConSuCatalogo()
-       {
-           repositorio.Agregar(new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento)));
-           contexto.ChangeTracker.Clear();
+    [TestMethod]
+    public void ObtenerEntre_Movimiento_SeRecuperaConSuCatalogo()
+    {
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento)));
+        contexto.ChangeTracker.Clear();
 
-           Movimiento movimiento = repositorio.ObtenerEntre(fechaHora, fechaHora).Single();
+        var movimiento = repositorio.ObtenerEntre(fechaHora, fechaHora).Single();
 
-           Assert.AreEqual(catalogo.Nombre, movimiento.Catalogo?.Nombre);
-       }
-   }
+        Assert.AreEqual(catalogo.Nombre, movimiento.Catalogo?.Nombre);
+    }
+}
