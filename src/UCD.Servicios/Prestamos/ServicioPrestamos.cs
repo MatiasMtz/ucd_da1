@@ -31,6 +31,7 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarRepositorioNoNulo(repositorio);
         ValidarRepositorioMovimientosNoNulo(repositorioMovimientos);
         ValidarServicioNotificacionesNoNulo(servicioNotificaciones);
+        ValidarServicioAuditoriaNoNulo(servicioAuditoria);
         ValidarCalculadoraNoNula(calculadora);
         ValidarRelojNoNulo(reloj);
         this.repositorio = repositorio;
@@ -75,6 +76,7 @@ public class ServicioPrestamos : IServicioPrestamos
         repositorio.Actualizar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, resolutor));
         servicioNotificaciones.NotificarRechazo(prestamo);
+        servicioAuditoria.Registrar(resolutor, AccionesAuditoria.RechazoPrestamo);
     }
 
     public IReadOnlyList<Prestamo> ListarPendientesDeAprobacion(Usuario resolutor)
@@ -218,6 +220,14 @@ public class ServicioPrestamos : IServicioPrestamos
         if (servicioNotificaciones is null)
         {
             throw new ServicioNuloExcepcion("El servicio de notificaciones no puede ser nulo");
+        }
+    }
+
+    private void ValidarServicioAuditoriaNoNulo(IServicioAuditoria servicioAuditoria)
+    {
+        if (servicioAuditoria is null)
+        {
+            throw new ServicioNuloExcepcion("El servicio de auditoría no puede ser nulo");
         }
     }
 
