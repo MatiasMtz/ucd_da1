@@ -11,6 +11,9 @@ public class NotificacionConfiguracion : IEntityTypeConfiguration<Notificacion>
     public void Configure(EntityTypeBuilder<Notificacion> builder)
     {
         builder.HasKey(notificacion => notificacion.Id);
+        builder.HasOne(notificacion => notificacion.Prestamo)
+            .WithMany()
+            .OnDelete(DeleteBehavior.Restrict);
         builder.HasDiscriminator<string>(ColumnaDiscriminador)
             .HasValue<NotificacionAprobacion>(nameof(NotificacionAprobacion))
             .HasValue<NotificacionRechazo>(nameof(NotificacionRechazo))
