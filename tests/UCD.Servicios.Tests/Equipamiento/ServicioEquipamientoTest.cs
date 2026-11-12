@@ -501,4 +501,15 @@ public class ServicioEquipamientoTest
 
         Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
     }
+
+    [TestMethod]
+    public void Reactivar_TipoDiscontinuado_GuardaElCatalogoDelTipo()
+    {
+        var tipo = AgregarTipoAlCatalogo(NombreTipo);
+        tipo.Discontinuar();
+
+        servicioEquipamiento.Reactivar(CrearUsuarioDeTipo(new Supervisor()), tipo);
+
+        Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
+    }
 }
