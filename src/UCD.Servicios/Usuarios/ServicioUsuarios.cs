@@ -48,6 +48,7 @@ public class ServicioUsuarios : IServicioUsuarios
     {
         ValidarGestionaUsuarios(solicitante);
         ValidarNoEsElMismoUsuario(solicitante, usuario);
+        ValidarNoEsElUltimoAdministrador(usuario);
         usuario.CambiarTipo(tipo);
         repositorio.Actualizar(usuario);
         servicioAuditoria.Registrar(solicitante, AccionesAuditoria.CambioTipoUsuario);
