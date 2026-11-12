@@ -131,4 +131,34 @@ public class RepositorioNotificacionesBaseDeDatosTest
 
         Assert.IsFalse(repositorio.ExisteVencimientoSinLeer(prestamo));
     }
+
+    [TestMethod]
+    public void Actualizar_NotificacionMarcadaComoLeida_GuardaElCambio()
+    {
+        var notificacion = new NotificacionAprobacion(fechaInicio, prestamo);
+        repositorio.Agregar(notificacion);
+        notificacion.MarcarComoLeida();
+
+        repositorio.Actualizar(notificacion);
+        contexto.ChangeTracker.Clear();
+
+        Assert.IsTrue(contexto.Notificaciones.Single().Leida);
+    }
+
+    [TestMethod]
+    public void Actualizar_NotificacionDePrestamoActivoNoTrackeada_GuardaElCambio()
+    {
+        var unidad = new UnidadFisica("EQP-0001", "Depósito central", null);
+        tipoEquipamiento.AgregarUnidadFisica(unidad);
+        prestamo.AsignarUnidades([unidad]);
+        var notificacion = new NotificacionVencimiento(fechaInicio, prestamo);
+        repositorio.Agregar(notificacion);
+        contexto.ChangeTracker.Clear();
+        notificacion.MarcarComoLeida();
+
+        repositorio.Actualizar(notificacion);
+        contexto.ChangeTracker.Clear();
+
+        Assert.IsTrue(contexto.Notificaciones.Single().Leida);
+    }
 }
