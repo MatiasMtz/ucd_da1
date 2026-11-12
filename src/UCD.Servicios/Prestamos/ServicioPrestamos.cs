@@ -40,6 +40,7 @@ public class ServicioPrestamos : IServicioPrestamos
         var prestamo = new Prestamo(solicitante, tipoEquipamiento, cantidad, reloj.Ahora, calculadora);
         ValidarLimitePrestamos(solicitante);
         ValidarLimiteUnidades(prestamo);
+        repositorio.Agregar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoSolicitud(prestamo.FechaInicio, prestamo));
 
         if (!tipoEquipamiento.AprobacionPrevia)
@@ -47,7 +48,6 @@ public class ServicioPrestamos : IServicioPrestamos
             AsignarUnidadesORechazar(prestamo, tipoEquipamiento, cantidad);
         }
 
-        repositorio.Agregar(prestamo);
         return prestamo;
     }
 
