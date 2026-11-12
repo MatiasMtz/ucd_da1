@@ -272,4 +272,17 @@ public class RepositorioMovimientosBaseDeDatosTest
 
         Assert.AreEqual(DniResolutor, solicitud.Prestamo.Resolutor?.Dni);
     }
+
+    [TestMethod]
+    public void ObtenerSolicitudesEntre_PrestamoActivo_SeRecuperaConSusUnidades()
+    {
+        var prestamo = CrearPrestamoDe(tipoEquipamiento);
+        prestamo.AsignarUnidades([unidad]);
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora, prestamo));
+        contexto.ChangeTracker.Clear();
+
+        var solicitud = repositorio.ObtenerSolicitudesEntre(fechaHora, fechaHora).Single();
+
+        Assert.AreEqual(IdentificacionUnidad, solicitud.Prestamo.UnidadesAsignadas.Single().Identificacion);
+    }
 }
