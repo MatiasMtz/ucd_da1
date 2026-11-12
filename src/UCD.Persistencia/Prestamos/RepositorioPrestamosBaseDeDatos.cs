@@ -8,9 +8,6 @@ namespace UCD.Persistencia.Prestamos;
 
 public class RepositorioPrestamosBaseDeDatos : IRepositorioPrestamos
 {
-    private const string ColumnaPrestamo = "PrestamoId";
-    private const string ColumnaUnidad = "UnidadesAsignadasId";
-
     private readonly ContextoUCD contexto;
 
     public RepositorioPrestamosBaseDeDatos(ContextoUCD contexto)
@@ -101,7 +98,7 @@ public class RepositorioPrestamosBaseDeDatos : IRepositorioPrestamos
 
         foreach (EntityEntry<Dictionary<string, object>> asignacion in AsignacionesDe(prestamo))
         {
-            asignacion.State = unidadesYaGuardadas.Contains((int)asignacion.Entity[ColumnaUnidad])
+            asignacion.State = unidadesYaGuardadas.Contains((int)asignacion.Entity[PrestamoConfiguracion.ColumnaUnidad])
                 ? EntityState.Unchanged
                 : EntityState.Added;
         }
@@ -111,7 +108,7 @@ public class RepositorioPrestamosBaseDeDatos : IRepositorioPrestamos
     {
         return contexto.ChangeTracker.Entries<Dictionary<string, object>>()
             .Where(asignacion => asignacion.Metadata.Name == PrestamoConfiguracion.TablaUnidadesAsignadas
-                                 && (int)asignacion.Entity[ColumnaPrestamo] == prestamo.Id)
+                                 && (int)asignacion.Entity[PrestamoConfiguracion.ColumnaPrestamo] == prestamo.Id)
             .ToList();
     }
 }
