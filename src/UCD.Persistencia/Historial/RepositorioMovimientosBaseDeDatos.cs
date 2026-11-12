@@ -21,7 +21,9 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
 
     public IReadOnlyList<Movimiento> ObtenerTodos()
     {
-        return MovimientosConSusRelaciones().ToList();
+        return MovimientosConSusRelaciones()
+            .OrderByDescending(movimiento => movimiento.FechaHora)
+            .ToList();
     }
 
     public IReadOnlyList<Movimiento> ObtenerDelCatalogo(Catalogo catalogo)
