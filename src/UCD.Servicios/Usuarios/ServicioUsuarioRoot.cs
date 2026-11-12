@@ -28,7 +28,12 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
     private Usuario CrearRoot()
     {
         var root = new Usuario(DniRoot, NombreRoot, ApellidoRoot, EmailRoot, ContrasenaRoot);
-        root.CambiarTipo(repositorioTipos.ObtenerTodos().OfType<Administrador>().FirstOrDefault() ?? new Administrador());
+        root.CambiarTipo(ObtenerAdministrador());
         return root;
+    }
+
+    private Administrador ObtenerAdministrador()
+    {
+        return repositorioTipos.ObtenerTodos().OfType<Administrador>().FirstOrDefault() ?? new Administrador();
     }
 }
