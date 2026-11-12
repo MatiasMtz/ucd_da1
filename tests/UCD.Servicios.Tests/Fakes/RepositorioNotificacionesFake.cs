@@ -7,11 +7,28 @@ namespace UCD.Servicios.Tests.Fakes;
 internal class RepositorioNotificacionesFake : IRepositorioNotificaciones
 {
     private readonly List<Notificacion> notificaciones = [];
+    private readonly RepositorioPrestamosFake? repositorioPrestamos;
 
     public List<Notificacion> Actualizadas { get; } = [];
 
+    public bool PrestamoActualizadoAntesDeCadaNotificacion { get; private set; } = true;
+
+    public RepositorioNotificacionesFake()
+    {
+    }
+
+    public RepositorioNotificacionesFake(RepositorioPrestamosFake repositorioPrestamos)
+    {
+        this.repositorioPrestamos = repositorioPrestamos;
+    }
+
     public void Agregar(Notificacion notificacion)
     {
+        if (repositorioPrestamos?.Actualizados.Contains(notificacion.Prestamo) == false)
+        {
+            PrestamoActualizadoAntesDeCadaNotificacion = false;
+        }
+
         notificaciones.Add(notificacion);
     }
 

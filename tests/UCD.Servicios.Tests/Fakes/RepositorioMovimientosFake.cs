@@ -9,6 +9,8 @@ internal class RepositorioMovimientosFake : IRepositorioMovimientos
 
     public bool PrestamoGuardadoAntesDeCadaMovimiento { get; private set; } = true;
 
+    public bool PrestamoActualizadoAntesDeCadaResolucion { get; private set; } = true;
+
     public RepositorioMovimientosFake()
     {
     }
@@ -23,6 +25,12 @@ internal class RepositorioMovimientosFake : IRepositorioMovimientos
         if (repositorioPrestamos?.ObtenerDeSolicitante(movimiento.Solicitante).Contains(movimiento.Prestamo) == false)
         {
             PrestamoGuardadoAntesDeCadaMovimiento = false;
+        }
+
+        if (repositorioPrestamos is not null && movimiento is not MovimientoSolicitud
+                                              && !repositorioPrestamos.Actualizados.Contains(movimiento.Prestamo))
+        {
+            PrestamoActualizadoAntesDeCadaResolucion = false;
         }
 
         movimientos.Add(movimiento);

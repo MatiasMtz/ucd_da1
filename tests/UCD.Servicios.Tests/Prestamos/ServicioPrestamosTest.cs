@@ -734,6 +734,44 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Aprobar_ConUnidadesDisponibles_GuardaElPrestamoAntesQueSusMovimientos()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        var movimientosQueVenElPrestamo = new RepositorioMovimientosFake(repositorio);
+        servicio = new ServicioPrestamos(repositorio, movimientosQueVenElPrestamo, servicioNotificaciones, calculadora,
+            reloj);
+
+        SolicitarYAprobar();
+
+        Assert.IsTrue(movimientosQueVenElPrestamo.PrestamoActualizadoAntesDeCadaResolucion);
+    }
+
+    [TestMethod]
+    public void Aprobar_SinUnidadesSuficientes_GuardaElPrestamoAntesQueElMovimientoDeRechazo()
+    {
+        var movimientosQueVenElPrestamo = new RepositorioMovimientosFake(repositorio);
+        servicio = new ServicioPrestamos(repositorio, movimientosQueVenElPrestamo, servicioNotificaciones, calculadora,
+            reloj);
+
+        SolicitarYAprobar();
+
+        Assert.IsTrue(movimientosQueVenElPrestamo.PrestamoActualizadoAntesDeCadaResolucion);
+    }
+
+    [TestMethod]
+    public void Aprobar_ConUnidadesDisponibles_GuardaElPrestamoAntesQueLaNotificacion()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        var notificacionesQueVenElPrestamo = new RepositorioNotificacionesFake(repositorio);
+        servicio = new ServicioPrestamos(repositorio, repositorioMovimientos,
+            new ServicioNotificaciones(notificacionesQueVenElPrestamo, repositorio, reloj), calculadora, reloj);
+
+        SolicitarYAprobar();
+
+        Assert.IsTrue(notificacionesQueVenElPrestamo.PrestamoActualizadoAntesDeCadaNotificacion);
+    }
+
+    [TestMethod]
     public void Aprobar_SinUnidadesSuficientes_GuardaLosCambiosDelPrestamo()
     {
         Prestamo prestamo = SolicitarConAprobacionPrevia();
