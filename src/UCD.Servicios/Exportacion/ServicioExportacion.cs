@@ -21,6 +21,11 @@ public class ServicioExportacion : IServicioExportacion
 
     private void ValidarPermiso(Usuario solicitante)
     {
+        if (solicitante is null)
+        {
+            throw new UsuarioNuloExcepcion("El usuario que realiza la operación es obligatorio");
+        }
+
         if (!solicitante.TienePermiso(Permiso.ExportarHistorico))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para exportar el histórico");
