@@ -10,6 +10,8 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
     private const string ApellidoRoot = "Sistema";
     private const string EmailRoot = "root@ucd.edu.uy";
     private const string ContrasenaRoot = "Root1234";
+    private const string DescripcionAdministrador =
+        "Acceso completo al sistema: usuarios, tipos de usuario, catálogos y préstamos.";
 
     private readonly IRepositorioUsuarios repositorioUsuarios;
     private readonly IRepositorioTiposUsuario repositorioTipos;
@@ -34,6 +36,13 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
 
     private Administrador ObtenerAdministrador()
     {
-        return repositorioTipos.ObtenerTodos().OfType<Administrador>().FirstOrDefault() ?? new Administrador();
+        return repositorioTipos.ObtenerTodos().OfType<Administrador>().FirstOrDefault() ?? CrearAdministrador();
+    }
+
+    private Administrador CrearAdministrador()
+    {
+        var administrador = new Administrador();
+        administrador.ActualizarDescripcion(DescripcionAdministrador);
+        return administrador;
     }
 }
