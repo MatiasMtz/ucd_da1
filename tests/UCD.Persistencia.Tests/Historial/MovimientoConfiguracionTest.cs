@@ -14,4 +14,13 @@ public class MovimientoConfiguracionTest
 
         Assert.AreEqual(TipoMovimiento.Prestamo, entidad.GetDiscriminatorValue());
     }
+
+    [TestMethod]
+    public void Tipo_EnElModelo_SeGuardaComoTexto()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+        var entidad = contexto.Model.FindEntityType(typeof(Movimiento))!;
+
+        Assert.AreEqual(typeof(string), entidad.FindProperty(nameof(Movimiento.Tipo))!.GetProviderClrType());
+    }
 }
