@@ -1,5 +1,8 @@
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Prestamos;
+using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Persistencia.Historial;
 
 namespace UCD.Persistencia.Tests.Historial;
@@ -17,6 +20,20 @@ public class RepositorioMovimientosEnMemoriaTest
     {
         repositorio = new RepositorioMovimientosEnMemoria();
         prestamo = new PrestamoDePrueba().Crear();
+    }
+
+    private static Prestamo CrearPrestamoEn(Catalogo catalogo)
+    {
+        var solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
+        solicitante.CambiarTipo(new Estudiante());
+        var tipo = new TipoEquipamiento
+        {
+            Nombre = "Notebook",
+            DuracionMaximaDias = 5,
+            Categoria = Categoria.Computacion
+        };
+        catalogo.AgregarTipoEquipamiento(tipo);
+        return new Prestamo(solicitante, tipo, 1, new DateTime(2026, 10, 1), new CalculadoraDiasHabiles([]));
     }
 
     [TestMethod]
@@ -52,5 +69,21 @@ public class RepositorioMovimientosEnMemoriaTest
         repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida.AddHours(1), prestamo));
 
         Assert.HasCount(2, repositorio.ObtenerTodos());
+    }
+
+    [TestMethod]
+    public void ObtenerDelCatalogo_MovimientosDeDosCatalogos_DevuelveLosDelCatalogoDelMasRecienteAlMasAntiguo()
+    {
+        var catalogo = new Catalogo { Nombre = "Electrónica" };
+        Prestamo prestamoDelCatalogo = CrearPrestamoEn(catalogo);
+        repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida, prestamoDelCatalogo));
+        repositorio.Agregar(new MovimientoRechazo(fechaHoraValida.AddHours(1), prestamoDelCatalogo, null));
+        repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida.AddHours(2),
+            CrearPrestamoEn(new Catalogo { Nombre = "Audiovisuales" })));
+
+        IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerDelCatalogo(catalogo);
+
+        var fechasEsperadas = new List<DateTime> { fechaHoraValida.AddHours(1), fechaHoraValida };
+        CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());
     }
 }
