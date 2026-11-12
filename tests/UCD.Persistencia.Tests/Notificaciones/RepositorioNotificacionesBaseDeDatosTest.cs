@@ -90,4 +90,45 @@ public class RepositorioNotificacionesBaseDeDatosTest
 
         Assert.IsEmpty(repositorio.ObtenerNoLeidasDe(solicitante));
     }
+
+    [TestMethod]
+    public void ExisteVencimientoSinLeer_VencimientoSinLeerDelPrestamo_DevuelveTrue()
+    {
+        repositorio.Agregar(new NotificacionVencimiento(fechaInicio, prestamo));
+        contexto.ChangeTracker.Clear();
+
+        Assert.IsTrue(repositorio.ExisteVencimientoSinLeer(prestamo));
+    }
+
+    [TestMethod]
+    public void ExisteVencimientoSinLeer_AprobacionSinLeerDelPrestamo_DevuelveFalse()
+    {
+        repositorio.Agregar(new NotificacionAprobacion(fechaInicio, prestamo));
+        contexto.ChangeTracker.Clear();
+
+        Assert.IsFalse(repositorio.ExisteVencimientoSinLeer(prestamo));
+    }
+
+    [TestMethod]
+    public void ExisteVencimientoSinLeer_VencimientoLeido_DevuelveFalse()
+    {
+        var notificacion = new NotificacionVencimiento(fechaInicio, prestamo);
+        notificacion.MarcarComoLeida();
+        repositorio.Agregar(notificacion);
+        contexto.ChangeTracker.Clear();
+
+        Assert.IsFalse(repositorio.ExisteVencimientoSinLeer(prestamo));
+    }
+
+    [TestMethod]
+    public void ExisteVencimientoSinLeer_VencimientoDeOtroPrestamo_DevuelveFalse()
+    {
+        Prestamo otroPrestamo = CrearPrestamoDe(solicitante);
+        repositorio.Agregar(new NotificacionVencimiento(fechaInicio, otroPrestamo));
+        contexto.Add(prestamo);
+        contexto.SaveChanges();
+        contexto.ChangeTracker.Clear();
+
+        Assert.IsFalse(repositorio.ExisteVencimientoSinLeer(prestamo));
+    }
 }
