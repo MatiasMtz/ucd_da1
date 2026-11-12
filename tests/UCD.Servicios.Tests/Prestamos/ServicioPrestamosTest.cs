@@ -114,6 +114,14 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Constructor_ServicioAuditoriaNulo_LanzaServicioNuloExcepcion()
+    {
+        Assert.ThrowsExactly<ServicioNuloExcepcion>(
+            () => new ServicioPrestamos(repositorio, repositorioMovimientos, servicioNotificaciones, null!, calculadora,
+                reloj));
+    }
+
+    [TestMethod]
     public void Constructor_CalculadoraNula_LanzaCalculadoraDiasHabilesNulaExcepcion()
     {
         Assert.ThrowsExactly<CalculadoraDiasHabilesNulaExcepcion>(() => new ServicioPrestamos(repositorio, repositorioMovimientos, servicioNotificaciones, servicioAuditoria, null!, reloj));
@@ -533,6 +541,17 @@ public class ServicioPrestamosTest
         SolicitarYAprobar();
 
         RegistroAuditoria registro = RegistroDe(AccionesAuditoria.ActivacionPrestamo);
+        Assert.AreSame(supervisor, registro.Ejecutor);
+    }
+
+    [TestMethod]
+    public void Rechazar_SolicitudPendiente_RegistraElRechazoDelSupervisorEnElLog()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Rechazar(prestamo, supervisor, MotivoRechazo);
+
+        RegistroAuditoria registro = RegistroDe(AccionesAuditoria.RechazoPrestamo);
         Assert.AreSame(supervisor, registro.Ejecutor);
     }
 
