@@ -1,3 +1,5 @@
+using UCD.Dominio.Devoluciones;
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
@@ -31,6 +33,16 @@ public class ServicioExportacionTest
         servicio = new ServicioExportacion(repositorioMovimientos, repositorioDevoluciones, [generadorCsv, generadorXlsx]);
         supervisor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
         supervisor.CambiarTipo(new Supervisor());
+    }
+
+    private Devolucion CrearDevolucion(DateTime fechaHora)
+    {
+        var prestamo = new PrestamoDePrueba().Crear();
+        var unidad = new UnidadFisica("EQP-0001", "Depósito central", null);
+        prestamo.TipoEquipamiento.AgregarUnidadFisica(unidad);
+        prestamo.AsignarUnidades([unidad]);
+        return new Devolucion(prestamo, supervisor, fechaHora,
+            [new DetalleDevolucion(unidad, new CondicionSinObservaciones(), null)]);
     }
 
     [TestMethod]
@@ -75,5 +87,17 @@ public class ServicioExportacionTest
 
         var tablaDePrestamos = generadorCsv.TablasRecibidas.Single(tabla => tabla.Nombre == "Préstamos");
         Assert.HasCount(1, tablaDePrestamos.Filas);
+    }
+
+    [TestMethod]
+    public void Exportar_DevolucionesDentroYFueraDelRango_AlGeneradorLlegaSoloLaDelRango()
+    {
+        repositorioDevoluciones.Agregar(CrearDevolucion(new DateTime(2026, 10, 10, 16, 0, 0)));
+        repositorioDevoluciones.Agregar(CrearDevolucion(new DateTime(2026, 11, 10, 16, 0, 0)));
+
+        servicio.Exportar(supervisor, desde, hasta);
+
+        var tablaDeDevoluciones = generadorCsv.TablasRecibidas.Single(tabla => tabla.Nombre == "Devoluciones");
+        Assert.HasCount(1, tablaDeDevoluciones.Filas);
     }
 }
