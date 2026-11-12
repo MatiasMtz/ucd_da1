@@ -1,0 +1,117 @@
+@page "/exportacion"
+@using UCD.Dominio.Excepciones
+@using UCD.Servicios.Exportacion
+@using UCD.Servicios.Tiempo
+@inject EstadoSesion Sesion
+@inject IServicioExportacion ServicioExportacion
+@inject IReloj Reloj
+@inject IJSRuntime JS
+@inject NavigationManager Navegacion
+
+<PageTitle>Exportar histórico · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Historial</div>
+        <h1>Exportar histórico</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+
+@if (aviso is not null)
+{
+    <div class="mensaje-ok">@aviso</div>
+}
+
+<p>
+    Incluye los préstamos solicitados y las devoluciones registradas entre las dos fechas, con ambos días
+    completos, de todos los catálogos (también los eliminados). Se generan dos CSV y un XLSX con la misma información.
+</p>
+
+<div class="filtros">
+    <label class="campo" style="margin:0">
+        <span>Desde (incluido)</span>
+        <input type="date" @bind="desde" />
+    </label>
+    <label class="campo" style="margin:0">
+        <span>Hasta (incluido)</span>
+        <input type="date" @bind="hasta" />
+    </label>
+    <button class="boton primario" @onclick="Exportar">Generar archivos</button>
+</div>
+
+@if (archivos.Count > 0)
+{
+    <div class="card">
+        <table class="tabla">
+            <thead>
+            <tr>
+                <th>Archivo</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var archivo in archivos)
+            {
+                <tr>
+                    <td>@archivo.Nombre</td>
+                    <td><button class="boton secundario" @onclick="() => Descargar(archivo)">Descargar</button></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private const int DiasPorDefecto = 30;
+
+    private IReadOnlyList<ArchivoExportado> archivos = [];
+    private DateTime desde;
+    private DateTime hasta;
+    private string? error;
+    private string? aviso;
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        hasta = Reloj.Ahora.Date;
+        desde = hasta.AddDays(-DiasPorDefecto);
+    }
+
+    private void Exportar()
+    {
+        error = null;
+        aviso = null;
+        archivos = [];
+        try
+        {
+            archivos = ServicioExportacion.Exportar(Sesion.UsuarioActual!, desde, hasta);
+            aviso = $"Archivos generados para el período del {desde:dd/MM/yyyy} al {hasta:dd/MM/yyyy}. Descargá los que necesites.";
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+    }
+
+    private async Task Descargar(ArchivoExportado archivo)
+    {
+        using var flujo = new MemoryStream(archivo.Contenido);
+        using var referencia = new DotNetStreamReference(flujo);
+        await JS.InvokeVoidAsync("descargarArchivo", archivo.Nombre, referencia);
+    }
+}
