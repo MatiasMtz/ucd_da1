@@ -3,6 +3,7 @@ using UCD.Dominio.Historial;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Auditoria;
 using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Devoluciones;
@@ -14,7 +15,7 @@ public class ServicioDevoluciones : IServicioDevoluciones
     private readonly IRepositorioPrestamos repositorioPrestamos;
 
     public ServicioDevoluciones(IRepositorioDevoluciones repositorio, IRepositorioMovimientos repositorioMovimientos,
-        IRepositorioPrestamos repositorioPrestamos)
+        IRepositorioPrestamos repositorioPrestamos, IServicioAuditoria servicioAuditoria)
     {
         ValidarRepositorioNoNulo(repositorio);
         ValidarRepositorioMovimientosNoNulo(repositorioMovimientos);
