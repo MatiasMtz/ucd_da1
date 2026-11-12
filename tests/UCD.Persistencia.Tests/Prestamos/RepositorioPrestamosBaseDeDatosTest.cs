@@ -411,4 +411,15 @@ public class RepositorioPrestamosBaseDeDatosTest
 
         Assert.IsTrue(existen);
     }
+
+    [TestMethod]
+    public void ExistenVigentesEnCatalogo_PrestamoRechazadoDelCatalogo_DevuelveFalso()
+    {
+        repositorio.Agregar(CrearPrestamoRechazado());
+        contexto.ChangeTracker.Clear();
+
+        bool existen = repositorio.ExistenVigentesEnCatalogo(tipoEquipamiento.Catalogo!);
+
+        Assert.IsFalse(existen);
+    }
 }
