@@ -38,6 +38,6 @@ public class RepositorioUsuariosEnMemoria : IRepositorioUsuarios
 
     public int ContarActivosDelTipo(TipoUsuario tipo)
     {
-        return 0;
+        return usuarios.Count(usuario => usuario.Activo && usuario.Tipo == tipo);
     }
 }
