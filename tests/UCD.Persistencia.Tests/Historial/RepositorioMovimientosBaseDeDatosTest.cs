@@ -157,4 +157,19 @@
 
            Assert.AreEqual(fechaHora.AddHours(1), movimientos.First().FechaHora);
        }
+
+       [TestMethod]
+       public void ObtenerEntre_MovimientosAntesDentroYDespues_DevuelveSoloElDelRango()
+       {
+           Prestamo prestamo = CrearPrestamoDe(tipoEquipamiento);
+           repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddDays(-1), prestamo));
+           repositorio.Agregar(new MovimientoRechazo(fechaHora, prestamo, null));
+           repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddDays(2), CrearPrestamoDe(tipoEquipamiento)));
+           contexto.ChangeTracker.Clear();
+
+           IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerEntre(fechaHora, fechaHora.AddDays(1));
+
+           var fechasEsperadas = new List<DateTime> { fechaHora };
+           CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());
+       }
    }

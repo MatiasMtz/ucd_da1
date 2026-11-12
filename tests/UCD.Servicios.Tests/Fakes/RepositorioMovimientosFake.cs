@@ -24,4 +24,11 @@ internal class RepositorioMovimientosFake : IRepositorioMovimientos
             .OrderByDescending(movimiento => movimiento.FechaHora)
             .ToList();
     }
+
+    public IReadOnlyList<Movimiento> ObtenerEntre(DateTime desde, DateTime hasta)
+    {
+        return movimientos
+            .Where(movimiento => movimiento.FechaHora.Date >= desde.Date && movimiento.FechaHora.Date <= hasta.Date)
+            .ToList();
+    }
 }

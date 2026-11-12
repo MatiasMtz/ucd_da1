@@ -21,4 +21,9 @@ public class RepositorioMovimientosEnMemoria : IRepositorioMovimientos
     {
         throw new NotImplementedException();
     }
+
+    public IReadOnlyList<Movimiento> ObtenerEntre(DateTime desde, DateTime hasta)
+    {
+        throw new NotImplementedException();
+    }
 }

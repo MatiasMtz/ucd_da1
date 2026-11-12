@@ -9,4 +9,6 @@ public interface IRepositorioMovimientos
 
     IReadOnlyList<Movimiento> ObtenerDelCatalogo(Catalogo catalogo);
 
+    IReadOnlyList<Movimiento> ObtenerEntre(DateTime desde, DateTime hasta);
+
 }

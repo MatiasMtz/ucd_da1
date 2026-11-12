@@ -33,11 +33,16 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
     }
 
     private IQueryable<Movimiento> MovimientosConSusRelaciones()
-        {
-            return contexto.Movimientos
-                .Include(movimiento => movimiento.Prestamo)
-                    .ThenInclude(prestamo => prestamo.Solicitante)
-                .Include(movimiento => ((MovimientoDeUnidad)movimiento).Unidad)
-                .Include(movimiento => movimiento.Resolutor);
-        }
+    {
+        return contexto.Movimientos
+            .Include(movimiento => movimiento.Prestamo)
+                .ThenInclude(prestamo => prestamo.Solicitante)
+            .Include(movimiento => ((MovimientoDeUnidad)movimiento).Unidad)
+            .Include(movimiento => movimiento.Resolutor);
+    }
+
+    public IReadOnlyList<Movimiento> ObtenerEntre(DateTime desde, DateTime hasta)
+    {
+        throw new NotImplementedException();
+    }
 }
