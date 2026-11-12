@@ -40,6 +40,7 @@ public class ServicioPrestamos : IServicioPrestamos
         var prestamo = new Prestamo(solicitante, tipoEquipamiento, cantidad, reloj.Ahora, calculadora);
         ValidarLimitePrestamos(solicitante);
         ValidarLimiteUnidades(prestamo);
+        repositorio.Agregar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoSolicitud(prestamo.FechaInicio, prestamo));
 
         if (!tipoEquipamiento.AprobacionPrevia)
@@ -47,7 +48,6 @@ public class ServicioPrestamos : IServicioPrestamos
             AsignarUnidadesORechazar(prestamo, tipoEquipamiento, cantidad);
         }
 
-        repositorio.Agregar(prestamo);
         return prestamo;
     }
 
@@ -58,7 +58,6 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
 
         AprobarORechazarAutomaticamente(prestamo, resolutor);
-        repositorio.Actualizar(prestamo);
     }
 
     public void Rechazar(Prestamo prestamo, Usuario resolutor, string motivo)
@@ -119,6 +118,7 @@ public class ServicioPrestamos : IServicioPrestamos
         }
 
         prestamo.Aprobar(resolutor, SeleccionarUnidadesDisponibles(prestamo.TipoEquipamiento, prestamo.Cantidad));
+        repositorio.Actualizar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoAprobacion(reloj.Ahora, prestamo, resolutor));
         servicioNotificaciones.NotificarAprobacion(prestamo);
         RegistrarMovimientosDePrestamo(prestamo, resolutor);
@@ -133,12 +133,14 @@ public class ServicioPrestamos : IServicioPrestamos
         }
 
         prestamo.AsignarUnidades(SeleccionarUnidadesDisponibles(tipoEquipamiento, cantidad));
+        repositorio.Actualizar(prestamo);
         RegistrarMovimientosDePrestamo(prestamo, null);
     }
 
     private void RechazarAutomaticamente(Prestamo prestamo, string motivo)
     {
         prestamo.Rechazar(null, motivo);
+        repositorio.Actualizar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, null));
         servicioNotificaciones.NotificarRechazo(prestamo);
     }
