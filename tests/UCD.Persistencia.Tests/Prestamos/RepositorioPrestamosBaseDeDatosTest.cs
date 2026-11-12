@@ -422,4 +422,17 @@ public class RepositorioPrestamosBaseDeDatosTest
 
         Assert.IsFalse(existen);
     }
+
+    [TestMethod]
+    public void ExistenVigentesEnCatalogo_PrestamoDevueltoDelCatalogo_DevuelveFalso()
+    {
+        Prestamo prestamo = CrearPrestamoActivo();
+        prestamo.Devolver();
+        repositorio.Agregar(prestamo);
+        contexto.ChangeTracker.Clear();
+
+        bool existen = repositorio.ExistenVigentesEnCatalogo(tipoEquipamiento.Catalogo!);
+
+        Assert.IsFalse(existen);
+    }
 }
