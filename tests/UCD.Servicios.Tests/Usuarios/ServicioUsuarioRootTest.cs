@@ -21,6 +21,11 @@ public class ServicioUsuarioRootTest
         servicioUsuarioRoot = new ServicioUsuarioRoot(repositorioUsuarios, repositorioTiposUsuario);
     }
 
+    private ServicioUsuarioRoot CrearServicioSinAdministradorGuardado()
+    {
+        return new ServicioUsuarioRoot(repositorioUsuarios, new RepositorioTiposUsuarioFake(new SinPermisos()));
+    }
+
     [TestMethod]
     public void CrearSiFalta_SinRoot_AgregaRoot()
     {
@@ -53,7 +58,7 @@ public class ServicioUsuarioRootTest
     [TestMethod]
     public void CrearSiFalta_SinAdministradorGuardado_RootEsAdministrador()
     {
-        var servicioSinAdministrador = new ServicioUsuarioRoot(repositorioUsuarios, new RepositorioTiposUsuarioFake(new SinPermisos()));
+        var servicioSinAdministrador = CrearServicioSinAdministradorGuardado();
 
         servicioSinAdministrador.CrearSiFalta();
 
@@ -64,7 +69,7 @@ public class ServicioUsuarioRootTest
     [TestMethod]
     public void CrearSiFalta_SinAdministradorGuardado_ElTipoTieneDescripcion()
     {
-        var servicioSinAdministrador = new ServicioUsuarioRoot(repositorioUsuarios, new RepositorioTiposUsuarioFake(new SinPermisos()));
+        var servicioSinAdministrador = CrearServicioSinAdministradorGuardado();
 
         servicioSinAdministrador.CrearSiFalta();
 
