@@ -172,4 +172,15 @@ public class RepositorioDevolucionesBaseDeDatosTest
         Assert.AreEqual(prestamo.Solicitante.Dni, devolucion.Prestamo.Solicitante.Dni);
         Assert.AreEqual(prestamo.Catalogo?.Nombre, devolucion.Prestamo.Catalogo?.Nombre);
     }
+
+    [TestMethod]
+    public void ObtenerEntre_Devolucion_SeRecuperaConSuRegistrador()
+    {
+        repositorio.Agregar(CrearDevolucion(new CondicionSinObservaciones()));
+        contexto.ChangeTracker.Clear();
+
+        Devolucion devolucion = repositorio.ObtenerEntre(fechaInicio, fechaInicio.AddDays(2)).Single();
+
+        Assert.AreEqual(funcionario.Dni, devolucion.Registrador.Dni);
+    }
 }
