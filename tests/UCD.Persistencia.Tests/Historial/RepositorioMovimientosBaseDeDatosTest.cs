@@ -122,4 +122,15 @@
 
            Assert.AreEqual(DniSolicitante, movimiento.Solicitante.Dni);
        }
+
+       [TestMethod]
+       public void ObtenerDelCatalogo_MovimientoDeUnidad_SeRecuperaConSuUnidad()
+       {
+           repositorio.Agregar(new MovimientoPrestamo(fechaHora, CrearPrestamoDe(tipoEquipamiento), null, unidad));
+           contexto.ChangeTracker.Clear();
+
+           var movimiento = (MovimientoDeUnidad)repositorio.ObtenerDelCatalogo(catalogo).Single();
+
+           Assert.AreEqual(IdentificacionUnidad, movimiento.Unidad.Identificacion);
+       }
    }
