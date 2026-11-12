@@ -1,3 +1,5 @@
+using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
@@ -16,14 +18,14 @@ public class ServicioHistorial : IServicioHistorial
         this.repositorio = repositorio;
     }
 
-    public IReadOnlyList<Movimiento> Consultar(Usuario usuario)
+    public IReadOnlyList<Movimiento> ConsultarDelCatalogo(Usuario usuario, Catalogo catalogo)
     {
         ValidarUsuarioNoNulo(usuario);
         ValidarPermisoDeHistorial(usuario);
+        ValidarCatalogoNoNulo(catalogo);
+        ValidarCatalogoNoEliminado(catalogo);
 
-        return repositorio.ObtenerTodos()
-            .OrderByDescending(movimiento => movimiento.FechaHora)
-            .ToList();
+        return repositorio.ObtenerDelCatalogo(catalogo);
     }
 
     private void ValidarUsuarioNoNulo(Usuario usuario)
@@ -39,6 +41,22 @@ public class ServicioHistorial : IServicioHistorial
         if (!usuario.TienePermiso(Permiso.ConsultarHistorico))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para consultar el historial");
+        }
+    }
+
+    private void ValidarCatalogoNoNulo(Catalogo catalogo)
+    {
+        if (catalogo is null)
+        {
+            throw new CatalogoNuloExcepcion("El catálogo es obligatorio");
+        }
+    }
+
+    private void ValidarCatalogoNoEliminado(Catalogo catalogo)
+    {
+        if (catalogo.EstaEliminado)
+        {
+            throw new CatalogoEliminadoExcepcion("No se puede consultar el historial de un catálogo eliminado");
         }
     }
 
