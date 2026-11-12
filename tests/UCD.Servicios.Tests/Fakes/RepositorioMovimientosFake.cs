@@ -5,9 +5,26 @@ namespace UCD.Servicios.Tests.Fakes;
 internal class RepositorioMovimientosFake : IRepositorioMovimientos
 {
     private readonly List<Movimiento> movimientos = [];
+    private readonly RepositorioPrestamosFake? repositorioPrestamos;
+
+    public bool PrestamoGuardadoAntesDeCadaMovimiento { get; private set; } = true;
+
+    public RepositorioMovimientosFake()
+    {
+    }
+
+    public RepositorioMovimientosFake(RepositorioPrestamosFake repositorioPrestamos)
+    {
+        this.repositorioPrestamos = repositorioPrestamos;
+    }
 
     public void Agregar(Movimiento movimiento)
     {
+        if (repositorioPrestamos?.ObtenerDeSolicitante(movimiento.Solicitante).Contains(movimiento.Prestamo) == false)
+        {
+            PrestamoGuardadoAntesDeCadaMovimiento = false;
+        }
+
         movimientos.Add(movimiento);
     }
 

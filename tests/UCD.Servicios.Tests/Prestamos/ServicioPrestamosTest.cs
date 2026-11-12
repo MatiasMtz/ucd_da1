@@ -468,6 +468,18 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Solicitar_TipoConAprobacionPrevia_GuardaElPrestamoAntesQueElMovimiento()
+    {
+        var movimientosQueVenElPrestamo = new RepositorioMovimientosFake(repositorio);
+        servicio = new ServicioPrestamos(repositorio, movimientosQueVenElPrestamo, servicioNotificaciones, calculadora,
+            reloj);
+
+        SolicitarConAprobacionPrevia();
+
+        Assert.IsTrue(movimientosQueVenElPrestamo.PrestamoGuardadoAntesDeCadaMovimiento);
+    }
+
+    [TestMethod]
     public void Solicitar_TipoSinAprobacionConUnidadesDisponibles_RegistraUnMovimientoDePrestamoPorUnidad()
     {
         List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
