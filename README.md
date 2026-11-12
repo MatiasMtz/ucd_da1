@@ -1,12 +1,14 @@
 # UCD — Centro de Equipamiento
 
 Aplicación web para la gestión del Centro de Equipamiento de una institución
-universitaria. Reemplaza el registro en planillas por un sistema que mantiene un
-catálogo único de tipos de equipamiento con sus unidades físicas, gestiona el
-ciclo completo de préstamo (solicitud, aprobación, entrega y devolución) y deja
-todos los movimientos registrados en un historial inmutable.
+universitaria. Reemplaza el registro en planillas por un sistema que organiza el
+equipamiento en varios catálogos, con sus tipos y unidades físicas, gestiona el
+ciclo completo de préstamo (solicitud, aprobación y devolución) y deja todos los
+movimientos registrados en un historial inmutable. Los datos se guardan en una
+base de datos, y el sistema suma notificaciones, un log de auditoría y la
+exportación del histórico en CSV y XLSX.
 
-Obligatorio 1 — Diseño de Aplicaciones 1 — Universidad ORT Uruguay — 2026.
+Obligatorio 2 — Diseño de Aplicaciones 1 — Universidad ORT Uruguay — 2026.
 
 Repositorio: https://github.com/IngSoft-DA1/268658_282558_368637
 
@@ -24,8 +26,15 @@ Repositorio: https://github.com/IngSoft-DA1/268658_282558_368637
 | Diagramas UML | Astah |
 | IDE | JetBrains Rider |
 
-No hay dependencias externas en el código de la aplicación: solo .NET 8 y Blazor
-Server, incluidos en el SDK. Los proyectos de prueba usan únicamente MSTest.
+Dependencias externas:
+
+| Paquete | Versión | Uso |
+|---|---|---|
+| Microsoft.EntityFrameworkCore.SqlServer | 8.0.33 | Acceso a la base |
+| Microsoft.EntityFrameworkCore.Design | 8.0.33 | Migraciones |
+| Microsoft.EntityFrameworkCore.InMemory | 8.0.33 | Pruebas de los repositorios |
+| ClosedXML | 0.105.1 | Exportación a XLSX |
+| MSTest | 4.0.2 | Pruebas unitarias |
 
 ---
 
@@ -46,8 +55,9 @@ UCD.sln
 ```
 
 Dentro de cada proyecto los subpaquetes se agrupan por concepto del negocio
-(`Usuarios`, `Equipamiento`, `Prestamos`, `Devoluciones`, `Historial`), de modo
-que el mismo concepto aparece en cada capa que participa de él.
+(`Usuarios`, `Equipamiento`, `Prestamos`, `Devoluciones`, `Historial`,
+`Notificaciones`, `Auditoria`, `Exportacion`), de modo que el mismo concepto
+aparece en cada capa que participa de él.
 
 Las dependencias apuntan siempre hacia el dominio:
 
@@ -56,8 +66,9 @@ UCD.Web ──→ UCD.Servicios ──→ UCD.Dominio ←── UCD.Persistencia
 ```
 
 `UCD.Dominio` no depende de ningún otro proyecto. Las interfaces de repositorio
-(`IRepositorioUsuarios`, `IRepositorioCatalogo`, `IRepositorioPrestamos`,
-`IRepositorioDevoluciones`, `IRepositorioMovimientos`) están declaradas en el
+(`IRepositorioUsuarios`, `IRepositorioTiposUsuario`, `IRepositorioCatalogo`,
+`IRepositorioPrestamos`, `IRepositorioDevoluciones`, `IRepositorioMovimientos`,
+`IRepositorioNotificaciones`, `IRepositorioAuditoria`) están declaradas en el
 dominio y se implementan en `UCD.Persistencia`, por lo que `UCD.Servicios` no
 conoce la persistencia. `UCD.Web` referencia `UCD.Persistencia` únicamente en
 `Program.cs`, donde se registran las implementaciones en el contenedor de
@@ -67,7 +78,8 @@ dependencias.
 
 ## Compilar y ejecutar
 
-Requisitos: [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+Requisitos: [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) y la
+base de datos levantada (ver la sección siguiente).
 
 ```bash
 git clone https://github.com/IngSoft-DA1/268658_282558_368637.git
@@ -92,7 +104,7 @@ root si no existe.
 
 ## Base de datos local
 
-Requisitos: Docker Desktop con WSL 2.
+Requisitos: Docker Desktop.
 
 1. Levantar la base desde la raíz del repositorio: `docker compose up -d`
 2. Instalar las herramientas del proyecto (`dotnet-ef`): `dotnet tool restore`
@@ -111,8 +123,9 @@ Para apagarla: `docker compose stop`. Para borrarla junto con sus datos: `docker
 dotnet test
 ```
 
-El repositorio tiene 479 métodos de prueba repartidos en 39 archivos de los tres
-proyectos de test. Para correr un proyecto en particular:
+El repositorio tiene más de 800 métodos de prueba repartidos en los tres
+proyectos de test. Los repositorios se prueban con el proveedor en memoria de
+Entity Framework Core. Para correr un proyecto en particular:
 
 ```bash
 dotnet test tests/UCD.Dominio.Tests
@@ -130,10 +143,12 @@ La cobertura se mide con dotCover desde Rider, sobre `UCD.Dominio`, `UCD.Servici
 |---|---|---|
 | Administrador (root) | `root@ucd.edu.uy` | `Root1234` |
 
-El usuario root se crea al arrancar la aplicación si no existe. Los demás usuarios,
-los catálogos y los préstamos de prueba vienen en el respaldo con datos. Los usuarios
-que se autorregistran eligen su contraseña y quedan con tipo `SinPermisos` hasta que
-un administrador les asigne uno.
+El usuario root se crea al arrancar la aplicación si no existe, junto con el tipo
+de usuario Administrador. Los otros cinco tipos de usuario, los demás usuarios,
+los catálogos y los préstamos de prueba vienen en el respaldo con datos; sin
+cargarlo no se pueden registrar usuarios. Los usuarios que se autorregistran
+eligen su contraseña y quedan con tipo `SinPermisos` hasta que un administrador
+les asigne uno.
 
 ---
 
@@ -152,8 +167,24 @@ un administrador les asigne uno.
 | RF9 | Consulta de inventario |
 | RF10 | Registro histórico |
 
-Los requerimientos de desarrollo manual son **RF2** (Federica), **RF5** (Matías)
-y **RF6** (Franco).
+En el Obligatorio 2 se agregan:
+
+| Requerimiento | Funcionalidad |
+|---|---|
+| 1.1 | Persistencia en Azure SQL Edge con Entity Framework Core (Code First) |
+| 2.1 | Tipos de usuario modificables: descripción, imagen y topes |
+| 2.2 | Gestión de varios catálogos: crear, modificar y eliminar |
+| 2.3 | Consultas de catálogo, inventario e historial por catálogo |
+| 2.4 | Préstamos por catálogo, con control de topes |
+| 2.5 | Notificaciones al ingresar |
+| 2.6 | Log de auditoría con filtros por fechas y por usuario |
+| 2.7 | Exportación del histórico en CSV y XLSX |
+
+Desarrollo manual, sin agentes de IA y con TDD:
+
+- Obligatorio 1: **RF2** (Federica), **RF5** (Matías) y **RF6** (Franco).
+- Obligatorio 2: los repositorios con Entity Framework de **Usuario** (Federica),
+  **Catálogo** (Matías) y **Préstamo** (Franco).
 
 ---
 
@@ -175,8 +206,9 @@ ramas `feature/rfNN-descripcion`, `fix/descripcion`, `refactor/descripcion` o
 request lo revisa otro integrante del equipo antes del merge.
 
 **Commits.** El código desarrollado con TDD usa los prefijos `RED:`, `GREEN:` y
-`REFACTOR:` en mayúsculas, uno por paso del ciclo. El código sin test asociado
-—principalmente la interfaz— usa `feat:`.
+`REFACTOR:` en mayúsculas, uno por paso del ciclo. La interfaz usa `feat:`, la
+configuración y las migraciones usan `chore:`, y los tests que cubren
+comportamiento ya existente usan `test:`.
 
 **Código.** Identificadores en ASCII. Lenguaje del dominio en español. 
 Campos privados en camelCase sin prefijo. Validaciones como métodos de
@@ -188,11 +220,16 @@ codificación de C#.
 ## Uso de IA generativa
 
 El equipo usó Claude (Anthropic) como apoyo, dentro de los límites que fija la
-letra. Los requerimientos de desarrollo manual (RF2, RF5 y RF6) se desarrollaron
-sin generación de código por IA.
+letra. Los requerimientos de desarrollo manual de las dos entregas se
+desarrollaron sin generación de código por IA.
 
-Las skills propias del equipo están versionadas en `.claude/skills/`:
+Las instrucciones para los agentes están en `AGENTS.md`, en la raíz y en cada
+proyecto. Las skills propias del equipo están versionadas en `.claude/skills/`:
 
+- **`cohesion-acoplamiento`** — analiza la cohesión y el acoplamiento de una
+  clase, una carpeta o una rama y reporta los hallazgos con su principio. Su
+  resumen va en la descripción de cada pull request que toca dominio, servicios o
+  persistencia.
 - **`convenciones-csharp-ucd`** — revisa naming, identificadores ASCII, idioma,
   uso de `var` y `readonly`, orden de miembros y correspondencia entre carpeta y
   namespace. Clasifica los hallazgos en bloqueantes, importantes o menores.
@@ -203,8 +240,8 @@ Las skills propias del equipo están versionadas en `.claude/skills/`:
   para verificar que el código las respete y distinguirlas de las decisiones del
   equipo.
 
-El detalle completo del uso de IA generativa está en la sección 8 de la
-documentación.
+El detalle completo del uso de IA generativa está en la documentación de la
+entrega.
 
 ---
 
