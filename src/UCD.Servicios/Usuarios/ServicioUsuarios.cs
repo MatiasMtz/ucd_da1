@@ -1,5 +1,7 @@
+using UCD.Dominio.Auditoria;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Auditoria;
 using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Usuarios;
@@ -7,12 +9,15 @@ namespace UCD.Servicios.Usuarios;
 public class ServicioUsuarios : IServicioUsuarios
 {
     private readonly IRepositorioUsuarios repositorio;
+    private readonly IServicioAuditoria servicioAuditoria;
 
-    public ServicioUsuarios(IRepositorioUsuarios repositorio)
+    public ServicioUsuarios(IRepositorioUsuarios repositorio, IServicioAuditoria servicioAuditoria)
     {
         ValidarRepositorioNoNulo(repositorio);
+        ValidarServicioAuditoriaNoNulo(servicioAuditoria);
 
         this.repositorio = repositorio;
+        this.servicioAuditoria = servicioAuditoria;
     }
 
     public void ActualizarNombre(Usuario solicitante, Usuario usuario, string nombre)
@@ -43,6 +48,7 @@ public class ServicioUsuarios : IServicioUsuarios
         ValidarNoEsElMismoUsuario(solicitante, usuario);
         usuario.CambiarTipo(tipo);
         repositorio.Actualizar(usuario);
+        servicioAuditoria.Registrar(solicitante, AccionesAuditoria.CambioTipoUsuario);
     }
 
     public IReadOnlyList<Usuario> ListarUsuarios(Usuario solicitante)
@@ -57,6 +63,7 @@ public class ServicioUsuarios : IServicioUsuarios
         ValidarNoEsElMismoUsuario(solicitante, usuario);
         usuario.Desactivar();
         repositorio.Actualizar(usuario);
+        servicioAuditoria.Registrar(solicitante, AccionesAuditoria.DesactivacionUsuario);
     }
 
     public void Reactivar(Usuario solicitante, Usuario usuario)
@@ -82,6 +89,7 @@ public class ServicioUsuarios : IServicioUsuarios
         usuario.CambiarTipo(tipo);
         usuario.ExigirCambioDeContraseña();
         repositorio.Agregar(usuario);
+        servicioAuditoria.Registrar(solicitante, AccionesAuditoria.AltaUsuario);
         return usuario;
     }
 
@@ -153,6 +161,14 @@ public class ServicioUsuarios : IServicioUsuarios
         if (repositorio is null)
         {
             throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
+        }
+    }
+
+    private void ValidarServicioAuditoriaNoNulo(IServicioAuditoria servicioAuditoria)
+    {
+        if (servicioAuditoria is null)
+        {
+            throw new ServicioNuloExcepcion("El servicio de auditoría es obligatorio");
         }
     }
 }

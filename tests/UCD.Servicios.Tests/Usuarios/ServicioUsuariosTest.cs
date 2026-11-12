@@ -1,5 +1,7 @@
+using UCD.Dominio.Auditoria;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Auditoria;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Tests.Fakes;
 using UCD.Servicios.Usuarios;
@@ -20,14 +22,20 @@ public class ServicioUsuariosTest
     private const string DniOtroUsuario = "45678905";
     private const string EmailOtroUsuario = "ana@ucd.edu.uy";
 
+    private readonly DateTime ahora = new(2026, 11, 11, 10, 30, 0);
+
     private RepositorioUsuariosFake repositorioUsuarios = null!;
+    private RepositorioAuditoriaFake repositorioAuditoria = null!;
+    private ServicioAuditoria servicioAuditoria = null!;
     private ServicioUsuarios servicioUsuarios = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
         repositorioUsuarios = new RepositorioUsuariosFake();
-        servicioUsuarios = new ServicioUsuarios(repositorioUsuarios);
+        repositorioAuditoria = new RepositorioAuditoriaFake();
+        servicioAuditoria = new ServicioAuditoria(repositorioAuditoria, new RelojFake(ahora));
+        servicioUsuarios = new ServicioUsuarios(repositorioUsuarios, servicioAuditoria);
     }
 
     private Usuario CrearUsuarioValido()
@@ -52,7 +60,16 @@ public class ServicioUsuariosTest
     {
         IRepositorioUsuarios repositorioNulo = null!;
 
-        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioUsuarios(repositorioNulo));
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioUsuarios(repositorioNulo, servicioAuditoria));
+    }
+
+    [TestMethod]
+    public void Constructor_ServicioAuditoriaNulo_LanzaServicioNuloExcepcion()
+    {
+        IServicioAuditoria servicioAuditoriaNulo = null!;
+
+        Assert.ThrowsExactly<ServicioNuloExcepcion>(
+            () => new ServicioUsuarios(repositorioUsuarios, servicioAuditoriaNulo));
     }
 
     [TestMethod]
@@ -181,12 +198,45 @@ public class ServicioUsuariosTest
     }
 
     [TestMethod]
+    public void CambiarTipo_AdministradorCambiaElTipoDeOtro_RegistraElCambioDeTipoEnElLog()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+
+        servicioUsuarios.CambiarTipo(administrador, otroUsuario, new Docente());
+
+        Assert.AreEqual(AccionesAuditoria.CambioTipoUsuario, repositorioAuditoria.Registros.Single().Accion);
+    }
+
+    [TestMethod]
+    public void CambiarTipo_AdministradorCambiaElTipoDeOtro_RegistraAlAdministradorComoEjecutor()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+
+        servicioUsuarios.CambiarTipo(administrador, otroUsuario, new Docente());
+
+        Assert.AreSame(administrador, repositorioAuditoria.Registros.Single().Ejecutor);
+    }
+
+    [TestMethod]
     public void CambiarTipo_AdministradorCambiaSuPropioTipo_LanzaOperacionNoPermitidaExcepcion()
     {
         var administrador = CrearAdministrador();
 
         Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(
             () => servicioUsuarios.CambiarTipo(administrador, administrador, new Docente()));
+    }
+
+    [TestMethod]
+    public void CambiarTipo_AdministradorCambiaSuPropioTipo_NoRegistraNadaEnElLog()
+    {
+        var administrador = CrearAdministrador();
+
+        Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(
+            () => servicioUsuarios.CambiarTipo(administrador, administrador, new Docente()));
+
+        Assert.IsEmpty(repositorioAuditoria.Registros);
     }
 
     [TestMethod]
@@ -231,6 +281,28 @@ public class ServicioUsuariosTest
         servicioUsuarios.Desactivar(administrador, otroUsuario);
 
         Assert.Contains(otroUsuario, repositorioUsuarios.Actualizados);
+    }
+
+    [TestMethod]
+    public void Desactivar_AdministradorDesactivaAOtro_RegistraLaDesactivacionEnElLog()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+
+        servicioUsuarios.Desactivar(administrador, otroUsuario);
+
+        Assert.AreEqual(AccionesAuditoria.DesactivacionUsuario, repositorioAuditoria.Registros.Single().Accion);
+    }
+
+    [TestMethod]
+    public void Desactivar_AdministradorDesactivaAOtro_RegistraAlAdministradorComoEjecutor()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+
+        servicioUsuarios.Desactivar(administrador, otroUsuario);
+
+        Assert.AreSame(administrador, repositorioAuditoria.Registros.Single().Ejecutor);
     }
 
     [TestMethod]
@@ -359,6 +431,28 @@ public class ServicioUsuariosTest
             administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, docente);
 
         Assert.AreEqual(docente, usuario.Tipo);
+    }
+
+    [TestMethod]
+    public void DarDeAlta_DatosValidos_RegistraElAltaEnElLog()
+    {
+        var administrador = CrearAdministrador();
+
+        servicioUsuarios.DarDeAlta(
+            administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, new Docente());
+
+        Assert.AreEqual(AccionesAuditoria.AltaUsuario, repositorioAuditoria.Registros.Single().Accion);
+    }
+
+    [TestMethod]
+    public void DarDeAlta_DatosValidos_RegistraAlAdministradorComoEjecutor()
+    {
+        var administrador = CrearAdministrador();
+
+        servicioUsuarios.DarDeAlta(
+            administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, new Docente());
+
+        Assert.AreSame(administrador, repositorioAuditoria.Registros.Single().Ejecutor);
     }
 
     [TestMethod]
