@@ -86,6 +86,20 @@ public class RepositorioMovimientosBaseDeDatosTest
     }
 
     [TestMethod]
+    public void Agregar_MovimientoDeUnPrestamoGuardadoNoTrackeado_NoVuelveAGuardarElPrestamo()
+    {
+        Prestamo prestamo = CrearPrestamoDe(tipoEquipamiento);
+        contexto.Prestamos.Add(prestamo);
+        contexto.SaveChanges();
+        contexto.ChangeTracker.Clear();
+
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora, prestamo));
+        contexto.ChangeTracker.Clear();
+
+        Assert.AreEqual(1, contexto.Prestamos.Count());
+    }
+
+    [TestMethod]
     public void ObtenerTodos_DosMovimientos_DevuelveAmbos()
     {
         var prestamo = CrearPrestamoDe(tipoEquipamiento);
