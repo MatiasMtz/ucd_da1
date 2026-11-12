@@ -1,3 +1,4 @@
+using UCD.Dominio.Auditoria;
 using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Prestamos;
@@ -13,6 +14,7 @@ public class ServicioDevoluciones : IServicioDevoluciones
     private readonly IRepositorioDevoluciones repositorio;
     private readonly IRepositorioMovimientos repositorioMovimientos;
     private readonly IRepositorioPrestamos repositorioPrestamos;
+    private readonly IServicioAuditoria servicioAuditoria;
 
     public ServicioDevoluciones(IRepositorioDevoluciones repositorio, IRepositorioMovimientos repositorioMovimientos,
         IRepositorioPrestamos repositorioPrestamos, IServicioAuditoria servicioAuditoria)
@@ -20,10 +22,12 @@ public class ServicioDevoluciones : IServicioDevoluciones
         ValidarRepositorioNoNulo(repositorio);
         ValidarRepositorioMovimientosNoNulo(repositorioMovimientos);
         ValidarRepositorioPrestamosNoNulo(repositorioPrestamos);
+        ValidarServicioAuditoriaNoNulo(servicioAuditoria);
 
         this.repositorio = repositorio;
         this.repositorioMovimientos = repositorioMovimientos;
         this.repositorioPrestamos = repositorioPrestamos;
+        this.servicioAuditoria = servicioAuditoria;
     }
 
     public Devolucion Registrar(Usuario registrador, Prestamo prestamo, DateTime fechaHora,
@@ -33,6 +37,7 @@ public class ServicioDevoluciones : IServicioDevoluciones
         repositorioPrestamos.Actualizar(prestamo);
         repositorio.Agregar(devolucion);
         RegistrarMovimientos(devolucion);
+        servicioAuditoria.Registrar(registrador, AccionesAuditoria.Devolucion);
         return devolucion;
     }
 
@@ -50,6 +55,14 @@ public class ServicioDevoluciones : IServicioDevoluciones
         {
             repositorioMovimientos.Agregar(new MovimientoDevolucion(devolucion.FechaHora,
                 devolucion.Prestamo, detalle.Unidad));
+        }
+    }
+
+    private void ValidarServicioAuditoriaNoNulo(IServicioAuditoria servicioAuditoria)
+    {
+        if (servicioAuditoria is null)
+        {
+            throw new ServicioNuloExcepcion("El servicio de auditoría no puede ser nulo");
         }
     }
 
