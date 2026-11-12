@@ -12,8 +12,8 @@ using UCD.Persistencia;
 namespace UCD.Persistencia.Migrations
 {
     [DbContext(typeof(ContextoUCD))]
-    [Migration("20261112003414_Notificaciones")]
-    partial class Notificaciones
+    [Migration("20261111235101_Devoluciones")]
+    partial class Devoluciones
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -63,6 +63,88 @@ namespace UCD.Persistencia.Migrations
                     b.HasIndex("EjecutorId");
 
                     b.ToTable("RegistrosAuditoria");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Devoluciones.CondicionDevolucion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("DetalleDevolucionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(34)
+                        .HasColumnType("nvarchar(34)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DetalleDevolucionId")
+                        .IsUnique()
+                        .HasFilter("[DetalleDevolucionId] IS NOT NULL");
+
+                    b.ToTable("CondicionDevolucion");
+
+                    b.HasDiscriminator<string>("Tipo").HasValue("CondicionDevolucion");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Devoluciones.DetalleDevolucion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DevolucionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Observaciones")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("UnidadId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DevolucionId");
+
+                    b.HasIndex("UnidadId");
+
+                    b.ToTable("DetalleDevolucion");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Devoluciones.Devolucion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FechaHora")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PrestamoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RegistradorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PrestamoId");
+
+                    b.HasIndex("RegistradorId");
+
+                    b.ToTable("Devoluciones");
                 });
 
             modelBuilder.Entity("UCD.Dominio.Equipamiento.Catalogo", b =>
@@ -169,39 +251,6 @@ namespace UCD.Persistencia.Migrations
                     b.HasIndex("TipoEquipamientoId");
 
                     b.ToTable("UnidadFisica");
-                });
-
-            modelBuilder.Entity("UCD.Dominio.Notificaciones.Notificacion", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("FechaHora")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("Leida")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("PrestamoId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Tipo")
-                        .IsRequired()
-                        .HasMaxLength(34)
-                        .HasColumnType("nvarchar(34)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PrestamoId");
-
-                    b.ToTable("Notificaciones");
-
-                    b.HasDiscriminator<string>("Tipo").HasValue("Notificacion");
-
-                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("UCD.Dominio.Prestamos.Prestamo", b =>
@@ -335,25 +384,25 @@ namespace UCD.Persistencia.Migrations
                     b.ToTable("Usuarios");
                 });
 
-            modelBuilder.Entity("UCD.Dominio.Notificaciones.NotificacionAprobacion", b =>
+            modelBuilder.Entity("UCD.Dominio.Devoluciones.CondicionConFallas", b =>
                 {
-                    b.HasBaseType("UCD.Dominio.Notificaciones.Notificacion");
+                    b.HasBaseType("UCD.Dominio.Devoluciones.CondicionDevolucion");
 
-                    b.HasDiscriminator().HasValue("NotificacionAprobacion");
+                    b.HasDiscriminator().HasValue("CondicionConFallas");
                 });
 
-            modelBuilder.Entity("UCD.Dominio.Notificaciones.NotificacionRechazo", b =>
+            modelBuilder.Entity("UCD.Dominio.Devoluciones.CondicionDañada", b =>
                 {
-                    b.HasBaseType("UCD.Dominio.Notificaciones.Notificacion");
+                    b.HasBaseType("UCD.Dominio.Devoluciones.CondicionDevolucion");
 
-                    b.HasDiscriminator().HasValue("NotificacionRechazo");
+                    b.HasDiscriminator().HasValue("CondicionDañada");
                 });
 
-            modelBuilder.Entity("UCD.Dominio.Notificaciones.NotificacionVencimiento", b =>
+            modelBuilder.Entity("UCD.Dominio.Devoluciones.CondicionSinObservaciones", b =>
                 {
-                    b.HasBaseType("UCD.Dominio.Notificaciones.Notificacion");
+                    b.HasBaseType("UCD.Dominio.Devoluciones.CondicionDevolucion");
 
-                    b.HasDiscriminator().HasValue("NotificacionVencimiento");
+                    b.HasDiscriminator().HasValue("CondicionSinObservaciones");
                 });
 
             modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.Administrador", b =>
@@ -423,6 +472,50 @@ namespace UCD.Persistencia.Migrations
                     b.Navigation("Ejecutor");
                 });
 
+            modelBuilder.Entity("UCD.Dominio.Devoluciones.CondicionDevolucion", b =>
+                {
+                    b.HasOne("UCD.Dominio.Devoluciones.DetalleDevolucion", null)
+                        .WithOne("Condicion")
+                        .HasForeignKey("UCD.Dominio.Devoluciones.CondicionDevolucion", "DetalleDevolucionId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Devoluciones.DetalleDevolucion", b =>
+                {
+                    b.HasOne("UCD.Dominio.Devoluciones.Devolucion", null)
+                        .WithMany("Detalles")
+                        .HasForeignKey("DevolucionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UCD.Dominio.Equipamiento.UnidadFisica", "Unidad")
+                        .WithMany()
+                        .HasForeignKey("UnidadId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Unidad");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Devoluciones.Devolucion", b =>
+                {
+                    b.HasOne("UCD.Dominio.Prestamos.Prestamo", "Prestamo")
+                        .WithMany()
+                        .HasForeignKey("PrestamoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("UCD.Dominio.Usuarios.Usuario", "Registrador")
+                        .WithMany()
+                        .HasForeignKey("RegistradorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Prestamo");
+
+                    b.Navigation("Registrador");
+                });
+
             modelBuilder.Entity("UCD.Dominio.Equipamiento.TipoEquipamiento", b =>
                 {
                     b.HasOne("UCD.Dominio.Equipamiento.Catalogo", "Catalogo")
@@ -441,17 +534,6 @@ namespace UCD.Persistencia.Migrations
                         .HasForeignKey("TipoEquipamientoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("UCD.Dominio.Notificaciones.Notificacion", b =>
-                {
-                    b.HasOne("UCD.Dominio.Prestamos.Prestamo", "Prestamo")
-                        .WithMany()
-                        .HasForeignKey("PrestamoId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Prestamo");
                 });
 
             modelBuilder.Entity("UCD.Dominio.Prestamos.Prestamo", b =>
@@ -489,6 +571,17 @@ namespace UCD.Persistencia.Migrations
                         .IsRequired();
 
                     b.Navigation("Tipo");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Devoluciones.DetalleDevolucion", b =>
+                {
+                    b.Navigation("Condicion")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Devoluciones.Devolucion", b =>
+                {
+                    b.Navigation("Detalles");
                 });
 
             modelBuilder.Entity("UCD.Dominio.Equipamiento.Catalogo", b =>

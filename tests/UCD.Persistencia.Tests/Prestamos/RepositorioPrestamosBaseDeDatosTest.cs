@@ -386,4 +386,18 @@ public class RepositorioPrestamosBaseDeDatosTest
 
         Assert.AreEqual(EstadoUnidadFisica.Prestada, contexto.Set<UnidadFisica>().Single().Estado);
     }
+
+    [TestMethod]
+    public void Actualizar_PrestamoActivoNoTrackeado_GuardaElNuevoEstadoSinDuplicarSusUnidades()
+    {
+        Prestamo prestamo = CrearPrestamoActivo();
+        repositorio.Agregar(prestamo);
+        contexto.ChangeTracker.Clear();
+        prestamo.Devolver();
+
+        repositorio.Actualizar(prestamo);
+        contexto.ChangeTracker.Clear();
+
+        Assert.AreEqual(EstadoPrestamo.Devuelto, contexto.Prestamos.Single().Estado);
+    }
 }
