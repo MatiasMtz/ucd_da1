@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Equipamiento;
 
@@ -26,6 +27,8 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
     public IReadOnlyList<Movimiento> ObtenerDelCatalogo(Catalogo catalogo)
     {
         return contexto.Movimientos
+            .Include(movimiento => movimiento.Prestamo)
+                .ThenInclude(prestamo => prestamo.Solicitante)
             .Where(movimiento => movimiento.Prestamo.TipoEquipamiento.Catalogo!.Id == catalogo.Id)
             .ToList();
     }
