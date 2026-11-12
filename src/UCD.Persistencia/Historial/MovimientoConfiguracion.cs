@@ -6,11 +6,16 @@ namespace UCD.Persistencia.Historial;
 
 public class MovimientoConfiguracion : IEntityTypeConfiguration<Movimiento>
 {
+    private const int LargoMaximoTipo = 20;
+
     public void Configure(EntityTypeBuilder<Movimiento> builder)
     {
         builder.HasKey(movimiento => movimiento.Id);
         builder.Ignore(movimiento => movimiento.Solicitante);
         builder.Ignore(movimiento => movimiento.Catalogo);
+        builder.Property(movimiento => movimiento.Tipo)
+            .HasConversion<string>()
+            .HasMaxLength(LargoMaximoTipo);
         builder.HasDiscriminator(movimiento => movimiento.Tipo)
             .HasValue<MovimientoSolicitud>(TipoMovimiento.Solicitud)
             .HasValue<MovimientoAprobacion>(TipoMovimiento.Aprobacion)
