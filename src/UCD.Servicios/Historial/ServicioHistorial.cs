@@ -1,3 +1,4 @@
+using UCD.Dominio.Excepciones;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
@@ -32,6 +33,7 @@ public class ServicioHistorial : IServicioHistorial
         ValidarUsuarioNoNulo(usuario);
         ValidarPermisoDeHistorial(usuario);
         ValidarCatalogoNoNulo(catalogo);
+        ValidarCatalogoNoEliminado(catalogo);
 
         return repositorio.ObtenerDelCatalogo(catalogo);
     }
@@ -57,6 +59,14 @@ public class ServicioHistorial : IServicioHistorial
         if (catalogo is null)
         {
             throw new CatalogoNuloExcepcion("El catálogo es obligatorio");
+        }
+    }
+
+    private void ValidarCatalogoNoEliminado(Catalogo catalogo)
+    {
+        if (catalogo.EstaEliminado)
+        {
+            throw new CatalogoEliminadoExcepcion("No se puede consultar el historial de un catálogo eliminado");
         }
     }
 
