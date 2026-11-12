@@ -50,6 +50,6 @@ public class RepositorioUsuariosBaseDeDatos : IRepositorioUsuarios
 
     public int ContarActivosDelTipo(TipoUsuario tipo)
     {
-        return 0;
+        return contexto.Usuarios.Count(usuario => usuario.Tipo.Id == tipo.Id);
     }
 }
