@@ -53,4 +53,13 @@ public class ServicioExportacionTest
     {
         Assert.ThrowsExactly<RangoDeFechasInvalidoExcepcion>(() => servicio.Exportar(supervisor, hasta, desde));
     }
+
+    [TestMethod]
+    public void Exportar_DosGeneradores_DevuelveLosArchivosDeAmbos()
+    {
+        var archivos = servicio.Exportar(supervisor, desde, hasta);
+
+        var nombresEsperados = new List<string> { "Préstamos.csv", "Histórico.xlsx" };
+        CollectionAssert.AreEqual(nombresEsperados, archivos.Select(archivo => archivo.Nombre).ToList());
+    }
 }
