@@ -4,17 +4,20 @@ namespace UCD.Servicios.Tests.Fakes;
 
 internal class RepositorioTiposUsuarioFake : IRepositorioTiposUsuario
 {
-    private readonly List<TipoUsuario> tipos =
-    [
-        new Administrador(),
-        new Supervisor(),
-        new FuncionarioCentroEquipamiento(),
-        new Docente(),
-        new Estudiante(),
-        new SinPermisos()
-    ];
+    private readonly List<TipoUsuario> tipos;
 
     public List<TipoUsuario> Actualizados { get; } = [];
+
+    public RepositorioTiposUsuarioFake()
+        : this(new Administrador(), new Supervisor(), new FuncionarioCentroEquipamiento(),
+            new Docente(), new Estudiante(), new SinPermisos())
+    {
+    }
+
+    public RepositorioTiposUsuarioFake(params TipoUsuario[] tipos)
+    {
+        this.tipos = [.. tipos];
+    }
 
     public IReadOnlyList<TipoUsuario> ObtenerTodos()
     {
