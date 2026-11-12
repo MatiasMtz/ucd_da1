@@ -22,6 +22,21 @@
     <div class="mensaje-ok">@aviso</div>
 }
 
+@if (catalogoPorEliminar is not null)
+{
+    <div class="card" style="margin-bottom:16px">
+        <h2>¿Eliminar el catálogo @catalogoPorEliminar.Nombre?</h2>
+        <p>
+            Sus tipos de equipamiento y unidades dejan de verse en las consultas. No se puede deshacer.
+            Solo se elimina si no tiene préstamos activos ni solicitudes en espera de autorización.
+        </p>
+        <div class="acciones">
+            <button class="boton primario" @onclick="ConfirmarEliminacion">Sí, eliminar</button>
+            <button class="boton secundario" @onclick="CancelarEliminacion">Cancelar</button>
+        </div>
+    </div>
+}
+
 <div class="card" style="margin-bottom:16px">
     <h2>@(catalogoEnEdicion is null ? "Crear catálogo" : $"Renombrar {catalogoEnEdicion.Nombre}")</h2>
     <label class="campo"><span>Nombre (3 a 80 caracteres)</span><input @bind="nombre" /></label>
@@ -51,6 +66,7 @@
                 <td>@catalogo.TiposEquipamiento.Count</td>
                 <td>
                     <button class="boton secundario" @onclick="() => Editar(catalogo)">Renombrar</button>
+                    <button class="boton secundario" @onclick="() => PedirConfirmacion(catalogo)">Eliminar</button>
                 </td>
             </tr>
         }
@@ -61,6 +77,7 @@
 @code {
     private IReadOnlyList<UCD.Dominio.Equipamiento.Catalogo> catalogos = [];
     private UCD.Dominio.Equipamiento.Catalogo? catalogoEnEdicion;
+    private UCD.Dominio.Equipamiento.Catalogo? catalogoPorEliminar;
     private string nombre = "";
     private string? error;
     private string? aviso;
@@ -113,6 +130,41 @@
     {
         catalogoEnEdicion = catalogo;
         nombre = catalogo.Nombre;
+    }
+
+    private void PedirConfirmacion(UCD.Dominio.Equipamiento.Catalogo catalogo)
+    {
+        catalogoPorEliminar = catalogo;
+        error = null;
+        aviso = null;
+    }
+
+    private void CancelarEliminacion()
+    {
+        catalogoPorEliminar = null;
+    }
+
+    private void ConfirmarEliminacion()
+    {
+        var catalogo = catalogoPorEliminar!;
+        catalogoPorEliminar = null;
+        Ejecutar(() => ServicioCatalogos.Eliminar(Sesion.UsuarioActual!, catalogo),
+            $"Se eliminó el catálogo {catalogo.Nombre}.");
+
+        if (error is null)
+        {
+            OlvidarSiEraElElegido(catalogo);
+            LimpiarFormulario();
+            Listar();
+        }
+    }
+
+    private void OlvidarSiEraElElegido(UCD.Dominio.Equipamiento.Catalogo catalogo)
+    {
+        if (Sesion.CatalogoElegido == catalogo)
+        {
+            Sesion.OlvidarCatalogo();
+        }
     }
 
     private void LimpiarFormulario()

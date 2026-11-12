@@ -35,6 +35,12 @@ public class EstadoSesion
         Cambio?.Invoke();
     }
 
+    public void OlvidarCatalogo()
+    {
+        CatalogoElegido = null;
+        Cambio?.Invoke();
+    }
+
     public void NotificarCambio()
     {
         Cambio?.Invoke();
