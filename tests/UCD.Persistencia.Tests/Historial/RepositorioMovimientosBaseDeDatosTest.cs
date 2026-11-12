@@ -259,4 +259,17 @@ public class RepositorioMovimientosBaseDeDatosTest
         Assert.AreEqual(DniSolicitante, solicitud.Solicitante.Dni);
         Assert.AreEqual(catalogo.Nombre, solicitud.Catalogo?.Nombre);
     }
+
+    [TestMethod]
+    public void ObtenerSolicitudesEntre_PrestamoRechazado_SeRecuperaConSuResolutor()
+    {
+        var prestamo = CrearPrestamoDe(tipoEquipamiento);
+        prestamo.Rechazar(CrearResolutor(), "No hay unidades disponibles");
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora, prestamo));
+        contexto.ChangeTracker.Clear();
+
+        var solicitud = repositorio.ObtenerSolicitudesEntre(fechaHora, fechaHora).Single();
+
+        Assert.AreEqual(DniResolutor, solicitud.Prestamo.Resolutor?.Dni);
+    }
 }
