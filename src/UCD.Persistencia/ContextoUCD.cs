@@ -2,6 +2,7 @@
 using UCD.Dominio.Auditoria;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 
@@ -18,6 +19,8 @@ public class ContextoUCD : DbContext
     public DbSet<RegistroAuditoria> RegistrosAuditoria { get; set; }
 
     public DbSet<Catalogo> Catalogos { get; set; }
+
+    public DbSet<Movimiento> Movimientos { get; set; }
 
 
     public ContextoUCD(DbContextOptions<ContextoUCD> opciones) : base(opciones)
