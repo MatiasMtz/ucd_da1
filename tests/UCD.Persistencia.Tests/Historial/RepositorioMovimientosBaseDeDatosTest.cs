@@ -247,4 +247,16 @@ public class RepositorioMovimientosBaseDeDatosTest
         var fechasEsperadas = new List<DateTime> { fechaHora.AddDays(1).AddHours(8) };
         CollectionAssert.AreEqual(fechasEsperadas, solicitudes.Select(solicitud => solicitud.FechaHora).ToList());
     }
+
+    [TestMethod]
+    public void ObtenerSolicitudesEntre_Solicitud_SeRecuperaConSolicitanteYCatalogo()
+    {
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento)));
+        contexto.ChangeTracker.Clear();
+
+        var solicitud = repositorio.ObtenerSolicitudesEntre(fechaHora, fechaHora).Single();
+
+        Assert.AreEqual(DniSolicitante, solicitud.Solicitante.Dni);
+        Assert.AreEqual(catalogo.Nombre, solicitud.Catalogo?.Nombre);
+    }
 }
