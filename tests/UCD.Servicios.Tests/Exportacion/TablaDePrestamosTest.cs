@@ -17,6 +17,9 @@ public class TablaDePrestamosTest
     private Prestamo prestamo = null!;
     private UnidadFisica unidad = null!;
 
+    private const int ColumnaResueltoPor = 10;
+    private const int ColumnaMotivoRechazo = 11;
+
     [TestInitialize]
     public void Inicializar()
     {
@@ -30,6 +33,13 @@ public class TablaDePrestamosTest
         unidad = new UnidadFisica("EQP-0001", "Depósito central", null);
         tipo.AgregarUnidadFisica(unidad);
         prestamo = new Prestamo(solicitante, tipo, 1, fechaInicio, new CalculadoraDiasHabiles([]));
+    }
+
+    private static Usuario CrearResolutor()
+    {
+        var resolutor = new Usuario("23456783", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
+        resolutor.CambiarTipo(new Supervisor());
+        return resolutor;
     }
 
     [TestMethod]
@@ -60,5 +70,17 @@ public class TablaDePrestamosTest
             "2026-10-06", "2026-10-13", "Activo", "", "", "EQP-0001"
         };
         CollectionAssert.AreEqual(filaEsperada, tabla.Filas.Single().ToList());
+    }
+
+    [TestMethod]
+    public void Crear_PrestamoRechazado_IncluyeQuienLoResolvioYElMotivo()
+    {
+        prestamo.Rechazar(CrearResolutor(), "No hay unidades disponibles");
+
+        var tabla = tablaDePrestamos.Crear([new MovimientoSolicitud(fechaSolicitud, prestamo)]);
+
+        var fila = tabla.Filas.Single();
+        Assert.AreEqual("Ana Gómez", fila[ColumnaResueltoPor]);
+        Assert.AreEqual("No hay unidades disponibles", fila[ColumnaMotivoRechazo]);
     }
 }
