@@ -33,7 +33,9 @@ public class RepositorioNotificacionesBaseDeDatos : IRepositorioNotificaciones
 
     public bool ExisteVencimientoSinLeer(Prestamo prestamo)
     {
-        throw new NotImplementedException();
+        return contexto.Notificaciones
+            .OfType<NotificacionVencimiento>()
+            .Any(notificacion => notificacion.Prestamo.Id == prestamo.Id && !notificacion.Leida);
     }
 
     public void Actualizar(Notificacion notificacion)
