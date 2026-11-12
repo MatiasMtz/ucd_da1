@@ -26,13 +26,18 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
 
     public IReadOnlyList<Movimiento> ObtenerDelCatalogo(Catalogo catalogo)
     {
-        return contexto.Movimientos
-            .Include(movimiento => movimiento.Prestamo)
-                .ThenInclude(prestamo => prestamo.Solicitante)
-            .Include(movimiento => ((MovimientoDeUnidad)movimiento).Unidad)
-            .Include(movimiento => movimiento.Resolutor)
+        return MovimientosConSusRelaciones()
             .Where(movimiento => movimiento.Prestamo.TipoEquipamiento.Catalogo!.Id == catalogo.Id)
             .OrderByDescending(movimiento => movimiento.FechaHora)
             .ToList();
     }
+
+    private IQueryable<Movimiento> MovimientosConSusRelaciones()
+        {
+            return contexto.Movimientos
+                .Include(movimiento => movimiento.Prestamo)
+                    .ThenInclude(prestamo => prestamo.Solicitante)
+                .Include(movimiento => ((MovimientoDeUnidad)movimiento).Unidad)
+                .Include(movimiento => movimiento.Resolutor);
+        }
 }
