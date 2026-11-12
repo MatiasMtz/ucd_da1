@@ -29,6 +29,6 @@ public class RepositorioTiposUsuarioBaseDeDatos : IRepositorioTiposUsuario
 
     public Administrador? ObtenerAdministrador()
     {
-        throw new NotImplementedException();
+        return contexto.TiposUsuario.OfType<Administrador>().First();
     }
 }
