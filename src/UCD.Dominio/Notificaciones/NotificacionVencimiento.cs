@@ -11,6 +11,10 @@ public class NotificacionVencimiento : Notificacion
         $"Tu préstamo de {Prestamo.TipoEquipamiento.Nombre} venció el " +
         $"{Prestamo.FechaEsperadaDevolucion.ToString(FormatoFecha, CultureInfo.InvariantCulture)} y no fue devuelto";
 
+    private NotificacionVencimiento()
+    {
+    }
+
     public NotificacionVencimiento(DateTime fechaHora, Prestamo prestamo) : base(fechaHora, prestamo)
     {
     }

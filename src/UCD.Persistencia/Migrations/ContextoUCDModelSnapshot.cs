@@ -250,6 +250,39 @@ namespace UCD.Persistencia.Migrations
                     b.ToTable("UnidadFisica");
                 });
 
+            modelBuilder.Entity("UCD.Dominio.Notificaciones.Notificacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FechaHora")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Leida")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PrestamoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(34)
+                        .HasColumnType("nvarchar(34)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PrestamoId");
+
+                    b.ToTable("Notificaciones");
+
+                    b.HasDiscriminator<string>("Tipo").HasValue("Notificacion");
+
+                    b.UseTphMappingStrategy();
+                });
+
             modelBuilder.Entity("UCD.Dominio.Prestamos.Prestamo", b =>
                 {
                     b.Property<int>("Id")
@@ -402,6 +435,27 @@ namespace UCD.Persistencia.Migrations
                     b.HasDiscriminator().HasValue("CondicionSinObservaciones");
                 });
 
+            modelBuilder.Entity("UCD.Dominio.Notificaciones.NotificacionAprobacion", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Notificaciones.Notificacion");
+
+                    b.HasDiscriminator().HasValue("NotificacionAprobacion");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Notificaciones.NotificacionRechazo", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Notificaciones.Notificacion");
+
+                    b.HasDiscriminator().HasValue("NotificacionRechazo");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Notificaciones.NotificacionVencimiento", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Notificaciones.Notificacion");
+
+                    b.HasDiscriminator().HasValue("NotificacionVencimiento");
+                });
+
             modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.Administrador", b =>
                 {
                     b.HasBaseType("UCD.Dominio.Usuarios.Tipos.TipoUsuario");
@@ -531,6 +585,17 @@ namespace UCD.Persistencia.Migrations
                         .HasForeignKey("TipoEquipamientoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Notificaciones.Notificacion", b =>
+                {
+                    b.HasOne("UCD.Dominio.Prestamos.Prestamo", "Prestamo")
+                        .WithMany()
+                        .HasForeignKey("PrestamoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Prestamo");
                 });
 
             modelBuilder.Entity("UCD.Dominio.Prestamos.Prestamo", b =>
