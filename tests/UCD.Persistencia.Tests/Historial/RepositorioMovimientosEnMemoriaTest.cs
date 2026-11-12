@@ -86,4 +86,18 @@ public class RepositorioMovimientosEnMemoriaTest
         var fechasEsperadas = new List<DateTime> { fechaHoraValida.AddHours(1), fechaHoraValida };
         CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());
     }
+
+    [TestMethod]
+    public void ObtenerEntre_MovimientosAntesDentroYDespues_DevuelveLosDelRangoConSusExtremos()
+    {
+        var ultimoDia = new DateTime(2026, 10, 6);
+        repositorio.Agregar(new MovimientoSolicitud(fechaHoraValida.AddDays(-1), prestamo));
+        repositorio.Agregar(new MovimientoSolicitud(ultimoDia.AddHours(18), prestamo));
+        repositorio.Agregar(new MovimientoSolicitud(ultimoDia.AddDays(1), prestamo));
+
+        IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerEntre(fechaHoraValida, ultimoDia);
+
+        var fechasEsperadas = new List<DateTime> { ultimoDia.AddHours(18) };
+        CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());
+    }
 }
