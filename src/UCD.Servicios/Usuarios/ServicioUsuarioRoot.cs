@@ -20,6 +20,7 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
     public ServicioUsuarioRoot(IRepositorioUsuarios repositorioUsuarios, IRepositorioTiposUsuario repositorioTipos)
     {
         ValidarRepositorioUsuariosNoNulo(repositorioUsuarios);
+        ValidarRepositorioTiposNoNulo(repositorioTipos);
 
         this.repositorioUsuarios = repositorioUsuarios;
         this.repositorioTipos = repositorioTipos;
@@ -40,6 +41,14 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
         if (repositorioUsuarios is null)
         {
             throw new RepositorioNuloExcepcion("El repositorio de usuarios es obligatorio");
+        }
+    }
+
+    private void ValidarRepositorioTiposNoNulo(IRepositorioTiposUsuario repositorioTipos)
+    {
+        if (repositorioTipos is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio de tipos de usuario es obligatorio");
         }
     }
 
