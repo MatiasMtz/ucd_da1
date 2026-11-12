@@ -13,6 +13,7 @@ public class MovimientoConfiguracion : IEntityTypeConfiguration<Movimiento>
         builder.HasKey(movimiento => movimiento.Id);
         builder.Ignore(movimiento => movimiento.Solicitante);
         builder.Ignore(movimiento => movimiento.Catalogo);
+        builder.Property(movimiento => movimiento.FechaHora);
         builder.Property(movimiento => movimiento.Tipo)
             .HasConversion<string>()
             .HasMaxLength(LargoMaximoTipo);

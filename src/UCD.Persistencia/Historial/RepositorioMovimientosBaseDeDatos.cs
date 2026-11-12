@@ -4,13 +4,17 @@ namespace UCD.Persistencia.Historial;
 
 public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
 {
+    private readonly ContextoUCD contexto;
+
     public RepositorioMovimientosBaseDeDatos(ContextoUCD contexto)
     {
+        this.contexto = contexto;
     }
 
     public void Agregar(Movimiento movimiento)
     {
-        throw new NotImplementedException();
+        contexto.Movimientos.Add(movimiento);
+        contexto.SaveChanges();
     }
 
     public IReadOnlyList<Movimiento> ObtenerTodos()
