@@ -33,9 +33,8 @@ public class RepositorioPrestamosBaseDeDatos : IRepositorioPrestamos
 
     public IReadOnlyList<Prestamo> ObtenerVigentesDe(Usuario usuario)
     {
-        return PrestamosConSusRelaciones()
+        return Vigentes(PrestamosConSusRelaciones())
             .Where(prestamo => prestamo.Solicitante.Id == usuario.Id)
-            .Where(prestamo => prestamo.Estado != EstadoPrestamo.Rechazado && prestamo.Estado != EstadoPrestamo.Devuelto)
             .ToList();
     }
 
@@ -71,9 +70,14 @@ public class RepositorioPrestamosBaseDeDatos : IRepositorioPrestamos
 
     public bool ExistenVigentesEnCatalogo(Catalogo catalogo)
     {
-        return contexto.Prestamos.Any(prestamo =>
-            prestamo.TipoEquipamiento.Catalogo!.Id == catalogo.Id
-            && prestamo.Estado != EstadoPrestamo.Rechazado && prestamo.Estado != EstadoPrestamo.Devuelto);
+        return Vigentes(contexto.Prestamos)
+            .Any(prestamo => prestamo.TipoEquipamiento.Catalogo!.Id == catalogo.Id);
+    }
+
+    private IQueryable<Prestamo> Vigentes(IQueryable<Prestamo> prestamos)
+    {
+        return prestamos
+            .Where(prestamo => prestamo.Estado != EstadoPrestamo.Rechazado && prestamo.Estado != EstadoPrestamo.Devuelto);
     }
 
     private IQueryable<Prestamo> PrestamosConSusRelaciones()
