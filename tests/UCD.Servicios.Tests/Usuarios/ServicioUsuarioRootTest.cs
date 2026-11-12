@@ -76,4 +76,14 @@ public class ServicioUsuarioRootTest
         var root = repositorioUsuarios.ObtenerPorEmail(EmailRoot)!;
         Assert.IsNotNull(root.Tipo.Descripcion);
     }
+
+    [TestMethod]
+    public void CrearSiFalta_RootYaExiste_NoLoAgregaDeNuevo()
+    {
+        servicioUsuarioRoot.CrearSiFalta();
+
+        servicioUsuarioRoot.CrearSiFalta();
+
+        Assert.AreEqual(1, repositorioUsuarios.ObtenerTodos().Count);
+    }
 }
