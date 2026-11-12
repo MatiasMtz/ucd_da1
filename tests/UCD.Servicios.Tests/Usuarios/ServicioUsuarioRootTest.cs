@@ -38,4 +38,15 @@ public class ServicioUsuarioRootTest
 
         Assert.IsInstanceOfType<Administrador>(root.Tipo);
     }
+
+    [TestMethod]
+    public void CrearSiFalta_ConAdministradorGuardado_RootUsaEseTipo()
+    {
+        var administradorGuardado = repositorioTiposUsuario.ObtenerTodos().OfType<Administrador>().First();
+
+        servicioUsuarioRoot.CrearSiFalta();
+
+        var root = repositorioUsuarios.ObtenerPorEmail(EmailRoot)!;
+        Assert.AreSame(administradorGuardado, root.Tipo);
+    }
 }
