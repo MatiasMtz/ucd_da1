@@ -8,6 +8,8 @@ namespace UCD.Servicios.Usuarios;
 
 public class ServicioUsuarios : IServicioUsuarios
 {
+    private const int UnicoAdministradorActivo = 1;
+
     private readonly IRepositorioUsuarios repositorio;
     private readonly IServicioAuditoria servicioAuditoria;
 
@@ -46,6 +48,7 @@ public class ServicioUsuarios : IServicioUsuarios
     {
         ValidarGestionaUsuarios(solicitante);
         ValidarNoEsElMismoUsuario(solicitante, usuario);
+        ValidarNoEsElUltimoAdministrador(usuario);
         usuario.CambiarTipo(tipo);
         repositorio.Actualizar(usuario);
         servicioAuditoria.Registrar(solicitante, AccionesAuditoria.CambioTipoUsuario);
@@ -61,6 +64,7 @@ public class ServicioUsuarios : IServicioUsuarios
     {
         ValidarGestionaUsuarios(solicitante);
         ValidarNoEsElMismoUsuario(solicitante, usuario);
+        ValidarNoEsElUltimoAdministrador(usuario);
         usuario.Desactivar();
         repositorio.Actualizar(usuario);
         servicioAuditoria.Registrar(solicitante, AccionesAuditoria.DesactivacionUsuario);
@@ -154,6 +158,20 @@ public class ServicioUsuarios : IServicioUsuarios
     private bool EsElMismoUsuario(Usuario solicitante, Usuario usuario)
     {
         return solicitante.Dni == usuario.Dni;
+    }
+
+    private void ValidarNoEsElUltimoAdministrador(Usuario usuario)
+    {
+        if (EsElUltimoAdministrador(usuario))
+        {
+            throw new UltimoAdministradorExcepcion("No se puede dejar al sistema sin un administrador activo");
+        }
+    }
+
+    private bool EsElUltimoAdministrador(Usuario usuario)
+    {
+        return usuario.TienePermiso(Permiso.GestionarUsuarios)
+               && repositorio.ContarActivosDelTipo(usuario.Tipo) <= UnicoAdministradorActivo;
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioUsuarios repositorio)

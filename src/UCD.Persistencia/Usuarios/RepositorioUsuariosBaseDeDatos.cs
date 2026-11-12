@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Persistencia.Usuarios;
 
@@ -45,5 +46,10 @@ public class RepositorioUsuariosBaseDeDatos : IRepositorioUsuarios
     public void Actualizar(Usuario usuario)
     {
         contexto.SaveChanges();
+    }
+
+    public int ContarActivosDelTipo(TipoUsuario tipo)
+    {
+        return contexto.Usuarios.Count(usuario => usuario.Activo && usuario.Tipo.Id == tipo.Id);
     }
 }

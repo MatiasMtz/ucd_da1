@@ -144,6 +144,46 @@ public class RepositorioUsuariosBaseDeDatosTest
         Assert.IsFalse(usuarioRecuperado?.Activo);
     }
 
+    [TestMethod]
+    public void ContarActivosDelTipo_UnDocenteActivo_DevuelveUno()
+    {
+        var docente = CrearUsuarioDocente();
+        repositorio.Agregar(docente);
+
+        var cantidad = repositorio.ContarActivosDelTipo(docente.Tipo);
+
+        Assert.AreEqual(1, cantidad);
+    }
+
+    [TestMethod]
+    public void ContarActivosDelTipo_UsuarioDeOtroTipo_NoLoCuenta()
+    {
+        var docente = CrearUsuarioDocente();
+        repositorio.Agregar(docente);
+        var estudiante = new Usuario("45678905", "Juan", "Gómez", "otro@ort.edu.uy", "Contraseña1!");
+        var tipoEstudiante = new Estudiante();
+        tipoEstudiante.ActualizarDescripcion("Estudiante");
+        estudiante.CambiarTipo(tipoEstudiante);
+        repositorio.Agregar(estudiante);
+
+        var cantidad = repositorio.ContarActivosDelTipo(docente.Tipo);
+
+        Assert.AreEqual(1, cantidad);
+    }
+
+    [TestMethod]
+    public void ContarActivosDelTipo_UsuarioDesactivado_NoLoCuenta()
+    {
+        var usuario = CrearUsuarioDocente();
+        repositorio.Agregar(usuario);
+        usuario.Desactivar();
+
+        repositorio.Actualizar(usuario);
+        var cantidad = repositorio.ContarActivosDelTipo(usuario.Tipo);
+
+        Assert.AreEqual(0, cantidad);
+    }
+
     private Usuario CrearUsuarioDocente()
     {
         var usuario = new Usuario(DniValido, "Ana", "Pérez", EmailValido, "Contraseña1!");

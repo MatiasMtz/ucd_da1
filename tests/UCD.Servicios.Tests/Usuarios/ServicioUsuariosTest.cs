@@ -55,6 +55,21 @@ public class ServicioUsuariosTest
         return administrador;
     }
 
+    private Usuario CrearUnicoAdministradorGuardado()
+    {
+        var unicoAdministrador = CrearOtroUsuario();
+        unicoAdministrador.CambiarTipo(new Administrador());
+        repositorioUsuarios.Agregar(unicoAdministrador);
+        return unicoAdministrador;
+    }
+
+    private Usuario GuardarConTipo(Usuario usuario, TipoUsuario tipo)
+    {
+        usuario.CambiarTipo(tipo);
+        repositorioUsuarios.Agregar(usuario);
+        return usuario;
+    }
+
     [TestMethod]
     public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
     {
@@ -240,6 +255,40 @@ public class ServicioUsuariosTest
     }
 
     [TestMethod]
+    public void CambiarTipo_HayOtroAdministradorActivo_CambiaElTipo()
+    {
+        var tipoAdministrador = new Administrador();
+        var solicitante = GuardarConTipo(CrearUsuarioValido(), tipoAdministrador);
+        var otroAdministrador = GuardarConTipo(CrearOtroUsuario(), tipoAdministrador);
+
+        servicioUsuarios.CambiarTipo(solicitante, otroAdministrador, new Docente());
+
+        Assert.IsInstanceOfType<Docente>(otroAdministrador.Tipo);
+    }
+
+    [TestMethod]
+    public void CambiarTipo_UnicoAdministradorActivoPasaADocente_LanzaUltimoAdministradorExcepcion()
+    {
+        var solicitante = CrearAdministrador();
+        var unicoAdministrador = CrearUnicoAdministradorGuardado();
+
+        Assert.ThrowsExactly<UltimoAdministradorExcepcion>(
+            () => servicioUsuarios.CambiarTipo(solicitante, unicoAdministrador, new Docente()));
+    }
+
+    [TestMethod]
+    public void CambiarTipo_UnicoAdministradorActivoPasaADocente_ConservaSuTipo()
+    {
+        var solicitante = CrearAdministrador();
+        var unicoAdministrador = CrearUnicoAdministradorGuardado();
+
+        Assert.ThrowsExactly<UltimoAdministradorExcepcion>(
+            () => servicioUsuarios.CambiarTipo(solicitante, unicoAdministrador, new Docente()));
+
+        Assert.IsInstanceOfType<Administrador>(unicoAdministrador.Tipo);
+    }
+
+    [TestMethod]
     public void CambiarTipo_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
     {
         var solicitante = CrearUsuarioValido();
@@ -312,6 +361,40 @@ public class ServicioUsuariosTest
 
         Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(
             () => servicioUsuarios.Desactivar(administrador, administrador));
+    }
+
+    [TestMethod]
+    public void Desactivar_HayOtroAdministradorActivo_DesactivaAlUsuario()
+    {
+        var tipoAdministrador = new Administrador();
+        var solicitante = GuardarConTipo(CrearUsuarioValido(), tipoAdministrador);
+        var otroAdministrador = GuardarConTipo(CrearOtroUsuario(), tipoAdministrador);
+
+        servicioUsuarios.Desactivar(solicitante, otroAdministrador);
+
+        Assert.IsFalse(otroAdministrador.Activo);
+    }
+
+    [TestMethod]
+    public void Desactivar_UnicoAdministradorActivo_LanzaUltimoAdministradorExcepcion()
+    {
+        var solicitante = CrearAdministrador();
+        var unicoAdministrador = CrearUnicoAdministradorGuardado();
+
+        Assert.ThrowsExactly<UltimoAdministradorExcepcion>(
+            () => servicioUsuarios.Desactivar(solicitante, unicoAdministrador));
+    }
+
+    [TestMethod]
+    public void Desactivar_UnicoAdministradorActivo_ElUsuarioSigueActivo()
+    {
+        var solicitante = CrearAdministrador();
+        var unicoAdministrador = CrearUnicoAdministradorGuardado();
+
+        Assert.ThrowsExactly<UltimoAdministradorExcepcion>(
+            () => servicioUsuarios.Desactivar(solicitante, unicoAdministrador));
+
+        Assert.IsTrue(unicoAdministrador.Activo);
     }
 
     [TestMethod]

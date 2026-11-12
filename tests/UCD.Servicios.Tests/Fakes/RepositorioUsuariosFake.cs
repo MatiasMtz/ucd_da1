@@ -1,4 +1,5 @@
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Servicios.Tests.Fakes;
 
@@ -36,5 +37,10 @@ internal class RepositorioUsuariosFake : IRepositorioUsuarios
     public void Actualizar(Usuario usuario)
     {
         Actualizados.Add(usuario);
+    }
+
+    public int ContarActivosDelTipo(TipoUsuario tipo)
+    {
+        return usuarios.Count(usuario => usuario.Activo && usuario.Tipo == tipo);
     }
 }
