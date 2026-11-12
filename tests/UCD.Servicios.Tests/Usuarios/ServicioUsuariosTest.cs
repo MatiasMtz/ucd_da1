@@ -248,6 +248,28 @@ public class ServicioUsuariosTest
     }
 
     [TestMethod]
+    public void CambiarTipo_UnicoAdministradorActivoPasaADocente_LanzaUltimoAdministradorExcepcion()
+    {
+        var solicitante = CrearAdministrador();
+        var unicoAdministrador = CrearUnicoAdministradorGuardado();
+
+        Assert.ThrowsExactly<UltimoAdministradorExcepcion>(
+            () => servicioUsuarios.CambiarTipo(solicitante, unicoAdministrador, new Docente()));
+    }
+
+    [TestMethod]
+    public void CambiarTipo_UnicoAdministradorActivoPasaADocente_ConservaSuTipo()
+    {
+        var solicitante = CrearAdministrador();
+        var unicoAdministrador = CrearUnicoAdministradorGuardado();
+
+        Assert.ThrowsExactly<UltimoAdministradorExcepcion>(
+            () => servicioUsuarios.CambiarTipo(solicitante, unicoAdministrador, new Docente()));
+
+        Assert.IsInstanceOfType<Administrador>(unicoAdministrador.Tipo);
+    }
+
+    [TestMethod]
     public void CambiarTipo_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
     {
         var solicitante = CrearUsuarioValido();
