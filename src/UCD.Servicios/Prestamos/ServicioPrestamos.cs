@@ -59,7 +59,6 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarPermiso(resolutor, Permiso.AprobarPrestamo);
 
         AprobarORechazarAutomaticamente(prestamo, resolutor);
-        repositorio.Actualizar(prestamo);
     }
 
     public void Rechazar(Prestamo prestamo, Usuario resolutor, string motivo)
@@ -120,6 +119,7 @@ public class ServicioPrestamos : IServicioPrestamos
         }
 
         prestamo.Aprobar(resolutor, SeleccionarUnidadesDisponibles(prestamo.TipoEquipamiento, prestamo.Cantidad));
+        repositorio.Actualizar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoAprobacion(reloj.Ahora, prestamo, resolutor));
         servicioNotificaciones.NotificarAprobacion(prestamo);
         RegistrarMovimientosDePrestamo(prestamo, resolutor);
@@ -140,6 +140,7 @@ public class ServicioPrestamos : IServicioPrestamos
     private void RechazarAutomaticamente(Prestamo prestamo, string motivo)
     {
         prestamo.Rechazar(null, motivo);
+        repositorio.Actualizar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, null));
         servicioNotificaciones.NotificarRechazo(prestamo);
     }
