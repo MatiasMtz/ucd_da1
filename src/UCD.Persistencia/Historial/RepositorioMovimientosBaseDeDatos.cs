@@ -19,13 +19,6 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
         contexto.SaveChanges();
     }
 
-    public IReadOnlyList<Movimiento> ObtenerTodos()
-    {
-        return MovimientosConSusRelaciones()
-            .OrderByDescending(movimiento => movimiento.FechaHora)
-            .ToList();
-    }
-
     public IReadOnlyList<Movimiento> ObtenerDelCatalogo(Catalogo catalogo)
     {
         return MovimientosConSusRelaciones()
