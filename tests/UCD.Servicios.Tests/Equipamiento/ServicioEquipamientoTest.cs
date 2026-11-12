@@ -537,4 +537,16 @@ public class ServicioEquipamientoTest
 
         Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
     }
+
+    [TestMethod]
+    public void DarDeBaja_Supervisor_GuardaElCatalogo()
+    {
+        var tipo = AgregarTipoAlCatalogo(NombreTipo);
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, null);
+        tipo.AgregarUnidadFisica(unidad);
+
+        servicioEquipamiento.DarDeBaja(CrearUsuarioDeTipo(new Supervisor()), catalogo, unidad);
+
+        Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
+    }
 }
