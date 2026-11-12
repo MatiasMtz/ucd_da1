@@ -14,6 +14,7 @@ public class ServicioUsuarios : IServicioUsuarios
     public ServicioUsuarios(IRepositorioUsuarios repositorio, IServicioAuditoria servicioAuditoria)
     {
         ValidarRepositorioNoNulo(repositorio);
+        ValidarServicioAuditoriaNoNulo(servicioAuditoria);
 
         this.repositorio = repositorio;
         this.servicioAuditoria = servicioAuditoria;
@@ -62,6 +63,7 @@ public class ServicioUsuarios : IServicioUsuarios
         ValidarNoEsElMismoUsuario(solicitante, usuario);
         usuario.Desactivar();
         repositorio.Actualizar(usuario);
+        servicioAuditoria.Registrar(solicitante, AccionesAuditoria.DesactivacionUsuario);
     }
 
     public void Reactivar(Usuario solicitante, Usuario usuario)
@@ -158,6 +160,14 @@ public class ServicioUsuarios : IServicioUsuarios
         if (repositorio is null)
         {
             throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
+        }
+    }
+
+    private void ValidarServicioAuditoriaNoNulo(IServicioAuditoria servicioAuditoria)
+    {
+        if (servicioAuditoria is null)
+        {
+            throw new ServicioNuloExcepcion("El servicio de auditoría es obligatorio");
         }
     }
 }
