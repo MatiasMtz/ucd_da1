@@ -21,7 +21,7 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
 
     public IReadOnlyList<Movimiento> ObtenerTodos()
     {
-        return contexto.Movimientos.ToList();
+        return MovimientosConSusRelaciones().ToList();
     }
 
     public IReadOnlyList<Movimiento> ObtenerDelCatalogo(Catalogo catalogo)
