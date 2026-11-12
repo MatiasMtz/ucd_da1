@@ -1,3 +1,4 @@
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
@@ -24,6 +25,11 @@ public class ServicioHistorial : IServicioHistorial
         return repositorio.ObtenerTodos()
             .OrderByDescending(movimiento => movimiento.FechaHora)
             .ToList();
+    }
+
+    public IReadOnlyList<Movimiento> ConsultarDelCatalogo(Usuario usuario, Catalogo catalogo)
+    {
+        throw new NotImplementedException();
     }
 
     private void ValidarUsuarioNoNulo(Usuario usuario)

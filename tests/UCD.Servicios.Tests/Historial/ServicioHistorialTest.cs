@@ -1,3 +1,4 @@
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
@@ -12,6 +13,7 @@ namespace UCD.Servicios.Tests.Historial;
 public class ServicioHistorialTest
 {
     private readonly DateTime fechaHoraValida = new(2026, 10, 5, 10, 0, 0);
+    private readonly Catalogo catalogo = new() { Nombre = "Electrónica" };
 
     private RepositorioMovimientosFake repositorioMovimientos = null!;
     private ServicioHistorial servicioHistorial = null!;
@@ -30,6 +32,15 @@ public class ServicioHistorialTest
         var usuario = new Usuario("30000004", "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
         usuario.CambiarTipo(tipo);
         return usuario;
+    }
+
+    private static Prestamo CrearPrestamoEn(Catalogo catalogoDelPrestamo)
+    {
+        var tipo = new TipoEquipamiento { Nombre = "Notebook", DuracionMaximaDias = 5, Categoria = Categoria.Computacion };
+        catalogoDelPrestamo.AgregarTipoEquipamiento(tipo);
+        var solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
+        solicitante.CambiarTipo(new Estudiante());
+        return new Prestamo(solicitante, tipo, 1, new DateTime(2026, 10, 1), new CalculadoraDiasHabiles([]));
     }
 
     [TestMethod]
@@ -88,5 +99,18 @@ public class ServicioHistorialTest
         IReadOnlyList<Movimiento> movimientos = servicioHistorial.Consultar(CrearUsuarioDeTipo(new Administrador()));
 
         Assert.HasCount(1, movimientos);
+    }
+
+    [TestMethod]
+    public void ConsultarDelCatalogo_MovimientosDeDosCatalogos_DevuelveSoloLosDelElegido()
+    {
+        var otroCatalogo = new Catalogo { Nombre = "Audiovisuales" };
+        var movimientoDelCatalogo = new MovimientoSolicitud(fechaHoraValida, CrearPrestamoEn(catalogo));
+        repositorioMovimientos.Agregar(movimientoDelCatalogo);
+        repositorioMovimientos.Agregar(new MovimientoSolicitud(fechaHoraValida, CrearPrestamoEn(otroCatalogo)));
+
+        var movimientos = servicioHistorial.ConsultarDelCatalogo(CrearUsuarioDeTipo(new Supervisor()), catalogo);
+
+        CollectionAssert.AreEqual(new List<Movimiento> { movimientoDelCatalogo }, movimientos.ToList());
     }
 }
