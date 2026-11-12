@@ -175,19 +175,19 @@
 
     private void EnviarAMantenimiento(UnidadFisica unidad)
     {
-        Ejecutar(() => ServicioEquipamiento.EnviarAMantenimiento(Sesion.UsuarioActual!, unidad),
+        Ejecutar(() => ServicioEquipamiento.EnviarAMantenimiento(Sesion.UsuarioActual!, Catalogo, unidad),
             $"{unidad.Identificacion} pasó a mantenimiento.");
     }
 
     private void MarcarDisponible(UnidadFisica unidad)
     {
-        Ejecutar(() => ServicioEquipamiento.MarcarDisponible(Sesion.UsuarioActual!, unidad),
+        Ejecutar(() => ServicioEquipamiento.MarcarDisponible(Sesion.UsuarioActual!, Catalogo, unidad),
             $"{unidad.Identificacion} quedó disponible.");
     }
 
     private void DarDeBaja(UnidadFisica unidad)
     {
-        Ejecutar(() => ServicioEquipamiento.DarDeBaja(Sesion.UsuarioActual!, unidad),
+        Ejecutar(() => ServicioEquipamiento.DarDeBaja(Sesion.UsuarioActual!, Catalogo, unidad),
             $"{unidad.Identificacion} fue dada de baja.");
     }
 

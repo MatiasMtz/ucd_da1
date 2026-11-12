@@ -51,12 +51,14 @@ public class ServicioEquipamiento : IServicioEquipamiento
     {
         ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
         tipo.Discontinuar();
+        GuardarCatalogoDe(tipo);
     }
 
     public void Reactivar(Usuario solicitante, TipoEquipamiento tipo)
     {
         ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
         tipo.Activar();
+        GuardarCatalogoDe(tipo);
     }
 
     public IReadOnlyList<TipoEquipamiento> BuscarTipos(Usuario solicitante, Catalogo catalogo, string? texto,
@@ -93,24 +95,27 @@ public class ServicioEquipamiento : IServicioEquipamiento
         repositorio.Actualizar(catalogo);
     }
 
-    public void EnviarAMantenimiento(Usuario solicitante, UnidadFisica unidad)
+    public void EnviarAMantenimiento(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad)
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
         ValidarQueNoEstePrestada(unidad);
         unidad.EnviarAMantenimiento();
+        repositorio.Actualizar(catalogo);
     }
 
-    public void MarcarDisponible(Usuario solicitante, UnidadFisica unidad)
+    public void MarcarDisponible(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad)
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
         ValidarQueNoEstePrestada(unidad);
         unidad.MarcarDisponible();
+        repositorio.Actualizar(catalogo);
     }
 
-    public void DarDeBaja(Usuario solicitante, UnidadFisica unidad)
+    public void DarDeBaja(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad)
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
         unidad.DarDeBaja();
+        repositorio.Actualizar(catalogo);
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
@@ -140,6 +145,11 @@ public class ServicioEquipamiento : IServicioEquipamiento
         {
             throw new OperacionNoPermitidaExcepcion("Una unidad prestada solo cambia de estado al registrar su devolución");
         }
+    }
+
+    private void GuardarCatalogoDe(TipoEquipamiento tipo)
+    {
+        repositorio.Actualizar(tipo.Catalogo!);
     }
 
     private bool CoincideTexto(TipoEquipamiento tipo, string? texto)
