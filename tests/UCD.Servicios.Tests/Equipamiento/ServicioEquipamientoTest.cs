@@ -512,4 +512,16 @@ public class ServicioEquipamientoTest
 
         Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
     }
+
+    [TestMethod]
+    public void EnviarAMantenimiento_Funcionario_GuardaElCatalogo()
+    {
+        var tipo = AgregarTipoAlCatalogo(NombreTipo);
+        var unidad = new UnidadFisica(IdentificacionValida, UbicacionValida, null);
+        tipo.AgregarUnidadFisica(unidad);
+
+        servicioEquipamiento.EnviarAMantenimiento(CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), catalogo, unidad);
+
+        Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
+    }
 }
