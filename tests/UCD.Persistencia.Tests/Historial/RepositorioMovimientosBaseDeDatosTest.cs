@@ -113,6 +113,17 @@ public class RepositorioMovimientosBaseDeDatosTest
     }
 
     [TestMethod]
+    public void ObtenerTodos_Movimiento_SeRecuperaConSuSolicitante()
+    {
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento)));
+        contexto.ChangeTracker.Clear();
+
+        Movimiento movimiento = repositorio.ObtenerTodos().Single();
+
+        Assert.AreEqual(DniSolicitante, movimiento.Solicitante.Dni);
+    }
+
+    [TestMethod]
     public void ObtenerDelCatalogo_MovimientoDeOtroCatalogo_NoLoDevuelve()
     {
         var otroCatalogo = new Catalogo { Nombre = "Audiovisuales" };
