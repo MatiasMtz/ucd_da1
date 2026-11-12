@@ -17,6 +17,8 @@ public class TablaDeDevolucionesTest
     private UnidadFisica unidad = null!;
     private Usuario funcionario = null!;
 
+    private const int ColumnaUnidadesDevueltas = 6;
+
     [TestInitialize]
     public void Inicializar()
     {
@@ -67,5 +69,15 @@ public class TablaDeDevolucionesTest
             "0", "Electrónica", "2026-10-08 16:00", "Juan Pérez", "Notebook", "Ana Gómez", "EQP-0001: Sin observaciones"
         };
         CollectionAssert.AreEqual(filaEsperada, tabla.Filas.Single().ToList());
+    }
+
+    [TestMethod]
+    public void Crear_DetalleConObservaciones_AgregaLasObservacionesALaUnidad()
+    {
+        var devolucion = CrearDevolucion(new CondicionConFallas(), "La pantalla tiene un píxel muerto");
+
+        var tabla = tablaDeDevoluciones.Crear([devolucion]);
+
+        Assert.AreEqual("EQP-0001: Con fallas (La pantalla tiene un píxel muerto)", tabla.Filas.Single()[ColumnaUnidadesDevueltas]);
     }
 }
