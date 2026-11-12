@@ -111,4 +111,15 @@
            var fechasEsperadas = new List<DateTime> { fechaHora };
            CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());
        }
+
+       [TestMethod]
+       public void ObtenerDelCatalogo_Movimiento_SeRecuperaConSuSolicitante()
+       {
+           repositorio.Agregar(new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento)));
+           contexto.ChangeTracker.Clear();
+
+           Movimiento movimiento = repositorio.ObtenerDelCatalogo(catalogo).Single();
+
+           Assert.AreEqual(DniSolicitante, movimiento.Solicitante.Dni);
+       }
    }
