@@ -184,4 +184,15 @@
 
            Assert.HasCount(1, movimientos);
        }
+
+       [TestMethod]
+       public void ObtenerEntre_Movimiento_SeRecuperaConSuCatalogo()
+       {
+           repositorio.Agregar(new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento)));
+           contexto.ChangeTracker.Clear();
+
+           Movimiento movimiento = repositorio.ObtenerEntre(fechaHora, fechaHora).Single();
+
+           Assert.AreEqual(catalogo.Nombre, movimiento.Catalogo?.Nombre);
+       }
    }
