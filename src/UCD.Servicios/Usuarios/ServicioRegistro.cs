@@ -17,6 +17,7 @@ public class ServicioRegistro : IServicioRegistro
     {
         ValidarRepositorioNoNulo(repositorio);
         ValidarRepositorioDeTiposNoNulo(repositorioTipos);
+        ValidarServicioAuditoriaNoNulo(servicioAuditoria);
 
         this.repositorio = repositorio;
         this.repositorioTipos = repositorioTipos;
@@ -55,6 +56,14 @@ public class ServicioRegistro : IServicioRegistro
         if (repositorioTipos is null)
         {
             throw new RepositorioNuloExcepcion("El repositorio de tipos de usuario es obligatorio");
+        }
+    }
+
+    private void ValidarServicioAuditoriaNoNulo(IServicioAuditoria servicioAuditoria)
+    {
+        if (servicioAuditoria is null)
+        {
+            throw new ServicioNuloExcepcion("El servicio de auditoría es obligatorio");
         }
     }
 
