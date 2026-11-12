@@ -29,6 +29,7 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
         return contexto.Movimientos
             .Include(movimiento => movimiento.Prestamo)
                 .ThenInclude(prestamo => prestamo.Solicitante)
+            .Include(movimiento => ((MovimientoDeUnidad)movimiento).Unidad)
             .Where(movimiento => movimiento.Prestamo.TipoEquipamiento.Catalogo!.Id == catalogo.Id)
             .ToList();
     }
