@@ -45,6 +45,7 @@ public class RepositorioDevolucionesBaseDeDatos : IRepositorioDevoluciones
             .Include(devolucion => devolucion.Prestamo)
             .ThenInclude(prestamo => prestamo.TipoEquipamiento)
             .ThenInclude(tipo => tipo.Catalogo)
+            .Include(devolucion => devolucion.Registrador)
             .Where(devolucion => devolucion.FechaHora.Date >= desde.Date && devolucion.FechaHora.Date <= hasta.Date)
             .ToList();
     }
