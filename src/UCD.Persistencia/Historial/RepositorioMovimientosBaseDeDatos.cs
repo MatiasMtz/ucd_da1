@@ -37,13 +37,16 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
         return contexto.Movimientos
             .Include(movimiento => movimiento.Prestamo)
                 .ThenInclude(prestamo => prestamo.Solicitante)
+            .Include(movimiento => movimiento.Prestamo)
+                .ThenInclude(prestamo => prestamo.TipoEquipamiento)
+                .ThenInclude(tipo => tipo.Catalogo)
             .Include(movimiento => ((MovimientoDeUnidad)movimiento).Unidad)
             .Include(movimiento => movimiento.Resolutor);
     }
 
     public IReadOnlyList<Movimiento> ObtenerEntre(DateTime desde, DateTime hasta)
     {
-        return contexto.Movimientos
+        return MovimientosConSusRelaciones()
             .Where(movimiento => movimiento.FechaHora.Date >= desde.Date && movimiento.FechaHora.Date <= hasta.Date)
             .ToList();
     }
