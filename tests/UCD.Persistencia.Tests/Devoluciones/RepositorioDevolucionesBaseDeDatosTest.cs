@@ -138,4 +138,61 @@ public class RepositorioDevolucionesBaseDeDatosTest
 
         Assert.AreEqual(1, contexto.Devoluciones.Count());
     }
+
+        [TestMethod]
+    public void ObtenerEntre_DevolucionElUltimoDiaDelRango_LaDevuelve()
+    {
+        repositorio.Agregar(CrearDevolucion(new CondicionSinObservaciones()));
+        contexto.ChangeTracker.Clear();
+
+        var devoluciones = repositorio.ObtenerEntre(fechaInicio, fechaInicio.AddDays(2).Date);
+
+        Assert.HasCount(1, devoluciones);
+    }
+
+    [TestMethod]
+    public void ObtenerEntre_DevolucionDespuesDelRango_NoLaDevuelve()
+    {
+        repositorio.Agregar(CrearDevolucion(new CondicionSinObservaciones()));
+        contexto.ChangeTracker.Clear();
+
+        var devoluciones = repositorio.ObtenerEntre(fechaInicio, fechaInicio.AddDays(1));
+
+        Assert.IsEmpty(devoluciones);
+    }
+
+    [TestMethod]
+    public void ObtenerEntre_Devolucion_SeRecuperaConSolicitanteYCatalogo()
+    {
+        repositorio.Agregar(CrearDevolucion(new CondicionSinObservaciones()));
+        contexto.ChangeTracker.Clear();
+
+        Devolucion devolucion = repositorio.ObtenerEntre(fechaInicio, fechaInicio.AddDays(2)).Single();
+
+        Assert.AreEqual(prestamo.Solicitante.Dni, devolucion.Prestamo.Solicitante.Dni);
+        Assert.AreEqual(prestamo.Catalogo?.Nombre, devolucion.Prestamo.Catalogo?.Nombre);
+    }
+
+    [TestMethod]
+    public void ObtenerEntre_Devolucion_SeRecuperaConSuRegistrador()
+    {
+        repositorio.Agregar(CrearDevolucion(new CondicionSinObservaciones()));
+        contexto.ChangeTracker.Clear();
+
+        Devolucion devolucion = repositorio.ObtenerEntre(fechaInicio, fechaInicio.AddDays(2)).Single();
+
+        Assert.AreEqual(funcionario.Dni, devolucion.Registrador.Dni);
+    }
+
+    [TestMethod]
+    public void ObtenerEntre_DetalleConFallas_SeRecuperaConSuUnidadYCondicion()
+    {
+        repositorio.Agregar(CrearDevolucion(new CondicionConFallas()));
+        contexto.ChangeTracker.Clear();
+
+        DetalleDevolucion detalle = repositorio.ObtenerEntre(fechaInicio, fechaInicio.AddDays(2)).Single().Detalles.Single();
+
+        Assert.AreEqual(IdentificacionUnidad, detalle.Unidad.Identificacion);
+        Assert.IsInstanceOfType<CondicionConFallas>(detalle.Condicion);
+    }
 }

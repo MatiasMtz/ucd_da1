@@ -50,10 +50,11 @@ internal class RepositorioMovimientosFake : IRepositorioMovimientos
             .ToList();
     }
 
-    public IReadOnlyList<Movimiento> ObtenerEntre(DateTime desde, DateTime hasta)
+    public IReadOnlyList<MovimientoSolicitud> ObtenerSolicitudesEntre(DateTime desde, DateTime hasta)
     {
         return movimientos
-            .Where(movimiento => movimiento.FechaHora.Date >= desde.Date && movimiento.FechaHora.Date <= hasta.Date)
+            .OfType<MovimientoSolicitud>()
+            .Where(solicitud => solicitud.FechaHora.Date >= desde.Date && solicitud.FechaHora.Date <= hasta.Date)
             .ToList();
     }
 }

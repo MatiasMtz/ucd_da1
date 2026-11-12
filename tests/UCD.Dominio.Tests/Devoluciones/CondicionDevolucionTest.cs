@@ -44,4 +44,17 @@ public class CondicionDevolucionTest
 
         Assert.AreEqual(EstadoUnidadFisica.EnMantenimiento, unidadPrestada.Estado);
     }
+
+    [TestMethod]
+    [DataRow(typeof(CondicionSinObservaciones), "Sin observaciones")]
+    [DataRow(typeof(CondicionConFallas), "Con fallas")]
+    [DataRow(typeof(CondicionDañada), "Dañada")]
+    public void Nombre_CadaCondicion_DevuelveSuNombreParaMostrar(Type tipoCondicion, string nombreEsperado)
+    {
+        var condicion = (CondicionDevolucion)Activator.CreateInstance(tipoCondicion)!;
+
+        var nombre = condicion.Nombre;
+
+        Assert.AreEqual(nombreEsperado, nombre);
+    }
 }

@@ -27,13 +27,28 @@ public class RepositorioDevolucionesBaseDeDatos : IRepositorioDevoluciones
 
     public IReadOnlyList<Devolucion> ObtenerTodas()
     {
+        return DevolucionesConSusRelaciones().ToList();
+    }
+
+    public IReadOnlyList<Devolucion> ObtenerEntre(DateTime desde, DateTime hasta)
+    {
+        return DevolucionesConSusRelaciones()
+            .Where(devolucion => devolucion.FechaHora.Date >= desde.Date && devolucion.FechaHora.Date <= hasta.Date)
+            .ToList();
+    }
+
+    private IQueryable<Devolucion> DevolucionesConSusRelaciones()
+    {
         return contexto.Devoluciones
             .Include(devolucion => devolucion.Prestamo)
+            .ThenInclude(prestamo => prestamo.Solicitante)
+            .Include(devolucion => devolucion.Prestamo)
+            .ThenInclude(prestamo => prestamo.TipoEquipamiento)
+            .ThenInclude(tipo => tipo.Catalogo)
             .Include(devolucion => devolucion.Registrador)
             .Include(devolucion => devolucion.Detalles)
             .ThenInclude(detalle => detalle.Unidad)
             .Include(devolucion => devolucion.Detalles)
-            .ThenInclude(detalle => detalle.Condicion)
-            .ToList();
+            .ThenInclude(detalle => detalle.Condicion);
     }
 }

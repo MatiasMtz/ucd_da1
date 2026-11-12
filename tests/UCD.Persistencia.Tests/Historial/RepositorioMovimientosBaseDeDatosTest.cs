@@ -197,40 +197,54 @@ public class RepositorioMovimientosBaseDeDatosTest
     }
 
     [TestMethod]
-    public void ObtenerEntre_MovimientosAntesDentroYDespues_DevuelveSoloElDelRango()
+    public void ObtenerSolicitudesEntre_SolicitudesAntesDentroYDespues_DevuelveSoloLaDelRango()
     {
-        var prestamo = CrearPrestamoDe(tipoEquipamiento);
-        repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddDays(-1), prestamo));
-        repositorio.Agregar(new MovimientoRechazo(fechaHora, prestamo, null));
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddDays(-1), CrearPrestamoDe(tipoEquipamiento)));
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddDays(1).AddHours(8), CrearPrestamoDe(tipoEquipamiento)));
         repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddDays(2), CrearPrestamoDe(tipoEquipamiento)));
         contexto.ChangeTracker.Clear();
 
-        var movimientos = repositorio.ObtenerEntre(fechaHora, fechaHora.AddDays(1));
+        var solicitudes = repositorio.ObtenerSolicitudesEntre(fechaHora, fechaHora.AddDays(1));
 
-        var fechasEsperadas = new List<DateTime> { fechaHora };
-        CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());
+        var fechasEsperadas = new List<DateTime> { fechaHora.AddDays(1).AddHours(8) };
+        CollectionAssert.AreEqual(fechasEsperadas, solicitudes.Select(solicitud => solicitud.FechaHora).ToList());
     }
 
     [TestMethod]
-    public void ObtenerEntre_MovimientoMasTardeElUltimoDia_LoDevuelve()
-    {
-        var ultimoDia = new DateTime(2026, 10, 6);
-        repositorio.Agregar(new MovimientoSolicitud(ultimoDia.AddHours(18), CrearPrestamoDe(tipoEquipamiento)));
-        contexto.ChangeTracker.Clear();
-
-        var movimientos = repositorio.ObtenerEntre(fechaHora, ultimoDia);
-
-        Assert.HasCount(1, movimientos);
-    }
-
-    [TestMethod]
-    public void ObtenerEntre_Movimiento_SeRecuperaConSuCatalogo()
+    public void ObtenerSolicitudesEntre_Solicitud_SeRecuperaConSolicitanteYCatalogo()
     {
         repositorio.Agregar(new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento)));
         contexto.ChangeTracker.Clear();
 
-        var movimiento = repositorio.ObtenerEntre(fechaHora, fechaHora).Single();
+        var solicitud = repositorio.ObtenerSolicitudesEntre(fechaHora, fechaHora).Single();
 
-        Assert.AreEqual(catalogo.Nombre, movimiento.Catalogo?.Nombre);
+        Assert.AreEqual(DniSolicitante, solicitud.Solicitante.Dni);
+        Assert.AreEqual(catalogo.Nombre, solicitud.Catalogo?.Nombre);
+    }
+
+    [TestMethod]
+    public void ObtenerSolicitudesEntre_PrestamoRechazado_SeRecuperaConSuResolutor()
+    {
+        var prestamo = CrearPrestamoDe(tipoEquipamiento);
+        prestamo.Rechazar(CrearResolutor(), "No hay unidades disponibles");
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora, prestamo));
+        contexto.ChangeTracker.Clear();
+
+        var solicitud = repositorio.ObtenerSolicitudesEntre(fechaHora, fechaHora).Single();
+
+        Assert.AreEqual(DniResolutor, solicitud.Prestamo.Resolutor?.Dni);
+    }
+
+    [TestMethod]
+    public void ObtenerSolicitudesEntre_PrestamoActivo_SeRecuperaConSusUnidades()
+    {
+        var prestamo = CrearPrestamoDe(tipoEquipamiento);
+        prestamo.AsignarUnidades([unidad]);
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora, prestamo));
+        contexto.ChangeTracker.Clear();
+
+        var solicitud = repositorio.ObtenerSolicitudesEntre(fechaHora, fechaHora).Single();
+
+        Assert.AreEqual(IdentificacionUnidad, solicitud.Prestamo.UnidadesAsignadas.Single().Identificacion);
     }
 }
