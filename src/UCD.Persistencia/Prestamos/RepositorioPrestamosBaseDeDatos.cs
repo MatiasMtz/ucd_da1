@@ -71,7 +71,7 @@ public class RepositorioPrestamosBaseDeDatos : IRepositorioPrestamos
 
     public bool ExistenVigentesEnCatalogo(Catalogo catalogo)
     {
-        return contexto.Prestamos.Any();
+        return contexto.Prestamos.Any(prestamo => prestamo.Estado != EstadoPrestamo.Rechazado);
     }
 
     private IQueryable<Prestamo> PrestamosConSusRelaciones()
