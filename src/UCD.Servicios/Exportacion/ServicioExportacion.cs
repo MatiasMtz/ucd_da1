@@ -11,6 +11,8 @@ public class ServicioExportacion : IServicioExportacion
     private readonly IRepositorioMovimientos repositorioMovimientos;
     private readonly IRepositorioDevoluciones repositorioDevoluciones;
     private readonly IReadOnlyList<IGeneradorArchivos> generadores;
+    private readonly TablaDePrestamos tablaDePrestamos = new();
+    private readonly TablaDeDevoluciones tablaDeDevoluciones = new();
 
     public ServicioExportacion(IRepositorioMovimientos repositorioMovimientos,
         IRepositorioDevoluciones repositorioDevoluciones, IEnumerable<IGeneradorArchivos> generadores)
@@ -24,11 +26,7 @@ public class ServicioExportacion : IServicioExportacion
     {
         ValidarPermiso(solicitante);
         ValidarRango(desde, hasta);
-        IReadOnlyList<TablaExportacion> tablas =
-        [
-            new TablaDePrestamos().Crear(repositorioMovimientos.ObtenerSolicitudesEntre(desde, hasta)),
-            new TablaDeDevoluciones().Crear(repositorioDevoluciones.ObtenerEntre(desde, hasta))
-        ];
+        var tablas = ArmarTablas(desde, hasta);
         return generadores.SelectMany(generador => generador.Generar(tablas)).ToList();
     }
 
@@ -51,5 +49,14 @@ public class ServicioExportacion : IServicioExportacion
         {
             throw new RangoDeFechasInvalidoExcepcion("La fecha de fin no puede ser anterior a la de inicio");
         }
+    }
+
+    private IReadOnlyList<TablaExportacion> ArmarTablas(DateTime desde, DateTime hasta)
+    {
+        return
+        [
+            tablaDePrestamos.Crear(repositorioMovimientos.ObtenerSolicitudesEntre(desde, hasta)),
+            tablaDeDevoluciones.Crear(repositorioDevoluciones.ObtenerEntre(desde, hasta))
+        ];
     }
 }
