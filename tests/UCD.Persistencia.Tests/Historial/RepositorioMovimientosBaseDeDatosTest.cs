@@ -84,4 +84,17 @@
 
            Assert.AreEqual(fechaHora, contexto.Movimientos.Single().FechaHora);
        }
+
+       [TestMethod]
+       public void ObtenerTodos_DosMovimientos_DevuelveAmbos()
+       {
+           Prestamo prestamo = CrearPrestamoDe(tipoEquipamiento);
+           repositorio.Agregar(new MovimientoSolicitud(fechaHora, prestamo));
+           repositorio.Agregar(new MovimientoRechazo(fechaHora.AddHours(1), prestamo, null));
+           contexto.ChangeTracker.Clear();
+
+           IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerTodos();
+
+           Assert.HasCount(2, movimientos);
+       }
    }
