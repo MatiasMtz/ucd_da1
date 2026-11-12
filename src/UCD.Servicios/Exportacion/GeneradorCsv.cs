@@ -8,6 +8,10 @@ public class GeneradorCsv : IGeneradorArchivos
     private const string Separador = ";";
     private const string FinDeLinea = "\r\n";
 
+    private const string Comilla = "\"";
+
+    private static readonly char[] CaracteresQueObliganComillas = [';', '"', '\r', '\n'];
+
     public IReadOnlyList<ArchivoExportado> Generar(IReadOnlyList<TablaExportacion> tablas)
     {
         return tablas.Select(CrearArchivo).ToList();
@@ -29,6 +33,16 @@ public class GeneradorCsv : IGeneradorArchivos
 
     private void AgregarLinea(StringBuilder texto, IReadOnlyList<string> valores)
     {
-        texto.Append(string.Join(Separador, valores)).Append(FinDeLinea);
+        texto.Append(string.Join(Separador, valores.Select(Campo))).Append(FinDeLinea);
+    }
+
+    private string Campo(string valor)
+    {
+        if (valor.IndexOfAny(CaracteresQueObliganComillas) < 0)
+        {
+            return valor;
+        }
+
+        return Comilla + valor.Replace(Comilla, Comilla + Comilla) + Comilla;
     }
 }
