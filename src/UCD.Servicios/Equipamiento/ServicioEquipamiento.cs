@@ -115,6 +115,7 @@ public class ServicioEquipamiento : IServicioEquipamiento
     {
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
         unidad.DarDeBaja();
+        repositorio.Actualizar(catalogo);
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
