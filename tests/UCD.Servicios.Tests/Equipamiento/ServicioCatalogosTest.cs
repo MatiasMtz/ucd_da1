@@ -89,6 +89,15 @@ public class ServicioCatalogosTest
     }
 
     [TestMethod]
+    public void Constructor_RepositorioPrestamosNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioPrestamos repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioCatalogos(repositorioCatalogo, repositorioNulo));
+    }
+
+    [TestMethod]
     public void Eliminar_Docente_LanzaUsuarioNoAutorizadoExcepcion()
     {
         Catalogo catalogo = AgregarCatalogo(NombreCatalogo);
