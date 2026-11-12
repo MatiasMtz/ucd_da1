@@ -46,6 +46,7 @@ public class ServicioPrestamos : IServicioPrestamos
         if (!tipoEquipamiento.AprobacionPrevia)
         {
             AsignarUnidadesORechazar(prestamo, tipoEquipamiento, cantidad);
+            repositorio.Actualizar(prestamo);
         }
 
         return prestamo;
