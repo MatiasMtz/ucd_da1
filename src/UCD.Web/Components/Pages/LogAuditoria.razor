@@ -1,0 +1,147 @@
+@page "/log-auditoria"
+@using UCD.Dominio.Auditoria
+@using UCD.Dominio.Excepciones
+@using UCD.Servicios.Auditoria
+@using UCD.Servicios.Tiempo
+@using UCD.Servicios.Usuarios
+@inject EstadoSesion Sesion
+@inject IServicioConsultaAuditoria ServicioConsultaAuditoria
+@inject IServicioUsuarios ServicioUsuarios
+@inject IReloj Reloj
+@inject NavigationManager Navegacion
+
+<PageTitle>Log de auditoría · UCD</PageTitle>
+
+<div class="encabezado">
+    <div>
+        <div class="migaja">Auditoría</div>
+        <h1>Log de auditoría</h1>
+    </div>
+</div>
+
+@if (error is not null)
+{
+    <div class="mensaje-error">@error</div>
+}
+
+@if (puedeConsultar)
+{
+    <div class="filtros">
+        <label class="campo" style="margin:0">
+            <span>Desde</span>
+            <input type="date" @bind="desde" @bind:after="Buscar" />
+        </label>
+        <label class="campo" style="margin:0">
+            <span>Hasta</span>
+            <input type="date" @bind="hasta" @bind:after="Buscar" />
+        </label>
+        <label class="campo" style="margin:0">
+            <span>Usuario</span>
+            <select @bind="dniElegido" @bind:after="Buscar">
+                <option value="">Todos</option>
+                @foreach (var usuario in usuarios)
+                {
+                    <option value="@usuario.Dni">@usuario.Nombre @usuario.Apellido (@usuario.Email)</option>
+                }
+            </select>
+        </label>
+        <span class="nota">@registros.Count @(registros.Count == 1 ? "registro" : "registros")</span>
+    </div>
+
+    @if (registros.Count == 0)
+    {
+        <div class="vacio">No hay acciones registradas para los filtros elegidos.</div>
+    }
+    else
+    {
+        <div class="card">
+            <table class="tabla">
+                <thead>
+                <tr>
+                    <th>Fecha y hora (ISO-8601)</th>
+                    <th>Usuario</th>
+                    <th>Acción</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var registro in registros)
+                {
+                    <tr>
+                        <td class="num">@registro.FechaHoraIso8601</td>
+                        <td>@registro.NombreEjecutor</td>
+                        <td>@registro.Accion</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private const int DiasPorDefecto = 30;
+
+    private IReadOnlyList<RegistroAuditoria> registros = [];
+    private IReadOnlyList<Usuario> usuarios = [];
+    private DateTime desde;
+    private DateTime hasta;
+    private string dniElegido = "";
+    private bool puedeConsultar;
+    private string? error;
+
+    protected override void OnInitialized()
+    {
+        if (!Sesion.HaySesionIniciada)
+        {
+            Navegacion.NavigateTo("");
+            return;
+        }
+
+        hasta = Reloj.Ahora.Date;
+        desde = hasta.AddDays(-DiasPorDefecto);
+        CargarUsuarios();
+    }
+
+    private void CargarUsuarios()
+    {
+        try
+        {
+            usuarios = ServicioUsuarios.ListarUsuarios(Sesion.UsuarioActual!);
+            registros = Consultar();
+            puedeConsultar = true;
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            error = excepcion.Message;
+        }
+    }
+
+    private void Buscar()
+    {
+        error = null;
+        try
+        {
+            registros = Consultar();
+        }
+        catch (ServicioExcepcion excepcion)
+        {
+            registros = [];
+            error = excepcion.Message;
+        }
+        catch (DominioExcepcion excepcion)
+        {
+            registros = [];
+            error = excepcion.Message;
+        }
+    }
+
+    private IReadOnlyList<RegistroAuditoria> Consultar()
+    {
+        var usuarioElegido = usuarios.FirstOrDefault(usuario => usuario.Dni == dniElegido);
+        return ServicioConsultaAuditoria.Consultar(Sesion.UsuarioActual!, desde, hasta, usuarioElegido);
+    }
+}

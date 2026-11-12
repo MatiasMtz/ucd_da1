@@ -69,6 +69,10 @@
         {
             <NavLink class="nav-item" href="tipos-usuario"><Icono Nombre="usuarios" /> Tipos de usuario</NavLink>
         }
+        @if (Sesion.Puede(Permiso.ConsultarLogAuditoria))
+        {
+            <NavLink class="nav-item" href="log-auditoria"><Icono Nombre="log" /> Log de auditoría</NavLink>
+        }
 
         <div class="nav-pie">
             <NavLink class="nav-item" href="cambiar-contrasena">

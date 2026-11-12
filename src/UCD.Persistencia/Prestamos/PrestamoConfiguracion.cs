@@ -7,6 +7,10 @@ namespace UCD.Persistencia.Prestamos;
 
 public class PrestamoConfiguracion : IEntityTypeConfiguration<Prestamo>
 {
+    public const string TablaUnidadesAsignadas = "PrestamoUnidadFisica";
+    public const string ColumnaPrestamo = "PrestamoId";
+    public const string ColumnaUnidad = "UnidadesAsignadasId";
+
     private const int LargoMaximoEstado = 20;
 
     public void Configure(EntityTypeBuilder<Prestamo> builder)
@@ -28,8 +32,12 @@ public class PrestamoConfiguracion : IEntityTypeConfiguration<Prestamo>
         builder.HasMany(prestamo => prestamo.UnidadesAsignadas)
             .WithMany()
             .UsingEntity(
-                "PrestamoUnidadFisica",
-                unidad => unidad.HasOne(typeof(UnidadFisica)).WithMany().OnDelete(DeleteBehavior.Restrict),
-                prestamo => prestamo.HasOne(typeof(Prestamo)).WithMany().OnDelete(DeleteBehavior.Restrict));
+                TablaUnidadesAsignadas,
+                unidad => unidad.HasOne(typeof(UnidadFisica)).WithMany()
+                    .HasForeignKey(ColumnaUnidad)
+                    .OnDelete(DeleteBehavior.Restrict),
+                prestamo => prestamo.HasOne(typeof(Prestamo)).WithMany()
+                    .HasForeignKey(ColumnaPrestamo)
+                    .OnDelete(DeleteBehavior.Restrict));
     }
 }
