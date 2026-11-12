@@ -43,17 +43,7 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
 
     public IReadOnlyList<MovimientoSolicitud> ObtenerSolicitudesEntre(DateTime desde, DateTime hasta)
     {
-        return contexto.Movimientos
-            .OfType<MovimientoSolicitud>()
-            .Include(solicitud => solicitud.Prestamo)
-            .ThenInclude(prestamo => prestamo.Solicitante)
-            .Include(solicitud => solicitud.Prestamo)
-            .ThenInclude(prestamo => prestamo.TipoEquipamiento)
-            .ThenInclude(tipo => tipo.Catalogo)
-            .Include(solicitud => solicitud.Prestamo)
-            .ThenInclude(prestamo => prestamo.Resolutor)
-            .Include(solicitud => solicitud.Prestamo)
-            .ThenInclude(prestamo => prestamo.UnidadesAsignadas)
+        return SolicitudesConSusPrestamos()
             .Where(solicitud => solicitud.FechaHora.Date >= desde.Date && solicitud.FechaHora.Date <= hasta.Date)
             .ToList();
     }
@@ -68,5 +58,20 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
             .ThenInclude(tipo => tipo.Catalogo)
             .Include(movimiento => ((MovimientoDeUnidad)movimiento).Unidad)
             .Include(movimiento => movimiento.Resolutor);
+    }
+
+    private IQueryable<MovimientoSolicitud> SolicitudesConSusPrestamos()
+    {
+        return contexto.Movimientos
+            .OfType<MovimientoSolicitud>()
+            .Include(solicitud => solicitud.Prestamo)
+            .ThenInclude(prestamo => prestamo.Solicitante)
+            .Include(solicitud => solicitud.Prestamo)
+            .ThenInclude(prestamo => prestamo.TipoEquipamiento)
+            .ThenInclude(tipo => tipo.Catalogo)
+            .Include(solicitud => solicitud.Prestamo)
+            .ThenInclude(prestamo => prestamo.Resolutor)
+            .Include(solicitud => solicitud.Prestamo)
+            .ThenInclude(prestamo => prestamo.UnidadesAsignadas);
     }
 }
