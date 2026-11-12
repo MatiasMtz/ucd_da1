@@ -113,4 +113,12 @@ public class ServicioHistorialTest
 
         CollectionAssert.AreEqual(new List<Movimiento> { movimientoDelCatalogo }, movimientos.ToList());
     }
+
+    [TestMethod]
+    public void ConsultarDelCatalogo_Estudiante_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        var estudiante = CrearUsuarioDeTipo(new Estudiante());
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicioHistorial.ConsultarDelCatalogo(estudiante, catalogo));
+    }
 }
