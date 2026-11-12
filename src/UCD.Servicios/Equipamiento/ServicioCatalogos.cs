@@ -14,6 +14,7 @@ public class ServicioCatalogos : IServicioCatalogos
     public ServicioCatalogos(IRepositorioCatalogo repositorio, IRepositorioPrestamos repositorioPrestamos)
     {
         ValidarRepositorioNoNulo(repositorio);
+        ValidarRepositorioPrestamosNoNulo(repositorioPrestamos);
 
         this.repositorio = repositorio;
         this.repositorioPrestamos = repositorioPrestamos;
@@ -54,6 +55,14 @@ public class ServicioCatalogos : IServicioCatalogos
         if (repositorio is null)
         {
             throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
+        }
+    }
+
+    private void ValidarRepositorioPrestamosNoNulo(IRepositorioPrestamos repositorioPrestamos)
+    {
+        if (repositorioPrestamos is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio de préstamos es obligatorio");
         }
     }
 
