@@ -9,12 +9,14 @@ namespace UCD.Servicios.Exportacion;
 public class ServicioExportacion : IServicioExportacion
 {
     private readonly IRepositorioMovimientos repositorioMovimientos;
+    private readonly IRepositorioDevoluciones repositorioDevoluciones;
     private readonly IReadOnlyList<IGeneradorArchivos> generadores;
 
     public ServicioExportacion(IRepositorioMovimientos repositorioMovimientos,
         IRepositorioDevoluciones repositorioDevoluciones, IEnumerable<IGeneradorArchivos> generadores)
     {
         this.repositorioMovimientos = repositorioMovimientos;
+        this.repositorioDevoluciones = repositorioDevoluciones;
         this.generadores = generadores.ToList();
     }
 
@@ -24,7 +26,8 @@ public class ServicioExportacion : IServicioExportacion
         ValidarRango(desde, hasta);
         IReadOnlyList<TablaExportacion> tablas =
         [
-            new TablaDePrestamos().Crear(repositorioMovimientos.ObtenerSolicitudesEntre(desde, hasta))
+            new TablaDePrestamos().Crear(repositorioMovimientos.ObtenerSolicitudesEntre(desde, hasta)),
+            new TablaDeDevoluciones().Crear(repositorioDevoluciones.ObtenerEntre(desde, hasta))
         ];
         return generadores.SelectMany(generador => generador.Generar(tablas)).ToList();
     }
