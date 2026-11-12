@@ -435,4 +435,17 @@ public class RepositorioPrestamosBaseDeDatosTest
 
         Assert.IsFalse(existen);
     }
+
+    [TestMethod]
+    public void ExistenVigentesEnCatalogo_PrestamoSolicitadoDeOtroCatalogo_DevuelveFalso()
+    {
+        var otroCatalogo = new Catalogo { Nombre = "Audiovisual" };
+        contexto.Catalogos.Add(otroCatalogo);
+        repositorio.Agregar(CrearPrestamo());
+        contexto.ChangeTracker.Clear();
+
+        bool existen = repositorio.ExistenVigentesEnCatalogo(otroCatalogo);
+
+        Assert.IsFalse(existen);
+    }
 }
