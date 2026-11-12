@@ -19,6 +19,6 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
 
     public IReadOnlyList<Movimiento> ObtenerTodos()
     {
-        throw new NotImplementedException();
+        return contexto.Movimientos.ToList();
     }
 }
