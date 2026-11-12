@@ -39,6 +39,8 @@ public class RepositorioDevolucionesBaseDeDatos : IRepositorioDevoluciones
 
     public IReadOnlyList<Devolucion> ObtenerEntre(DateTime desde, DateTime hasta)
     {
-        return contexto.Devoluciones.ToList();
+        return contexto.Devoluciones
+            .Where(devolucion => devolucion.FechaHora.Date >= desde.Date && devolucion.FechaHora.Date <= hasta.Date)
+            .ToList();
     }
 }
