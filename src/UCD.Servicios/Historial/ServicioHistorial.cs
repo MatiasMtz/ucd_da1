@@ -31,6 +31,7 @@ public class ServicioHistorial : IServicioHistorial
     {
         ValidarUsuarioNoNulo(usuario);
         ValidarPermisoDeHistorial(usuario);
+        ValidarCatalogoNoNulo(catalogo);
 
         return repositorio.ObtenerDelCatalogo(catalogo);
     }
@@ -48,6 +49,14 @@ public class ServicioHistorial : IServicioHistorial
         if (!usuario.TienePermiso(Permiso.ConsultarHistorico))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para consultar el historial");
+        }
+    }
+
+    private void ValidarCatalogoNoNulo(Catalogo catalogo)
+    {
+        if (catalogo is null)
+        {
+            throw new CatalogoNuloExcepcion("El catálogo es obligatorio");
         }
     }
 
