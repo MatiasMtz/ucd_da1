@@ -40,6 +40,20 @@ public class RepositorioNotificacionesBaseDeDatos : IRepositorioNotificaciones
 
     public void Actualizar(Notificacion notificacion)
     {
-        throw new NotImplementedException();
+        if (contexto.Entry(notificacion).State == EntityState.Detached)
+        {
+            CopiarALaGuardada(notificacion);
+        }
+
+        contexto.SaveChanges();
+    }
+
+    private void CopiarALaGuardada(Notificacion notificacion)
+    {
+        Notificacion? guardada = contexto.Notificaciones.Find(notificacion.Id);
+        if (guardada is not null)
+        {
+            contexto.Entry(guardada).CurrentValues.SetValues(notificacion);
+        }
     }
 }
