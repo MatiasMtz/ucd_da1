@@ -104,6 +104,6 @@ public class ServicioUsuarioRootTest
 
         servicioUsuarioRoot.CrearSiFalta();
 
-        Assert.AreEqual(1, repositorioUsuarios.ObtenerTodos().Count);
+        Assert.HasCount(1, repositorioUsuarios.ObtenerTodos());
     }
 }
