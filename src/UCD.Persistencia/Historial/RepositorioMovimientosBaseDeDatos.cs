@@ -15,7 +15,7 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
 
     public void Agregar(Movimiento movimiento)
     {
-        contexto.Movimientos.Add(movimiento);
+        contexto.Movimientos.Attach(movimiento);
         contexto.SaveChanges();
     }
 
