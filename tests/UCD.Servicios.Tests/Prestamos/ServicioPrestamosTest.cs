@@ -537,6 +537,28 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Aprobar_SinUnidadesSuficientes_RegistraElIntentoDelSupervisorEnElLog()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        RegistroAuditoria registro = RegistroDe(AccionesAuditoria.IntentoAprobacionPrestamo);
+        Assert.AreSame(supervisor, registro.Ejecutor);
+    }
+
+    [TestMethod]
+    public void Aprobar_TopeDeUnidadesBajadoTrasLaSolicitud_RegistraElIntentoDelSupervisorEnElLog()
+    {
+        Prestamo prestamo = SolicitarPorEncimaDelTopeBajado();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        RegistroAuditoria registro = RegistroDe(AccionesAuditoria.IntentoAprobacionPrestamo);
+        Assert.AreSame(supervisor, registro.Ejecutor);
+    }
+
+    [TestMethod]
     public void Solicitar_TipoConAprobacionPrevia_GuardaElPrestamoAntesQueElMovimiento()
     {
         var movimientosQueVenElPrestamo = new RepositorioMovimientosFake(repositorio);
