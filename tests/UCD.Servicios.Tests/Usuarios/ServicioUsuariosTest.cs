@@ -229,6 +229,17 @@ public class ServicioUsuariosTest
     }
 
     [TestMethod]
+    public void CambiarTipo_AdministradorCambiaSuPropioTipo_NoRegistraNadaEnElLog()
+    {
+        var administrador = CrearAdministrador();
+
+        Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(
+            () => servicioUsuarios.CambiarTipo(administrador, administrador, new Docente()));
+
+        Assert.IsEmpty(repositorioAuditoria.Registros);
+    }
+
+    [TestMethod]
     public void CambiarTipo_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
     {
         var solicitante = CrearUsuarioValido();
@@ -281,6 +292,17 @@ public class ServicioUsuariosTest
         servicioUsuarios.Desactivar(administrador, otroUsuario);
 
         Assert.AreEqual(AccionesAuditoria.DesactivacionUsuario, repositorioAuditoria.Registros.Single().Accion);
+    }
+
+    [TestMethod]
+    public void Desactivar_AdministradorDesactivaAOtro_RegistraAlAdministradorComoEjecutor()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+
+        servicioUsuarios.Desactivar(administrador, otroUsuario);
+
+        Assert.AreSame(administrador, repositorioAuditoria.Registros.Single().Ejecutor);
     }
 
     [TestMethod]
