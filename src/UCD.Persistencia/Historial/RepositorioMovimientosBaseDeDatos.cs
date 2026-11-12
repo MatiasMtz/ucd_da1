@@ -32,6 +32,7 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
             .Include(movimiento => ((MovimientoDeUnidad)movimiento).Unidad)
             .Include(movimiento => movimiento.Resolutor)
             .Where(movimiento => movimiento.Prestamo.TipoEquipamiento.Catalogo!.Id == catalogo.Id)
+            .OrderByDescending(movimiento => movimiento.FechaHora)
             .ToList();
     }
 }
