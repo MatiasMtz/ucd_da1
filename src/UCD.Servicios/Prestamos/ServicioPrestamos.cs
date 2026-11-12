@@ -15,6 +15,7 @@ namespace UCD.Servicios.Prestamos;
 public class ServicioPrestamos : IServicioPrestamos
 {
     private const string MotivoTopeDeUnidades = "Solicitud rechazada: se supera el máximo de unidades del catálogo";
+    private const Usuario? Sistema = null;
 
     private readonly IRepositorioPrestamos repositorio;
     private readonly IRepositorioMovimientos repositorioMovimientos;
@@ -141,6 +142,7 @@ public class ServicioPrestamos : IServicioPrestamos
         prestamo.AsignarUnidades(SeleccionarUnidadesDisponibles(tipoEquipamiento, cantidad));
         repositorio.Actualizar(prestamo);
         RegistrarMovimientosDePrestamo(prestamo, null);
+        servicioAuditoria.Registrar(Sistema, AccionesAuditoria.ActivacionPrestamo);
     }
 
     private void RechazarAutomaticamente(Prestamo prestamo, string motivo)
@@ -149,6 +151,7 @@ public class ServicioPrestamos : IServicioPrestamos
         repositorio.Actualizar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, null));
         servicioNotificaciones.NotificarRechazo(prestamo);
+        servicioAuditoria.Registrar(Sistema, AccionesAuditoria.RechazoPrestamo);
     }
 
     private void RegistrarMovimientosDePrestamo(Prestamo prestamo, Usuario? resolutor)
