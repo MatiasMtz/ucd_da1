@@ -47,4 +47,14 @@ public class GeneradorCsvTest
 
         CollectionAssert.AreEqual(Encoding.UTF8.GetPreamble(), archivo.Contenido.Take(3).ToArray());
     }
+
+    [TestMethod]
+    public void Generar_ValorConPuntoYComaOComillas_LoEncierraEntreComillas()
+    {
+        var tabla = new TablaExportacion("Préstamos", ["Motivo", "Observación"], [["Sin stock; volver luego", "Dice \"urgente\""]]);
+
+        var archivo = generador.Generar([tabla]).Single();
+
+        Assert.AreEqual("Motivo;Observación\r\n\"Sin stock; volver luego\";\"Dice \"\"urgente\"\"\"\r\n", LeerTexto(archivo));
+    }
 }
