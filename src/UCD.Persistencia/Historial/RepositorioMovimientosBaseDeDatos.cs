@@ -45,6 +45,11 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
     {
         return contexto.Movimientos
             .OfType<MovimientoSolicitud>()
+            .Include(solicitud => solicitud.Prestamo)
+            .ThenInclude(prestamo => prestamo.Solicitante)
+            .Include(solicitud => solicitud.Prestamo)
+            .ThenInclude(prestamo => prestamo.TipoEquipamiento)
+            .ThenInclude(tipo => tipo.Catalogo)
             .Where(solicitud => solicitud.FechaHora.Date >= desde.Date && solicitud.FechaHora.Date <= hasta.Date)
             .ToList();
     }
