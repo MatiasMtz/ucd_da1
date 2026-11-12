@@ -29,7 +29,7 @@ public class ServicioHistorial : IServicioHistorial
 
     public IReadOnlyList<Movimiento> ConsultarDelCatalogo(Usuario usuario, Catalogo catalogo)
     {
-        throw new NotImplementedException();
+        return repositorio.ObtenerDelCatalogo(catalogo);
     }
 
     private void ValidarUsuarioNoNulo(Usuario usuario)
