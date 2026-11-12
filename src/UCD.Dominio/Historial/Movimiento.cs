@@ -7,12 +7,18 @@ namespace UCD.Dominio.Historial;
 
 public abstract class Movimiento
 {
+    public int Id { get; private set; }
     public DateTime FechaHora { get; }
     public TipoMovimiento Tipo { get; }
     public Usuario Solicitante => Prestamo.Solicitante;
     public Usuario? Resolutor { get; }
     public Prestamo Prestamo { get; }
     public Catalogo? Catalogo => Prestamo.Catalogo;
+
+    protected Movimiento()
+    {
+        Prestamo = null!;
+    }
 
     protected Movimiento(DateTime fechaHora, TipoMovimiento tipo, Prestamo prestamo, Usuario? resolutor)
     {
