@@ -114,13 +114,14 @@ public class ServicioPrestamos : IServicioPrestamos
     {
         if (SuperaElTopeDeUnidades(prestamo))
         {
-            RechazarAutomaticamente(prestamo, MotivoTopeDeUnidades);
+            RechazarIntentoDeAprobacion(prestamo, resolutor, MotivoTopeDeUnidades);
             return;
         }
 
         if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
         {
-            RechazarAutomaticamente(prestamo, MotivoSinUnidades(prestamo.TipoEquipamiento, prestamo.Cantidad));
+            RechazarIntentoDeAprobacion(prestamo, resolutor,
+                MotivoSinUnidades(prestamo.TipoEquipamiento, prestamo.Cantidad));
             return;
         }
 
@@ -145,6 +146,12 @@ public class ServicioPrestamos : IServicioPrestamos
         repositorio.Actualizar(prestamo);
         RegistrarMovimientosDePrestamo(prestamo, null);
         servicioAuditoria.Registrar(Sistema, AccionesAuditoria.ActivacionPrestamo);
+    }
+
+    private void RechazarIntentoDeAprobacion(Prestamo prestamo, Usuario resolutor, string motivo)
+    {
+        servicioAuditoria.Registrar(resolutor, AccionesAuditoria.IntentoAprobacionPrestamo);
+        RechazarAutomaticamente(prestamo, motivo);
     }
 
     private void RechazarAutomaticamente(Prestamo prestamo, string motivo)
