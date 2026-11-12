@@ -36,8 +36,8 @@ public class TablaDePrestamos
             prestamo.FechaInicio.ToString(FormatoFecha, CultureInfo.InvariantCulture),
             prestamo.FechaEsperadaDevolucion.ToString(FormatoFecha, CultureInfo.InvariantCulture),
             prestamo.Estado.ToString(),
-            string.Empty,
-            string.Empty,
+            prestamo.Resolutor is null ? string.Empty : $"{prestamo.Resolutor.Nombre} {prestamo.Resolutor.Apellido}",
+            prestamo.MotivoRechazo ?? string.Empty,
             string.Join(", ", prestamo.UnidadesAsignadas.Select(unidad => unidad.Identificacion))
         ];
     }
