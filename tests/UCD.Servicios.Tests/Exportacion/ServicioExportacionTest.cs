@@ -1,8 +1,10 @@
+using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Exportacion;
 using UCD.Servicios.Tests.Fakes;
+using UCD.Servicios.Tests.Historial;
 
 namespace UCD.Servicios.Tests.Exportacion;
 
@@ -61,5 +63,17 @@ public class ServicioExportacionTest
 
         var nombresEsperados = new List<string> { "Préstamos.csv", "Histórico.xlsx" };
         CollectionAssert.AreEqual(nombresEsperados, archivos.Select(archivo => archivo.Nombre).ToList());
+    }
+
+    [TestMethod]
+    public void Exportar_SolicitudesDentroYFueraDelRango_AlGeneradorLlegaSoloLaDelRango()
+    {
+        repositorioMovimientos.Agregar(new MovimientoSolicitud(new DateTime(2026, 10, 5, 10, 0, 0), new PrestamoDePrueba().Crear()));
+        repositorioMovimientos.Agregar(new MovimientoSolicitud(new DateTime(2026, 11, 5, 10, 0, 0), new PrestamoDePrueba().Crear()));
+
+        servicio.Exportar(supervisor, desde, hasta);
+
+        var tablaDePrestamos = generadorCsv.TablasRecibidas.Single(tabla => tabla.Nombre == "Préstamos");
+        Assert.HasCount(1, tablaDePrestamos.Filas);
     }
 }
