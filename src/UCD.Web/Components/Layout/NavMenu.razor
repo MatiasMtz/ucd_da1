@@ -61,6 +61,10 @@
         {
             <NavLink class="nav-item" href="historial"><Icono Nombre="historial" /> Historial</NavLink>
         }
+        @if (Sesion.Puede(Permiso.ExportarHistorico))
+        {
+            <NavLink class="nav-item" href="exportacion"><Icono Nombre="exportar" /> Exportar histórico</NavLink>
+        }
         @if (Sesion.Puede(Permiso.GestionarUsuarios))
         {
             <NavLink class="nav-item" href="usuarios"><Icono Nombre="usuarios" /> Usuarios</NavLink>
