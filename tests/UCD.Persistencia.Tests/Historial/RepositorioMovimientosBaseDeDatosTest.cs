@@ -124,6 +124,19 @@ public class RepositorioMovimientosBaseDeDatosTest
     }
 
     [TestMethod]
+    public void ObtenerTodos_DosMovimientos_DevuelveElMasRecientePrimero()
+    {
+        Prestamo prestamo = CrearPrestamoDe(tipoEquipamiento);
+        repositorio.Agregar(new MovimientoSolicitud(fechaHora, prestamo));
+        repositorio.Agregar(new MovimientoRechazo(fechaHora.AddHours(1), prestamo, null));
+        contexto.ChangeTracker.Clear();
+
+        IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerTodos();
+
+        Assert.AreEqual(fechaHora.AddHours(1), movimientos.First().FechaHora);
+    }
+
+    [TestMethod]
     public void ObtenerDelCatalogo_MovimientoDeOtroCatalogo_NoLoDevuelve()
     {
         var otroCatalogo = new Catalogo { Nombre = "Audiovisuales" };
