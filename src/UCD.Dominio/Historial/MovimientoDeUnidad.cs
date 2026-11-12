@@ -9,6 +9,11 @@ public abstract class MovimientoDeUnidad : Movimiento
 {
     public UnidadFisica Unidad { get; }
 
+    protected MovimientoDeUnidad()
+    {
+        Unidad = null!;
+    }
+
     protected MovimientoDeUnidad(DateTime fechaHora, TipoMovimiento tipo, Prestamo prestamo, Usuario? resolutor, UnidadFisica unidad)
         : base(fechaHora, tipo, prestamo, resolutor)
     {

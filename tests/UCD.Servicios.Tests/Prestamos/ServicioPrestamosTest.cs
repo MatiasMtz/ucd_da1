@@ -468,6 +468,36 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Solicitar_TipoConAprobacionPrevia_GuardaElPrestamoAntesQueElMovimiento()
+    {
+        var movimientosQueVenElPrestamo = new RepositorioMovimientosFake(repositorio);
+        servicio = new ServicioPrestamos(repositorio, movimientosQueVenElPrestamo, servicioNotificaciones, calculadora,
+            reloj);
+
+        SolicitarConAprobacionPrevia();
+
+        Assert.IsTrue(movimientosQueVenElPrestamo.PrestamoGuardadoAntesDeCadaMovimiento);
+    }
+
+    [TestMethod]
+    public void Solicitar_TipoSinAprobacionConUnidadesDisponibles_GuardaLasUnidadesAsignadas()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        Assert.Contains(prestamo, repositorio.Actualizados);
+    }
+
+    [TestMethod]
+    public void Solicitar_TipoSinAprobacionSinUnidadesSuficientes_GuardaElRechazo()
+    {
+        Prestamo prestamo = servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        Assert.Contains(prestamo, repositorio.Actualizados);
+    }
+
+    [TestMethod]
     public void Solicitar_TipoSinAprobacionConUnidadesDisponibles_RegistraUnMovimientoDePrestamoPorUnidad()
     {
         List<UnidadFisica> unidades = CrearUnidadesDisponibles(CantidadValida);
@@ -701,6 +731,44 @@ public class ServicioPrestamosTest
         servicio.Aprobar(prestamo, supervisor);
 
         Assert.Contains(prestamo, repositorio.Actualizados);
+    }
+
+    [TestMethod]
+    public void Aprobar_ConUnidadesDisponibles_GuardaElPrestamoAntesQueSusMovimientos()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        var movimientosQueVenElPrestamo = new RepositorioMovimientosFake(repositorio);
+        servicio = new ServicioPrestamos(repositorio, movimientosQueVenElPrestamo, servicioNotificaciones, calculadora,
+            reloj);
+
+        SolicitarYAprobar();
+
+        Assert.IsTrue(movimientosQueVenElPrestamo.PrestamoActualizadoAntesDeCadaResolucion);
+    }
+
+    [TestMethod]
+    public void Aprobar_SinUnidadesSuficientes_GuardaElPrestamoAntesQueElMovimientoDeRechazo()
+    {
+        var movimientosQueVenElPrestamo = new RepositorioMovimientosFake(repositorio);
+        servicio = new ServicioPrestamos(repositorio, movimientosQueVenElPrestamo, servicioNotificaciones, calculadora,
+            reloj);
+
+        SolicitarYAprobar();
+
+        Assert.IsTrue(movimientosQueVenElPrestamo.PrestamoActualizadoAntesDeCadaResolucion);
+    }
+
+    [TestMethod]
+    public void Aprobar_ConUnidadesDisponibles_GuardaElPrestamoAntesQueLaNotificacion()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+        var notificacionesQueVenElPrestamo = new RepositorioNotificacionesFake(repositorio);
+        servicio = new ServicioPrestamos(repositorio, repositorioMovimientos,
+            new ServicioNotificaciones(notificacionesQueVenElPrestamo, repositorio, reloj), calculadora, reloj);
+
+        SolicitarYAprobar();
+
+        Assert.IsTrue(notificacionesQueVenElPrestamo.PrestamoActualizadoAntesDeCadaNotificacion);
     }
 
     [TestMethod]

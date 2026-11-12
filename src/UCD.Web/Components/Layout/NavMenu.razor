@@ -61,6 +61,10 @@
         {
             <NavLink class="nav-item" href="historial"><Icono Nombre="historial" /> Historial</NavLink>
         }
+        @if (Sesion.Puede(Permiso.ExportarHistorico))
+        {
+            <NavLink class="nav-item" href="exportacion"><Icono Nombre="exportar" /> Exportar histórico</NavLink>
+        }
         @if (Sesion.Puede(Permiso.GestionarUsuarios))
         {
             <NavLink class="nav-item" href="usuarios"><Icono Nombre="usuarios" /> Usuarios</NavLink>
@@ -68,6 +72,10 @@
         @if (Sesion.Puede(Permiso.ModificarTiposUsuario))
         {
             <NavLink class="nav-item" href="tipos-usuario"><Icono Nombre="usuarios" /> Tipos de usuario</NavLink>
+        }
+        @if (Sesion.Puede(Permiso.ConsultarLogAuditoria))
+        {
+            <NavLink class="nav-item" href="log-auditoria"><Icono Nombre="log" /> Log de auditoría</NavLink>
         }
 
         <div class="nav-pie">

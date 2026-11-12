@@ -20,7 +20,7 @@ Repositorio: https://github.com/IngSoft-DA1/268658_282558_368637
 | Interfaz de usuario | Blazor Server |
 | Pruebas | MSTest 4.0.2, con TDD (RED / GREEN / REFACTOR) |
 | Cobertura | JetBrains dotCover |
-| Persistencia | En memoria, detrás de interfaces de repositorio |
+| Persistencia | SQL Server (Azure SQL Edge en Docker) con Entity Framework Core 8 |
 | Diagramas UML | Astah |
 | IDE | JetBrains Rider |
 
@@ -36,7 +36,7 @@ UCD.sln
 ├── src/
 │   ├── UCD.Dominio        Entidades, reglas de negocio, interfaces de repositorio
 │   ├── UCD.Servicios      Casos de uso y autorización por permisos
-│   ├── UCD.Persistencia   Repositorios en memoria
+│   ├── UCD.Persistencia   Contexto y repositorios de Entity Framework
 │   └── UCD.Web            Interfaz Blazor Server y composición de dependencias
 ├── tests/
 │   ├── UCD.Dominio.Tests
@@ -61,7 +61,7 @@ UCD.Web ──→ UCD.Servicios ──→ UCD.Dominio ←── UCD.Persistencia
 dominio y se implementan en `UCD.Persistencia`, por lo que `UCD.Servicios` no
 conoce la persistencia. `UCD.Web` referencia `UCD.Persistencia` únicamente en
 `Program.cs`, donde se registran las implementaciones en el contenedor de
-dependencias, y en `Datos`, que carga los datos iniciales.
+dependencias.
 
 ---
 
@@ -84,8 +84,9 @@ La aplicación queda disponible en:
 
 Desde Rider o Visual Studio, el proyecto de arranque es **UCD.Web**.
 
-Todos los datos se guardan en memoria, de esta forma, al detener la aplicación se pierden los
-cambios y al volver a iniciarla se recargan los datos iniciales.
+Los datos se guardan en la base a medida que se opera y sobreviven a reiniciar la
+aplicación. Al arrancar se aplican las migraciones pendientes y se crea el usuario
+root si no existe.
 
 ---
 
@@ -95,12 +96,10 @@ Requisitos: Docker Desktop con WSL 2.
 
 1. Levantar la base desde la raíz del repositorio: `docker compose up -d`
 2. Instalar las herramientas del proyecto (`dotnet-ef`): `dotnet tool restore`
-3. Crear o actualizar las tablas:
+3. (Opcional, la aplicación también lo hace al arrancar) Crear o actualizar las tablas:
    `dotnet ef database update --project src/UCD.Persistencia --startup-project src/UCD.Web`
 4. Conectarse con DBeaver u otro cliente: servidor `localhost,1433`, usuario `sa`,
    contraseña `Ucd2026!Pass`, con *Trust Server Certificate* activado.
-
-Cada vez que se baja de `develop` una migración nueva, hay que repetir el paso 3.
 
 Para apagarla: `docker compose stop`. Para borrarla junto con sus datos: `docker compose down -v`.
 
@@ -129,20 +128,12 @@ La cobertura se mide con dotCover desde Rider, sobre `UCD.Dominio`, `UCD.Servici
 
 | Rol | Correo | Contraseña |
 |---|---|---|
-| Administrador | `root@ucd.edu.uy` | `Root1234` |
-| Estudiante | `estudiante@ucd.edu.uy` | `Inicial1234` |
-| Docente | `docente@ucd.edu.uy` | `Inicial1234` |
-| Funcionario del Centro | `funcionario@ucd.edu.uy` | `Inicial1234` |
-| Supervisor | `supervisor@ucd.edu.uy` | `Inicial1234` |
+| Administrador (root) | `root@ucd.edu.uy` | `Root1234` |
 
-Los cinco usuarios vienen precargados. Los cuatro de demostración deben cambiar
-la contraseña en el primer ingreso. Los usuarios que se autorregistran eligen 
-su contraseña y quedan con tipo `SinPermisos` hasta que un administrador les 
-asigne uno.
-
-El catálogo también viene precargado con tipos de equipamiento de varias
-categorías y sus unidades físicas, incluido un tipo discontinuado para poder
-probar el filtro por estado.
+El usuario root se crea al arrancar la aplicación si no existe. Los demás usuarios,
+los catálogos y los préstamos de prueba vienen en el respaldo con datos. Los usuarios
+que se autorregistran eligen su contraseña y quedan con tipo `SinPermisos` hasta que
+un administrador les asigne uno.
 
 ---
 

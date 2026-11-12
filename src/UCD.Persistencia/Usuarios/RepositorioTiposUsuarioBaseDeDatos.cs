@@ -26,4 +26,9 @@ public class RepositorioTiposUsuarioBaseDeDatos : IRepositorioTiposUsuario
     {
         return contexto.TiposUsuario.OfType<SinPermisos>().First();
     }
+
+    public Administrador? ObtenerAdministrador()
+    {
+        return contexto.TiposUsuario.OfType<Administrador>().FirstOrDefault();
+    }
 }
