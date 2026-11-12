@@ -22,7 +22,9 @@ public class GeneradorCsv : IGeneradorArchivos
             AgregarLinea(texto, fila);
         }
 
-        return new ArchivoExportado(tabla.Nombre + Extension, Encoding.UTF8.GetBytes(texto.ToString()));
+        byte[] contenido = [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(texto.ToString())];
+        return new ArchivoExportado(tabla.Nombre + Extension, contenido);
+
     }
 
     private void AgregarLinea(StringBuilder texto, IReadOnlyList<string> valores)
