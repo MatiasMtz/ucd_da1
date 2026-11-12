@@ -1,4 +1,3 @@
-using System.Globalization;
 using UCD.Dominio.Devoluciones;
 
 namespace UCD.Servicios.Exportacion;
@@ -6,7 +5,7 @@ namespace UCD.Servicios.Exportacion;
 public class TablaDeDevoluciones
 {
     private const string NombreTabla = "Devoluciones";
-    private const string FormatoFechaHora = "yyyy-MM-dd HH:mm";
+    private const string SeparadorDeUnidades = ", ";
 
     private static readonly IReadOnlyList<string> Encabezados =
     [
@@ -24,13 +23,13 @@ public class TablaDeDevoluciones
         var prestamo = devolucion.Prestamo;
         return
         [
-            prestamo.Id.ToString(CultureInfo.InvariantCulture),
+            TextoExportado.Numero(prestamo.Id),
             prestamo.Catalogo?.Nombre ?? string.Empty,
-            devolucion.FechaHora.ToString(FormatoFechaHora, CultureInfo.InvariantCulture),
-            $"{prestamo.Solicitante.Nombre} {prestamo.Solicitante.Apellido}",
+            TextoExportado.FechaHora(devolucion.FechaHora),
+            TextoExportado.NombreDe(prestamo.Solicitante),
             prestamo.TipoEquipamiento.Nombre,
-            $"{devolucion.Registrador.Nombre} {devolucion.Registrador.Apellido}",
-            string.Join(", ", devolucion.Detalles.Select(DescripcionDe))
+            TextoExportado.NombreDe(devolucion.Registrador),
+            string.Join(SeparadorDeUnidades, devolucion.Detalles.Select(DescripcionDe))
         ];
     }
 

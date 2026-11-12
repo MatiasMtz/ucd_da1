@@ -1,4 +1,3 @@
-using System.Globalization;
 using UCD.Dominio.Historial;
 
 namespace UCD.Servicios.Exportacion;
@@ -6,8 +5,7 @@ namespace UCD.Servicios.Exportacion;
 public class TablaDePrestamos
 {
     private const string NombreTabla = "Préstamos";
-    private const string FormatoFechaHora = "yyyy-MM-dd HH:mm";
-    private const string FormatoFecha = "yyyy-MM-dd";
+    private const string SeparadorDeUnidades = ", ";
 
     private static readonly IReadOnlyList<string> Encabezados =
     [
@@ -26,19 +24,19 @@ public class TablaDePrestamos
         var prestamo = solicitud.Prestamo;
         return
         [
-            prestamo.Id.ToString(CultureInfo.InvariantCulture),
+            TextoExportado.Numero(prestamo.Id),
             prestamo.Catalogo?.Nombre ?? string.Empty,
-            solicitud.FechaHora.ToString(FormatoFechaHora, CultureInfo.InvariantCulture),
-            $"{prestamo.Solicitante.Nombre} {prestamo.Solicitante.Apellido}",
+            TextoExportado.FechaHora(solicitud.FechaHora),
+            TextoExportado.NombreDe(prestamo.Solicitante),
             prestamo.Solicitante.Email,
             prestamo.TipoEquipamiento.Nombre,
-            prestamo.Cantidad.ToString(CultureInfo.InvariantCulture),
-            prestamo.FechaInicio.ToString(FormatoFecha, CultureInfo.InvariantCulture),
-            prestamo.FechaEsperadaDevolucion.ToString(FormatoFecha, CultureInfo.InvariantCulture),
+            TextoExportado.Numero(prestamo.Cantidad),
+            TextoExportado.Fecha(prestamo.FechaInicio),
+            TextoExportado.Fecha(prestamo.FechaEsperadaDevolucion),
             prestamo.Estado.ToString(),
-            prestamo.Resolutor is null ? string.Empty : $"{prestamo.Resolutor.Nombre} {prestamo.Resolutor.Apellido}",
+            TextoExportado.NombreDe(prestamo.Resolutor),
             prestamo.MotivoRechazo ?? string.Empty,
-            string.Join(", ", prestamo.UnidadesAsignadas.Select(unidad => unidad.Identificacion))
+            string.Join(SeparadorDeUnidades, prestamo.UnidadesAsignadas.Select(unidad => unidad.Identificacion))
         ];
     }
 }
