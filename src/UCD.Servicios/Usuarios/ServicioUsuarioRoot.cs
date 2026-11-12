@@ -5,12 +5,15 @@ namespace UCD.Servicios.Usuarios;
 
 public class ServicioUsuarioRoot : IServicioUsuarioRoot
 {
+    private readonly IRepositorioUsuarios repositorioUsuarios;
+
     public ServicioUsuarioRoot(IRepositorioUsuarios repositorioUsuarios, IRepositorioTiposUsuario repositorioTipos)
     {
+        this.repositorioUsuarios = repositorioUsuarios;
     }
 
     public void CrearSiFalta()
     {
-        throw new NotImplementedException();
+        repositorioUsuarios.Agregar(new Usuario("11111111", "Root", "Sistema", "root@ucd.edu.uy", "Root1234"));
     }
 }
