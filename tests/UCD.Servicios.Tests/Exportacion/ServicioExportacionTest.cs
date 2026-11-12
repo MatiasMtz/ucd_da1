@@ -55,6 +55,15 @@ public class ServicioExportacionTest
     }
 
     [TestMethod]
+    public void Constructor_RepositorioDevolucionesNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioDevoluciones repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioExportacion(repositorioMovimientos, repositorioNulo, [generadorCsv]));
+    }
+
+    [TestMethod]
     public void Exportar_UsuarioSinPermiso_LanzaUsuarioNoAutorizadoExcepcion()
     {
         var docente = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
