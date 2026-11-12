@@ -58,6 +58,7 @@ public class ServicioEquipamiento : IServicioEquipamiento
     {
         ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
         tipo.Activar();
+        repositorio.Actualizar(tipo.Catalogo!);
     }
 
     public IReadOnlyList<TipoEquipamiento> BuscarTipos(Usuario solicitante, Catalogo catalogo, string? texto,
