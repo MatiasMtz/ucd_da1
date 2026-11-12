@@ -197,44 +197,6 @@ public class RepositorioMovimientosBaseDeDatosTest
     }
 
     [TestMethod]
-    public void ObtenerEntre_MovimientosAntesDentroYDespues_DevuelveSoloElDelRango()
-    {
-        var prestamo = CrearPrestamoDe(tipoEquipamiento);
-        repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddDays(-1), prestamo));
-        repositorio.Agregar(new MovimientoRechazo(fechaHora, prestamo, null));
-        repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddDays(2), CrearPrestamoDe(tipoEquipamiento)));
-        contexto.ChangeTracker.Clear();
-
-        var movimientos = repositorio.ObtenerEntre(fechaHora, fechaHora.AddDays(1));
-
-        var fechasEsperadas = new List<DateTime> { fechaHora };
-        CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());
-    }
-
-    [TestMethod]
-    public void ObtenerEntre_MovimientoMasTardeElUltimoDia_LoDevuelve()
-    {
-        var ultimoDia = new DateTime(2026, 10, 6);
-        repositorio.Agregar(new MovimientoSolicitud(ultimoDia.AddHours(18), CrearPrestamoDe(tipoEquipamiento)));
-        contexto.ChangeTracker.Clear();
-
-        var movimientos = repositorio.ObtenerEntre(fechaHora, ultimoDia);
-
-        Assert.HasCount(1, movimientos);
-    }
-
-    [TestMethod]
-    public void ObtenerEntre_Movimiento_SeRecuperaConSuCatalogo()
-    {
-        repositorio.Agregar(new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento)));
-        contexto.ChangeTracker.Clear();
-
-        var movimiento = repositorio.ObtenerEntre(fechaHora, fechaHora).Single();
-
-        Assert.AreEqual(catalogo.Nombre, movimiento.Catalogo?.Nombre);
-    }
-
-    [TestMethod]
     public void ObtenerSolicitudesEntre_SolicitudesAntesDentroYDespues_DevuelveSoloLaDelRango()
     {
         repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddDays(-1), CrearPrestamoDe(tipoEquipamiento)));
