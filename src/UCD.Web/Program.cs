@@ -12,6 +12,7 @@ using UCD.Persistencia;
 using UCD.Persistencia.Auditoria;
 using UCD.Persistencia.Devoluciones;
 using UCD.Persistencia.Equipamiento;
+using UCD.Servicios.Exportacion;
 using UCD.Persistencia.Historial;
 using UCD.Persistencia.Notificaciones;
 using UCD.Persistencia.Prestamos;
@@ -63,6 +64,9 @@ builder.Services.AddScoped<IRepositorioDevoluciones, RepositorioDevolucionesBase
 builder.Services.AddScoped<IServicioDevoluciones, ServicioDevoluciones>();
 builder.Services.AddScoped<IRepositorioMovimientos, RepositorioMovimientosBaseDeDatos>();
 builder.Services.AddScoped<IServicioHistorial, ServicioHistorial>();
+builder.Services.AddScoped<IGeneradorArchivos, GeneradorCsv>();
+builder.Services.AddScoped<IGeneradorArchivos, GeneradorXlsx>();
+builder.Services.AddScoped<IServicioExportacion, ServicioExportacion>();
 builder.Services.AddScoped<IRepositorioNotificaciones, RepositorioNotificacionesBaseDeDatos>();
 builder.Services.AddScoped<IServicioNotificaciones, ServicioNotificaciones>();
 builder.Services.AddScoped<IRepositorioAuditoria, RepositorioAuditoriaBaseDeDatos>();
