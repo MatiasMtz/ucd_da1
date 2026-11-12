@@ -1,3 +1,4 @@
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 
@@ -30,6 +31,11 @@ internal class RepositorioPrestamosFake : IRepositorioPrestamos
     public IReadOnlyList<Prestamo> ObtenerDeSolicitante(Usuario usuario)
     {
         return DeSolicitante(usuario).ToList();
+    }
+
+    public bool ExistenVigentesEnCatalogo(Catalogo catalogo)
+    {
+        return prestamos.Any(prestamo => prestamo.EstaVigente() && prestamo.Catalogo == catalogo);
     }
 
     public IReadOnlyList<Prestamo> ObtenerEnEstado(EstadoPrestamo estado)

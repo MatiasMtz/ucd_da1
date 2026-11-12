@@ -1,4 +1,5 @@
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Equipamiento;
@@ -20,14 +21,18 @@ public class ServicioCatalogosTest
     private const string OtroNombreCatalogo = "Catálogo Campus Pocitos";
     private const int CantidadCatalogosAgregados = 2;
 
+    private readonly DateTime fechaSolicitud = new(2026, 10, 5, 10, 0, 0);
+
     private RepositorioCatalogoFake repositorioCatalogo = null!;
+    private RepositorioPrestamosFake repositorioPrestamos = null!;
     private ServicioCatalogos servicioCatalogos = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
         repositorioCatalogo = new RepositorioCatalogoFake();
-        servicioCatalogos = new ServicioCatalogos(repositorioCatalogo);
+        repositorioPrestamos = new RepositorioPrestamosFake();
+        servicioCatalogos = new ServicioCatalogos(repositorioCatalogo, repositorioPrestamos);
     }
 
     private Usuario CrearUsuarioDeTipo(TipoUsuario tipo)
@@ -44,12 +49,71 @@ public class ServicioCatalogosTest
         return catalogo;
     }
 
+    private Prestamo AgregarPrestamoSolicitadoEn(Catalogo catalogo)
+    {
+        var tipo = new TipoEquipamiento { Nombre = "Notebook", DuracionMaximaDias = 5, Categoria = Categoria.Computacion };
+        catalogo.AgregarTipoEquipamiento(tipo);
+        var prestamo = new Prestamo(CrearUsuarioDeTipo(new Docente()), tipo, 1, fechaSolicitud,
+            new CalculadoraDiasHabiles([]));
+        repositorioPrestamos.Agregar(prestamo);
+        return prestamo;
+    }
+
     [TestMethod]
     public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
     {
         IRepositorioCatalogo repositorioNulo = null!;
 
-        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioCatalogos(repositorioNulo));
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioCatalogos(repositorioNulo, repositorioPrestamos));
+    }
+
+    [TestMethod]
+    public void Eliminar_SupervisorSinPrestamosVigentes_ElCatalogoQuedaEliminado()
+    {
+        Catalogo catalogo = AgregarCatalogo(NombreCatalogo);
+
+        servicioCatalogos.Eliminar(CrearUsuarioDeTipo(new Supervisor()), catalogo);
+
+        Assert.IsTrue(catalogo.EstaEliminado);
+    }
+
+    [TestMethod]
+    public void Eliminar_SupervisorSinPrestamosVigentes_GuardaElCatalogo()
+    {
+        Catalogo catalogo = AgregarCatalogo(NombreCatalogo);
+
+        servicioCatalogos.Eliminar(CrearUsuarioDeTipo(new Supervisor()), catalogo);
+
+        Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
+    }
+
+    [TestMethod]
+    public void Constructor_RepositorioPrestamosNulo_LanzaRepositorioNuloExcepcion()
+    {
+        IRepositorioPrestamos repositorioNulo = null!;
+
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioCatalogos(repositorioCatalogo, repositorioNulo));
+    }
+
+    [TestMethod]
+    public void Eliminar_Docente_LanzaUsuarioNoAutorizadoExcepcion()
+    {
+        Catalogo catalogo = AgregarCatalogo(NombreCatalogo);
+
+        Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(
+            () => servicioCatalogos.Eliminar(CrearUsuarioDeTipo(new Docente()), catalogo));
+    }
+
+    [TestMethod]
+    public void Eliminar_ConPrestamoVigente_LanzaCatalogoConPrestamosVigentesExcepcion()
+    {
+        Catalogo catalogo = AgregarCatalogo(NombreCatalogo);
+        AgregarPrestamoSolicitadoEn(catalogo);
+
+        Assert.ThrowsExactly<CatalogoConPrestamosVigentesExcepcion>(
+            () => servicioCatalogos.Eliminar(CrearUsuarioDeTipo(new Supervisor()), catalogo));
     }
 
     [TestMethod]

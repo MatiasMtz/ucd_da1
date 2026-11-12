@@ -1,3 +1,4 @@
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Usuarios;
 
 namespace UCD.Dominio.Prestamos;
@@ -11,4 +12,5 @@ public interface IRepositorioPrestamos
     IReadOnlyList<Prestamo> ObtenerEnEstado(EstadoPrestamo estado);
     IReadOnlyList<Prestamo> ObtenerActivosVencidosDe(Usuario usuario, DateTime ahora);
     IReadOnlyList<Prestamo> ObtenerTodosPorFechaDescendente();
+    bool ExistenVigentesEnCatalogo(Catalogo catalogo);
 }

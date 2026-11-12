@@ -1,4 +1,5 @@
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
@@ -8,12 +9,15 @@ namespace UCD.Servicios.Equipamiento;
 public class ServicioCatalogos : IServicioCatalogos
 {
     private readonly IRepositorioCatalogo repositorio;
+    private readonly IRepositorioPrestamos repositorioPrestamos;
 
-    public ServicioCatalogos(IRepositorioCatalogo repositorio)
+    public ServicioCatalogos(IRepositorioCatalogo repositorio, IRepositorioPrestamos repositorioPrestamos)
     {
         ValidarRepositorioNoNulo(repositorio);
+        ValidarRepositorioPrestamosNoNulo(repositorioPrestamos);
 
         this.repositorio = repositorio;
+        this.repositorioPrestamos = repositorioPrestamos;
     }
 
     public IReadOnlyList<Catalogo> Listar(Usuario solicitante)
@@ -38,11 +42,27 @@ public class ServicioCatalogos : IServicioCatalogos
         repositorio.Actualizar(catalogo);
     }
 
+    public void Eliminar(Usuario solicitante, Catalogo catalogo)
+    {
+        ValidarPermiso(solicitante, Permiso.GestionarCatalogos);
+        ValidarSinPrestamosVigentes(catalogo);
+        catalogo.Eliminar();
+        repositorio.Actualizar(catalogo);
+    }
+
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)
     {
         if (repositorio is null)
         {
             throw new RepositorioNuloExcepcion("El repositorio es obligatorio");
+        }
+    }
+
+    private void ValidarRepositorioPrestamosNoNulo(IRepositorioPrestamos repositorioPrestamos)
+    {
+        if (repositorioPrestamos is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio de préstamos es obligatorio");
         }
     }
 
@@ -56,6 +76,15 @@ public class ServicioCatalogos : IServicioCatalogos
         if (!solicitante.TienePermiso(permiso))
         {
             throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para esta operación");
+        }
+    }
+
+    private void ValidarSinPrestamosVigentes(Catalogo catalogo)
+    {
+        if (repositorioPrestamos.ExistenVigentesEnCatalogo(catalogo))
+        {
+            throw new CatalogoConPrestamosVigentesExcepcion(
+                "No se puede eliminar un catálogo con préstamos activos o en espera de autorización");
         }
     }
 

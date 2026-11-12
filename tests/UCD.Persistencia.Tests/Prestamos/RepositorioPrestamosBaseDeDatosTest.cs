@@ -400,4 +400,52 @@ public class RepositorioPrestamosBaseDeDatosTest
 
         Assert.AreEqual(EstadoPrestamo.Devuelto, contexto.Prestamos.Single().Estado);
     }
+
+    [TestMethod]
+    public void ExistenVigentesEnCatalogo_PrestamoSolicitadoDelCatalogo_DevuelveVerdadero()
+    {
+        repositorio.Agregar(CrearPrestamo());
+        contexto.ChangeTracker.Clear();
+
+        bool existen = repositorio.ExistenVigentesEnCatalogo(tipoEquipamiento.Catalogo!);
+
+        Assert.IsTrue(existen);
+    }
+
+    [TestMethod]
+    public void ExistenVigentesEnCatalogo_PrestamoRechazadoDelCatalogo_DevuelveFalso()
+    {
+        repositorio.Agregar(CrearPrestamoRechazado());
+        contexto.ChangeTracker.Clear();
+
+        bool existen = repositorio.ExistenVigentesEnCatalogo(tipoEquipamiento.Catalogo!);
+
+        Assert.IsFalse(existen);
+    }
+
+    [TestMethod]
+    public void ExistenVigentesEnCatalogo_PrestamoDevueltoDelCatalogo_DevuelveFalso()
+    {
+        Prestamo prestamo = CrearPrestamoActivo();
+        prestamo.Devolver();
+        repositorio.Agregar(prestamo);
+        contexto.ChangeTracker.Clear();
+
+        bool existen = repositorio.ExistenVigentesEnCatalogo(tipoEquipamiento.Catalogo!);
+
+        Assert.IsFalse(existen);
+    }
+
+    [TestMethod]
+    public void ExistenVigentesEnCatalogo_PrestamoSolicitadoDeOtroCatalogo_DevuelveFalso()
+    {
+        var otroCatalogo = new Catalogo { Nombre = "Audiovisual" };
+        contexto.Catalogos.Add(otroCatalogo);
+        repositorio.Agregar(CrearPrestamo());
+        contexto.ChangeTracker.Clear();
+
+        bool existen = repositorio.ExistenVigentesEnCatalogo(otroCatalogo);
+
+        Assert.IsFalse(existen);
+    }
 }
