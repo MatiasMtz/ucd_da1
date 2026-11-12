@@ -1,3 +1,4 @@
+using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Tests.Fakes;
 using UCD.Servicios.Usuarios;
 
@@ -7,10 +8,10 @@ namespace UCD.Servicios.Tests.Usuarios;
 public class ServicioUsuarioRootTest
 {
     private const string EmailRoot = "root@ucd.edu.uy";
+    private RepositorioTiposUsuarioFake repositorioTiposUsuario = null!;
+    private RepositorioUsuariosFake repositorioUsuarios = null!;
 
     private ServicioUsuarioRoot servicioUsuarioRoot = null!;
-    private RepositorioUsuariosFake repositorioUsuarios = null!;
-    private RepositorioTiposUsuarioFake repositorioTiposUsuario = null!;
 
     [TestInitialize]
     public void Inicializar()
@@ -26,5 +27,15 @@ public class ServicioUsuarioRootTest
         servicioUsuarioRoot.CrearSiFalta();
 
         Assert.IsTrue(repositorioUsuarios.ExisteEmail(EmailRoot));
+    }
+
+    [TestMethod]
+    public void CrearSiFalta_SinRoot_RootEsAdministrador()
+    {
+        servicioUsuarioRoot.CrearSiFalta();
+
+        var root = repositorioUsuarios.ObtenerPorEmail(EmailRoot)!;
+
+        Assert.IsInstanceOfType<Administrador>(root.Tipo);
     }
 }
