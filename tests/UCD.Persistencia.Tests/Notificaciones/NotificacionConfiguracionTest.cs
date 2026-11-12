@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using UCD.Dominio.Notificaciones;
 
 namespace UCD.Persistencia.Tests.Notificaciones;
@@ -14,5 +15,14 @@ public class NotificacionConfiguracionTest
         var entidad = contexto.Model.FindEntityType(typeof(Notificacion));
 
         Assert.AreEqual(NombreClave, entidad?.FindPrimaryKey()?.Properties.Single().Name);
+    }
+
+    [TestMethod]
+    public void Prestamo_EnElModelo_NoBorraEnCascada()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+        var entidad = contexto.Model.FindEntityType(typeof(Notificacion))!;
+
+        Assert.AreEqual(DeleteBehavior.Restrict, entidad.GetForeignKeys().Single().DeleteBehavior);
     }
 }
