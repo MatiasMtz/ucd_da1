@@ -22,5 +22,11 @@ public class MovimientoConfiguracion : IEntityTypeConfiguration<Movimiento>
             .HasValue<MovimientoRechazo>(TipoMovimiento.Rechazo)
             .HasValue<MovimientoPrestamo>(TipoMovimiento.Prestamo)
             .HasValue<MovimientoDevolucion>(TipoMovimiento.Devolucion);
+        builder.HasOne(movimiento => movimiento.Prestamo)
+            .WithMany()
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(movimiento => movimiento.Resolutor)
+            .WithMany()
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
