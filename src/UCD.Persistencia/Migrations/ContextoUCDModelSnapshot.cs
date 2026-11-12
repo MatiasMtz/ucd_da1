@@ -34,7 +34,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasIndex("UnidadesAsignadasId");
 
-                    b.ToTable("PrestamoUnidadFisica", (string)null);
+                    b.ToTable("PrestamoUnidadFisica");
                 });
 
             modelBuilder.Entity("UCD.Dominio.Auditoria.RegistroAuditoria", b =>
@@ -59,7 +59,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasIndex("EjecutorId");
 
-                    b.ToTable("RegistrosAuditoria", (string)null);
+                    b.ToTable("RegistrosAuditoria");
                 });
 
             modelBuilder.Entity("UCD.Dominio.Equipamiento.Catalogo", b =>
@@ -80,7 +80,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Catalogos", (string)null);
+                    b.ToTable("Catalogos");
                 });
 
             modelBuilder.Entity("UCD.Dominio.Equipamiento.TipoEquipamiento", b =>
@@ -119,7 +119,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasIndex("CatalogoId");
 
-                    b.ToTable("TipoEquipamiento", (string)null);
+                    b.ToTable("TipoEquipamiento");
                 });
 
             modelBuilder.Entity("UCD.Dominio.Equipamiento.UnidadFisica", b =>
@@ -165,7 +165,42 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasIndex("TipoEquipamientoId");
 
-                    b.ToTable("UnidadFisica", (string)null);
+                    b.ToTable("UnidadFisica");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Historial.Movimiento", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FechaHora")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PrestamoId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ResolutorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PrestamoId");
+
+                    b.HasIndex("ResolutorId");
+
+                    b.ToTable("Movimientos");
+
+                    b.HasDiscriminator<string>("Tipo");
+
+                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("UCD.Dominio.Prestamos.Prestamo", b =>
@@ -210,7 +245,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasIndex("TipoEquipamientoId");
 
-                    b.ToTable("Prestamos", (string)null);
+                    b.ToTable("Prestamos");
                 });
 
             modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.TipoUsuario", b =>
@@ -242,7 +277,7 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TiposUsuario", (string)null);
+                    b.ToTable("TiposUsuario");
 
                     b.HasDiscriminator<string>("Tipo").HasValue("TipoUsuario");
 
@@ -296,7 +331,38 @@ namespace UCD.Persistencia.Migrations
 
                     b.HasIndex("TipoId");
 
-                    b.ToTable("Usuarios", (string)null);
+                    b.ToTable("Usuarios");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Historial.MovimientoAprobacion", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Historial.Movimiento");
+
+                    b.HasDiscriminator().HasValue("Aprobacion");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Historial.MovimientoDeUnidad", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Historial.Movimiento");
+
+                    b.Property<int>("UnidadId")
+                        .HasColumnType("int");
+
+                    b.HasIndex("UnidadId");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Historial.MovimientoRechazo", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Historial.Movimiento");
+
+                    b.HasDiscriminator().HasValue("Rechazo");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Historial.MovimientoSolicitud", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Historial.Movimiento");
+
+                    b.HasDiscriminator().HasValue("Solicitud");
                 });
 
             modelBuilder.Entity("UCD.Dominio.Usuarios.Tipos.Administrador", b =>
@@ -339,6 +405,20 @@ namespace UCD.Persistencia.Migrations
                     b.HasBaseType("UCD.Dominio.Usuarios.Tipos.TipoUsuario");
 
                     b.HasDiscriminator().HasValue("Supervisor");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Historial.MovimientoDevolucion", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Historial.MovimientoDeUnidad");
+
+                    b.HasDiscriminator().HasValue("Devolucion");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Historial.MovimientoPrestamo", b =>
+                {
+                    b.HasBaseType("UCD.Dominio.Historial.MovimientoDeUnidad");
+
+                    b.HasDiscriminator().HasValue("Prestamo");
                 });
 
             modelBuilder.Entity("PrestamoUnidadFisica", b =>
@@ -386,6 +466,24 @@ namespace UCD.Persistencia.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("UCD.Dominio.Historial.Movimiento", b =>
+                {
+                    b.HasOne("UCD.Dominio.Prestamos.Prestamo", "Prestamo")
+                        .WithMany()
+                        .HasForeignKey("PrestamoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("UCD.Dominio.Usuarios.Usuario", "Resolutor")
+                        .WithMany()
+                        .HasForeignKey("ResolutorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Prestamo");
+
+                    b.Navigation("Resolutor");
+                });
+
             modelBuilder.Entity("UCD.Dominio.Prestamos.Prestamo", b =>
                 {
                     b.HasOne("UCD.Dominio.Usuarios.Usuario", "Resolutor")
@@ -421,6 +519,17 @@ namespace UCD.Persistencia.Migrations
                         .IsRequired();
 
                     b.Navigation("Tipo");
+                });
+
+            modelBuilder.Entity("UCD.Dominio.Historial.MovimientoDeUnidad", b =>
+                {
+                    b.HasOne("UCD.Dominio.Equipamiento.UnidadFisica", "Unidad")
+                        .WithMany()
+                        .HasForeignKey("UnidadId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Unidad");
                 });
 
             modelBuilder.Entity("UCD.Dominio.Equipamiento.Catalogo", b =>
