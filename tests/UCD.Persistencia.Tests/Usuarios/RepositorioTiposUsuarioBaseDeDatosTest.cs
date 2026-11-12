@@ -7,6 +7,7 @@ namespace UCD.Persistencia.Tests.Usuarios;
 public class RepositorioTiposUsuarioBaseDeDatosTest
 {
     private const string DescripcionSinPermisos = "Usuario registrado sin tipo asignado";
+    private const string DescripcionAdministrador = "Acceso completo al sistema";
     private const string DescripcionInicial = "Personal docente de la universidad";
     private const string DescripcionNueva = "Personal docente que solicita equipamiento para sus clases";
 
@@ -70,11 +71,31 @@ public class RepositorioTiposUsuarioBaseDeDatosTest
         Assert.IsInstanceOfType<SinPermisos>(tipo);
     }
 
+    [TestMethod]
+    public void ObtenerAdministrador_VariosTiposGuardados_DevuelveElAdministrador()
+    {
+        GuardarDocente();
+        GuardarAdministrador();
+        contexto.ChangeTracker.Clear();
+
+        var tipo = repositorio.ObtenerAdministrador();
+
+        Assert.IsInstanceOfType<Administrador>(tipo);
+    }
+
     private void GuardarSinPermisos()
     {
         var sinPermisos = new SinPermisos();
         sinPermisos.ActualizarDescripcion(DescripcionSinPermisos);
         contexto.TiposUsuario.Add(sinPermisos);
+        contexto.SaveChanges();
+    }
+
+    private void GuardarAdministrador()
+    {
+        var administrador = new Administrador();
+        administrador.ActualizarDescripcion(DescripcionAdministrador);
+        contexto.TiposUsuario.Add(administrador);
         contexto.SaveChanges();
     }
 }

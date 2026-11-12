@@ -33,4 +33,9 @@ internal class RepositorioTiposUsuarioFake : IRepositorioTiposUsuario
     {
         return tipos.OfType<SinPermisos>().First();
     }
+
+    public Administrador? ObtenerAdministrador()
+    {
+        return tipos.OfType<Administrador>().FirstOrDefault();
+    }
 }
