@@ -64,6 +64,15 @@ public class ServicioUsuariosTest
     }
 
     [TestMethod]
+    public void Constructor_ServicioAuditoriaNulo_LanzaServicioNuloExcepcion()
+    {
+        IServicioAuditoria servicioAuditoriaNulo = null!;
+
+        Assert.ThrowsExactly<ServicioNuloExcepcion>(
+            () => new ServicioUsuarios(repositorioUsuarios, servicioAuditoriaNulo));
+    }
+
+    [TestMethod]
     public void ActualizarNombre_UsuarioModificaSusPropiosDatos_ActualizaNombre()
     {
         var usuario = CrearUsuarioValido();
@@ -261,6 +270,17 @@ public class ServicioUsuariosTest
         servicioUsuarios.Desactivar(administrador, otroUsuario);
 
         Assert.Contains(otroUsuario, repositorioUsuarios.Actualizados);
+    }
+
+    [TestMethod]
+    public void Desactivar_AdministradorDesactivaAOtro_RegistraLaDesactivacionEnElLog()
+    {
+        var administrador = CrearAdministrador();
+        var otroUsuario = CrearOtroUsuario();
+
+        servicioUsuarios.Desactivar(administrador, otroUsuario);
+
+        Assert.AreEqual(AccionesAuditoria.DesactivacionUsuario, repositorioAuditoria.Registros.Single().Accion);
     }
 
     [TestMethod]
