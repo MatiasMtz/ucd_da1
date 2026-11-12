@@ -4,6 +4,7 @@ using UCD.Dominio.Historial;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Auditoria;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Notificaciones;
 using UCD.Servicios.Tiempo;
@@ -21,7 +22,8 @@ public class ServicioPrestamos : IServicioPrestamos
     private readonly IReloj reloj;
 
     public ServicioPrestamos(IRepositorioPrestamos repositorio, IRepositorioMovimientos repositorioMovimientos,
-        IServicioNotificaciones servicioNotificaciones, CalculadoraDiasHabiles calculadora, IReloj reloj)
+        IServicioNotificaciones servicioNotificaciones, IServicioAuditoria servicioAuditoria,
+        CalculadoraDiasHabiles calculadora, IReloj reloj)
     {
         ValidarRepositorioNoNulo(repositorio);
         ValidarRepositorioMovimientosNoNulo(repositorioMovimientos);
