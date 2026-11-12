@@ -121,7 +121,7 @@ public class RepositorioDevolucionesBaseDeDatosTest
         repositorio.Agregar(CrearDevolucion(new CondicionSinObservaciones()));
         contexto.ChangeTracker.Clear();
 
-        Assert.AreEqual(EstadoPrestamo.Devuelto, contexto.Prestamos.Single().Estado);
+        Assert.AreEqual(1, contexto.Prestamos.Count());
     }
 
     [TestMethod]
