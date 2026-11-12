@@ -1,3 +1,4 @@
+using UCD.Dominio.Auditoria;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Auditoria;
@@ -9,6 +10,7 @@ public class ServicioRegistro : IServicioRegistro
 {
     private readonly IRepositorioUsuarios repositorio;
     private readonly IRepositorioTiposUsuario repositorioTipos;
+    private readonly IServicioAuditoria servicioAuditoria;
 
     public ServicioRegistro(IRepositorioUsuarios repositorio, IRepositorioTiposUsuario repositorioTipos,
         IServicioAuditoria servicioAuditoria)
@@ -18,6 +20,7 @@ public class ServicioRegistro : IServicioRegistro
 
         this.repositorio = repositorio;
         this.repositorioTipos = repositorioTipos;
+        this.servicioAuditoria = servicioAuditoria;
     }
 
     public Usuario Registrar(
@@ -34,6 +37,7 @@ public class ServicioRegistro : IServicioRegistro
 
         usuario.CambiarTipo(repositorioTipos.ObtenerSinPermisos());
         repositorio.Agregar(usuario);
+        servicioAuditoria.Registrar(usuario, AccionesAuditoria.Autorregistro);
 
         return usuario;
     }
