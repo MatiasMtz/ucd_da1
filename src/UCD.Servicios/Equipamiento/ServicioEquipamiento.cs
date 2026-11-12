@@ -51,14 +51,14 @@ public class ServicioEquipamiento : IServicioEquipamiento
     {
         ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
         tipo.Discontinuar();
-        repositorio.Actualizar(tipo.Catalogo!);
+        GuardarCatalogoDe(tipo);
     }
 
     public void Reactivar(Usuario solicitante, TipoEquipamiento tipo)
     {
         ValidarPermiso(solicitante, Permiso.GestionarTiposEquipamiento);
         tipo.Activar();
-        repositorio.Actualizar(tipo.Catalogo!);
+        GuardarCatalogoDe(tipo);
     }
 
     public IReadOnlyList<TipoEquipamiento> BuscarTipos(Usuario solicitante, Catalogo catalogo, string? texto,
@@ -142,6 +142,11 @@ public class ServicioEquipamiento : IServicioEquipamiento
         {
             throw new OperacionNoPermitidaExcepcion("Una unidad prestada solo cambia de estado al registrar su devolución");
         }
+    }
+
+    private void GuardarCatalogoDe(TipoEquipamiento tipo)
+    {
+        repositorio.Actualizar(tipo.Catalogo!);
     }
 
     private bool CoincideTexto(TipoEquipamiento tipo, string? texto)
