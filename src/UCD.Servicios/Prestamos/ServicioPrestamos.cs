@@ -129,6 +129,8 @@ public class ServicioPrestamos : IServicioPrestamos
         repositorioMovimientos.Agregar(new MovimientoAprobacion(reloj.Ahora, prestamo, resolutor));
         servicioNotificaciones.NotificarAprobacion(prestamo);
         RegistrarMovimientosDePrestamo(prestamo, resolutor);
+        servicioAuditoria.Registrar(resolutor, AccionesAuditoria.AprobacionPrestamo);
+        servicioAuditoria.Registrar(resolutor, AccionesAuditoria.ActivacionPrestamo);
     }
 
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
