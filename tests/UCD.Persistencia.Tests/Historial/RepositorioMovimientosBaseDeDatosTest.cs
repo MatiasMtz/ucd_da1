@@ -133,4 +133,15 @@
 
            Assert.AreEqual(IdentificacionUnidad, movimiento.Unidad.Identificacion);
        }
+
+       [TestMethod]
+       public void ObtenerDelCatalogo_MovimientoAprobacion_SeRecuperaConSuResolutor()
+       {
+           repositorio.Agregar(new MovimientoAprobacion(fechaHora, CrearPrestamoDe(tipoEquipamiento), CrearResolutor()));
+           contexto.ChangeTracker.Clear();
+
+           Movimiento movimiento = repositorio.ObtenerDelCatalogo(catalogo).Single();
+
+           Assert.AreEqual(DniResolutor, movimiento.Resolutor?.Dni);
+       }
    }
