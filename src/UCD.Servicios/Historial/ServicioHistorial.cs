@@ -29,6 +29,8 @@ public class ServicioHistorial : IServicioHistorial
 
     public IReadOnlyList<Movimiento> ConsultarDelCatalogo(Usuario usuario, Catalogo catalogo)
     {
+        ValidarPermisoDeHistorial(usuario);
+
         return repositorio.ObtenerDelCatalogo(catalogo);
     }
 
