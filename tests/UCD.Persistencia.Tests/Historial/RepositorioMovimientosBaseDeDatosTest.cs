@@ -172,4 +172,16 @@
            var fechasEsperadas = new List<DateTime> { fechaHora };
            CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());
        }
+
+       [TestMethod]
+       public void ObtenerEntre_MovimientoMasTardeElUltimoDia_LoDevuelve()
+       {
+           var ultimoDia = new DateTime(2026, 10, 6);
+           repositorio.Agregar(new MovimientoSolicitud(ultimoDia.AddHours(18), CrearPrestamoDe(tipoEquipamiento)));
+           contexto.ChangeTracker.Clear();
+
+           IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerEntre(fechaHora, ultimoDia);
+
+           Assert.HasCount(1, movimientos);
+       }
    }
