@@ -20,8 +20,13 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
 
     public void CrearSiFalta()
     {
+        repositorioUsuarios.Agregar(CrearRoot());
+    }
+
+    private Usuario CrearRoot()
+    {
         var root = new Usuario(DniRoot, NombreRoot, ApellidoRoot, EmailRoot, ContrasenaRoot);
         root.CambiarTipo(new Administrador());
-        repositorioUsuarios.Agregar(root);
+        return root;
     }
 }
