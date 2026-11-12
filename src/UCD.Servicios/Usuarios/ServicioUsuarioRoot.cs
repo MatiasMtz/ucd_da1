@@ -12,10 +12,12 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
     private const string ContrasenaRoot = "Root1234";
 
     private readonly IRepositorioUsuarios repositorioUsuarios;
+    private readonly IRepositorioTiposUsuario repositorioTipos;
 
     public ServicioUsuarioRoot(IRepositorioUsuarios repositorioUsuarios, IRepositorioTiposUsuario repositorioTipos)
     {
         this.repositorioUsuarios = repositorioUsuarios;
+        this.repositorioTipos = repositorioTipos;
     }
 
     public void CrearSiFalta()
@@ -26,7 +28,7 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
     private Usuario CrearRoot()
     {
         var root = new Usuario(DniRoot, NombreRoot, ApellidoRoot, EmailRoot, ContrasenaRoot);
-        root.CambiarTipo(new Administrador());
+        root.CambiarTipo(repositorioTipos.ObtenerTodos().OfType<Administrador>().First());
         return root;
     }
 }
