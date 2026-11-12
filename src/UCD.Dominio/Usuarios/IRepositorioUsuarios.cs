@@ -1,3 +1,5 @@
+using UCD.Dominio.Usuarios.Tipos;
+
 namespace UCD.Dominio.Usuarios;
 
 public interface IRepositorioUsuarios
@@ -8,4 +10,5 @@ public interface IRepositorioUsuarios
     Usuario? ObtenerPorEmail(string email);
     IReadOnlyList<Usuario> ObtenerTodos();
     void Actualizar(Usuario usuario);
+    int ContarActivosDelTipo(TipoUsuario tipo);
 }

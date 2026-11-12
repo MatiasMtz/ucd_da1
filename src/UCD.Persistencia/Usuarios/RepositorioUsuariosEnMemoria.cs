@@ -1,4 +1,5 @@
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
 
 namespace UCD.Persistencia.Usuarios;
 
@@ -33,5 +34,10 @@ public class RepositorioUsuariosEnMemoria : IRepositorioUsuarios
 
     public void Actualizar(Usuario usuario)
     {
+    }
+
+    public int ContarActivosDelTipo(TipoUsuario tipo)
+    {
+        return 0;
     }
 }
