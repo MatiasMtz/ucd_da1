@@ -1,3 +1,4 @@
+using UCD.Dominio.Auditoria;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Historial;
@@ -5,6 +6,7 @@ using UCD.Dominio.Notificaciones;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Auditoria;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Notificaciones;
 using UCD.Servicios.Prestamos;
@@ -26,6 +28,8 @@ public class ServicioPrestamosTest
     private RepositorioMovimientosFake repositorioMovimientos = null!;
     private RepositorioNotificacionesFake repositorioNotificaciones = null!;
     private ServicioNotificaciones servicioNotificaciones = null!;
+    private RepositorioAuditoriaFake repositorioAuditoria = null!;
+    private ServicioAuditoria servicioAuditoria = null!;
     private ServicioPrestamos servicio = null!;
     private Usuario solicitante = null!;
     private Usuario supervisor = null!;
@@ -42,7 +46,9 @@ public class ServicioPrestamosTest
         repositorioMovimientos = new RepositorioMovimientosFake();
         repositorioNotificaciones = new RepositorioNotificacionesFake();
         servicioNotificaciones = new ServicioNotificaciones(repositorioNotificaciones, repositorio, reloj);
-        servicio = new ServicioPrestamos(repositorio, repositorioMovimientos, servicioNotificaciones, calculadora, reloj);
+        repositorioAuditoria = new RepositorioAuditoriaFake();
+        servicioAuditoria = new ServicioAuditoria(repositorioAuditoria, reloj);
+        servicio = new ServicioPrestamos(repositorio, repositorioMovimientos, servicioNotificaciones, servicioAuditoria, calculadora, reloj);
 
         solicitante = new Usuario("12345672", "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
         solicitante.CambiarTipo(new Docente());
@@ -62,6 +68,11 @@ public class ServicioPrestamosTest
     {
         tipoEquipamiento.AprobacionPrevia = true;
         return servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+    }
+
+    private RegistroAuditoria RegistroDe(string accion)
+    {
+        return repositorioAuditoria.Registros.Single(registro => registro.Accion == accion);
     }
 
     private Prestamo SolicitarYAprobar()
@@ -99,19 +110,27 @@ public class ServicioPrestamosTest
     [TestMethod]
     public void Constructor_RepositorioNulo_LanzaRepositorioNuloExcepcion()
     {
-        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioPrestamos(null!, repositorioMovimientos, servicioNotificaciones, calculadora, reloj));
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioPrestamos(null!, repositorioMovimientos, servicioNotificaciones, servicioAuditoria, calculadora, reloj));
+    }
+
+    [TestMethod]
+    public void Constructor_ServicioAuditoriaNulo_LanzaServicioNuloExcepcion()
+    {
+        Assert.ThrowsExactly<ServicioNuloExcepcion>(
+            () => new ServicioPrestamos(repositorio, repositorioMovimientos, servicioNotificaciones, null!, calculadora,
+                reloj));
     }
 
     [TestMethod]
     public void Constructor_CalculadoraNula_LanzaCalculadoraDiasHabilesNulaExcepcion()
     {
-        Assert.ThrowsExactly<CalculadoraDiasHabilesNulaExcepcion>(() => new ServicioPrestamos(repositorio, repositorioMovimientos, servicioNotificaciones, null!, reloj));
+        Assert.ThrowsExactly<CalculadoraDiasHabilesNulaExcepcion>(() => new ServicioPrestamos(repositorio, repositorioMovimientos, servicioNotificaciones, servicioAuditoria, null!, reloj));
     }
 
     [TestMethod]
     public void Constructor_RelojNulo_LanzaRelojNuloExcepcion()
     {
-        Assert.ThrowsExactly<RelojNuloExcepcion>(() => new ServicioPrestamos(repositorio, repositorioMovimientos, servicioNotificaciones, calculadora, null!));
+        Assert.ThrowsExactly<RelojNuloExcepcion>(() => new ServicioPrestamos(repositorio, repositorioMovimientos, servicioNotificaciones, servicioAuditoria, calculadora, null!));
     }
 
     [TestMethod]
@@ -455,7 +474,7 @@ public class ServicioPrestamosTest
     public void Constructor_RepositorioMovimientosNulo_LanzaRepositorioNuloExcepcion()
     {
         Assert.ThrowsExactly<RepositorioNuloExcepcion>(
-            () => new ServicioPrestamos(repositorio, null!, servicioNotificaciones, calculadora, reloj));
+            () => new ServicioPrestamos(repositorio, null!, servicioNotificaciones, servicioAuditoria, calculadora, reloj));
     }
 
     [TestMethod]
@@ -468,10 +487,101 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Solicitar_TipoConAprobacionPrevia_RegistraLaSolicitudEnElLog()
+    {
+        SolicitarConAprobacionPrevia();
+
+        Assert.AreEqual(AccionesAuditoria.SolicitudPrestamo, repositorioAuditoria.Registros.Single().Accion);
+    }
+
+    [TestMethod]
+    public void Solicitar_TipoConAprobacionPrevia_RegistraAlSolicitanteComoEjecutor()
+    {
+        SolicitarConAprobacionPrevia();
+
+        Assert.AreSame(solicitante, repositorioAuditoria.Registros.Single().Ejecutor);
+    }
+
+    [TestMethod]
+    public void Solicitar_TipoSinAprobacionConUnidadesDisponibles_RegistraLaActivacionDelSistemaEnElLog()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        RegistroAuditoria registro = repositorioAuditoria.Registros.Last();
+        Assert.AreEqual((AccionesAuditoria.ActivacionPrestamo, true), (registro.Accion, registro.EsDelSistema));
+    }
+
+    [TestMethod]
+    public void Solicitar_TipoSinAprobacionSinUnidadesSuficientes_RegistraElRechazoDelSistemaEnElLog()
+    {
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        RegistroAuditoria registro = repositorioAuditoria.Registros.Last();
+        Assert.AreEqual((AccionesAuditoria.RechazoPrestamo, true), (registro.Accion, registro.EsDelSistema));
+    }
+
+    [TestMethod]
+    public void Aprobar_ConUnidadesDisponibles_RegistraLaAprobacionDelSupervisorEnElLog()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+
+        SolicitarYAprobar();
+
+        RegistroAuditoria registro = RegistroDe(AccionesAuditoria.AprobacionPrestamo);
+        Assert.AreSame(supervisor, registro.Ejecutor);
+    }
+
+    [TestMethod]
+    public void Aprobar_ConUnidadesDisponibles_RegistraLaActivacionDelSupervisorEnElLog()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+
+        SolicitarYAprobar();
+
+        RegistroAuditoria registro = RegistroDe(AccionesAuditoria.ActivacionPrestamo);
+        Assert.AreSame(supervisor, registro.Ejecutor);
+    }
+
+    [TestMethod]
+    public void Rechazar_SolicitudPendiente_RegistraElRechazoDelSupervisorEnElLog()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Rechazar(prestamo, supervisor, MotivoRechazo);
+
+        RegistroAuditoria registro = RegistroDe(AccionesAuditoria.RechazoPrestamo);
+        Assert.AreSame(supervisor, registro.Ejecutor);
+    }
+
+    [TestMethod]
+    public void Aprobar_SinUnidadesSuficientes_RegistraElIntentoDelSupervisorEnElLog()
+    {
+        Prestamo prestamo = SolicitarConAprobacionPrevia();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        RegistroAuditoria registro = RegistroDe(AccionesAuditoria.IntentoAprobacionPrestamo);
+        Assert.AreSame(supervisor, registro.Ejecutor);
+    }
+
+    [TestMethod]
+    public void Aprobar_TopeDeUnidadesBajadoTrasLaSolicitud_RegistraElIntentoDelSupervisorEnElLog()
+    {
+        Prestamo prestamo = SolicitarPorEncimaDelTopeBajado();
+
+        servicio.Aprobar(prestamo, supervisor);
+
+        RegistroAuditoria registro = RegistroDe(AccionesAuditoria.IntentoAprobacionPrestamo);
+        Assert.AreSame(supervisor, registro.Ejecutor);
+    }
+
+    [TestMethod]
     public void Solicitar_TipoConAprobacionPrevia_GuardaElPrestamoAntesQueElMovimiento()
     {
         var movimientosQueVenElPrestamo = new RepositorioMovimientosFake(repositorio);
-        servicio = new ServicioPrestamos(repositorio, movimientosQueVenElPrestamo, servicioNotificaciones, calculadora,
+        servicio = new ServicioPrestamos(repositorio, movimientosQueVenElPrestamo, servicioNotificaciones, servicioAuditoria, calculadora,
             reloj);
 
         SolicitarConAprobacionPrevia();
@@ -657,7 +767,7 @@ public class ServicioPrestamosTest
     public void Constructor_ServicioNotificacionesNulo_LanzaServicioNuloExcepcion()
     {
         Assert.ThrowsExactly<ServicioNuloExcepcion>(
-            () => new ServicioPrestamos(repositorio, repositorioMovimientos, null!, calculadora, reloj));
+            () => new ServicioPrestamos(repositorio, repositorioMovimientos, null!, servicioAuditoria, calculadora, reloj));
     }
 
     [TestMethod]
@@ -738,7 +848,7 @@ public class ServicioPrestamosTest
     {
         CrearUnidadesDisponibles(CantidadValida);
         var movimientosQueVenElPrestamo = new RepositorioMovimientosFake(repositorio);
-        servicio = new ServicioPrestamos(repositorio, movimientosQueVenElPrestamo, servicioNotificaciones, calculadora,
+        servicio = new ServicioPrestamos(repositorio, movimientosQueVenElPrestamo, servicioNotificaciones, servicioAuditoria, calculadora,
             reloj);
 
         SolicitarYAprobar();
@@ -750,7 +860,7 @@ public class ServicioPrestamosTest
     public void Aprobar_SinUnidadesSuficientes_GuardaElPrestamoAntesQueElMovimientoDeRechazo()
     {
         var movimientosQueVenElPrestamo = new RepositorioMovimientosFake(repositorio);
-        servicio = new ServicioPrestamos(repositorio, movimientosQueVenElPrestamo, servicioNotificaciones, calculadora,
+        servicio = new ServicioPrestamos(repositorio, movimientosQueVenElPrestamo, servicioNotificaciones, servicioAuditoria, calculadora,
             reloj);
 
         SolicitarYAprobar();
@@ -764,7 +874,7 @@ public class ServicioPrestamosTest
         CrearUnidadesDisponibles(CantidadValida);
         var notificacionesQueVenElPrestamo = new RepositorioNotificacionesFake(repositorio);
         servicio = new ServicioPrestamos(repositorio, repositorioMovimientos,
-            new ServicioNotificaciones(notificacionesQueVenElPrestamo, repositorio, reloj), calculadora, reloj);
+            new ServicioNotificaciones(notificacionesQueVenElPrestamo, repositorio, reloj), servicioAuditoria, calculadora, reloj);
 
         SolicitarYAprobar();
 

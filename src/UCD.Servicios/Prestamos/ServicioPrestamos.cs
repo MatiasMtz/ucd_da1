@@ -1,9 +1,11 @@
+using UCD.Dominio.Auditoria;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Excepciones;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Auditoria;
 using UCD.Servicios.Excepciones;
 using UCD.Servicios.Notificaciones;
 using UCD.Servicios.Tiempo;
@@ -13,24 +15,29 @@ namespace UCD.Servicios.Prestamos;
 public class ServicioPrestamos : IServicioPrestamos
 {
     private const string MotivoTopeDeUnidades = "Solicitud rechazada: se supera el máximo de unidades del catálogo";
+    private const Usuario? Sistema = null;
 
     private readonly IRepositorioPrestamos repositorio;
     private readonly IRepositorioMovimientos repositorioMovimientos;
     private readonly IServicioNotificaciones servicioNotificaciones;
+    private readonly IServicioAuditoria servicioAuditoria;
     private readonly CalculadoraDiasHabiles calculadora;
     private readonly IReloj reloj;
 
     public ServicioPrestamos(IRepositorioPrestamos repositorio, IRepositorioMovimientos repositorioMovimientos,
-        IServicioNotificaciones servicioNotificaciones, CalculadoraDiasHabiles calculadora, IReloj reloj)
+        IServicioNotificaciones servicioNotificaciones, IServicioAuditoria servicioAuditoria,
+        CalculadoraDiasHabiles calculadora, IReloj reloj)
     {
         ValidarRepositorioNoNulo(repositorio);
         ValidarRepositorioMovimientosNoNulo(repositorioMovimientos);
         ValidarServicioNotificacionesNoNulo(servicioNotificaciones);
+        ValidarServicioAuditoriaNoNulo(servicioAuditoria);
         ValidarCalculadoraNoNula(calculadora);
         ValidarRelojNoNulo(reloj);
         this.repositorio = repositorio;
         this.repositorioMovimientos = repositorioMovimientos;
         this.servicioNotificaciones = servicioNotificaciones;
+        this.servicioAuditoria = servicioAuditoria;
         this.calculadora = calculadora;
         this.reloj = reloj;
     }
@@ -42,6 +49,7 @@ public class ServicioPrestamos : IServicioPrestamos
         ValidarLimiteUnidades(prestamo);
         repositorio.Agregar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoSolicitud(prestamo.FechaInicio, prestamo));
+        servicioAuditoria.Registrar(solicitante, AccionesAuditoria.SolicitudPrestamo);
 
         if (!tipoEquipamiento.AprobacionPrevia)
         {
@@ -68,6 +76,7 @@ public class ServicioPrestamos : IServicioPrestamos
         repositorio.Actualizar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, resolutor));
         servicioNotificaciones.NotificarRechazo(prestamo);
+        servicioAuditoria.Registrar(resolutor, AccionesAuditoria.RechazoPrestamo);
     }
 
     public IReadOnlyList<Prestamo> ListarPendientesDeAprobacion(Usuario resolutor)
@@ -107,13 +116,14 @@ public class ServicioPrestamos : IServicioPrestamos
     {
         if (SuperaElTopeDeUnidades(prestamo))
         {
-            RechazarAutomaticamente(prestamo, MotivoTopeDeUnidades);
+            RechazarIntentoDeAprobacion(prestamo, resolutor, MotivoTopeDeUnidades);
             return;
         }
 
         if (!HayUnidadesSuficientes(prestamo.TipoEquipamiento, prestamo.Cantidad))
         {
-            RechazarAutomaticamente(prestamo, MotivoSinUnidades(prestamo.TipoEquipamiento, prestamo.Cantidad));
+            RechazarIntentoDeAprobacion(prestamo, resolutor,
+                MotivoSinUnidades(prestamo.TipoEquipamiento, prestamo.Cantidad));
             return;
         }
 
@@ -122,6 +132,8 @@ public class ServicioPrestamos : IServicioPrestamos
         repositorioMovimientos.Agregar(new MovimientoAprobacion(reloj.Ahora, prestamo, resolutor));
         servicioNotificaciones.NotificarAprobacion(prestamo);
         RegistrarMovimientosDePrestamo(prestamo, resolutor);
+        servicioAuditoria.Registrar(resolutor, AccionesAuditoria.AprobacionPrestamo);
+        servicioAuditoria.Registrar(resolutor, AccionesAuditoria.ActivacionPrestamo);
     }
 
     private void AsignarUnidadesORechazar(Prestamo prestamo, TipoEquipamiento tipoEquipamiento, int cantidad)
@@ -135,6 +147,13 @@ public class ServicioPrestamos : IServicioPrestamos
         prestamo.AsignarUnidades(SeleccionarUnidadesDisponibles(tipoEquipamiento, cantidad));
         repositorio.Actualizar(prestamo);
         RegistrarMovimientosDePrestamo(prestamo, null);
+        servicioAuditoria.Registrar(Sistema, AccionesAuditoria.ActivacionPrestamo);
+    }
+
+    private void RechazarIntentoDeAprobacion(Prestamo prestamo, Usuario resolutor, string motivo)
+    {
+        servicioAuditoria.Registrar(resolutor, AccionesAuditoria.IntentoAprobacionPrestamo);
+        RechazarAutomaticamente(prestamo, motivo);
     }
 
     private void RechazarAutomaticamente(Prestamo prestamo, string motivo)
@@ -143,6 +162,7 @@ public class ServicioPrestamos : IServicioPrestamos
         repositorio.Actualizar(prestamo);
         repositorioMovimientos.Agregar(new MovimientoRechazo(reloj.Ahora, prestamo, null));
         servicioNotificaciones.NotificarRechazo(prestamo);
+        servicioAuditoria.Registrar(Sistema, AccionesAuditoria.RechazoPrestamo);
     }
 
     private void RegistrarMovimientosDePrestamo(Prestamo prestamo, Usuario? resolutor)
@@ -200,6 +220,14 @@ public class ServicioPrestamos : IServicioPrestamos
         if (servicioNotificaciones is null)
         {
             throw new ServicioNuloExcepcion("El servicio de notificaciones no puede ser nulo");
+        }
+    }
+
+    private void ValidarServicioAuditoriaNoNulo(IServicioAuditoria servicioAuditoria)
+    {
+        if (servicioAuditoria is null)
+        {
+            throw new ServicioNuloExcepcion("El servicio de auditoría no puede ser nulo");
         }
     }
 
