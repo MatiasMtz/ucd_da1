@@ -5,19 +5,35 @@
 <div class="app">
     <NavMenu />
     <main class="contenido">
-        @if (DebeCambiarContrasenaPrimero)
-        {
-            <div class="mensaje-error">Es tu primer ingreso: tenés que cambiar la contraseña antes de continuar.</div>
-            <a class="boton primario" href="cambiar-contrasena">Cambiar contraseña</a>
-        }
-        else
-        {
-            @Body
-        }
+        <ErrorBoundary>
+            <ChildContent>
+                @if (DebeCambiarContrasenaPrimero)
+                {
+                    <div class="mensaje-error">Es tu primer ingreso: tenés que cambiar la contraseña antes de continuar.</div>
+                    <a class="boton primario" href="cambiar-contrasena">Cambiar contraseña</a>
+                }
+                else
+                {
+                    @Body
+                }
+            </ChildContent>
+            <ErrorContent>
+                <div class="mensaje-error">
+                    No se pudo completar la operación. Revisá que la base de datos esté disponible y con sus datos
+                    iniciales, y recargá la página para volver a intentarlo; vas a tener que ingresar de nuevo.
+                </div>
+                <button class="boton primario" @onclick="Recargar">Recargar</button>
+            </ErrorContent>
+        </ErrorBoundary>
     </main>
 </div>
 
 @code {
     private bool DebeCambiarContrasenaPrimero =>
         Sesion.UsuarioActual?.DebeCambiarContraseña == true && !Navegacion.Uri.EndsWith("cambiar-contrasena");
+
+    private void Recargar()
+    {
+        Navegacion.NavigateTo(Navegacion.Uri, forceLoad: true);
+    }
 }

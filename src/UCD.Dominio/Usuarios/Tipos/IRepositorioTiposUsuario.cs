@@ -7,4 +7,6 @@ public interface IRepositorioTiposUsuario
     void Actualizar(TipoUsuario tipo);
 
     TipoUsuario ObtenerSinPermisos();
+
+    Administrador? ObtenerAdministrador();
 }
