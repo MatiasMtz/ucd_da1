@@ -1,3 +1,4 @@
+using UCD.Dominio.Auditoria;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Auditoria;
@@ -8,12 +9,14 @@ namespace UCD.Servicios.Usuarios;
 public class ServicioUsuarios : IServicioUsuarios
 {
     private readonly IRepositorioUsuarios repositorio;
+    private readonly IServicioAuditoria servicioAuditoria;
 
     public ServicioUsuarios(IRepositorioUsuarios repositorio, IServicioAuditoria servicioAuditoria)
     {
         ValidarRepositorioNoNulo(repositorio);
 
         this.repositorio = repositorio;
+        this.servicioAuditoria = servicioAuditoria;
     }
 
     public void ActualizarNombre(Usuario solicitante, Usuario usuario, string nombre)
@@ -44,6 +47,7 @@ public class ServicioUsuarios : IServicioUsuarios
         ValidarNoEsElMismoUsuario(solicitante, usuario);
         usuario.CambiarTipo(tipo);
         repositorio.Actualizar(usuario);
+        servicioAuditoria.Registrar(solicitante, AccionesAuditoria.CambioTipoUsuario);
     }
 
     public IReadOnlyList<Usuario> ListarUsuarios(Usuario solicitante)
