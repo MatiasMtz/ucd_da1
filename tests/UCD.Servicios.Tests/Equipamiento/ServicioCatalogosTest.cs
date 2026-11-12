@@ -21,13 +21,15 @@ public class ServicioCatalogosTest
     private const int CantidadCatalogosAgregados = 2;
 
     private RepositorioCatalogoFake repositorioCatalogo = null!;
+    private RepositorioPrestamosFake repositorioPrestamos = null!;
     private ServicioCatalogos servicioCatalogos = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
         repositorioCatalogo = new RepositorioCatalogoFake();
-        servicioCatalogos = new ServicioCatalogos(repositorioCatalogo);
+        repositorioPrestamos = new RepositorioPrestamosFake();
+        servicioCatalogos = new ServicioCatalogos(repositorioCatalogo, repositorioPrestamos);
     }
 
     private Usuario CrearUsuarioDeTipo(TipoUsuario tipo)
@@ -49,7 +51,28 @@ public class ServicioCatalogosTest
     {
         IRepositorioCatalogo repositorioNulo = null!;
 
-        Assert.ThrowsExactly<RepositorioNuloExcepcion>(() => new ServicioCatalogos(repositorioNulo));
+        Assert.ThrowsExactly<RepositorioNuloExcepcion>(
+            () => new ServicioCatalogos(repositorioNulo, repositorioPrestamos));
+    }
+
+    [TestMethod]
+    public void Eliminar_SupervisorSinPrestamosVigentes_ElCatalogoQuedaEliminado()
+    {
+        Catalogo catalogo = AgregarCatalogo(NombreCatalogo);
+
+        servicioCatalogos.Eliminar(CrearUsuarioDeTipo(new Supervisor()), catalogo);
+
+        Assert.IsTrue(catalogo.EstaEliminado);
+    }
+
+    [TestMethod]
+    public void Eliminar_SupervisorSinPrestamosVigentes_GuardaElCatalogo()
+    {
+        Catalogo catalogo = AgregarCatalogo(NombreCatalogo);
+
+        servicioCatalogos.Eliminar(CrearUsuarioDeTipo(new Supervisor()), catalogo);
+
+        Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
     }
 
     [TestMethod]

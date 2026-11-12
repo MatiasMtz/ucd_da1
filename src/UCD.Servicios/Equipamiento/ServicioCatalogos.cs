@@ -1,4 +1,5 @@
 using UCD.Dominio.Equipamiento;
+using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 using UCD.Dominio.Usuarios.Tipos;
 using UCD.Servicios.Excepciones;
@@ -9,7 +10,7 @@ public class ServicioCatalogos : IServicioCatalogos
 {
     private readonly IRepositorioCatalogo repositorio;
 
-    public ServicioCatalogos(IRepositorioCatalogo repositorio)
+    public ServicioCatalogos(IRepositorioCatalogo repositorio, IRepositorioPrestamos repositorioPrestamos)
     {
         ValidarRepositorioNoNulo(repositorio);
 
@@ -36,6 +37,10 @@ public class ServicioCatalogos : IServicioCatalogos
         ValidarNuevoNombreDisponible(catalogo, nombre);
         catalogo.Nombre = nombre;
         repositorio.Actualizar(catalogo);
+    }
+
+    public void Eliminar(Usuario solicitante, Catalogo catalogo)
+    {
     }
 
     private void ValidarRepositorioNoNulo(IRepositorioCatalogo repositorio)

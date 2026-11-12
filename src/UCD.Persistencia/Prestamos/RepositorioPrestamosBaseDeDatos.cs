@@ -69,6 +69,11 @@ public class RepositorioPrestamosBaseDeDatos : IRepositorioPrestamos
             .ToList();
     }
 
+    public bool ExistenVigentesEnCatalogo(Catalogo catalogo)
+    {
+        return false;
+    }
+
     private IQueryable<Prestamo> PrestamosConSusRelaciones()
     {
         return contexto.Prestamos

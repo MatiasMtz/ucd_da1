@@ -10,4 +10,6 @@ public interface IServicioCatalogos
     void Crear(Usuario solicitante, string nombre);
 
     void CambiarNombre(Usuario solicitante, Catalogo catalogo, string nombre);
+
+    void Eliminar(Usuario solicitante, Catalogo catalogo);
 }
