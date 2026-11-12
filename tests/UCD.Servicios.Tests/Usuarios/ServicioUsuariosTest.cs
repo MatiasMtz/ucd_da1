@@ -412,6 +412,28 @@ public class ServicioUsuariosTest
     }
 
     [TestMethod]
+    public void DarDeAlta_DatosValidos_RegistraElAltaEnElLog()
+    {
+        var administrador = CrearAdministrador();
+
+        servicioUsuarios.DarDeAlta(
+            administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, new Docente());
+
+        Assert.AreEqual(AccionesAuditoria.AltaUsuario, repositorioAuditoria.Registros.Single().Accion);
+    }
+
+    [TestMethod]
+    public void DarDeAlta_DatosValidos_RegistraAlAdministradorComoEjecutor()
+    {
+        var administrador = CrearAdministrador();
+
+        servicioUsuarios.DarDeAlta(
+            administrador, DniOtroUsuario, NombreNuevo, ApellidoNuevo, EmailOtroUsuario, ContraseñaValida, new Docente());
+
+        Assert.AreSame(administrador, repositorioAuditoria.Registros.Single().Ejecutor);
+    }
+
+    [TestMethod]
     public void DarDeAlta_DatosValidos_ExigeCambioDeContraseñaEnElPrimerIngreso()
     {
         var administrador = CrearAdministrador();
