@@ -39,4 +39,12 @@ public class GeneradorCsvTest
 
         Assert.AreEqual("N.º;Estado\r\n1;Activo\r\n", LeerTexto(archivo));
     }
+
+    [TestMethod]
+    public void Generar_Tabla_EmpiezaConLaMarcaUtf8ParaQueExcelMuestreLasTildes()
+    {
+        var archivo = generador.Generar([prestamos]).Single();
+
+        CollectionAssert.AreEqual(Encoding.UTF8.GetPreamble(), archivo.Contenido.Take(3).ToArray());
+    }
 }
