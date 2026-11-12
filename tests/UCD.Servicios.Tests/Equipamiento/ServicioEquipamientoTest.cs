@@ -491,4 +491,14 @@ public class ServicioEquipamientoTest
         Assert.ThrowsExactly<OperacionNoPermitidaExcepcion>(() => servicioEquipamiento.MarcarDisponible(
             CrearUsuarioDeTipo(new FuncionarioCentroEquipamiento()), unidad));
     }
+
+    [TestMethod]
+    public void Discontinuar_Supervisor_GuardaElCatalogoDelTipo()
+    {
+        var tipo = AgregarTipoAlCatalogo(NombreTipo);
+
+        servicioEquipamiento.Discontinuar(CrearUsuarioDeTipo(new Supervisor()), tipo);
+
+        Assert.Contains(catalogo, repositorioCatalogo.CatalogosActualizados);
+    }
 }
