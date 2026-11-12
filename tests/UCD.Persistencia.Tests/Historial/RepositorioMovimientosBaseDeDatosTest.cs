@@ -1,0 +1,87 @@
+   using UCD.Dominio.Equipamiento;
+   using UCD.Dominio.Historial;
+   using UCD.Dominio.Prestamos;
+   using UCD.Dominio.Usuarios;
+   using UCD.Dominio.Usuarios.Tipos;
+   using UCD.Persistencia.Historial;
+
+   namespace UCD.Persistencia.Tests.Historial;
+
+   [TestClass]
+   public class RepositorioMovimientosBaseDeDatosTest
+   {
+       private const string DescripcionDocente = "Docente de la universidad";
+       private const string DescripcionSupervisor = "Supervisor del centro de equipamiento";
+       private const string DniSolicitante = "12345672";
+       private const string DniResolutor = "23456783";
+       private const string IdentificacionUnidad = "EQP-0001";
+
+       private readonly DateTime fechaHora = new(2026, 10, 5, 10, 0, 0);
+
+       private ContextoUCD contexto = null!;
+       private RepositorioMovimientosBaseDeDatos repositorio = null!;
+       private Usuario solicitante = null!;
+       private Catalogo catalogo = null!;
+       private TipoEquipamiento tipoEquipamiento = null!;
+       private UnidadFisica unidad = null!;
+
+       [TestInitialize]
+       public void Inicializar()
+       {
+           contexto = ContextoEnMemoria.Crear();
+           repositorio = new RepositorioMovimientosBaseDeDatos(contexto);
+
+           var docente = new Docente();
+           docente.ActualizarDescripcion(DescripcionDocente);
+           solicitante = new Usuario(DniSolicitante, "Juan", "Pérez", "juan@ucd.edu.uy", "Clave1234");
+           solicitante.CambiarTipo(docente);
+
+           catalogo = new Catalogo { Nombre = "Electrónica" };
+           tipoEquipamiento = CrearTipoEn(catalogo);
+           unidad = new UnidadFisica(IdentificacionUnidad, "Depósito central", null);
+           tipoEquipamiento.AgregarUnidadFisica(unidad);
+       }
+
+       [TestCleanup]
+       public void Limpiar()
+       {
+           contexto.Dispose();
+       }
+
+       private static TipoEquipamiento CrearTipoEn(Catalogo catalogoDelTipo)
+       {
+           var tipo = new TipoEquipamiento
+           {
+               Nombre = "Notebook",
+               DuracionMaximaDias = 5,
+               Categoria = Categoria.Computacion
+           };
+           catalogoDelTipo.AgregarTipoEquipamiento(tipo);
+           return tipo;
+       }
+
+       private Prestamo CrearPrestamoDe(TipoEquipamiento tipo)
+       {
+           return new Prestamo(solicitante, tipo, 1, fechaHora, new CalculadoraDiasHabiles([]));
+       }
+
+       private Usuario CrearResolutor()
+       {
+           var supervisor = new Supervisor();
+           supervisor.ActualizarDescripcion(DescripcionSupervisor);
+           var resolutor = new Usuario(DniResolutor, "Ana", "Gómez", "ana@ucd.edu.uy", "Clave1234");
+           resolutor.CambiarTipo(supervisor);
+           return resolutor;
+       }
+
+       [TestMethod]
+       public void Agregar_MovimientoSolicitud_SeGuardaConSuFechaHora()
+       {
+           var movimiento = new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento));
+
+           repositorio.Agregar(movimiento);
+           contexto.ChangeTracker.Clear();
+
+           Assert.AreEqual(fechaHora, contexto.Movimientos.Single().FechaHora);
+       }
+   }
