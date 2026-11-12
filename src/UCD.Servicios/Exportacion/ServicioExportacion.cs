@@ -1,6 +1,8 @@
 using UCD.Dominio.Devoluciones;
 using UCD.Dominio.Historial;
 using UCD.Dominio.Usuarios;
+using UCD.Dominio.Usuarios.Tipos;
+using UCD.Servicios.Excepciones;
 
 namespace UCD.Servicios.Exportacion;
 
@@ -13,6 +15,15 @@ public class ServicioExportacion : IServicioExportacion
 
     public IReadOnlyList<ArchivoExportado> Exportar(Usuario solicitante, DateTime desde, DateTime hasta)
     {
-        throw new NotImplementedException();
+        ValidarPermiso(solicitante);
+        return [];
+    }
+
+    private void ValidarPermiso(Usuario solicitante)
+    {
+        if (!solicitante.TienePermiso(Permiso.ExportarHistorico))
+        {
+            throw new UsuarioNoAutorizadoExcepcion("El usuario no tiene permiso para exportar el histórico");
+        }
     }
 }
