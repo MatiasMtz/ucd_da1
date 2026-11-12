@@ -60,4 +60,15 @@ public class ServicioUsuarioRootTest
         var root = repositorioUsuarios.ObtenerPorEmail(EmailRoot)!;
         Assert.IsInstanceOfType<Administrador>(root.Tipo);
     }
+
+    [TestMethod]
+    public void CrearSiFalta_SinAdministradorGuardado_ElTipoTieneDescripcion()
+    {
+        var servicioSinAdministrador = new ServicioUsuarioRoot(repositorioUsuarios, new RepositorioTiposUsuarioFake(new SinPermisos()));
+
+        servicioSinAdministrador.CrearSiFalta();
+
+        var root = repositorioUsuarios.ObtenerPorEmail(EmailRoot)!;
+        Assert.IsNotNull(root.Tipo.Descripcion);
+    }
 }
