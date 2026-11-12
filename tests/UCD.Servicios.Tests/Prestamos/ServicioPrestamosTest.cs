@@ -490,6 +490,26 @@ public class ServicioPrestamosTest
     }
 
     [TestMethod]
+    public void Solicitar_TipoSinAprobacionConUnidadesDisponibles_RegistraLaActivacionDelSistemaEnElLog()
+    {
+        CrearUnidadesDisponibles(CantidadValida);
+
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        RegistroAuditoria registro = repositorioAuditoria.Registros.Last();
+        Assert.AreEqual((AccionesAuditoria.ActivacionPrestamo, true), (registro.Accion, registro.EsDelSistema));
+    }
+
+    [TestMethod]
+    public void Solicitar_TipoSinAprobacionSinUnidadesSuficientes_RegistraElRechazoDelSistemaEnElLog()
+    {
+        servicio.Solicitar(solicitante, tipoEquipamiento, CantidadValida);
+
+        RegistroAuditoria registro = repositorioAuditoria.Registros.Last();
+        Assert.AreEqual((AccionesAuditoria.RechazoPrestamo, true), (registro.Accion, registro.EsDelSistema));
+    }
+
+    [TestMethod]
     public void Solicitar_TipoConAprobacionPrevia_GuardaElPrestamoAntesQueElMovimiento()
     {
         var movimientosQueVenElPrestamo = new RepositorioMovimientosFake(repositorio);
