@@ -19,7 +19,10 @@ public class RepositorioMovimientosEnMemoria : IRepositorioMovimientos
 
     public IReadOnlyList<Movimiento> ObtenerDelCatalogo(Catalogo catalogo)
     {
-        throw new NotImplementedException();
+        return movimientos
+            .Where(movimiento => movimiento.Catalogo == catalogo)
+            .OrderByDescending(movimiento => movimiento.FechaHora)
+            .ToList();
     }
 
     public IReadOnlyList<Movimiento> ObtenerEntre(DateTime desde, DateTime hasta)
