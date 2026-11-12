@@ -23,4 +23,13 @@ public class MovimientoConfiguracionTest
 
         Assert.AreEqual(typeof(string), entidad.FindProperty(nameof(Movimiento.Tipo))!.GetProviderClrType());
     }
+
+    [TestMethod]
+    public void Relaciones_EnElModelo_NoBorranEnCascada()
+    {
+        using var contexto = ContextoEnMemoria.Crear();
+        var entidad = contexto.Model.FindEntityType(typeof(MovimientoPrestamo))!;
+
+        Assert.IsTrue(entidad.GetForeignKeys().All(clave => clave.DeleteBehavior == DeleteBehavior.Restrict));
+    }
 }
