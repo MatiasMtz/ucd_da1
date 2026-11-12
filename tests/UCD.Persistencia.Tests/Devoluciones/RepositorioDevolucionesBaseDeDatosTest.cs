@@ -183,4 +183,16 @@ public class RepositorioDevolucionesBaseDeDatosTest
 
         Assert.AreEqual(funcionario.Dni, devolucion.Registrador.Dni);
     }
+
+    [TestMethod]
+    public void ObtenerEntre_DetalleConFallas_SeRecuperaConSuUnidadYCondicion()
+    {
+        repositorio.Agregar(CrearDevolucion(new CondicionConFallas()));
+        contexto.ChangeTracker.Clear();
+
+        DetalleDevolucion detalle = repositorio.ObtenerEntre(fechaInicio, fechaInicio.AddDays(2)).Single().Detalles.Single();
+
+        Assert.AreEqual(IdentificacionUnidad, detalle.Unidad.Identificacion);
+        Assert.IsInstanceOfType<CondicionConFallas>(detalle.Condicion);
+    }
 }
