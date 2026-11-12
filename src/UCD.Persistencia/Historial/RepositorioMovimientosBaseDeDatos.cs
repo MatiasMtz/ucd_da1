@@ -43,6 +43,8 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
 
     public IReadOnlyList<Movimiento> ObtenerEntre(DateTime desde, DateTime hasta)
     {
-        throw new NotImplementedException();
+        return contexto.Movimientos
+            .Where(movimiento => movimiento.FechaHora >= desde && movimiento.FechaHora <= hasta)
+            .ToList();
     }
 }
