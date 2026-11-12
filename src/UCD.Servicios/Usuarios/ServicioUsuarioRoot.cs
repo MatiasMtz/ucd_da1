@@ -24,6 +24,11 @@ public class ServicioUsuarioRoot : IServicioUsuarioRoot
 
     public void CrearSiFalta()
     {
+        if (repositorioUsuarios.ExisteEmail(EmailRoot))
+        {
+            return;
+        }
+
         repositorioUsuarios.Agregar(CrearRoot());
     }
 
