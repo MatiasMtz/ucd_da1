@@ -400,4 +400,15 @@ public class RepositorioPrestamosBaseDeDatosTest
 
         Assert.AreEqual(EstadoPrestamo.Devuelto, contexto.Prestamos.Single().Estado);
     }
+
+    [TestMethod]
+    public void ExistenVigentesEnCatalogo_PrestamoSolicitadoDelCatalogo_DevuelveVerdadero()
+    {
+        repositorio.Agregar(CrearPrestamo());
+        contexto.ChangeTracker.Clear();
+
+        bool existen = repositorio.ExistenVigentesEnCatalogo(tipoEquipamiento.Catalogo!);
+
+        Assert.IsTrue(existen);
+    }
 }
