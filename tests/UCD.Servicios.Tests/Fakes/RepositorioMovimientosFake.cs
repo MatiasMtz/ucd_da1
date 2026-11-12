@@ -1,3 +1,4 @@
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Historial;
 
 namespace UCD.Servicios.Tests.Fakes;
@@ -14,5 +15,13 @@ internal class RepositorioMovimientosFake : IRepositorioMovimientos
     public IReadOnlyList<Movimiento> ObtenerTodos()
     {
         return movimientos.AsReadOnly();
+    }
+
+    public IReadOnlyList<Movimiento> ObtenerDelCatalogo(Catalogo catalogo)
+    {
+        return movimientos
+            .Where(movimiento => movimiento.Catalogo == catalogo)
+            .OrderByDescending(movimiento => movimiento.FechaHora)
+            .ToList();
     }
 }

@@ -1,4 +1,5 @@
 using UCD.Dominio.Historial;
+using UCD.Dominio.Equipamiento;
 
 namespace UCD.Persistencia.Historial;
 
@@ -20,5 +21,10 @@ public class RepositorioMovimientosBaseDeDatos : IRepositorioMovimientos
     public IReadOnlyList<Movimiento> ObtenerTodos()
     {
         return contexto.Movimientos.ToList();
+    }
+
+    public IReadOnlyList<Movimiento> ObtenerDelCatalogo(Catalogo catalogo)
+    {
+        throw new NotImplementedException();
     }
 }

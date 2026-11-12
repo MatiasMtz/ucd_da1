@@ -97,4 +97,18 @@
 
            Assert.HasCount(2, movimientos);
        }
+
+       [TestMethod]
+       public void ObtenerDelCatalogo_MovimientoDeOtroCatalogo_NoLoDevuelve()
+       {
+           var otroCatalogo = new Catalogo { Nombre = "Audiovisuales" };
+           repositorio.Agregar(new MovimientoSolicitud(fechaHora, CrearPrestamoDe(tipoEquipamiento)));
+           repositorio.Agregar(new MovimientoSolicitud(fechaHora.AddHours(1), CrearPrestamoDe(CrearTipoEn(otroCatalogo))));
+           contexto.ChangeTracker.Clear();
+
+           IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerDelCatalogo(catalogo);
+
+           var fechasEsperadas = new List<DateTime> { fechaHora };
+           CollectionAssert.AreEqual(fechasEsperadas, movimientos.Select(movimiento => movimiento.FechaHora).ToList());
+       }
    }
