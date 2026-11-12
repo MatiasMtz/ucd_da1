@@ -59,6 +59,15 @@ public class ServicioRegistroTest
     }
 
     [TestMethod]
+    public void Constructor_ServicioAuditoriaNulo_LanzaServicioNuloExcepcion()
+    {
+        IServicioAuditoria servicioAuditoriaNulo = null!;
+
+        Assert.ThrowsExactly<ServicioNuloExcepcion>(
+            () => new ServicioRegistro(repositorioUsuarios, repositorioTiposUsuario, servicioAuditoriaNulo));
+    }
+
+    [TestMethod]
     public void Registrar_DatosValidos_UsuarioQuedaActivo()
     {
         var usuario = servicioRegistro.Registrar(
