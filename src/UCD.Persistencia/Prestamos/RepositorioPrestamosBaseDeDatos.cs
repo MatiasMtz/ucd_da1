@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Usuarios;
 
@@ -6,6 +8,9 @@ namespace UCD.Persistencia.Prestamos;
 
 public class RepositorioPrestamosBaseDeDatos : IRepositorioPrestamos
 {
+    private const string ColumnaPrestamo = "PrestamoId";
+    private const string ColumnaUnidad = "UnidadesAsignadasId";
+
     private readonly ContextoUCD contexto;
 
     public RepositorioPrestamosBaseDeDatos(ContextoUCD contexto)
@@ -21,7 +26,11 @@ public class RepositorioPrestamosBaseDeDatos : IRepositorioPrestamos
 
     public void Actualizar(Prestamo prestamo)
     {
-        contexto.Prestamos.Update(prestamo);
+        if (contexto.Entry(prestamo).State == EntityState.Detached)
+        {
+            AdjuntarConSusCambios(prestamo);
+        }
+
         contexto.SaveChanges();
     }
 
@@ -74,5 +83,35 @@ public class RepositorioPrestamosBaseDeDatos : IRepositorioPrestamos
             .Include(prestamo => prestamo.TipoEquipamiento)
                 .ThenInclude(tipo => tipo.UnidadesFisicas)
             .Include(prestamo => prestamo.UnidadesAsignadas);
+    }
+
+    private void AdjuntarConSusCambios(Prestamo prestamo)
+    {
+        HashSet<int> unidadesYaGuardadas = contexto.Prestamos.AsNoTracking()
+            .Where(guardado => guardado.Id == prestamo.Id)
+            .SelectMany(guardado => guardado.UnidadesAsignadas.Select(unidad => unidad.Id))
+            .ToHashSet();
+
+        contexto.Prestamos.Attach(prestamo);
+        contexto.Entry(prestamo).State = EntityState.Modified;
+        foreach (UnidadFisica unidad in prestamo.UnidadesAsignadas)
+        {
+            contexto.Entry(unidad).State = EntityState.Modified;
+        }
+
+        foreach (EntityEntry<Dictionary<string, object>> asignacion in AsignacionesDe(prestamo))
+        {
+            asignacion.State = unidadesYaGuardadas.Contains((int)asignacion.Entity[ColumnaUnidad])
+                ? EntityState.Unchanged
+                : EntityState.Added;
+        }
+    }
+
+    private IEnumerable<EntityEntry<Dictionary<string, object>>> AsignacionesDe(Prestamo prestamo)
+    {
+        return contexto.ChangeTracker.Entries<Dictionary<string, object>>()
+            .Where(asignacion => asignacion.Metadata.Name == PrestamoConfiguracion.TablaUnidadesAsignadas
+                                 && (int)asignacion.Entity[ColumnaPrestamo] == prestamo.Id)
+            .ToList();
     }
 }
