@@ -18,6 +18,7 @@ public class ServicioExportacion : IServicioExportacion
         IRepositorioDevoluciones repositorioDevoluciones, IEnumerable<IGeneradorArchivos> generadores)
     {
         ValidarRepositorioMovimientosNoNulo(repositorioMovimientos);
+        ValidarRepositorioDevolucionesNoNulo(repositorioDevoluciones);
         this.repositorioMovimientos = repositorioMovimientos;
         this.repositorioDevoluciones = repositorioDevoluciones;
         this.generadores = generadores.ToList();
@@ -36,6 +37,14 @@ public class ServicioExportacion : IServicioExportacion
         if (repositorioMovimientos is null)
         {
             throw new RepositorioNuloExcepcion("El repositorio de movimientos es obligatorio");
+        }
+    }
+
+    private void ValidarRepositorioDevolucionesNoNulo(IRepositorioDevoluciones repositorioDevoluciones)
+    {
+        if (repositorioDevoluciones is null)
+        {
+            throw new RepositorioNuloExcepcion("El repositorio de devoluciones es obligatorio");
         }
     }
 
