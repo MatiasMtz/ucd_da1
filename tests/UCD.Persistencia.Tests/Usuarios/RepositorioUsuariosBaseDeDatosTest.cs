@@ -171,6 +171,19 @@ public class RepositorioUsuariosBaseDeDatosTest
         Assert.AreEqual(1, cantidad);
     }
 
+    [TestMethod]
+    public void ContarActivosDelTipo_UsuarioDesactivado_NoLoCuenta()
+    {
+        var usuario = CrearUsuarioDocente();
+        repositorio.Agregar(usuario);
+        usuario.Desactivar();
+
+        repositorio.Actualizar(usuario);
+        var cantidad = repositorio.ContarActivosDelTipo(usuario.Tipo);
+
+        Assert.AreEqual(0, cantidad);
+    }
+
     private Usuario CrearUsuarioDocente()
     {
         var usuario = new Usuario(DniValido, "Ana", "Pérez", EmailValido, "Contraseña1!");
