@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using UCD.Dominio.Auditoria;
+using UCD.Dominio.Notificaciones;
 using UCD.Dominio.Prestamos;
 using UCD.Dominio.Equipamiento;
 using UCD.Dominio.Usuarios;
@@ -14,6 +15,8 @@ public class ContextoUCD : DbContext
     public DbSet<Usuario> Usuarios { get; set; }
 
     public DbSet<Prestamo> Prestamos { get; set; }
+
+    public DbSet<Notificacion> Notificaciones { get; set; }
 
     public DbSet<RegistroAuditoria> RegistrosAuditoria { get; set; }
 
