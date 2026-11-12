@@ -144,4 +144,17 @@
 
            Assert.AreEqual(DniResolutor, movimiento.Resolutor?.Dni);
        }
+
+       [TestMethod]
+       public void ObtenerDelCatalogo_DosMovimientos_DevuelveElMasRecientePrimero()
+       {
+           Prestamo prestamo = CrearPrestamoDe(tipoEquipamiento);
+           repositorio.Agregar(new MovimientoSolicitud(fechaHora, prestamo));
+           repositorio.Agregar(new MovimientoRechazo(fechaHora.AddHours(1), prestamo, null));
+           contexto.ChangeTracker.Clear();
+
+           IReadOnlyList<Movimiento> movimientos = repositorio.ObtenerDelCatalogo(catalogo);
+
+           Assert.AreEqual(fechaHora.AddHours(1), movimientos.First().FechaHora);
+       }
    }
