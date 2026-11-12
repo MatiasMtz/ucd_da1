@@ -1,3 +1,4 @@
+using System.Text;
 using UCD.Servicios.Exportacion;
 
 namespace UCD.Servicios.Tests.Exportacion;
@@ -16,6 +17,12 @@ public class GeneradorCsvTest
         generador = new GeneradorCsv();
     }
 
+    private static string LeerTexto(ArchivoExportado archivo)
+    {
+        using var lector = new StreamReader(new MemoryStream(archivo.Contenido), Encoding.UTF8);
+        return lector.ReadToEnd();
+    }
+
     [TestMethod]
     public void Generar_DosTablas_DevuelveUnCsvPorTabla()
     {
@@ -23,5 +30,13 @@ public class GeneradorCsvTest
 
         var nombresEsperados = new List<string> { "Préstamos.csv", "Devoluciones.csv" };
         CollectionAssert.AreEqual(nombresEsperados, archivos.Select(archivo => archivo.Nombre).ToList());
+    }
+
+    [TestMethod]
+    public void Generar_Tabla_SeparaLasColumnasConPuntoYComaYUnaLineaPorFila()
+    {
+        var archivo = generador.Generar([prestamos]).Single();
+
+        Assert.AreEqual("N.º;Estado\r\n1;Activo\r\n", LeerTexto(archivo));
     }
 }
