@@ -30,7 +30,13 @@ public class TablaDeDevoluciones
             $"{prestamo.Solicitante.Nombre} {prestamo.Solicitante.Apellido}",
             prestamo.TipoEquipamiento.Nombre,
             $"{devolucion.Registrador.Nombre} {devolucion.Registrador.Apellido}",
-            string.Join(", ", devolucion.Detalles.Select(detalle => $"{detalle.Unidad.Identificacion}: {detalle.Condicion.Nombre}"))
+            string.Join(", ", devolucion.Detalles.Select(DescripcionDe))
         ];
+    }
+
+    private string DescripcionDe(DetalleDevolucion detalle)
+    {
+        var descripcion = $"{detalle.Unidad.Identificacion}: {detalle.Condicion.Nombre}";
+        return string.IsNullOrWhiteSpace(detalle.Observaciones) ? descripcion : $"{descripcion} ({detalle.Observaciones})";
     }
 }
