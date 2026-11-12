@@ -139,7 +139,7 @@ public class RepositorioDevolucionesBaseDeDatosTest
         Assert.AreEqual(1, contexto.Devoluciones.Count());
     }
 
-    [TestMethod]
+        [TestMethod]
     public void ObtenerEntre_DevolucionElUltimoDiaDelRango_LaDevuelve()
     {
         repositorio.Agregar(CrearDevolucion(new CondicionSinObservaciones()));
@@ -148,5 +148,16 @@ public class RepositorioDevolucionesBaseDeDatosTest
         var devoluciones = repositorio.ObtenerEntre(fechaInicio, fechaInicio.AddDays(2).Date);
 
         Assert.HasCount(1, devoluciones);
+    }
+
+    [TestMethod]
+    public void ObtenerEntre_DevolucionDespuesDelRango_NoLaDevuelve()
+    {
+        repositorio.Agregar(CrearDevolucion(new CondicionSinObservaciones()));
+        contexto.ChangeTracker.Clear();
+
+        var devoluciones = repositorio.ObtenerEntre(fechaInicio, fechaInicio.AddDays(1));
+
+        Assert.IsEmpty(devoluciones);
     }
 }
