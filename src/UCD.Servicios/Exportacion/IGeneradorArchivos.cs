@@ -1,6 +1,6 @@
 namespace UCD.Servicios.Exportacion;
 
-public class IGeneradorArchivos
+public interface IGeneradorArchivos
 {
-    
+    IReadOnlyList<ArchivoExportado> Generar(IReadOnlyList<TablaExportacion> tablas);
 }
