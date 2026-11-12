@@ -123,4 +123,19 @@ public class RepositorioDevolucionesBaseDeDatosTest
 
         Assert.AreEqual(EstadoPrestamo.Devuelto, contexto.Prestamos.Single().Estado);
     }
+
+    [TestMethod]
+    public void Agregar_PrestamoYaTrackeadoPorElContexto_GuardaLaDevolucion()
+    {
+        contexto.Add(funcionario);
+        contexto.Prestamos.Add(prestamo);
+        contexto.SaveChanges();
+        contexto.ChangeTracker.Clear();
+        contexto.Prestamos.Attach(prestamo);
+
+        repositorio.Agregar(CrearDevolucion(new CondicionConFallas()));
+        contexto.ChangeTracker.Clear();
+
+        Assert.AreEqual(1, contexto.Devoluciones.Count());
+    }
 }
