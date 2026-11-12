@@ -36,4 +36,12 @@ public class ServicioExportacionTest
 
         Assert.ThrowsExactly<UsuarioNoAutorizadoExcepcion>(() => servicio.Exportar(docente, desde, hasta));
     }
+
+    [TestMethod]
+    public void Exportar_SolicitanteNulo_LanzaUsuarioNuloExcepcion()
+    {
+        Usuario solicitanteNulo = null!;
+
+        Assert.ThrowsExactly<UsuarioNuloExcepcion>(() => servicio.Exportar(solicitanteNulo, desde, hasta));
+    }
 }
