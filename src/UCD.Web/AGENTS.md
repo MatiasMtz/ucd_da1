@@ -12,10 +12,13 @@ Interfaz Blazor Server y composición de dependencias.
   `Sesion.Puede(Permiso.X)`. Es una ayuda de usabilidad; la autorización real la hace
   el servicio.
 - `Program.cs` es el único lugar donde se eligen las implementaciones concretas:
-  repositorios en memoria como `Singleton`, contexto y repositorios EF como `Scoped`,
-  servicios como `Scoped`.
-- `Datos/` solo puede crear el usuario administrador inicial. Los datos de prueba se
-  cargan desde scripts `.sql` o backups.
+  el contexto y los repositorios EF como `Scoped`, los servicios como `Scoped`. Al
+  arrancar se aplican las migraciones pendientes y `IServicioUsuarioRoot` crea el root
+  si falta.
+- El root es el único dato que sale del código (`ServicioUsuarioRoot`). Los datos de
+  prueba se cargan desde scripts `.sql` o backups.
+- Lo que una página no maneja (por ejemplo, la base caída) lo muestra el
+  `ErrorBoundary` de `MainLayout`, con un mensaje claro y la opción de recargar.
 - Seguí las heurísticas de Nielsen que pide la letra: mensajes de error en español y
   comprensibles, confirmación visible de cada acción y etiquetas que indiquen los
   límites de cada campo.

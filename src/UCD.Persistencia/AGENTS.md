@@ -22,7 +22,6 @@ Cada repositorio EF tiene que poder justificar, para la documentación:
 - Lo que el foro pide único (id institucional y número de serie en todo el sistema, nombre de catálogo activo) también lleva índice único en el mapeo.
 - No uses `HasData` ni cargues datos de prueba desde el código. Los datos se entregan como scripts `.sql` y respaldos (vacío y con datos) en el repositorio.
 - Las migraciones se generan con `dotnet ef migrations add <Nombre>` y no se editan a mano. No borres ni reescribas migraciones que ya están en `develop`.
-- Los repositorios en memoria siguen solo hasta que su versión EF esté conectada en `Program.cs`.
 
 ## Pruebas
 
