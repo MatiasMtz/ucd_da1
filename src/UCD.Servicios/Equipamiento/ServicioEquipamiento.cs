@@ -108,6 +108,7 @@ public class ServicioEquipamiento : IServicioEquipamiento
         ValidarPermiso(solicitante, Permiso.GestionarUnidadesFisicas);
         ValidarQueNoEstePrestada(unidad);
         unidad.MarcarDisponible();
+        repositorio.Actualizar(catalogo);
     }
 
     public void DarDeBaja(Usuario solicitante, Catalogo catalogo, UnidadFisica unidad)
