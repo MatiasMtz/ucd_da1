@@ -14,6 +14,23 @@ Repositorio: https://github.com/IngSoft-DA1/268658_282558_368637
 
 ---
 
+## Contexto académico
+
+UCD (*Úsalo, cuídalo, devuélvelo entero*) es el proyecto de los dos obligatorios
+de Diseño de Aplicaciones 1. El segundo extiende al primero sobre el mismo
+repositorio.
+
+- **Obligatorio 1:** el sistema completo con los datos en memoria, desarrollado
+  con TDD y Clean Code, con la arquitectura documentada en UML 2.0. Cada
+  integrante implementó a mano un requerimiento funcional completo.
+- **Obligatorio 2:** persistencia con Entity Framework Core (Code First), varios
+  catálogos y nuevas funcionalidades, evaluación del diseño con GRASP, SOLID,
+  cohesión y acoplamiento, y un uso más amplio de agentes de IA configurados con
+  skills y archivos `AGENTS.md`. Cada integrante implementó con TDD un
+  repositorio de datos.
+
+---
+
 ## Stack
 
 | | |
@@ -74,6 +91,9 @@ conoce la persistencia. `UCD.Web` referencia `UCD.Persistencia` únicamente en
 `Program.cs`, donde se registran las implementaciones en el contenedor de
 dependencias.
 
+El diseño se evaluó con los principios GRASP y SOLID, con foco en la cohesión y
+el acoplamiento de cada clase y de cada servicio.
+
 ---
 
 ## Compilar y ejecutar
@@ -115,6 +135,10 @@ Requisitos: Docker Desktop.
 
 Para apagarla: `docker compose stop`. Para borrarla junto con sus datos: `docker compose down -v`.
 
+Si la base corre en otro servidor, en otro puerto o con otra contraseña, hay que
+actualizar la cadena de conexión en `ConnectionStrings` de
+`src/UCD.Web/appsettings.json`.
+
 ---
 
 ## Pruebas
@@ -133,7 +157,12 @@ dotnet test tests/UCD.Servicios.Tests
 dotnet test tests/UCD.Persistencia.Tests
 ```
 
+Las pruebas siguen la estructura AAA (Arrange, Act, Assert) y los principios
+FIRST. Por eso los repositorios se prueban contra el proveedor en memoria y no
+contra la base en Docker, que es la que usa la aplicación en ejecución.
+
 La cobertura se mide con dotCover desde Rider, sobre `UCD.Dominio`, `UCD.Servicios` y `UCD.Persistencia`.
+La meta es al menos un 90 % de cobertura de líneas por funcionalidad.
 
 ---
 
@@ -149,6 +178,22 @@ los catálogos y los préstamos de prueba vienen en el respaldo con datos; sin
 cargarlo no se pueden registrar usuarios. Los usuarios que se autorregistran
 eligen su contraseña y quedan con tipo `SinPermisos` hasta que un administrador
 les asigne uno.
+
+---
+
+## Datos de prueba
+
+Los datos de prueba no están embebidos en el código: salvo el usuario root y el
+tipo Administrador, todo se carga desde un respaldo de la base. Hay dos
+respaldos, uno vacío y otro con datos. El respaldo con datos incluye como mínimo:
+
+- root y un segundo administrador
+- un supervisor y un funcionario del centro de equipamiento
+- dos docentes y dos estudiantes
+- dos catálogos, cada uno con al menos cuatro tipos de equipamiento y seis
+  unidades físicas por tipo
+- un estudiante con un préstamo en cada estado y sus movimientos en el historial
+- los registros del log de auditoría de esas operaciones
 
 ---
 
@@ -188,6 +233,102 @@ Desarrollo manual, sin agentes de IA y con TDD:
 
 ---
 
+## Tipos de usuario y permisos
+
+| Tipo | Operaciones |
+|---|---|
+| Administrador | Todas. Es el único que cambia el tipo de otros usuarios, los desactiva, modifica los tipos de usuario y consulta el log de auditoría. |
+| Supervisor | Gestiona catálogos, tipos de equipamiento y unidades físicas; aprueba o rechaza solicitudes; registra devoluciones; consulta préstamos e historial; exporta el histórico. |
+| Funcionario del centro de equipamiento | Consulta el catálogo, gestiona las unidades físicas y su estado, realiza préstamos y recibe devoluciones. |
+| Docente | Consulta el catálogo y la disponibilidad, solicita préstamos, sigue sus solicitudes y retiros y consulta el historial. |
+| Estudiante | Consulta el catálogo y la disponibilidad, solicita préstamos y sigue sus solicitudes y retiros. |
+| SinPermisos | Ninguna, hasta que un administrador le asigne otro tipo. |
+
+Cada tipo tiene una descripción de hasta 100 caracteres, una imagen que lo
+identifica y dos topes configurables: unidades físicas por catálogo y préstamos
+concurrentes. La imagen se guarda en la base en base64 y se ve durante todo el
+uso de la aplicación. El tope de préstamos suma los de todos los catálogos que
+estén solicitados, aprobados, activos o en espera de aprobación.
+
+---
+
+## Reglas de negocio
+
+Resumen de las principales reglas que valida el sistema.
+
+**Usuarios**
+
+- El DNI es una cédula uruguaya válida según su dígito verificador. Nombre y
+  apellido tienen entre 2 y 50 caracteres y el correo debe tener un formato
+  válido. No puede haber dos usuarios con el mismo DNI ni con el mismo correo.
+- Un usuario desactivado no puede ingresar ni operar.
+- El sistema nunca queda sin un administrador activo: root no puede
+  desactivarse mientras no exista otro administrador activo.
+- Los usuarios con credenciales iniciales deben cambiar la contraseña en el
+  primer ingreso. Para cambiarla hay que ingresar la contraseña actual.
+
+**Catálogos y tipos de equipamiento**
+
+- Puede haber varios catálogos, cada uno con un nombre único de entre 3 y 80
+  caracteres. La eliminación es lógica y solo se permite si el catálogo no
+  tiene préstamos activos ni en espera de aprobación.
+- Cada tipo de equipamiento pertenece a un único catálogo y a una única
+  categoría: Computación, Audiovisual, Laboratorio, Electrónica o Accesorios.
+  Un tipo con el mismo nombre en otro catálogo es un tipo distinto.
+- De cada tipo se registra el nombre (3 a 80 caracteres), la descripción (hasta
+  300), la duración máxima de préstamo (mayor que cero), si requiere aprobación
+  previa y su estado (activo o discontinuado). Un tipo discontinuado no admite
+  nuevas unidades ni préstamos.
+
+**Unidades físicas**
+
+- La identificación institucional tiene el formato `AAA-0000` (tres letras
+  mayúsculas, un guion y cuatro dígitos) y es única. El número de serie es
+  opcional y, cuando existe, también es único. La ubicación tiene entre 3 y 80
+  caracteres.
+- Estados: disponible, prestada, en mantenimiento o dada de baja. Una unidad en
+  mantenimiento o dada de baja no se presta, una prestada no puede darse de
+  baja directamente y una dada de baja no vuelve a estar disponible.
+- Las cantidades del inventario se calculan a partir del estado de cada unidad.
+
+**Préstamos**
+
+- Cada préstamo corresponde a un único usuario y a un único tipo de
+  equipamiento, y todas sus unidades pertenecen al mismo catálogo. Un usuario
+  puede tener solicitudes en distintos catálogos.
+- Al solicitar se valida que el usuario esté activo y habilitado, que el tipo
+  esté activo y que no se superen los topes de su tipo de usuario. El sistema
+  calcula la fecha esperada de devolución a partir de la duración máxima del tipo.
+- Si el tipo requiere aprobación, la solicitud queda pendiente hasta que un
+  usuario habilitado la apruebe o la rechace, registrando el motivo del rechazo.
+  Al aprobar se vuelven a validar el usuario y la disponibilidad. Si no requiere
+  aprobación, el sistema asigna las unidades y el préstamo queda activo. Si no
+  hay unidades disponibles, la solicitud se rechaza.
+- Estados: solicitado, aprobado, rechazado, activo y devuelto.
+
+**Devoluciones**
+
+- Las registra un funcionario o un supervisor sobre un préstamo activo, con la
+  fecha y hora (no anterior al inicio del préstamo), la condición de la unidad y
+  observaciones opcionales.
+- Una unidad que vuelve sin observaciones queda disponible. Si vuelve con fallas
+  o dañada, pasa a mantenimiento.
+
+**Historial, notificaciones, auditoría y exportación**
+
+- Cada movimiento guarda la fecha y hora, el tipo, el usuario solicitante, el
+  usuario que aprobó o rechazó y la unidad involucrada. Los movimientos no se
+  modifican ni se eliminan.
+- Al ingresar, cada usuario ve las notificaciones de sus solicitudes aprobadas o
+  rechazadas y de sus préstamos vencidos sin devolver. Puede marcarlas como
+  leídas para que dejen de aparecer.
+- El log de auditoría registra los registros de usuarios, los préstamos en todos
+  sus estados y las devoluciones, con timestamp ISO-8601, usuario y acción.
+- Administradores y supervisores pueden exportar los préstamos y devoluciones de
+  un rango de fechas a CSV o XLSX.
+
+---
+
 ## Errores conocidos
 
 - El filtro por estado del catálogo no ofrece la opción "todos". `FiltroCatalogo`
@@ -203,17 +344,21 @@ Desarrollo manual, sin agentes de IA y con TDD:
 **GitFlow.** `main` y `develop` son ramas permanentes. El trabajo se hace en
 ramas `feature/rfNN-descripcion`, `fix/descripcion`, `refactor/descripcion` o
 `chore/descripcion`, que se integran a `develop` por pull request. Cada pull
-request lo revisa otro integrante del equipo antes del merge.
+request lo revisa otro integrante del equipo antes del merge. Cada entrega se
+integra de `develop` a `main` y se publica con un release y su tag.
 
 **Commits.** El código desarrollado con TDD usa los prefijos `RED:`, `GREEN:` y
 `REFACTOR:` en mayúsculas, uno por paso del ciclo. La interfaz usa `feat:`, la
 configuración y las migraciones usan `chore:`, y los tests que cubren
 comportamiento ya existente usan `test:`.
 
-**Código.** Identificadores en ASCII. Lenguaje del dominio en español. 
+**Código.** Identificadores en ASCII. Lenguaje del dominio en español.
 Campos privados en camelCase sin prefijo. Validaciones como métodos de
 instancia. Se siguen los lineamientos de Clean Code y las convenciones de
 codificación de C#.
+
+**Usabilidad.** La interfaz se diseñó aplicando las heurísticas de usabilidad de
+Nielsen.
 
 ---
 
@@ -224,7 +369,8 @@ letra. Los requerimientos de desarrollo manual de las dos entregas se
 desarrollaron sin generación de código por IA.
 
 Las instrucciones para los agentes están en `AGENTS.md`, en la raíz y en cada
-proyecto. Las skills propias del equipo están versionadas en `.claude/skills/`:
+proyecto, siguiendo las recomendaciones de [agents.md](https://agents.md/). Las
+skills propias del equipo están versionadas en `.claude/skills/`:
 
 - **`cohesion-acoplamiento`** — analiza la cohesión y el acoplamiento de una
   clase, una carpeta o una rama y reporta los hallazgos con su principio. Su
